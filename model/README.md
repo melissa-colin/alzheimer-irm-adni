@@ -12,6 +12,7 @@ Un fichier par étape du plan. Les étapes 1 et 2 (zones et cartes de différenc
 | `etape5_tetes.py` | 5 | Deux têtes : sans et avec âge/sexe ; le modèle complet sélecteur -> transformer -> têtes |
 | `etape6_entrainement.py` | 6 | Entraînement par pli à partir des features d'un CNN ; prédictions enregistrées |
 | `etape6_evaluation.py` | 6 | Seul script qui lit le test : ensemble des 5 plis, IC 95 % par bootstrap, zones retenues |
+| `quatre_classes_seuils.py` | baseline | 4 classes sans entraînement : 3 seuils sur le P(AD) d'un run CN/AD (CN < sMCI < pMCI < AD) |
 | `commun.py` | | Sujets d'un pli, cibles, métriques |
 
 ## Lancer
