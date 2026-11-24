@@ -1,7 +1,7 @@
 """Étape 6 (4 classes) : sélecteur + transformer + deux têtes ordinales, pli par pli.
 
 Même modèle que etape6_entrainement.py, mais les têtes prédisent un score de gravité et
-3 seuils (CN < sMCI < pMCI < AD), entraînés sur les 4 classes hors test (≈ 575 sujets
+3 seuils (CN < sMCI < pMCI < AD), entraînés sur les 4 classes hors test (≈ 460 sujets
 d'entraînement par pli au lieu de 268 en CN/AD). Perte : somme des 3 entropies croisées
 binaires « classe > j », pondérée par l'inverse de l'effectif de la classe du sujet.
 Choix du modèle : meilleure accuracy équilibrée à 4 classes en validation (moyenne des
