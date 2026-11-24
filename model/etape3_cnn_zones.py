@@ -10,7 +10,7 @@ TAILLE³ par interpolation pour passer toutes les zones dans un même batch. Deu
 l'IRM (0 hors de la zone) et la probabilité d'appartenance de chaque voxel.
 
 Sortie, au format de docs/interface_cnn_transformer.md :
-    data/features/notre_cnn/features_pli<k>.npz
+    data/features/<sortie>/features_pli<k>.npz   (sortie = notre_cnn par défaut)
     features [817, K, 128] float32, index [817], zones [K], presente [817, K]
 
     python model/etape3_cnn_zones.py --tache CN_AD --plis 0,1,2,3,4 --device cuda:0
@@ -118,11 +118,14 @@ def entrainer_pli(args, pli, sujets, zones, device):
     poids_pos = torch.tensor((y_tr == 0).sum() / (y_tr == 1).sum(), device=device)
 
     modele = EncodeurZones(len(zones)).to(device)
+    if args.init:  # tronc pré-entraîné (etape3_pretrain_reconstruction.py)
+        manquants = modele.load_state_dict(torch.load(args.init, map_location=device), strict=False)
+        print(f"[CNN pli {pli}] départ depuis {args.init} (non chargés : {manquants.missing_keys})", flush=True)
     opt = torch.optim.AdamW(modele.parameters(), lr=args.lr, weight_decay=1e-4)
     pas = args.epoques * math.ceil(len(i_tr) / args.batch)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=pas, pct_start=0.05)
     meilleur, attente, journal = (-1.0, None), 0, []
-    chemin = FEATURES / "notre_cnn" / f"encodeur_pli{pli}.pt"
+    chemin = FEATURES / args.sortie / f"encodeur_pli{pli}.pt"
     for ep in range(args.epoques):
         modele.train()
         t0, pertes = time.time(), []
@@ -154,16 +157,16 @@ def entrainer_pli(args, pli, sujets, zones, device):
             attente += 1
             if attente >= args.patience:
                 break
-    pd.DataFrame(journal).to_csv(FEATURES / "notre_cnn" / f"journal_pli{pli}.csv", index=False)
+    pd.DataFrame(journal).to_csv(FEATURES / args.sortie / f"journal_pli{pli}.csv", index=False)
     modele.load_state_dict(torch.load(chemin, map_location=device))
     return modele, meilleur
 
 
-def exporter(modele, zones, sujets, pli):
+def exporter(modele, zones, sujets, pli, sortie):
     """Features des 817 sujets au format docs/interface_cnn_transformer.md."""
     idx = sujets["index"].to_numpy()
     feats, _ = encoder_tous(modele, zones, idx)
-    np.savez_compressed(FEATURES / "notre_cnn" / f"features_pli{pli}.npz",
+    np.savez_compressed(FEATURES / sortie / f"features_pli{pli}.npz",
                         features=feats.astype(np.float32), index=idx, zones=np.array(zones.noms),
                         presente=np.ones((len(idx), len(zones)), bool))
 
@@ -178,10 +181,12 @@ def main():
     p.add_argument("--lr", type=float, default=3e-4)
     p.add_argument("--graine", type=int, default=42)
     p.add_argument("--device", default="cuda:0")
+    p.add_argument("--sortie", default="notre_cnn", help="sous-dossier de data/features/")
+    p.add_argument("--init", default=None, help="poids pré-entraînés du tronc (optionnel)")
     args = p.parse_args()
     device = torch.device(args.device)
     torch.backends.cudnn.benchmark = True
-    (FEATURES / "notre_cnn").mkdir(parents=True, exist_ok=True)
+    (FEATURES / args.sortie).mkdir(parents=True, exist_ok=True)
     sujets = C.charger_sujets()
     volumes = torch.from_numpy(np.load(C.PREPROCESSED / "volumes.npy")).to(device)
     zones = Zones(volumes, device)
@@ -189,10 +194,10 @@ def main():
     bilan = {}
     for pli in args.plis.split(","):
         modele, (auc, ep) = entrainer_pli(args, pli, sujets, zones, device)
-        exporter(modele, zones, sujets, pli)
+        exporter(modele, zones, sujets, pli, args.sortie)
         bilan[pli] = {"val_auc": auc, "meilleure_epoque": ep}
         print(f"[CNN pli {pli}] gardé : époque {ep}, val AUC {auc:.3f} ; features exportées", flush=True)
-    (FEATURES / "notre_cnn" / f"bilan_{args.tache}.json").write_text(json.dumps(bilan, indent=1))
+    (FEATURES / args.sortie / f"bilan_{args.tache}.json").write_text(json.dumps(bilan, indent=1))
 
 
 if __name__ == "__main__":

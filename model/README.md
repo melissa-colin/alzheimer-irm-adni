@@ -6,6 +6,7 @@ Un fichier par étape du plan. Les étapes 1 et 2 (zones et cartes de différenc
 | Fichier | Étape | Rôle |
 |---|---|---|
 | `etape3_cnn_zones.py` | 3 | CNN 3D partagé : chaque zone -> un vecteur de 128. Pré-entraîné pli par pli (chaque zone prédit seule la classe). Exporte `data/features/notre_cnn/features_pli<k>.npz` |
+| `etape3_pretrain_reconstruction.py` | 3 (variante) | Pré-entraînement auto-supervisé du CNN par reconstruction masquée (50 % de blocs 8³ cachés), sans labels, sur les 653 IRM hors test ; à donner ensuite à `etape3_cnn_zones.py --init` |
 | `etape3_selection.py` | 3 | MLP qui donne à chaque zone, pour chaque patient, un poids de 0 à 1 à partir du score de pertinence, de la littérature et des mesures du patient |
 | `etape4_transformer.py` | 4 | Garde les k zones de plus fort poids, en fait des tokens (vecteur × poids + embedding de zone), CLS + self-attention |
 | `etape5_tetes.py` | 5 | Deux têtes : sans et avec âge/sexe ; le modèle complet sélecteur -> transformer -> têtes |
@@ -20,6 +21,9 @@ python model/etape3_cnn_zones.py --tache CN_AD --device cuda:0        # GPU, ~16
 python model/etape6_entrainement.py --nom v1 --cnn notre_cnn --tache CN_AD
 python model/etape6_evaluation.py --nom v1
 ```
+
+Variante avec pré-entraînement : `bash model/lancer_mae.sh v2_mae cuda:0` (features dans
+`data/features/cnn_mae/`, run `runs/v2_mae/`). À comparer à `lancer_tout.sh` (run `v1`).
 
 Les résultats vont dans `runs/<nom>/` (non suivi par git) : `config.json`, modèles et
 journaux par pli, `predictions_pli<k>.json`, `resultats.json` et `resultats.md`.
