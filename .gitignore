@@ -1,0 +1,19 @@
+# Données ADNI : jamais dans le dépôt (accord d'utilisation ADNI, et trop lourdes).
+# Seuls les fichiers texte de description restent suivis.
+data/*
+!data/README.md
+!data/split_adni.txt
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Sorties lourdes
+*.npy
+*.npz
+*.nii
+*.nii.gz
+*.pt
+runs/
