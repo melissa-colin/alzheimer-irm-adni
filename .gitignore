@@ -2,7 +2,7 @@
 # Seuls les fichiers texte de description restent suivis.
 data/*
 !data/README.md
-!data/split_adni.txt
+!data/split/
 
 # Python
 __pycache__/
