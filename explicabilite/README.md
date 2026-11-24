@@ -9,6 +9,7 @@ le disent. Les méthodes d'explicabilité se contredisent souvent (Krishna et al
 # toutes les méthodes puis le consensus, pour un run de model/ (binaire ou ordinal)
 bash explicabilite/lancer_explicabilite.sh v1 cuda:0
 bash explicabilite/lancer_explicabilite.sh o4_zero cuda:0
+python explicabilite/06_figures_methodes.py --nom v1     # une carte par méthode
 ```
 
 Sorties : `runs/<nom>/explicabilite/` (hors git : elles viennent des IRM ADNI).
@@ -62,6 +63,8 @@ du LCR, donc à de l'atrophie, et biaise l'explication (piège vu dans le POC).
 | `voxels_accord.nii.gz` | nombre de sources (IG, grad × entrée, \|d\| des données) mettant le voxel dans leur top 5 % |
 | `voxels_surs.nii.gz` | voxels où les trois sources s'accordent |
 | `voxels_modele_seul.nii.gz` | voxels utilisés par le modèle là où la différence de groupe est faible : à vérifier |
+| `planche_zones.png`, `planche_voxels.png` | toutes les méthodes, une ligne chacune, sur les mêmes coupes (hippocampe gauche) : `06_figures_methodes.py` |
+| `methodes/*.png` | la carte de chaque méthode seule |
 | `voxels_<méthode>_<classe>.nii.gz`, `_abs` | cartes au voxel signées par classe, et en valeur absolue |
 
 Les `.nii.gz` sont dans l'espace MNI 1 mm (grille recadrée, affine de

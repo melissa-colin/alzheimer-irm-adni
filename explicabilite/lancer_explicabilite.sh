@@ -12,3 +12,4 @@ $PY 03_zones_features.py --nom "$NOM" --device "$DEVICE"
 $PY 04_voxels.py --nom "$NOM" --device "$DEVICE"
 $PY 04_voxels.py --nom "$NOM" --device "$DEVICE" --aleatoire --max_sujets 30
 $PY 05_consensus.py --nom "$NOM"
+$PY 06_figures_methodes.py --nom "$NOM"
