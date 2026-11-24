@@ -27,6 +27,23 @@ def sujets_pli(sujets, tache, pli):
     return train, val, test
 
 
+CLASSES_ORDINALES = ["CN", "sMCI", "pMCI", "AD"]
+
+
+def sujets_pli_ordinal(sujets, pli):
+    """Comme sujets_pli, mais pour les 4 classes ordonnées CN < sMCI < pMCI < AD."""
+    s = sujets[sujets["groupe"].isin(CLASSES_ORDINALES)]
+    test = s[s["split"] == "test"]
+    hors_test = s[s["split"] != "test"]
+    return (hors_test[hors_test["pli"].astype(str) != str(pli)],
+            hors_test[hors_test["pli"].astype(str) == str(pli)], test)
+
+
+def rang(df):
+    """Classe ordinale 0..3 (CN, sMCI, pMCI, AD)."""
+    return df["groupe"].map({c: i for i, c in enumerate(CLASSES_ORDINALES)}).to_numpy()
+
+
 def cible(df, tache):
     """1 pour la seconde classe de la tâche (AD ou pMCI), 0 pour la première."""
     return (df["groupe"] == C.TACHES[tache][1]).to_numpy().astype(np.float32)

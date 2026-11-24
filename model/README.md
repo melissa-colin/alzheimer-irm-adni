@@ -12,6 +12,8 @@ Un fichier par étape du plan. Les étapes 1 et 2 (zones et cartes de différenc
 | `etape5_tetes.py` | 5 | Deux têtes : sans et avec âge/sexe ; le modèle complet sélecteur -> transformer -> têtes |
 | `etape6_entrainement.py` | 6 | Entraînement par pli à partir des features d'un CNN ; prédictions enregistrées |
 | `etape6_evaluation.py` | 6 | Seul script qui lit le test : ensemble des 5 plis, IC 95 % par bootstrap, zones retenues |
+| `etape6_entrainement_ordinal.py` | 6 (4 classes) | Mêmes étapes avec deux têtes ordinales (score de gravité + 3 seuils, CN < sMCI < pMCI < AD), entraînées sur les 4 classes |
+| `etape6_evaluation_ordinal.py` | 6 (4 classes) | BA 4 classes, kappa pondéré quadratique, matrice de confusion, AUC CN/AD et sMCI/pMCI tirées du score de gravité |
 | `quatre_classes_seuils.py` | baseline | 4 classes sans entraînement : 3 seuils sur le P(AD) d'un run CN/AD (CN < sMCI < pMCI < AD) |
 | `commun.py` | | Sujets d'un pli, cibles, métriques |
 

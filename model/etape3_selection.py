@@ -25,12 +25,15 @@ def entrees_selection(sujets, zones, tache, pli, train_index):
     """Tableau [817, K, 7] des entrées du sélecteur pour une tâche et un pli.
 
     pli : « 0 » à « 4 », ou « tous » ; les scores du pli ne viennent que de son train.
+    tache : « CN_AD », « sMCI_pMCI », ou « ordinal » (moyenne des scores des deux tâches).
     train_index : sujets servant à centrer-réduire les mesures (train du pli).
     """
     scores = pd.read_csv(C.SCORES / "zones_scores.csv").set_index("nom").loc[zones]
     mes = pd.read_csv(C.MESURES / "mesures_zones.csv").set_index("index").loc[sujets["index"]]
-    statiques = np.stack([scores[f"score_{tache}_pli{pli}"], scores["litterature"],
-                          np.tanh(2 * scores[f"d_moyen_{tache}"]), np.log10(scores["voxels"]) - 4], 1)
+    taches = list(C.TACHES) if tache == "ordinal" else [tache]   # ordinal : moyenne des deux tâches
+    score = np.mean([scores[f"score_{t}_pli{pli}"] for t in taches], 0)
+    d_moyen = np.mean([scores[f"d_moyen_{t}"] for t in taches], 0)
+    statiques = np.stack([score, scores["litterature"], np.tanh(2 * d_moyen), np.log10(scores["voxels"]) - 4], 1)
     par_sujet = []
     lignes_train = np.isin(sujets["index"].to_numpy(), train_index)
     for m in MESURES:
