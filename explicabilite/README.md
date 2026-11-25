@@ -6,13 +6,24 @@ le disent. Les méthodes d'explicabilité se contredisent souvent (Krishna et al
 `krishna2025disagreement`) : une seule carte ne prouve rien.
 
 ```bash
-# toutes les méthodes puis le consensus, pour un run de model/ (binaire ou ordinal)
-bash explicabilite/lancer_explicabilite.sh v1 cuda:0
-bash explicabilite/lancer_explicabilite.sh o4_zero cuda:0
-python explicabilite/06_figures_methodes.py --nom v1     # une carte par méthode
+python explain.py --nom o4_zero --sujet 002_S_0295        # PDF pour un sujet
+python explain.py --nom v1 --irm t1.nii.gz --masque masque.nii.gz --age 74 --sexe 1
+python explain.py --nom v1 --groupe                       # tout le test + consensus
 ```
 
-Sorties : `runs/<nom>/explicabilite/` (hors git : elles viennent des IRM ADNI).
+**Pour un sujet** (`runs/<nom>/explications/<sujet>.pdf` et `<sujet>_zones.csv`) :
+1. la prédiction ;
+2. les zones sûres pour ce sujet et leur sens (vers la maladie ou vers le sain) ;
+3. le rang de chaque zone dans chaque méthode ;
+4. les cartes au voxel et les zones sûres sur sa propre IRM.
+
+Fichiers : `methodes.py` (les méthodes), `sujet.py` (rapport PDF d'un sujet), `groupe.py`
+(tout le test et consensus), `figures.py` (cartes nilearn).
+
+Sorties du mode `--groupe` : `runs/<nom>/explicabilite/` (hors git : elles viennent des IRM ADNI).
+Bibliothèques : captum (Integrated Gradients, occlusion, gradient × entrée), nilearn (figures).
+Seules les lectures de l'attention sont écrites à la main (pas de bibliothèque pour un
+transformer maison).
 
 ## Ce qui est expliqué
 
@@ -22,25 +33,25 @@ Sujets du test étiquetés, modèles des 5 plis, moyenne sur les plis.
 
 ## Méthodes, par partie du modèle
 
-| Script | Partie | Méthode (fichier `zones_<méthode>.csv`) | Ce qu'elle mesure | Référence |
-|---|---|---|---|---|
-| `01_selecteur.py` | sélecteur (étape 3) | `selection_poids`, `selection_frequence` | où le modèle regarde (poids moyen, part des sujets où la zone est gardée) | |
-| | | `selection_gradxpoids` | effet sur la sortie d'un petit changement du poids d'une zone | `shrikumar2017not` |
-| `02_transformer.py` | transformer (étape 4) | `attention_brute` | attention du CLS, dernière couche | `jain2019attention` (limites) |
-| | | `attention_rollout` | flux d'attention à travers les couches | `abnar2020quantifying` |
-| | | `attention_gradient` | attention pondérée par le gradient de la sortie | `chefer2021transformer` |
-| `03_zones_features.py` | vecteurs des zones (sortie du CNN) | `occlusion` | changement de sortie quand le vecteur d'une zone est remplacé par sa moyenne du train | `zeiler2013visualizing` |
-| | | `ig_features` | Integrated Gradients sur les vecteurs, sommés par zone | `sundararajan2017axiomatic` |
-| | | `permutation` | baisse d'AUC quand le vecteur d'une zone est mélangé entre sujets | `fisher2019all` |
-| `04_voxels.py` | tout le modèle, jusqu'au voxel | `voxels_ig` (+ cartes `.nii.gz`) | Integrated Gradients à travers le CNN | `sundararajan2017axiomatic` |
-| | | `voxels_gradxentree` (+ cartes) | gradient × (IRM − référence), au point IRM | `shrikumar2017not` |
-| | | `--aleatoire` | même calcul, modèle réinitialisé : test de cohérence | `adebayo2020sanity` |
-| `05_consensus.py` | | `donnees_d` | référence sans modèle : d de Cohen des cartes de différence | |
+| Partie | Méthode (fichier `zones_<méthode>.csv`) | Ce qu'elle mesure | Référence |
+|---|---|---|---|
+| sélecteur (étape 3) | `selection_frequence` | où le modèle regarde (part des sujets où la zone est gardée) | |
+| | `selection_gradxpoids` | effet sur la sortie d'un petit changement du poids d'une zone | `shrikumar2017not` |
+| transformer (étape 4) | `attention_brute` | attention du CLS, dernière couche | `jain2019attention` (limites) |
+| | `attention_rollout` | flux d'attention à travers les couches | `abnar2020quantifying` |
+| | `attention_gradient` | attention pondérée par le gradient de la sortie | `chefer2021transformer` |
+| vecteurs des zones (sortie du CNN) | `occlusion` | changement de sortie quand le vecteur d'une zone est remplacé par sa moyenne du train | `zeiler2013visualizing` |
+| | `ig_features` | Integrated Gradients sur les vecteurs, sommés par zone | `sundararajan2017axiomatic` |
+| | `permutation` | baisse d'AUC quand le vecteur d'une zone est mélangé entre sujets | `fisher2019all` |
+| tout le modèle, jusqu'au voxel | `voxels_ig` (+ cartes `.nii.gz`) | Integrated Gradients à travers le CNN | `sundararajan2017axiomatic` |
+| | `voxels_gradxentree` (+ cartes) | gradient × (IRM − référence), au point IRM | `shrikumar2017not` |
+| | `--aleatoire` | même calcul, modèle réinitialisé : test de cohérence | `adebayo2020sanity` |
+| | `donnees_d` | référence sans modèle : d de Cohen des cartes de différence | |
 
 **Référence des perturbations : la moyenne du train, pas 0.** Une IRM à 0 ressemble à
 du LCR, donc à de l'atrophie, et biaise l'explication (piège vu dans le POC).
 
-## Consensus (`05_consensus.py`)
+## Consensus (`--groupe`)
 
 - **Méthodes de décision** (elles votent) : les 3 attentions, occlusion, IG sur les
   vecteurs, permutation, IG et gradient × entrée au voxel.
@@ -63,12 +74,12 @@ du LCR, donc à de l'atrophie, et biaise l'explication (piège vu dans le POC).
 | `voxels_accord.nii.gz` | nombre de sources (IG, grad × entrée, \|d\| des données) mettant le voxel dans leur top 5 % |
 | `voxels_surs.nii.gz` | voxels où les trois sources s'accordent |
 | `voxels_modele_seul.nii.gz` | voxels utilisés par le modèle là où la différence de groupe est faible : à vérifier |
-| `planche_zones.png`, `planche_voxels.png` | toutes les méthodes, une ligne chacune, sur les mêmes coupes (hippocampe gauche) : `06_figures_methodes.py` |
+| `planche_zones.png`, `planche_voxels.png` | toutes les méthodes, une ligne chacune, sur les mêmes coupes (hippocampe gauche) : `--groupe` |
 | `methodes/*.png` | la carte de chaque méthode seule |
 | `voxels_<méthode>_<classe>.nii.gz`, `_abs` | cartes au voxel signées par classe, et en valeur absolue |
 
 Les `.nii.gz` sont dans l'espace MNI 1 mm (grille recadrée, affine de
-`preprocess/config.py`) : on les ouvre dans ITK-SNAP par-dessus une IRM, ou avec nilearn.
+`config.py`) : on les ouvre dans ITK-SNAP par-dessus une IRM, ou avec nilearn.
 
 ## Limites
 

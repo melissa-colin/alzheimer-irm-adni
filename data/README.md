@@ -29,7 +29,6 @@ data/
 │   └── controle_zones.png
 ├── cartes/                      étape 3 (train seul, par pli)
 │   ├── d_<tache>_pli<k>.npy     d de Cohen corrigé de l'âge, voxel par voxel
-│   ├── zones_donnees_<tache>_pli<k>.npz   amas où la différence est la plus forte
 │   └── cartes_difference.png
 ├── scores/                      étape 4
 │   └── zones_scores.csv         score de pertinence 0..1 de chaque zone, par tâche et par pli

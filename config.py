@@ -1,10 +1,10 @@
-"""Chemins et constantes partagés par toutes les étapes du prétraitement."""
+"""Chemins et constantes partagés par tout le projet."""
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-RACINE = Path(__file__).resolve().parent.parent
+RACINE = Path(__file__).resolve().parent
 DATA = RACINE / "data"
 RAW = DATA / "raw" / "adni"
 SPLIT = DATA / "split" / "split_adni.txt"
@@ -13,6 +13,8 @@ ZONES = DATA / "zones"
 CARTES = DATA / "cartes"
 SCORES = DATA / "scores"
 MESURES = DATA / "mesures"
+FEATURES = DATA / "features"   # vecteurs et poids des CNN des zones
+RUNS = RACINE / "runs"         # modèles entraînés et résultats
 
 # Grille d'origine des IRM fournies : 181×217×181, 1 mm, origine (-90, -126, -72) mm (MNI, RAS)
 GRILLE_ORIGINE = (181, 217, 181)
@@ -31,7 +33,9 @@ AFFINE[:3, 3] += DECALAGE
 Z_CLIP = 3.5
 Z_LCR = -1.5
 
-TACHES = {"CN_AD": ("CN", "AD"), "sMCI_pMCI": ("sMCI", "pMCI")}
+TACHES = {"CN_AD": ("CN", "AD"), "sMCI_pMCI": ("sMCI", "pMCI")}   # tâches des cartes de différence
+# classes de chaque tâche du modèle, dans l'ordre (la dernière est la plus malade)
+CLASSES = {"CN_AD": ["CN", "AD"], "sMCI_pMCI": ["sMCI", "pMCI"], "ordinal": ["CN", "sMCI", "pMCI", "AD"]}
 N_PLIS = 5
 
 
@@ -45,18 +49,6 @@ def charger_sujets():
     return pd.read_csv(PREPROCESSED / "sujets.csv")
 
 
-def sujets_train(sujets, tache, pli):
-    """Indices (dans volumes.npy) des sujets d'entraînement d'une tâche pour un pli.
-
-    pli = k (0..4) : train = plis différents de k, hors test.
-    pli = "tous" : train + val (tout sauf le test), pour le modèle final.
-    """
-    groupes = TACHES[tache]
-    s = sujets[sujets["groupe"].isin(groupes) & (sujets["split"] != "test")]
-    if pli != "tous":
-        s = s[s["pli"].astype(str) != str(pli)]
-    return s
-
-
 def plis():
+    """Les 5 plis, plus « tous » (train + val, pour le modèle final)."""
     return [str(k) for k in range(N_PLIS)] + ["tous"]

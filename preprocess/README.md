@@ -5,11 +5,8 @@ lit les sorties des précédentes et écrit dans `data/` (jamais suivi par git).
 
 ```bash
 pip install -r requirements.txt
-python preprocess/01_volumes.py          # ~ quelques minutes si les IRM sont en local
-python preprocess/02_zones.py
-python preprocess/03_cartes_difference.py
-python preprocess/04_scores_zones.py
-python preprocess/05_mesures_sujets.py
+python -m preprocess                   # tout, dans l'ordre (depuis la racine du dépôt)
+python -m preprocess cartes scores     # ou seulement certaines étapes
 ```
 
 | Étape | Utilise les labels ? | Sortie |
@@ -43,6 +40,7 @@ python preprocess/05_mesures_sujets.py
   (le recalage n'est qu'affine). Et chaque IRM étant normalisée par sa propre moyenne, les
   régions épargnées (cervelet, putamen) paraissent plus claires chez les malades : d < 0.
 - **Scores** : le score d'une zone est le même pour tous les patients. Pour choisir les
-  zones selon le patient, utiliser aussi les mesures de l'étape 5.
+  zones selon le patient, utiliser aussi les mesures (`mesures`).
 
-`config.py` contient les chemins et les constantes communes (recadrage, seuils, plis).
+Un fichier par étape (`volumes.py`, `zones.py`, `cartes.py`, `scores.py`, `mesures.py`) ;
+`config.py` (à la racine) contient les chemins et les constantes communes (recadrage, seuils, plis).

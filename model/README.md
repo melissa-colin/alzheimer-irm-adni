@@ -1,52 +1,59 @@
 # Modèle
 
-Un fichier par étape du plan. Les étapes 1 et 2 (zones et cartes de différence) sont dans
-`preprocess/`.
+Un fichier par partie du modèle. Deux tâches avec le même code :
+- `CN_AD` (binaire) ;
+- `ordinal` (4 classes ordonnées CN < sMCI < pMCI < AD).
 
-| Fichier | Étape | Rôle |
-|---|---|---|
-| `etape3_cnn_zones.py` | 3 | CNN 3D partagé : chaque zone -> un vecteur de 128. Pré-entraîné pli par pli (chaque zone prédit seule la classe). Exporte `data/features/notre_cnn/features_pli<k>.npz` |
-| `etape3_pretrain_reconstruction.py` | 3 (variante) | Pré-entraînement auto-supervisé du CNN par reconstruction masquée (50 % de blocs 8³ cachés), sans labels, sur les 653 IRM hors test ; à donner ensuite à `etape3_cnn_zones.py --init` |
-| `etape3_selection.py` | 3 | MLP qui donne à chaque zone, pour chaque patient, un poids de 0 à 1 à partir du score de pertinence, de la littérature et des mesures du patient |
-| `etape4_transformer.py` | 4 | Garde les k zones de plus fort poids, en fait des tokens (vecteur × poids + embedding de zone), CLS + self-attention |
-| `etape5_tetes.py` | 5 | Deux têtes : sans et avec âge/sexe ; le modèle complet sélecteur -> transformer -> têtes |
-| `etape6_entrainement.py` | 6 | Entraînement par pli à partir des features d'un CNN ; prédictions enregistrées |
-| `etape6_evaluation.py` | 6 | Seul script qui lit le test : ensemble des 5 plis, IC 95 % par bootstrap, zones retenues |
-| `etape6_entrainement_ordinal.py` | 6 (4 classes) | Mêmes étapes avec deux têtes ordinales (score de gravité + 3 seuils, CN < sMCI < pMCI < AD), entraînées sur les 4 classes |
-| `etape6_evaluation_ordinal.py` | 6 (4 classes) | BA 4 classes, kappa pondéré quadratique, matrice de confusion, AUC CN/AD et sMCI/pMCI tirées du score de gravité |
-| `lancer_cnn_ordinal.sh` | 3 à 6 (4 classes) | CNN des zones entraîné sur les 4 classes (`etape3_cnn_zones.py --tache ordinal`, ajusté depuis le CNN CN/AD du même pli ou depuis zéro), puis têtes ordinales et évaluation |
-| `quatre_classes_seuils.py` | baseline | 4 classes sans entraînement : 3 seuils sur le P(AD) d'un run CN/AD (CN < sMCI < pMCI < AD) |
-| `commun.py` | | Sujets d'un pli, cibles, métriques |
+| Fichier | Rôle |
+|---|---|
+| `cnn.py` | CNN 3D partagé : chaque zone -> un vecteur de 128, entraîné pli par pli (chaque zone prédit seule la classe). Écrit `data/features/<cnn>/encodeur_pli<k>.pt` et `features_pli<k>.npz` |
+| `selection.py` | MLP qui donne à chaque zone, pour chaque patient, un poids de 0 à 1 (score de pertinence, littérature, mesures du patient) |
+| `transformer.py` | Garde les k zones de plus fort poids, en fait des tokens (vecteur × poids + embedding de zone), CLS + couches `nn.TransformerEncoderLayer` |
+| `tetes.py` | Deux têtes, sans et avec âge/sexe : un logit (binaire), ou un score de gravité et 3 seuils ordonnés (ordinal, style CORAL) ; le modèle complet |
+| `entrainement.py` | Entraînement par pli à partir des vecteurs d'un CNN ; prédictions enregistrées |
+| `evaluation.py` | Seul code qui lit le test : ensemble des 5 plis, IC 95 % par bootstrap (scipy) ; en ordinal, BA 4 classes, kappa, matrice de confusion, AUC CN/AD et sMCI/pMCI |
+| `prediction.py` | Un run prêt à prédire sur n'importe quelle IRM (5 CNN + 5 modèles, moyenne) |
 
 ## Lancer
 
 ```bash
-python model/etape3_cnn_zones.py --tache CN_AD --device cuda:0        # GPU, ~16 s par époque sur une RTX 6000 Ada (≤ 1 h 20 pour 5 plis)
-python model/etape6_entrainement.py --nom v1 --cnn notre_cnn --tache CN_AD
-python model/etape6_evaluation.py --nom v1
+python train.py --nom v1 --tache CN_AD --cnn notre_cnn          # modèle CN/AD
+python train.py --nom o4_zero --tache ordinal --cnn cnn_ord     # modèle 4 classes
+python train.py --nom essai --tache ordinal --cnn cnn_ord --sans-cnn   # garder le CNN, réentraîner le reste
+python eval.py --nom v1
+python run.py --nom o4_zero --sujet 002_S_0295
 ```
 
-Variante avec pré-entraînement : `bash model/lancer_mae.sh v2_mae cuda:0` (features dans
-`data/features/cnn_mae/`, run `runs/v2_mae/`). À comparer à `lancer_tout.sh` (run `v1`).
-
-Les résultats vont dans `runs/<nom>/` (non suivi par git) : `config.json`, modèles et
-journaux par pli, `predictions_pli<k>.json`, `resultats.json` et `resultats.md`.
+Le CNN prend environ 16 s par époque en CN/AD et 28 s en ordinal sur une RTX 6000 Ada
+(au plus 60 époques × 5 plis). Les résultats vont dans `runs/<nom>/` (non suivi par git) :
+`config.json`, modèles et journaux par pli, `predictions_pli<k>.json`, `resultats.json`
+et `resultats.md`.
 
 ## Brancher un autre CNN
 
-`etape6_entrainement.py` ne dépend que du format de `docs/interface_cnn_transformer.md`.
+L'entraînement du modèle ne dépend que du format de `docs/interface_cnn_transformer.md`.
 Une équipe qui fournit `data/features/<son_nom>/features_pli<k>.npz` se teste avec
-`--cnn <son_nom>`, sans rien changer d'autre.
+`python train.py --cnn <son_nom> --sans-cnn`, sans rien changer d'autre.
 
 ## Choix
 
 - **Pas de fuite** : CNN, scores des zones, normalisation des mesures et de l'âge sont
-  calculés sur le train de chaque pli. Le test n'est lu que par `etape6_evaluation.py`.
-- **Sélection** : au départ le poids d'une zone ne dépend que de son score de pertinence
+  calculés sur le train de chaque pli. Le test n'est lu que par `eval.py`.
+- **Sélection** : au départ, le poids d'une zone ne dépend que de son score de pertinence
   (on garde les mieux notées) ; le MLP apprend à corriger ce choix selon le patient.
   Le poids multiplie le token, ce qui permet au gradient d'entraîner le sélecteur.
 - **Deux têtes** entraînées ensemble (somme des pertes) et évaluées séparément. Sur ce
   dataset, âge + sexe seuls donnent le hasard (BA 0,52) : un écart entre les deux têtes
   vient de l'interaction de l'âge avec l'image.
-- **Choix du modèle** : meilleure AUC de validation (moyenne des deux têtes) ; arrêt quand
-  la perte de validation ne baisse plus depuis 40 époques.
+- **Choix du modèle** : meilleure AUC de validation (binaire) ou meilleure BA à 4 classes
+  (ordinal), moyenne des deux têtes ; arrêt quand la perte de validation ne baisse plus
+  depuis 40 époques.
+- **Ordinal** : les 3 sorties P(classe > CN), P(> sMCI), P(> pMCI) partagent un score de
+  gravité, les seuils sont ordonnés par construction ; perte pondérée par l'inverse de
+  l'effectif de chaque classe.
+
+Les expériences non retenues ont été retirées du code et restent dans l'historique git
+(commit `3c89540` et avant) :
+- pré-entraînement par reconstruction masquée : aucun gain ;
+- baseline à 4 classes par seuils sur P(AD) : remplacée par la tête ordinale ;
+- CNN ajusté depuis le CNN CN/AD : non retenu sur la validation.

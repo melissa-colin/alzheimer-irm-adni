@@ -1,6 +1,6 @@
-"""Étape 4 : un score de pertinence entre 0 et 1 pour chaque zone.
+"""Scores : un score de pertinence entre 0 et 1 pour chaque zone.
 
-Pour chaque tâche et chaque pli (sur le train seul, carte de l'étape 3) :
+Pour chaque tâche et chaque pli (sur le train seul, carte de les cartes) :
     score brut = moyenne de |d| dans la zone, pondérée par la probabilité de l'atlas
     score      = score brut / score brut de la meilleure zone (donc entre 0 et 1)
 On note aussi le signe moyen de d (direction de l'effet) et, sur les plis 0 à 4, la
@@ -14,7 +14,7 @@ Elle n'utilise aucune donnée, donc aucune fuite.
 
 Sortie : data/scores/zones_scores.csv (une ligne par zone de data/zones/zones.csv).
 
-    python preprocess/04_scores_zones.py
+    python -m preprocess scores
 """
 import numpy as np
 import pandas as pd
@@ -52,7 +52,7 @@ def charger_zones():
     return [(z[f"debut_{k}"], z[f"zone_{k}"].astype(np.float32) / 100) for k in range(len(noms))]
 
 
-def main():
+def main(args=None):
     catalogue = pd.read_csv(C.ZONES / "zones.csv")
     zones = charger_zones()
     out = catalogue[["id", "nom", "etiquette_ho", "atlas", "cote", "voxels"]].copy()
@@ -82,6 +82,3 @@ def main():
         print(f"\n{tache} : 12 zones les plus pertinentes (train + val)")
         print(top[["nom", col, f"score_{tache}_ecart_plis", f"d_moyen_{tache}", "litterature"]].to_string(index=False))
 
-
-if __name__ == "__main__":
-    main()

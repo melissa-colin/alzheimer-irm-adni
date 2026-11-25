@@ -1,4 +1,4 @@
-"""Étape 2 : toutes les zones candidates de l'atlas Harvard-Oxford, avec une valeur de 0 à 1 par voxel.
+"""Zones : toutes les zones candidates de l'atlas Harvard-Oxford, avec une valeur de 0 à 1 par voxel.
 
 Atlas : Harvard-Oxford (FSL), le même que HOA06 sur scalablebrainatlas.incf.org, dans sa
 version probabiliste. Pour chaque région :
@@ -18,7 +18,7 @@ Sorties dans data/zones/ :
 - zones_etiquettes.nii.gz : une étiquette par voxel (zone la plus probable), pour l'affichage ;
 - controle_zones.png : les zones superposées au cerveau moyen.
 
-    python preprocess/02_zones.py
+    python -m preprocess zones
 """
 import re
 
@@ -152,12 +152,9 @@ def figure_controle(etiquettes, volumes, n):
     fig.savefig(C.ZONES / "controle_zones.png", dpi=110, facecolor="#fcfcfb")
 
 
-def main():
+def main(args=None):
     volumes = np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")
     zones = construire_zones(volumes)
     sauvegarder(zones, volumes)
     print(f"{len(zones)} zones écrites dans", C.ZONES)
 
-
-if __name__ == "__main__":
-    main()

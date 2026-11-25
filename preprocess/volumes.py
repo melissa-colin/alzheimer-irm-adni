@@ -1,4 +1,4 @@
-"""Étape 1 : des IRM brutes à un tableau compact, prêt pour l'entraînement.
+"""Volumes : des IRM brutes à un tableau compact, prêt pour l'entraînement.
 
 Pour chaque sujet : IRM T1 × masque du cerveau (retire le crâne), recadrage fixe
 autour du cerveau, z-score dans le cerveau, écrêtage à ±3,5 puis 8 bits
@@ -9,16 +9,15 @@ Sorties dans data/preprocessed/ :
 - sujets.csv : une ligne par sujet, dans l'ordre de volumes.npy, avec labels,
   âge, sexe, split et pli (de data/split/split_adni.txt).
 
-    python preprocess/01_volumes.py [--limite 20]
+    python -m preprocess volumes [--limite 20]
 """
-import argparse
 from concurrent.futures import ThreadPoolExecutor
 
-import nibabel as nib
 import numpy as np
 import pandas as pd
 
 import config as C
+from donnees import preparer_irm
 
 COLONNES_CSV = ["sujet", "id_court", "age", "sexe", "groupe_adni", "conversion",
                 "MMSE", "RAVLT", "FAQ", "ADAS11", "ADAS11_copie"]
@@ -36,25 +35,7 @@ def table_sujets():
     return df.drop(columns=["ADAS11_copie"])
 
 
-def traiter(sujet):
-    t1 = nib.load(C.RAW / f"n_mmni_fADNI_{sujet}_1.5T_t1w.nii.gz").get_fdata(dtype=np.float32)
-    masque = nib.load(C.RAW / f"mask_n_mmni_fADNI_{sujet}_1.5T_t1w.nii.gz").get_fdata(dtype=np.float32) > 0
-    n_cerveau = int(masque.sum())
-    t1, masque = t1[C.RECADRAGE], masque[C.RECADRAGE]
-    if int(masque.sum()) != n_cerveau:
-        raise ValueError(f"{sujet} : le recadrage coupe le cerveau")
-    cerveau = t1[masque]
-    z = (t1 - cerveau.mean()) / (cerveau.std() + 1e-6)
-    q = np.round((np.clip(z, -C.Z_CLIP, C.Z_CLIP) + C.Z_CLIP) / (2 * C.Z_CLIP) * 254) + 1
-    return np.where(masque, q, 0).astype(np.uint8)
-
-
-def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("--limite", type=int, default=None, help="ne traiter que N sujets (test)")
-    p.add_argument("--workers", type=int, default=8)
-    args = p.parse_args()
-
+def main(args):
     df = table_sujets()
     if args.limite:
         df = df.head(args.limite).copy()
@@ -63,7 +44,8 @@ def main():
                                         shape=(len(df), *C.GRILLE))
 
     def job(i):
-        volumes[i] = traiter(df["sujet"].iloc[i])
+        fichier = df["fichier"].iloc[i]
+        volumes[i] = preparer_irm(C.RAW / fichier, C.RAW / f"mask_{fichier}")
 
     with ThreadPoolExecutor(args.workers) as pool:
         for k, _ in enumerate(pool.map(job, range(len(df))), 1):
@@ -73,6 +55,3 @@ def main():
     df.to_csv(C.PREPROCESSED / "sujets.csv", index=False)
     print("écrit", C.PREPROCESSED / "volumes.npy", volumes.shape)
 
-
-if __name__ == "__main__":
-    main()
