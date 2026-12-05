@@ -53,8 +53,6 @@ python experiences/grading_zones.py cn_ad
 python eval.py --nom cn_ad --expliquer val
 python experiences/zones_test_fort.py cn_ad explicabilite_val      # affiche les zones sûres et 3 tirages au hasard
 python train.py --nom experiences/cn_ad_sans_sures_val --tache CN_AD --cnn cn_ad --sans-cnn --exclure <zones>
-# moyenne ± écart-type sur les graines de tous les runs évalués -> experiences/bilan.txt
-python experiences/bilan.py
 ```
 
 ## Architecture
