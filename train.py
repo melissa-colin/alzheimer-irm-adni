@@ -45,6 +45,8 @@ g.add_argument("--patience", type=int, default=40)
 g.add_argument("--score", default="donnees", choices=["donnees", "grading"],
                help="score de pertinence des zones pour le sélecteur : cartes de différence, ou AUC de chaque "
                     "zone seule d'après le CNN (train du pli)")
+g.add_argument("--selecteur", default="apriori", choices=["apriori", "libre"],
+               help="apriori : poids initialisé par le score de pertinence ; libre : MLP seul, sans a priori")
 g.add_argument("--exclure", default=None, help="zones interdites au modèle, séparées par des virgules (test fort)")
 args = p.parse_args()
 

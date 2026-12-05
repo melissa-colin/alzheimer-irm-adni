@@ -18,7 +18,7 @@ import config as C  # noqa: E402
 
 nom = sys.argv[1]
 n_hasard = int(sys.argv[2]) if len(sys.argv) > 2 else 3
-dos = C.RUNS / nom / "explicabilite"
+dos = C.RUNS / nom / (sys.argv[3] if len(sys.argv) > 3 else "explicabilite")   # ou explicabilite_val
 consensus = pd.read_csv(dos / "consensus.csv", index_col="zone")
 frequence = pd.read_csv(dos / "zones_selection_frequence.csv", index_col="zone")["importance"]
 sures = consensus.index[consensus["statut"] == "sûre"].tolist()

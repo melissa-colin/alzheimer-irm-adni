@@ -30,6 +30,8 @@ p.add_argument("--masque", help="masque du cerveau de l'IRM (NIfTI)")
 p.add_argument("--age", type=float)
 p.add_argument("--sexe", type=float, help="1 = homme, 0 = femme")
 p.add_argument("--groupe", action="store_true", help="expliquer tout le test et chercher le consensus")
+p.add_argument("--partie", default="test", choices=["test", "val"],
+               help="--groupe : sujets expliqués (val : chaque modèle explique la validation de son pli)")
 p.add_argument("--controle", type=int, default=30, help="--groupe : sujets du contrôle « modèle aléatoire »")
 p.add_argument("--top", type=int, default=15, help="taille du top de chaque méthode")
 p.add_argument("--seuil", type=float, default=0.75, help="part des méthodes pour qu'une zone soit sûre")
@@ -38,7 +40,7 @@ args = p.parse_args()
 
 pred = Predicteur(args.nom, args.device)
 if args.groupe:
-    expliquer_groupe(pred, args.controle, args.top, args.seuil)
+    expliquer_groupe(pred, args.controle, args.top, args.seuil, partie=args.partie)
 elif args.sujet:
     ligne = pred.sujets.set_index("sujet").loc[args.sujet]
     infos = (f"groupe réel {ligne['groupe']}, {ligne['age']:.0f} ans, split {ligne['split']}"

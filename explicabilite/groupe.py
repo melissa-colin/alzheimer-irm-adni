@@ -1,4 +1,4 @@
-"""Explicabilité sur tout le test d'un run, puis consensus entre méthodes.
+"""Explicabilité sur tout le test d'un run (ou sur la validation, --partie val), puis consensus entre méthodes.
 
 Toutes les méthodes de explication.py sur les sujets étiquetés du test, pour les 5 plis,
 plus la fréquence de sélection et la permutation. On ne croit une zone importante que si
@@ -56,18 +56,33 @@ def aleatoire(module, graine):
     return m.eval()
 
 
-def expliquer_groupe(pred, controle=30, top=15, seuil=0.75, top_voxels=5):
-    dos = C.RUNS / pred.nom / "explicabilite"
+def lots(pred, partie):
+    """Pour chaque pli : (pli, ses entrées, zones, cibles, volumes) des sujets à expliquer.
+    partie = « test » : les sujets du test, pour les 5 modèles ; « val » : chaque modèle
+    explique les sujets de validation de son pli (jamais vus par lui, et pas le test)."""
+    charger = lambda df: np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")[df["index"].to_numpy()]  # noqa: E731
+    if partie == "test":
+        test = sujets_pli(pred.sujets, pred.cfg.tache, 0)[2]
+        volumes = charger(test)
+        zones, par_pli = pred.entrees(volumes)
+        for P, e in zip(pred.plis, par_pli):
+            yield P, e, zones, cible(test, pred.cfg.tache), volumes
+    else:
+        for k, P in enumerate(pred.plis):
+            val = sujets_pli(pred.sujets, pred.cfg.tache, P.pli)[1]
+            volumes = charger(val)
+            zones, par_pli = pred.entrees(volumes)
+            yield P, par_pli[k], zones, cible(val, pred.cfg.tache), volumes
+
+
+def expliquer_groupe(pred, controle=30, top=15, seuil=0.75, top_voxels=5, partie="test"):
+    dos = C.RUNS / pred.nom / ("explicabilite" if partie == "test" else f"explicabilite_{partie}")
     dos.mkdir(parents=True, exist_ok=True)
-    test = sujets_pli(pred.sujets, pred.cfg.tache, 0)[2]
-    y = cible(test, pred.cfg.tache)
-    volumes = np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")[test["index"].to_numpy()]
-    zones, par_pli = pred.entrees(volumes)
     n_plis = len(pred.plis)
     res = {m: [] for m in METHODES_ZONES + ["selection_frequence", "permutation"]}
     vox = {(m + s): {"abs": 0, **{c: 0 for c in range(len(pred.classes))}, "zones": []}
            for m in METHODES_VOXELS for s in ["", "_aleatoire"]}
-    for P, e in zip(pred.plis, par_pli):
+    for P, e, zones, y, volumes in lots(pred, partie):
         ref_vec, ref_cube = pred.references(P)
         for m, a in par_zone(P.modele, e.feats, e.sel, ref_vec, pred.ordinal).items():
             res[m].append(a.cpu().numpy())

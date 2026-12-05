@@ -51,16 +51,22 @@ class SelecteurZones(nn.Module):
     le poids ne dépend que du score de pertinence : on garde les zones les mieux notées par
     les cartes de différence. L'entraînement apprend ensuite à corriger ce choix selon le
     patient (mesures) et à doser la confiance dans le score (a).
+
+    libre=True : pas de terme a priori, poids = sigmoïde(MLP(descripteurs)) avec un MLP
+    initialisé au hasard ; le MLP voit les mêmes descripteurs mais doit tout apprendre.
     """
 
-    def __init__(self, n_entrees=7, cache=32):
+    def __init__(self, n_entrees=7, cache=32, libre=False):
         super().__init__()
+        self.libre = libre
         self.mlp = nn.Sequential(nn.Linear(n_entrees, cache), nn.GELU(), nn.Linear(cache, cache), nn.GELU(),
                                  nn.Linear(cache, 1))
-        nn.init.zeros_(self.mlp[-1].weight)
-        nn.init.zeros_(self.mlp[-1].bias)
+        if not libre:
+            nn.init.zeros_(self.mlp[-1].weight)
+            nn.init.zeros_(self.mlp[-1].bias)
         self.a = nn.Parameter(torch.ones(1))
 
     def forward(self, entrees):
         """entrees : B×K×7 (la colonne 0 est le score de pertinence) -> poids B×K."""
-        return torch.sigmoid(self.a * (4 * entrees[..., 0] - 2) + self.mlp(entrees).squeeze(-1))
+        a_priori = 0 if self.libre else self.a * (4 * entrees[..., 0] - 2)
+        return torch.sigmoid(a_priori + self.mlp(entrees).squeeze(-1))
