@@ -63,9 +63,12 @@ def mesures_zones(volumes):
 
 class Zones:
     """Les zones sur le device, et la découpe d'un lot d'IRM en cubes TAILLE³ (2 canaux :
-    l'IRM, 0 hors de la zone, et la probabilité de la zone)."""
+    l'IRM, 0 hors de la zone, et la probabilité de la zone).
+    contexte : None = ces 2 canaux ; "canal" = un 3e canal avec l'IRM autour de la zone ;
+    "remplace" = l'IRM autour de la zone à la place de l'IRM masquée."""
 
-    def __init__(self, volumes, device):
+    def __init__(self, volumes, device, contexte=None):
+        self.contexte = contexte
         self.noms, zones = charger_zones()
         self.debuts = [d for d, _ in zones]
         self.poids = [torch.as_tensor(w, device=device) for _, w in zones]
@@ -75,14 +78,15 @@ class Zones:
         return len(self.noms)
 
     def cubes(self, idx, decalage=0):
-        """B×K×2×TAILLE³. decalage : translation aléatoire de l'IRM sous l'atlas (augmentation)."""
+        """B×K×2×TAILLE³ (3 canaux si contexte == "canal"). decalage : translation aléatoire de l'IRM sous l'atlas (augmentation)."""
         vols = self.volumes[torch.as_tensor(idx, device=self.volumes.device)]
         d = np.random.randint(-decalage, decalage + 1, 3) if decalage else np.zeros(3, int)
         out = []
         for deb, w in zip(self.debuts, self.poids):
             lo = [int(np.clip(deb[a] + d[a], 0, vols.shape[a + 1] - w.shape[a])) for a in range(3)]
             x = vols[:, lo[0]:lo[0] + w.shape[0], lo[1]:lo[1] + w.shape[1], lo[2]:lo[2] + w.shape[2]].float() / 255
-            pile = torch.stack([x * (w > 0), w.expand_as(x)], dim=1)
+            irm = x if self.contexte == "remplace" else x * (w > 0)
+            pile = torch.stack([irm, w.expand_as(x)] + ([x] if self.contexte == "canal" else []), dim=1)
             out.append(F.interpolate(pile, size=(TAILLE,) * 3, mode="trilinear", align_corners=False))
         return torch.stack(out, 1)
 

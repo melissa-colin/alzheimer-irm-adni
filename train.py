@@ -3,6 +3,7 @@
     python train.py --nom v1 --tache CN_AD --cnn notre_cnn
     python train.py --nom o4_zero --tache ordinal --cnn cnn_ord
     python train.py --nom essai --tache CN_AD --cnn notre_cnn --sans-cnn   # réutilise un CNN déjà entraîné
+    python train.py --nom origine_CN_AD --tache CN_AD --cnn cnn_origine_CN_AD --archi origine
 
 Le CNN va dans data/features/<cnn>/ (poids et vecteurs des zones), le modèle dans runs/<nom>/.
 Ensuite : python eval.py --nom <nom>
@@ -23,6 +24,8 @@ p.add_argument("--plis", default="0,1,2,3,4")
 p.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
 p.add_argument("--graine", type=int, default=42)
 g = p.add_argument_group("CNN des zones")
+g.add_argument("--archi", default="resnet_bn", choices=["origine", "resnet_bn", "resnet_gn"],
+               help="CNN des zones (voir model/cnn.py)")
 g.add_argument("--epoques-cnn", type=int, default=60)
 g.add_argument("--patience-cnn", type=int, default=15)
 g.add_argument("--batch-cnn", type=int, default=4)

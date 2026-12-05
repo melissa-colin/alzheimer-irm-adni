@@ -35,6 +35,7 @@ class Predicteur:
             self.plis.append(SimpleNamespace(pli=pli, train=sujets_pli(self.sujets, self.cfg.tache, pli)[0],
                                              encodeur=charger_encodeur(self.cfg.cnn, pli, len(self.zones), device),
                                              modele=modele.to(device).eval()))
+        self.contexte = getattr(self.plis[0].encodeur, "contexte", None)
 
     def volume_sujet(self, sujet):
         """Volume préparé d'un sujet du dataset (volumes.npy s'il existe, sinon l'IRM brute)."""
@@ -47,7 +48,7 @@ class Predicteur:
         """Volumes N×160×200×168 -> cubes des zones et, pour chaque pli, vecteurs du CNN,
         entrées du sélecteur et âge/sexe (0 si inconnus : la tête « avec » perd alors son sens)."""
         T = lambda a: torch.as_tensor(np.asarray(a), device=self.device).float()  # noqa: E731
-        zones = Zones(torch.from_numpy(np.asarray(volumes)).to(self.device), self.device)
+        zones = Zones(torch.from_numpy(np.asarray(volumes)).to(self.device), self.device, self.contexte)
         mesures = mesures_zones(np.asarray(volumes))
         infos = pd.DataFrame({"age": ages if ages is not None else np.nan, "sexe": sexes if sexes is not None else 0.5},
                              index=range(len(volumes)))
@@ -84,7 +85,7 @@ class Predicteur:
         chemin = C.FEATURES / self.cfg.cnn / f"references_pli{P.pli}.pt"
         if not chemin.exists():
             volumes = torch.from_numpy(np.load(C.PREPROCESSED / "volumes.npy")).to(self.device)
-            zones, idx = Zones(volumes, self.device), P.train["index"].to_numpy()
+            zones, idx = Zones(volumes, self.device, self.contexte), P.train["index"].to_numpy()
             with torch.no_grad():
                 cube = sum(zones.cubes(idx[i:i + 8]).sum(0) for i in range(0, len(idx), 8)) / len(idx)
             feats, _ = encoder_tous(P.encodeur, zones, idx)
