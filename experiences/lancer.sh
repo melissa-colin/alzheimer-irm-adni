@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Expériences complémentaires (depuis la racine du dépôt, sur deepeirb) :
+#   1. variance d'une graine à l'autre et ensemble de 5 graines (têtes seules, CNN gardé) ;
+#   2. test fort : réentraîner sans les zones sûres, comparé à autant de zones au hasard ;
+#   3. CNN resnet_bn (PR #1) sur la tâche ordinale.
+#   bash experiences/lancer.sh graines cuda:0 ; bash experiences/lancer.sh test_fort cuda:0 ; bash experiences/lancer.sh resnet cuda:1
+set -euo pipefail
+QUOI=$1
+DEVICE=${2:-cuda:0}
+PY=${PY:-python}
+entrainer() {  # nom tache cnn [options...]
+  local nom=$1 tache=$2 cnn=$3; shift 3
+  [ -f "runs/$nom/resultats.json" ] && { echo "== $nom déjà fait"; return; }
+  echo "== $(date +%H:%M) $nom"
+  $PY train.py --nom "$nom" --tache "$tache" --cnn "$cnn" --archi origine --sans-cnn --device "$DEVICE" "$@"
+  $PY eval.py --nom "$nom" > /dev/null
+}
+case $QUOI in
+  graines)
+    for g in 1 2 3 4; do
+      entrainer "v1_g$g" CN_AD notre_cnn --graine "$g"
+      entrainer "o4_g$g" ordinal cnn_ord --graine "$g"
+    done
+    $PY eval.py --nom v1 v1_g1 v1_g2 v1_g3 v1_g4 --sortie v1_ens5
+    $PY eval.py --nom o4_zero o4_g1 o4_g2 o4_g3 o4_g4 --sortie o4_ens5 ;;
+  test_fort)
+    for run in v1:CN_AD:notre_cnn o4_zero:ordinal:cnn_ord; do
+      IFS=: read -r nom tache cnn <<< "$run"
+      $PY experiences/zones_test_fort.py "$nom" | while read -r cas zones; do
+        entrainer "${nom}_sans_${cas}" "$tache" "$cnn" --exclure "$zones"
+      done
+    done ;;
+  resnet)
+    [ -f runs/o5_resnet/resultats.json ] || {
+      $PY train.py --nom o5_resnet --tache ordinal --cnn cnn_ord_resnet --archi resnet_bn --device "$DEVICE"
+      $PY eval.py --nom o5_resnet > /dev/null; } ;;
+esac
+echo "== fini $QUOI"

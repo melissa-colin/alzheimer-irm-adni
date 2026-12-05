@@ -72,7 +72,7 @@ def expliquer_groupe(pred, controle=30, top=15, seuil=0.75, top_voxels=5):
         for m, a in par_zone(P.modele, e.feats, e.sel, ref_vec, pred.ordinal).items():
             res[m].append(a.cpu().numpy())
         with torch.no_grad():
-            poids = P.modele.selecteur(e.sel)
+            poids = P.modele.poids(e.sel)
         gardees = torch.zeros_like(poids).scatter(1, poids.topk(P.modele.transformer.k, 1).indices, 1)
         res["selection_frequence"].append(gardees.cpu().numpy())
         res["permutation"].append(permutation(P.modele, e.feats, e.sel, performance(y, pred.ordinal), pred.ordinal))

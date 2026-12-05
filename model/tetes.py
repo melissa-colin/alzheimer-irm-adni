@@ -46,13 +46,20 @@ class DeuxTetes(nn.Module):
 
 
 class ModeleComplet(nn.Module):
-    """Sélecteur -> transformer -> deux têtes."""
+    """Sélecteur -> transformer -> deux têtes. masque (K, optionnel) : 0 pour les zones que le
+    modèle n'a pas le droit d'utiliser (leur poids est mis à 0, elles ne sont jamais gardées)."""
 
-    def __init__(self, selecteur, transformer, tetes):
+    def __init__(self, selecteur, transformer, tetes, masque=None):
         super().__init__()
         self.selecteur, self.transformer, self.tetes = selecteur, transformer, tetes
+        self.register_buffer("masque", masque, persistent=False)
+
+    def poids(self, entrees_sel):
+        """Poids du sélecteur, zones interdites à 0."""
+        poids = self.selecteur(entrees_sel)
+        return poids if self.masque is None else poids * self.masque
 
     def forward(self, feats, entrees_sel, age_sexe):
-        poids = self.selecteur(entrees_sel)
+        poids = self.poids(entrees_sel)
         sans, avec = self.tetes(self.transformer(feats, poids), age_sexe)
         return sans, avec, poids

@@ -39,11 +39,27 @@ def ic95(f, y, p, cle):
     return [round(float(r.confidence_interval.low), 3), round(float(r.confidence_interval.high), 3)]
 
 
-def evaluer(nom):
+def charger_predictions(noms):
+    """Prédictions des plis d'un run ; avec plusieurs runs (graines différentes), moyenne des
+    probabilités des runs pour chaque pli (ensemble)."""
+    par_run = [[json.loads(x.read_text()) for x in sorted((C.RUNS / n).glob("predictions_pli*.json"))] for n in noms]
+    preds = par_run[0]
+    for k, pr in enumerate(preds):
+        for partie in [p for p in ("val", "test", "mci_test") if p in pr]:
+            for tete in ["sans", "avec"]:
+                pr[partie][f"p_{tete}"] = np.mean([r[k][partie][f"p_{tete}"] for r in par_run], 0).tolist()
+    return preds
+
+
+def evaluer(noms, sortie=None):
+    """noms : un run, ou plusieurs runs à moyenner (résultats dans runs/<sortie>/)."""
+    noms = [noms] if isinstance(noms, str) else noms
+    nom = sortie or noms[0]
     dossier = C.RUNS / nom
-    tache = json.loads((dossier / "config.json").read_text())["tache"]
+    dossier.mkdir(parents=True, exist_ok=True)
+    tache = json.loads((C.RUNS / noms[0] / "config.json").read_text())["tache"]
     f = ordinal if tache == "ordinal" else binaire
-    preds = [json.loads(x.read_text()) for x in sorted(dossier.glob("predictions_pli*.json"))]
+    preds = charger_predictions(noms)
     res, lignes = {}, [f"# Résultats du run `{nom}` ({tache}, {len(preds)} plis)", ""]
     for tete in ["sans", "avec"]:
         val = pd.DataFrame([f(np.array(pr["val"]["y"]), np.array(pr["val"][f"p_{tete}"])) for pr in preds])

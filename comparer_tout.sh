@@ -7,7 +7,7 @@ set -e
 cd "$(dirname "$0")"
 TACHES=${@:-"CN_AD sMCI_pMCI ordinal"}
 ARCHIS=${ARCHIS:-"origine resnet_bn resnet_gn"}
-PY="uv run python"
+PY=${PY:-"uv run python"}
 
 for tache in $TACHES; do
   for archi in $ARCHIS; do

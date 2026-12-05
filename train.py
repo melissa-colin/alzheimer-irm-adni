@@ -42,6 +42,7 @@ g.add_argument("--wd", type=float, default=1e-2)
 g.add_argument("--batch", type=int, default=32)
 g.add_argument("--epoques", type=int, default=300)
 g.add_argument("--patience", type=int, default=40)
+g.add_argument("--exclure", default=None, help="zones interdites au modèle, séparées par des virgules (test fort)")
 args = p.parse_args()
 
 if not args.sans_cnn:

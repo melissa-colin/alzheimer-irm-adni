@@ -25,10 +25,16 @@ from model.transformer import TransformerZones
 
 
 def construire_modele(cfg, n_zones, dim_cnn=128, n_entrees=7):
+    """cfg.exclure (optionnel) : zones interdites au modèle, séparées par des virgules."""
+    masque = None
+    if getattr(cfg, "exclure", None):
+        exclues = cfg.exclure.split(",")
+        masque = torch.tensor([0.0 if z in exclues else 1.0 for z in charger_zones()[0]])
+        assert (masque == 0).sum() == len(exclues), "zone inconnue dans --exclure"
     return ModeleComplet(SelecteurZones(n_entrees),
                          TransformerZones(n_zones, dim_cnn, d=cfg.d, couches=cfg.couches, tetes=cfg.tetes, k=cfg.k,
                                           dropout=cfg.dropout),
-                         DeuxTetes(cfg.d, dropout=cfg.dropout, ordinal=cfg.tache == "ordinal"))
+                         DeuxTetes(cfg.d, dropout=cfg.dropout, ordinal=cfg.tache == "ordinal"), masque)
 
 
 def age_sexe(sujets, train):

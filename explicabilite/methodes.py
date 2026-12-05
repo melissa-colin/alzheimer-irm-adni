@@ -62,7 +62,7 @@ def attentions(modele, feats, poids):
 def par_zone(modele, feats, sel, ref, ordinal):
     """Les 6 méthodes par zone -> dict méthode -> B×K (0 pour les zones non gardées)."""
     with torch.no_grad():
-        poids = modele.selecteur(sel)
+        poids = modele.poids(sel)
     sortie = lambda f, w=poids: score(modele, f, w, ordinal)  # noqa: E731
     res = {"selection_gradxpoids": InputXGradient(lambda w: score(modele, feats, w, ordinal)).attribute(poids)}
 
@@ -93,7 +93,7 @@ def par_zone(modele, feats, sel, ref, ordinal):
 def par_voxel(encodeur, modele, cubes, sel, ref_cube, ordinal):
     """IG et gradient × entrée à travers le CNN, pour UN sujet -> dict méthode -> K×40³ (canal IRM)."""
     with torch.no_grad():
-        poids = modele.selecteur(sel)
+        poids = modele.poids(sel)
 
     def sortie(x, w):
         with torch.autocast("cuda", dtype=torch.bfloat16):
@@ -121,7 +121,7 @@ def vers_cerveau(attr, zones):
 def permutation(modele, feats, sel, performance, ordinal, n=20, graine=0):
     """Baisse de performance quand le vecteur d'une zone est mélangé entre les sujets -> K."""
     rng = np.random.default_rng(graine)
-    poids = modele.selecteur(sel)
+    poids = modele.poids(sel)
     perf = performance(score(modele, feats, poids, ordinal).cpu().numpy())
     baisse = np.zeros(feats.shape[1])
     for z in range(feats.shape[1]):
