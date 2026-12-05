@@ -475,7 +475,7 @@ cartes de d (données) & \MAJ{0,44} & \MAJ{0,18}\\
 \begin{frame}{Vérifier l'explication : réentraîner sans les zones sûres \MAJ{coûte plus qu'au hasard}}
 \begin{columns}[T]
 \begin{column}{0.42\textwidth}
-\small
+\footnotesize
 \textbf{Test fort} (ROAR, \cite{hooker2019benchmark}) : réentraîner en interdisant les zones sûres, autant de zones au hasard, ou autant de zones parmi les plus différentes dans les cartes de différence.
 
 \medskip
@@ -485,10 +485,10 @@ cartes de d (données) & \MAJ{0,44} & \MAJ{0,18}\\
   \item sans les zones des cartes (caudé, ventricules, putamen) : \AFAIRE{écart}
 \end{itemize}
 
-\medskip
+\smallskip
 Le modèle reste bon sans elles (AUC \MAJ{0,87}) : l'information est redondante dans le lobe temporal.
 
-\medskip
+\smallskip
 \scriptsize Contrôle aléatoire \parencite{adebayo2020sanity} : cartes IG au voxel corrélées à \MAJ{0,63} (cn\_ad) avec celles d'un modèle aux poids aléatoires ; on lit les zones, pas le voxel.
 \end{column}
 \begin{column}{0.56\textwidth}

@@ -33,6 +33,7 @@
 \author{Mélissa Colin, Manal El Abboudi, Aïche Kane, Noé Offredo}
 
 \usepackage{float}
+\usepackage{flafter}   % une figure ou un tableau ne passe jamais avant sa section
 \begin{document}
 \maketitle
 % NOTE-COULEURS-DEBUT
@@ -445,28 +446,6 @@ des cinq. Tête sans / avec âge et sexe.}
 \bottomrule
 \end{tabular}
 \end{table}
-
-\begin{table*}[t]
-\centering\footnotesize
-\caption{Test fort : sélecteur, transformer et têtes réentraînés sans les zones sûres trouvées sur la
-validation, sans autant de zones tirées au hasard parmi les zones utilisées, ou sans autant de zones
-parmi les plus différentes dans les cartes de différence. Écart à la référence, tête sans âge/sexe,
-moyenne de trois graines.}
-\label{tab:testfort}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lccc@{\hspace{8mm}}lccc@{}}
-\toprule
-\texttt{cn\_ad} & AUC val & AUC test & AUC MCI & \texttt{stades} & BA4 val & kappa val & kappa test \\
-\midrule
-référence & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & référence & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-sans les zones sûres & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & sans les zones sûres & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-hasard (moyenne des 3 tirages) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & hasard (moyenne des 3 tirages) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-cartes de différence & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & cartes de différence & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-cartes, hors zones sûres & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & cartes, hors zones sûres & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
 \subsection{Étude d'ablation}
 \label{sec:ablation}
 
@@ -578,6 +557,35 @@ test}. Nous gardons les modèles principaux \texttt{cn\_ad} et \texttt{stades}, 
 expériences, et ne changeons pas de modèle après avoir vu le test.
 
 \subsection{Test fort : réentraîner sans les zones sûres}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Test fort : sélecteur, transformer et têtes réentraînés sans les zones sûres trouvées sur la
+validation, sans autant de zones tirées au hasard parmi les zones utilisées, ou sans autant de zones
+parmi les plus différentes dans les cartes de différence. Écart à la référence, tête sans âge/sexe,
+moyenne de trois graines.}
+\label{tab:testfort}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\texttt{cn\_ad} & AUC val & AUC test & AUC MCI \\
+\midrule
+référence & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+sans les zones sûres & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+hasard (moyenne des 3 tirages) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+cartes de différence & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+cartes, hors zones sûres & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+\midrule
+\texttt{stades} & BA4 val & kappa val & kappa test \\
+\midrule
+référence & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+sans les zones sûres & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+hasard (moyenne des 3 tirages) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+cartes de différence & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+cartes, hors zones sûres & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 Le tableau~\ref{tab:testfort} compare les trois façons de retirer des zones (section~5). Les zones
 les plus différentes dans les cartes de différence recoupent en partie les zones
