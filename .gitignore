@@ -30,3 +30,10 @@ runs/*
 !runs/*/
 runs/*/*
 !runs/*/*.md
+
+# Poids du CNN resnet_bn
+!data/features/
+data/features/*
+!data/features/cnn_resnet_bn/
+data/features/cnn_resnet_bn/*
+!data/features/cnn_resnet_bn/encodeur_pli*.pt
