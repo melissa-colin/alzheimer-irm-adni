@@ -53,7 +53,7 @@ La démo des commandes (slide 14) est réduite à 15 s pour laisser 45 s à l'ab
    - Occlusion, Integrated Gradients et gradient × entrée s'accordent à [à vérifier : 0,93–0,99] (Spearman). L'attention brute s'en écarte pour le modèle ordinal.
    - On vérifie aussi par un test fort : réentraîner sans les zones.
 
-7. **Le recalage n'est qu'affine : les zones sont-elles au bon endroit ?**
+7. **Les images sont seulement recalées dans l'espace MNI : les zones sont-elles au bon endroit ?**
    - Non, pas exactement : l'atlas est le même pour tous et les ventricules grossissent.
    - On l'a mesuré : le noyau caudé ressort dans les cartes de différence parce qu'il borde les ventricules.
    - Le modèle, lui, s'appuie sur l'hippocampe et l'amygdale. Un recalage non linéaire est la première amélioration à faire.

@@ -40,7 +40,7 @@
 % NOTE-COULEURS-FIN
 
 \begin{abstract}\noindent
-Nous classons des IRM T1 3D de la base ADNI selon le stade de la maladie d'Alzheimer
+Nous classons des IRM 3D de la base ADNI selon le stade de la maladie d'Alzheimer
 (sujet sain CN, déficit cognitif léger stable sMCI ou évolutif pMCI, malade AD) et nous
 cherchons quelles régions du cerveau comptent dans la décision. Le cerveau est découpé en 113 zones
 anatomiques de l'atlas Harvard-Oxford ; un CNN 3D partagé encode chaque zone en un token, un sélecteur en
@@ -58,7 +58,7 @@ alors que les cartes de différence brutes mettent en avant le noyau caudé et l
 \section{Introduction}
 
 La maladie d'Alzheimer détruit d'abord les structures du lobe temporal médian (hippocampe,
-cortex entorhinal, amygdale) puis le reste du cortex. Sur une IRM T1, cette atrophie se voit comme
+cortex entorhinal, amygdale) puis le reste du cortex. Sur une IRM, cette atrophie se voit comme
 une perte de tissu et un élargissement des espaces de liquide céphalo-rachidien (LCR) et des
 ventricules. Le stade intermédiaire, le déficit cognitif léger (MCI), regroupe des cas différents : certains
 patients restent stables (sMCI), d'autres évoluent vers la maladie dans les trois ans (pMCI).
@@ -91,10 +91,9 @@ d'explication.
 
 \section{Données et protocole}
 
-\paragraph{Jeu de données.} Nous utilisons les IRM T1 à 1,5~T de 817 sujets d'ADNI-1, un examen par
-sujet, déjà prétraitées par volBrain~\cite{manjon2016volbrain} : débruitage, recalage
-affine dans l'espace MNI (181$\times$217$\times$181 voxels de 1~mm) et masque du cerveau. Le
-fichier clinique associé~\cite{tong2017multi} donne l'âge, le sexe, les scores cognitifs et le
+\paragraph{Jeu de données.} Nous utilisons les IRM à 1,5~T de 817 sujets de la base ADNI, un
+examen par sujet, fournies déjà recalées dans l'espace MNI (181$\times$217$\times$181 voxels de
+1~mm) avec un masque du cerveau. Le fichier clinique fourni donne l'âge, le sexe, les scores cognitifs et le
 groupe : 228 CN, 191 AD, 129 sMCI, 171 pMCI et 98 MCI dont l'évolution est inconnue.
 
 \paragraph{Découpage.} Un fichier de découpage commun au groupe répartit les sujets, stratifiés
@@ -148,7 +147,7 @@ La figure~\ref{fig:archi} résume le modèle.
   box/.style={draw=#1, fill=#1!12, rounded corners=2pt, align=center, font=\scriptsize,
               minimum height=9mm, inner sep=3pt},
   lab/.style={font=\scriptsize\itshape, text=black!60}]
-\node[box=c1, text width=16mm] (irm) {IRM T1\\160$\times$200$\times$168};
+\node[box=c1, text width=16mm] (irm) {IRM\\160$\times$200$\times$168};
 \node[box=c1, text width=20mm, right=of irm] (zones) {113 zones\\Harvard-Oxford\\$\to$ cubes 40$^3$, 2 canaux};
 \node[box=c2, text width=24mm, right=of zones] (cnn) {CNN 3D partagé\\4 blocs, BatchNorm\\$\to$ 113 vecteurs $h_k$};
 \node[box=c5, text width=20mm, below=6mm of zones] (prior) {score des cartes $|d|$,\\littérature, mesures\\du patient};
@@ -544,7 +543,7 @@ Le désaccord le plus intéressant est entre le modèle et les données. Les car
 noyau caudé et les ventricules, et \MAJ{le sélecteur les garde pour presque tous les sujets} ; pourtant
 \MAJ{les méthodes de décision les classent bas} (Spearman entre $|d|$ et les méthodes de décision : \MAJ{0
 à 0,2} pour \texttt{cn\_ad}, \MAJ{$-0{,}3$ à $-0{,}4$} pour \texttt{stades}). Le caudé touche les ventricules, qui
-s'élargissent chez les malades : avec un recalage seulement affine, sa \og différence \fg{} vient
+s'élargissent chez les malades : comme le recalage n'aligne pas parfaitement les structures, sa \og différence \fg{} vient
 surtout du LCR voisin. \MAJ{Le modèle s'appuie au contraire sur le lobe temporal médian.} Au voxel,
 seulement \MAJ{22~\%} (\texttt{cn\_ad}) et \MAJ{18~\%} (\texttt{stades}) du top 5~\% des IG sont aussi dans le
 top 5~\% de $|d|$, \MAJ{surtout dans les hippocampes}.
@@ -602,7 +601,7 @@ comme nous, obtiennent 0,74 sur ADNI1, et 0,69 à 0,75 pour les autres méthodes
 Notre modèle CN/AD transféré aux MCI atteint \MAJ{0,63 à 0,66} de BA (AUC \MAJ{0,66 à 0,70}) : c'est notre
 point faible.
 
-\paragraph{Limites.} Les IRM sont à 1,5~T et seulement recalées de façon affine : une zone de
+\paragraph{Limites.} Les IRM sont à 1,5~T et le recalage fourni n'aligne pas parfaitement les structures : une zone de
 l'atlas ne tombe pas exactement sur la structure de chaque sujet, ce qui explique le rôle trompeur
 du caudé. Le test est petit (84 sujets en CN/AD, 144 en ordinal) et les intervalles de confiance
 sont larges ; \MAJ{la variance d'un réentraînement est du même ordre que les écarts entre variantes}.

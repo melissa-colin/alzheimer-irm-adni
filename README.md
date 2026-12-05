@@ -63,7 +63,7 @@ python train.py --nom experiences/cn_ad_sans_sures_val --tache CN_AD --cnn cn_ad
 ## Architecture
 
 ```
-IRM T1 -> 113 zones Harvard-Oxford -> CNN 3D partagé -> sélecteur (top 24) -> transformer -> 2 têtes
+IRM    -> 113 zones Harvard-Oxford -> CNN 3D partagé -> sélecteur (top 24) -> transformer -> 2 têtes
           (cubes 40³)                 (1 vecteur/zone)  (poids par patient)   (CLS, 2 couches)  sans / avec âge+sexe
 ```
 

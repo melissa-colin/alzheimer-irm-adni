@@ -1,4 +1,4 @@
-"""Prédire avec un run entraîné, pour un sujet du dataset ou une IRM T1 MNI 1 mm avec son masque.
+"""Prédire avec un run entraîné, pour un sujet du dataset ou une IRM MNI 1 mm avec son masque.
 
     python run.py --nom stades --sujet 002_S_0295 [--expliquer]     # --expliquer : + PDF d'explication
     python run.py --nom cn_ad --irm t1.nii.gz --masque masque.nii.gz --age 74 --sexe 1   # sexe : 1 = homme
@@ -12,7 +12,7 @@ from model.prediction import Predicteur, decrire
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("--nom", required=True, help="dossier runs/<nom>/")
 p.add_argument("--sujet", help="ex. 002_S_0295")
-p.add_argument("--irm", help="IRM T1 (NIfTI)")
+p.add_argument("--irm", help="IRM (NIfTI)")
 p.add_argument("--masque", help="masque du cerveau")
 p.add_argument("--age", type=float)
 p.add_argument("--sexe", type=float)

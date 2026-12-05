@@ -40,7 +40,7 @@
 \maketitle
 
 \begin{abstract}\noindent
-Nous classons des IRM T1 3D de la cohorte ADNI selon le stade de la maladie d'Alzheimer
+Nous classons des IRM 3D de la cohorte ADNI selon le stade de la maladie d'Alzheimer
 (sujet sain CN, déficit cognitif léger stable sMCI ou évolutif pMCI, malade AD) et nous
 cherchons quelles régions du cerveau portent la décision. Le cerveau est découpé en 113 zones
 anatomiques de l'atlas Harvard-Oxford ; un CNN 3D partagé encode chaque zone, un sélecteur en
@@ -58,7 +58,7 @@ Réentraîner le modèle sans ces zones coûte plus que retirer autant de zones 
 \section{Introduction}
 
 La maladie d'Alzheimer détruit d'abord les structures du lobe temporal médian (hippocampe,
-cortex entorhinal, amygdale) puis le néocortex. Sur une IRM T1, cette atrophie se voit comme
+cortex entorhinal, amygdale) puis le néocortex. Sur une IRM, cette atrophie se voit comme
 une perte de tissu et un élargissement des espaces de liquide céphalo-rachidien (LCR) et des
 ventricules. Le stade intermédiaire, le déficit cognitif léger (MCI), est hétérogène : certains
 patients restent stables (sMCI), d'autres évoluent vers la maladie dans les trois ans (pMCI).
@@ -88,7 +88,7 @@ directement en régions du cerveau. Nos contributions sont :
 
 \section{Données et protocole}
 
-\paragraph{Cohorte.} Nous utilisons les IRM T1 à 1,5~T de 817 sujets d'ADNI-1, un examen par
+\paragraph{Cohorte.} Nous utilisons les IRM à 1,5~T de 817 sujets d'ADNI-1, un examen par
 sujet, fournies déjà prétraitées par volBrain~\cite{manjon2016volbrain} : débruitage, recalage
 affine dans l'espace MNI (181$\times$217$\times$181 voxels de 1~mm) et masque du cerveau. Le
 fichier clinique associé~\cite{tong2017multi} donne l'âge, le sexe, les scores cognitifs et le
@@ -145,7 +145,7 @@ La figure~\ref{fig:archi} résume le modèle.
   box/.style={draw=#1, fill=#1!12, rounded corners=2pt, align=center, font=\scriptsize,
               minimum height=9mm, inner sep=3pt},
   lab/.style={font=\scriptsize\itshape, text=black!60}]
-\node[box=c1, text width=16mm] (irm) {IRM T1\\160$\times$200$\times$168};
+\node[box=c1, text width=16mm] (irm) {IRM\\160$\times$200$\times$168};
 \node[box=c1, text width=20mm, right=of irm] (zones) {113 zones\\Harvard-Oxford\\$\to$ cubes 40$^3$, 2 canaux};
 \node[box=c2, text width=24mm, right=of zones] (cnn) {CNN 3D partagé\\4 blocs, BatchNorm\\$\to$ 113 vecteurs $h_k$};
 \node[box=c5, text width=20mm, below=6mm of zones] (prior) {score des cartes $|d|$,\\littérature, mesures\\du patient};

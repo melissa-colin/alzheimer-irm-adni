@@ -60,7 +60,7 @@
 % NOTE (0:15, Mélissa) : on se présente, sujet 2.6. On classe les stades, on explique la décision, puis on vérifie l'explication.
 
 % =====================================================================
-\begin{frame}{Le problème : 4 stades sur une IRM T1, et dire pourquoi}
+\begin{frame}{Le problème : 4 stades sur une IRM, et dire pourquoi}
 \centering
 \begin{tikzpicture}[node distance=4mm]
   \node[box=c3, minimum width=19mm] (cn) {CN\\sain};
@@ -75,7 +75,7 @@
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
 \small
-\textbf{Entrée} : une IRM T1 3D par sujet (ADNI-1, 1,5 T), $181\times217\times181$ à 1~mm.
+\textbf{Entrée} : une IRM 3D par sujet (ADNI, 1,5 T), $181\times217\times181$ à 1~mm.
 
 \medskip
 \textbf{Ce qu'on veut}
@@ -117,7 +117,7 @@ total & 817 & 164\\
 \end{tabular}
 
 \medskip
-\scriptsize Images prétraitées par volBrain \parencite{manjon2016volbrain} : débruitage, recalage affine MNI, masque du cerveau.
+\scriptsize Images fournies déjà recalées dans l'espace MNI, avec un masque du cerveau.
 \end{column}
 \begin{column}{0.48\textwidth}
 \small
@@ -160,7 +160,7 @@ total & 817 & 164\\
 \begin{tikzpicture}[x=1cm,y=1cm]
   % IRM
   \pic at (0,0.3) {cube={1.3}{1.3}{0.5}{c1}};
-  \node[lbl] at (0.9,-0.1) {IRM T1\\$160\times200\times168$};
+  \node[lbl] at (0.9,-0.1) {IRM\\$160\times200\times168$};
   % zones
   \foreach \k in {0,...,3} \pic at (2.4+\k*0.14,0.45+\k*0.16) {cube={0.5}{0.5}{0.2}{c1}};
   \node[lbl] at (2.9,-0.1) {113 zones\\cubes $40^3$, 2 canaux};
@@ -542,7 +542,7 @@ Bibliothèques : PyTorch, captum, nilearn, scipy.
 % NOTE (0:45, Manal) : si le temps le permet, montrer le PDF d'un sujet. Pour ce patient AD, les zones sûres sont celles du groupe : parahippocampiques, hippocampes, amygdale.
 
 % =====================================================================
-\begin{frame}{Limites : petit test, un seul site, sMCI/pMCI à \MAJ{0,69}}
+\begin{frame}{Limites : petit test, une seule base, sMCI/pMCI à \MAJ{0,69}}
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
 \small
@@ -550,7 +550,7 @@ Bibliothèques : PyTorch, captum, nilearn, scipy.
 \begin{itemize}
   \item 84 sujets de test CN/AD : IC de \MAJ{$\pm$0,07} sur la BA
   \item sMCI/pMCI plafonne à une AUC de \MAJ{0,69}
-  \item un seul site, 1,5 T : pas de validation externe
+  \item une seule base (ADNI), 1,5 T : pas de validation externe
   \item cartes au voxel en partie dues à l'image (contrôle aléatoire)
 \end{itemize}
 \end{column}
