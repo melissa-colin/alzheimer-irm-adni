@@ -1,0 +1,18 @@
+# Fichiers auxiliaires LaTeX
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.toc
+*.nav
+*.snm
+*.vrb
+*.bak
+# Rapports de sujets individuels (dérivés d'IRM ADNI) : seulement dans le PDF du rapport
+figures/0*_S_*.pdf
+figures/sujet_*.png
