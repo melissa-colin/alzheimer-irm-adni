@@ -1,18 +1,6 @@
-"""Le CNN des zones : un CNN 3D partagé encode chaque zone en un vecteur de 128.
-
-Entraînement pli par pli, sur le train du pli : chaque zone doit prédire seule la classe du
-sujet (« grading » par zone, comme Coupé 2012 et Nguyen 2021). Le modèle est choisi sur
-l'AUC de validation du score du sujet (probabilité moyenne des zones ; en ordinal, gravité
-moyenne des zones, AUC CN/AD et sMCI/pMCI moyennées).
-Sorties dans data/features/<cnn>/ : encodeur_pli<k>.pt et features_pli<k>.npz.
-
-Deux CNN (--archi) :
-- origine : 4 étages de 2 convolutions 3³ + BatchNorm, pooling moyenne ;
-- resnet_bn (PR #1) : blocs résiduels, IRM autour de la zone en 3e canal, pooling moyenne +
-  max, zones droites en miroir.
-BatchNorm plutôt qu'InstanceNorm : l'intensité moyenne d'une zone (plus de LCR) est un signe
-d'atrophie, l'InstanceNorm l'effacerait.
-"""
+"""CNN 3D partagé qui encode chaque zone en un vecteur de 128, entraîné pli par pli à prédire
+la classe du sujet depuis chaque zone seule (« grading »). Sorties dans data/features/<cnn>/.
+BatchNorm et pas InstanceNorm : l'intensité moyenne d'une zone est un signe d'atrophie."""
 import json
 import math
 
@@ -27,7 +15,7 @@ from donnees import Zones, charger_zones, cible, sujets_pli
 from model.evaluation import auc
 from model.tetes import Seuils
 
-EPOQUES, PATIENCE, BATCH, LR = 60, 15, 4, 3e-4   # entraînement du CNN des zones
+EPOQUES, PATIENCE, BATCH, LR = 60, 15, 4, 3e-4
 
 
 def bloc(c_in, c_out):
@@ -38,7 +26,6 @@ def bloc(c_in, c_out):
 
 
 class Encodeur(nn.Module):
-    """Partie commune : une tête par zone sur le vecteur de 128 (logit, ou gravité en ordinal)."""
 
     def __init__(self, ordinal):
         super().__init__()
@@ -47,7 +34,6 @@ class Encodeur(nn.Module):
         self.seuils = Seuils() if ordinal else None
 
     def forward(self, x):
-        """x : B×K×C×40³ -> (vecteurs B×K×128, logit ou gravité de chaque zone B×K)."""
         h = self.vecteurs(x)
         return h, self.tete(h).squeeze(-1) + self.biais_zone
 
@@ -90,7 +76,7 @@ class EncodeurResnet(Encodeur):
 
     def vecteurs(self, x):
         x = x.clone()
-        x[:, self.droite] = x[:, self.droite].flip(3)   # zones droites en miroir (axe gauche-droite)
+        x[:, self.droite] = x[:, self.droite].flip(3)   # zones droites en miroir
         h = self.cnn(x.flatten(0, 1))
         h = torch.cat([h.mean((2, 3, 4)), h.amax((2, 3, 4))], 1)
         return self.projection(h).view(*x.shape[:2], -1)
@@ -119,7 +105,7 @@ def encoder_tous(modele, zones, indices, batch=8):
 
 
 def score_sujet(modele, logits):
-    """Score d'un sujet : probabilité moyenne de ses zones, ou gravité moyenne en ordinal."""
+    """Probabilité moyenne des zones (gravité moyenne en ordinal)."""
     if modele.seuils is None:
         return torch.sigmoid(logits).mean(1)
     return torch.sigmoid(logits[..., None] - modele.seuils().detach().cpu()).mean(1).sum(1)
@@ -147,7 +133,6 @@ def entrainer_pli(args, pli, sujets, zones):
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 _, lg = modele(zones.cubes(b, decalage=2))
             seuils = modele.seuils() if modele.seuils is not None else 0
-            # chaque zone prédit la classe du sujet
             perte = perte_cumulee(lg.float()[..., None] - seuils, y[b][:, None].expand_as(lg), poids_classe)
             opt.zero_grad()
             perte.backward()
@@ -172,8 +157,7 @@ def entrainer_pli(args, pli, sujets, zones):
 
 
 def perte_cumulee(cumul, y, poids_classe):
-    """cumul : logits « classe > j » (…×1 en binaire, …×3 en ordinal). Somme des entropies
-    croisées, pondérée par l'inverse de l'effectif de la classe."""
+    """Entropie croisée sur les logits « classe > j », pondérée par classe."""
     cibles = (y[..., None] > torch.arange(cumul.shape[-1], device=y.device)).float()
     par_sujet = F.binary_cross_entropy_with_logits(cumul, cibles, reduction="none").sum(-1)
     w = poids_classe[y]
@@ -181,7 +165,6 @@ def perte_cumulee(cumul, y, poids_classe):
 
 
 def entrainer(args):
-    """Entraîne le CNN des zones sur chaque pli et exporte les vecteurs des 817 sujets."""
     torch.backends.cudnn.benchmark = True
     (C.FEATURES / args.cnn).mkdir(parents=True, exist_ok=True)
     sujets = C.charger_sujets()
@@ -196,7 +179,7 @@ def entrainer(args):
 
 
 def exporter(cnn, pli, zones):
-    """Vecteurs des 817 sujets avec l'encodeur gardé (format de docs/interface_cnn_transformer.md)."""
+    """Vecteurs des 817 sujets (format de docs/interface_cnn_transformer.md)."""
     idx = np.arange(len(zones.volumes))
     feats, _ = encoder_tous(charger_encodeur(cnn, pli), zones, idx)
     np.savez_compressed(C.FEATURES / cnn / f"features_pli{pli}.npz", features=feats, index=idx,

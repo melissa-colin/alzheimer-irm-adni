@@ -1,10 +1,6 @@
-"""Zones à retirer pour le test fort (« réentraîner sans la zone », comme ROAR, Hooker 2019).
+"""Zones sûres du consensus et 3 tirages de zones au hasard, pour le test fort.
 
-Si les zones sûres du consensus comptent vraiment, réentraîner le modèle sans elles doit
-coûter plus que retirer autant de zones tirées au hasard parmi celles que le modèle utilise
-(gardées pour au moins la moitié des sujets).
-
-    python experiences/zones_test_fort.py v1 explicabilite_val   # « sures <zones> » puis « hasard<i> <zones> »
+    python experiences/zones_test_fort.py v1 explicabilite_val
 """
 import sys
 from pathlib import Path
@@ -15,7 +11,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # racine du dépôt
 import config as C  # noqa: E402
 
-dos = C.RUNS / sys.argv[1] / sys.argv[2]   # explicabilite (test) ou explicabilite_val
+dos = C.RUNS / sys.argv[1] / sys.argv[2]
 consensus = pd.read_csv(dos / "consensus.csv", index_col="zone")
 frequence = pd.read_csv(dos / "zones_selection_frequence.csv", index_col="zone")["importance"]
 sures = consensus.index[consensus["statut"] == "sûre"]

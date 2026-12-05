@@ -1,11 +1,7 @@
-"""Explication ante hoc : ce que chaque zone dit seule (« grading » par zone).
+"""Explication ante hoc : AUC de chaque zone seule (tête par zone du CNN) en validation,
+comparée au consensus post hoc et aux cartes de différence.
 
-Le CNN des zones a une tête par zone : chaque zone prédit seule la classe. Pour chaque pli,
-AUC de chaque zone sur la validation du pli (jamais vue par ce CNN), puis moyenne sur les
-plis. Comparaison au consensus des méthodes post hoc (Spearman, zones gardées) et aux
-cartes de différence.
-
-    python experiences/grading_zones.py v1      # écrit runs/v1/explicabilite/zones_grading.csv
+    python experiences/grading_zones.py v1
 """
 import sys
 from pathlib import Path
@@ -27,7 +23,7 @@ for pli in C.PLIS_CV:
     etat = torch.load(C.FEATURES / cfg.cnn / f"encodeur_pli{pli}.pt", map_location="cpu")
     val = sujets_pli(sujets, cfg.tache, pli)[1]
     h = charger_features(cfg.cnn, pli)[val["index"].to_numpy()]
-    score = h @ etat["tete.weight"][0].numpy() + etat["tete.bias"].item() + etat["biais_zone"].numpy()   # N×K
+    score = h @ etat["tete.weight"][0].numpy() + etat["tete.bias"].item() + etat["biais_zone"].numpy()
     aucs.append([auc(cible(val, cfg.tache), s) for s in score.T])
 
 dos = C.RUNS / nom / "explicabilite"

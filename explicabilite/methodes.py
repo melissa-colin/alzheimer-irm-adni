@@ -1,23 +1,6 @@
-"""Méthodes d'explicabilité, pour un pli et un lot de sujets (un seul ou tout le test).
-
-Sortie expliquée : la tête « sans » âge/sexe (l'image seule) ; logit de P(AD) en binaire,
-score de gravité (avant les seuils) en ordinal. Positif = vers la maladie. Référence des
-perturbations : la moyenne du train du pli (une IRM ou un vecteur à 0 n'est pas « neutre »).
-
-Par zone (B×K) :
-- selection_gradxpoids : gradient × poids du sélecteur (captum InputXGradient ; Shrikumar 2017) ;
-- attention_brute : attention du CLS, dernière couche (Jain et Wallace 2019 : pas une
-  explication à elle seule) ;
-- attention_rollout : flux d'attention à travers les couches (Abnar et Zuidema 2020) ;
-- attention_gradient : attention pondérée par le gradient (Chefer et al. 2021) ;
-- occlusion : vecteur d'une zone remplacé par la référence (captum FeatureAblation ; Zeiler
-  et Fergus 2014) ;
-- ig_features : Integrated Gradients sur les vecteurs, sommés par zone (captum ;
-  Sundararajan et al. 2017).
-Au voxel (B×K×40³) : ig (Integrated Gradients à travers le CNN) et gradxentree (gradient,
-captum Saliency, × (IRM - référence)) ; vers_cerveau les replace dans le cerveau.
-Pour un groupe : permutation (baisse d'AUC quand une zone est mélangée ; Fisher et al. 2019).
-"""
+"""Méthodes d'explicabilité pour un pli et un lot de sujets (voir explicabilite/README.md).
+La sortie expliquée est la tête « sans » âge/sexe ; la référence des perturbations est la
+moyenne du train (une IRM à 0 ressemblerait à du LCR, donc à de l'atrophie)."""
 import math
 
 import numpy as np
@@ -35,14 +18,11 @@ METHODES_VOXELS = ["ig", "gradxentree"]
 
 
 def score(modele, feats, poids):
-    """Sortie expliquée (B) : score de la tête « sans » (logit, ou gravité avant les seuils)."""
     return modele.sans.score(modele.transformer(feats, poids)).squeeze(-1)
 
 
 def attentions(modele, feats, poids):
-    """Forward du transformer en gardant les attentions B×H×T×T (avec leur gradient).
-    Pas de bibliothèque pour un transformer maison : on recalcule l'attention avec les
-    poids des couches de PyTorch."""
+    """Forward du transformer en gardant les attentions (recalculées pour avoir leur gradient)."""
     tr = modele.transformer
     x, garder = tr.tokens(feats, poids)
     As = []
@@ -59,7 +39,6 @@ def attentions(modele, feats, poids):
 
 
 def par_zone(modele, feats, sel, ref):
-    """Les 6 méthodes par zone -> dict méthode -> B×K (0 pour les zones non gardées)."""
     with torch.no_grad():
         poids = modele.poids(sel)
     sortie = lambda f, w=poids: score(modele, f, w)  # noqa: E731
@@ -89,7 +68,7 @@ def par_zone(modele, feats, sel, ref):
 
 
 def par_voxel(encodeur, modele, cubes, sel, ref_cube):
-    """IG et gradient × entrée à travers le CNN, pour UN sujet -> dict méthode -> K×40³ (canal IRM)."""
+    """IG et gradient × entrée à travers le CNN, pour un sujet."""
     with torch.no_grad():
         poids = modele.poids(sel)
 
@@ -106,8 +85,7 @@ def par_voxel(encodeur, modele, cubes, sel, ref_cube):
 
 
 def vers_cerveau(attr, zones):
-    """Attributions K×40³ d'un sujet -> volume du cerveau : chaque zone est ramenée dans sa
-    boîte (interpolation, en gardant la somme) ; les zones qui se chevauchent s'ajoutent."""
+    """Replace les attributions de chaque zone dans le cerveau, en gardant leur somme."""
     vol = torch.zeros(C.GRILLE, device=attr.device)
     for k, (deb, w) in enumerate(zip(zones.debuts, zones.poids)):
         a = F.interpolate(attr[k][None, None], size=w.shape, mode="trilinear", align_corners=False)[0, 0]
@@ -117,7 +95,7 @@ def vers_cerveau(attr, zones):
 
 @torch.no_grad()
 def permutation(modele, feats, sel, y, n=20):
-    """Baisse d'AUC quand le vecteur d'une zone est mélangé entre les sujets -> K."""
+    """Baisse d'AUC quand le vecteur d'une zone est mélangé entre les sujets."""
     rng = np.random.default_rng(0)
     poids = modele.poids(sel)
     perf = auc(y, score(modele, feats, poids).cpu().numpy())

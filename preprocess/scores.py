@@ -1,40 +1,26 @@
-"""Scores : un score de pertinence entre 0 et 1 pour chaque zone.
-
-Pour chaque tâche et chaque pli (carte de d du train du pli) :
-    score brut = moyenne de |d| dans la zone, pondérée par la probabilité de l'atlas
-    score      = score brut / score brut de la meilleure zone (donc entre 0 et 1)
-On note aussi le d moyen signé (sens de l'effet), sur train + val.
-
-La colonne « litterature » est remplie à la main à partir des 7 articles d'explicabilité
-du projet (Zhu 2021, Nguyen 2021, Liu 2018, Jang 2022, Rieke 2018, Böhle 2019, Wen 2020) :
-1 = région rapportée par au moins deux articles, 0,5 = par un seul ou en partie, 0 = jamais.
-Elle n'utilise aucune donnée, donc aucune fuite.
-
-Sortie : data/scores/zones_scores.csv (une ligne par zone de data/zones/zones.csv).
-
-    python -m preprocess scores
-"""
+"""Scores : pertinence 0..1 de chaque zone (|d| moyen dans la zone, divisé par le maximum),
+par tâche et par pli, plus un score « littérature » rempli à la main -> data/scores/."""
 import numpy as np
 import pandas as pd
 
 import config as C
 from donnees import boite, charger_zones
 
-# étiquette Harvard-Oxford (début du nom) -> score littérature
+# 1 = région rapportée par au moins deux articles du projet, 0,5 = par un seul
 LITTERATURE = {
-    "Hippocampus": 1.0,                   # les 6 articles qui rapportent des régions
-    "Amygdala": 1.0,                      # DA-MIDL, deep grading, Böhle
-    "Parahippocampal Gyrus": 1.0,         # deep grading, Liu, Rieke, Böhle
-    "Inferior Temporal Gyrus": 1.0,       # Rieke, Böhle
-    "Temporal Fusiform Cortex": 1.0,      # Liu, Rieke (« fusiform »)
+    "Hippocampus": 1.0,
+    "Amygdala": 1.0,
+    "Parahippocampal Gyrus": 1.0,
+    "Inferior Temporal Gyrus": 1.0,
+    "Temporal Fusiform Cortex": 1.0,
     "Temporal Occipital Fusiform Cortex": 1.0,
-    "Thalamus": 1.0,                      # DA-MIDL, deep grading
-    "Heschl's Gyrus": 1.0,                # gyrus temporal transverse : deep grading, Böhle
-    "Lateral Ventricle": 0.5,             # M3T, deep grading (corne temporale seulement)
-    "Middle Temporal Gyrus": 0.5,         # Rieke
-    "Temporal Pole": 0.5,                 # Böhle (rang moyen)
-    "Insular Cortex": 0.5,                # deep grading (insula postérieure)
-    "Planum Temporale": 0.5,              # Böhle
+    "Thalamus": 1.0,
+    "Heschl's Gyrus": 1.0,
+    "Lateral Ventricle": 0.5,
+    "Middle Temporal Gyrus": 0.5,
+    "Temporal Pole": 0.5,
+    "Insular Cortex": 0.5,
+    "Planum Temporale": 0.5,
 }
 
 

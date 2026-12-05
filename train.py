@@ -1,13 +1,7 @@
-"""Entraîner un modèle : CNN des zones puis sélecteur + transformer + deux têtes, sur les 5 plis.
+"""Entraîner un modèle (CNN des zones puis sélecteur + transformer + têtes) sur les 5 plis.
 
     python train.py --nom v1 --tache CN_AD --cnn notre_cnn
     python train.py --nom o4_zero --tache ordinal --cnn cnn_ord
-    python train.py --nom essai --tache CN_AD --cnn notre_cnn --sans-cnn   # réutilise un CNN déjà entraîné
-
-Le CNN va dans data/features/<cnn>/ (poids et vecteurs des zones), le modèle dans runs/<nom>/.
-Les hyperparamètres sont en tête de model/cnn.py et model/entrainement.py. Sur une machine à
-plusieurs GPU, choisir le GPU avec CUDA_VISIBLE_DEVICES=1 python train.py ...
-Ensuite : python eval.py --nom <nom>
 """
 import argparse
 
@@ -15,17 +9,17 @@ from config import CLASSES
 from model import cnn, entrainement
 
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-p.add_argument("--nom", required=True, help="nom du run (dossier runs/<nom>/)")
+p.add_argument("--nom", required=True, help="dossier runs/<nom>/")
 p.add_argument("--tache", default="CN_AD", choices=list(CLASSES))
-p.add_argument("--cnn", default="notre_cnn", help="nom du CNN des zones (dossier data/features/<cnn>/)")
-p.add_argument("--sans-cnn", action="store_true", help="ne pas réentraîner le CNN, utiliser ses vecteurs")
+p.add_argument("--cnn", default="notre_cnn", help="dossier data/features/<cnn>/")
+p.add_argument("--sans-cnn", action="store_true", help="garder le CNN déjà entraîné")
 p.add_argument("--graine", type=int, default=42)
-p.add_argument("--archi", default="origine", choices=["origine", "resnet_bn"], help="CNN des zones (model/cnn.py)")
+p.add_argument("--archi", default="origine", choices=["origine", "resnet_bn"], help="CNN des zones")
 p.add_argument("--score", default="donnees", choices=["donnees", "grading"],
-               help="score des zones pour le sélecteur : cartes de différence, ou AUC de chaque zone seule (CNN)")
+               help="score des zones : cartes de différence ou AUC de chaque zone (CNN)")
 p.add_argument("--selecteur", default="apriori", choices=["apriori", "libre"],
-               help="apriori : poids initialisé par le score ; libre : MLP seul, sans a priori")
-p.add_argument("--exclure", default="", help="zones interdites au modèle, séparées par des virgules (test fort)")
+               help="libre : sélecteur sans a priori")
+p.add_argument("--exclure", default="", help="zones interdites, séparées par des virgules")
 args = p.parse_args()
 
 if not args.sans_cnn:

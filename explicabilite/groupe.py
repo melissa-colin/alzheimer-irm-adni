@@ -1,17 +1,6 @@
-"""Explicabilité sur tout le test d'un run (ou sur la validation, --partie val), puis consensus entre méthodes.
-
-Toutes les méthodes de methodes.py sur les sujets étiquetés du test, pour les 5 plis,
-plus la fréquence de sélection et la permutation. On ne croit une zone importante que si
-plusieurs méthodes le disent (Krishna et al., « disagreement problem ») :
-- sûre : dans le top N d'au moins `seuil` des méthodes de décision ;
-- discutée : dans le top N d'au moins une ; écartée : d'aucune.
-Les références (données seules : d de Cohen ; sélecteur : où le modèle regarde) sont
-comparées mais ne votent pas. Contrôle : les cartes au voxel d'un modèle aux poids
-aléatoires (Adebayo et al. 2018) ne doivent pas ressembler à celles du vrai modèle.
-
-Sorties dans runs/<nom>/explicabilite/ : zones_<méthode>.csv, consensus.csv, consensus.md,
-accord_methodes.csv, masques NIfTI (zones sûres, voxels sûrs...), cartes au voxel et figures.
-"""
+"""Explicabilité sur tout le test d'un run (ou la validation), puis consensus entre méthodes :
+une zone est sûre si elle est dans le top N d'au moins `seuil` des méthodes de décision.
+Sorties dans runs/<nom>/explicabilite/."""
 import copy
 
 import nibabel as nib
@@ -38,7 +27,6 @@ def ecrire_zones(dos, zones, methode, importance, signee=None):
 
 
 def aleatoire(module, graine):
-    """Copie du module aux poids réinitialisés."""
     torch.manual_seed(graine)
     m = copy.deepcopy(module)
     for sous in m.modules():
@@ -48,9 +36,7 @@ def aleatoire(module, graine):
 
 
 def lots(pred, partie):
-    """Pour chaque pli : (pli, ses entrées, zones, cibles, volumes) des sujets à expliquer.
-    partie = « test » : les sujets du test, pour les 5 modèles ; « val » : chaque modèle
-    explique les sujets de validation de son pli (jamais vus par lui, et pas le test)."""
+    """Sujets à expliquer pour chaque pli : le test, ou la validation du pli."""
     charger = lambda df: np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")[df["index"].to_numpy()]  # noqa: E731
     if partie == "test":
         test = sujets_pli(pred.sujets, pred.cfg.tache, 0)[2]
@@ -96,7 +82,7 @@ def expliquer_groupe(pred, controle=30, top=15, seuil=0.75, top_voxels=5, partie
         print(f"[explicabilité pli {P.pli}] fait", flush=True)
 
     for m, a in res.items():
-        a = np.concatenate([np.atleast_2d(x) for x in a])          # (plis × sujets)×K, ou plis×K
+        a = np.concatenate([np.atleast_2d(x) for x in a])
         ecrire_zones(dos, pred.zones, m, np.abs(a).mean(0) if m != "permutation" else a.mean(0),
                      a.mean(0) if m not in ("permutation", "selection_frequence") else None)
     for m, v in vox.items():
@@ -104,7 +90,7 @@ def expliquer_groupe(pred, controle=30, top=15, seuil=0.75, top_voxels=5, partie
         ecrire_zones(dos, pred.zones, f"voxels_{m}", np.abs(z).mean(0), z.mean(0))
         nib.save(image(v["abs"]), dos / f"voxels_{m}_abs.nii.gz")
         for c, nom_c in enumerate(pred.classes):
-            if np.ndim(v[c]):                        # classe absente des sujets du contrôle
+            if np.ndim(v[c]):   # classe absente du contrôle
                 nib.save(image(v[c]), dos / f"voxels_{m}_{nom_c}.nii.gz")
     consensus(pred, dos, top, seuil, top_voxels)
     figures(pred, dos, volumes[:40].mean(0))
@@ -116,7 +102,7 @@ def consensus(pred, dos, top, seuil, top_voxels):
     ecrire_zones(dos, pred.zones, "donnees_d", np.mean([scores[f"score_{t}_plitous"] for t in taches], 0))
     imp = pd.DataFrame({m: pd.read_csv(dos / f"zones_{m}.csv").set_index("zone")["importance"]
                         for m in DECISION + REFERENCES}).loc[pred.zones]
-    # accord entre méthodes sur les zones gardées pour au moins la moitié des sujets (les autres valent 0)
+    # les zones jamais gardées valent 0 partout
     gardees = imp["selection_frequence"] >= 0.5
     rho = imp[gardees].corr(method="spearman")
     rho.round(3).to_csv(dos / "accord_methodes.csv")
@@ -148,12 +134,11 @@ def consensus(pred, dos, top, seuil, top_voxels):
     lignes += ["", f"## Accord entre méthodes (Spearman sur les {gardees.sum()} zones gardées)", "", "```",
                rho.round(2).to_string(), "```"]
 
-    # voxels : accord entre les deux méthodes au voxel et les données
     charger = lambda f: np.asarray(nib.load(str(dos / f)).dataobj)  # noqa: E731
     d = np.mean([np.abs(np.load(C.CARTES / f"d_{t}_plitous.npy").astype(np.float32)) for t in taches], 0)
     sources = {"ig": charger("voxels_ig_abs.nii.gz"), "gradxentree": charger("voxels_gradxentree_abs.nii.gz"),
                "donnees": d}
-    vus = np.isin(lab, np.flatnonzero(gardees.to_numpy()))       # voxels des zones gardées
+    vus = np.isin(lab, np.flatnonzero(gardees.to_numpy()))
     hauts = {k: (v >= np.percentile(v[lab >= 0], 100 - top_voxels)) & (lab >= 0) for k, v in sources.items()}
     accord = sum(h.astype(np.float32) for h in hauts.values())
     for nom, vol in [("voxels_accord", accord), ("voxels_surs", accord == 3),
@@ -176,7 +161,6 @@ def consensus(pred, dos, top, seuil, top_voxels):
 
 
 def figures(pred, dos, fond):
-    """Une carte par méthode (zones et voxels), planches, coupes du consensus, matrice d'accord."""
     (dos / "methodes").mkdir(exist_ok=True)
     lab = etiquettes_zones()
     cartes = []

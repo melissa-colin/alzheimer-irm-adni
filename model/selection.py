@@ -1,16 +1,4 @@
-"""Le sélecteur : un MLP qui donne à chaque zone, pour chaque patient, un poids de 0 à 1.
-
-Entrées du MLP pour un couple (sujet, zone), toutes calculées sans voir le test :
-- ce qui vient de l'atlas et des cartes de différence (le même pour tous les patients) :
-  score de pertinence de la zone pour la tâche dans ce pli, score littérature, d moyen
-  (sens de l'effet), taille de la zone (log) ;
-- ce qui est propre au patient : intensité moyenne, part de LCR et part de cerveau dans la
-  zone (data/mesures/mesures_zones.csv), centrées-réduites zone par zone sur le train du pli.
-Le MLP est partagé par toutes les zones ; il apprend avec le reste du modèle.
-
-Le poids sert deux fois dans le transformer : on garde les k zones de plus fort poids de chaque
-patient, et leurs vecteurs sont multipliés par ce poids (ce qui laisse passer le gradient).
-"""
+"""Le sélecteur : un MLP partagé donne à chaque zone, pour chaque patient, un poids de 0 à 1."""
 import numpy as np
 import pandas as pd
 import torch
@@ -22,11 +10,8 @@ MESURES = ("intensite", "lcr", "cerveau")
 
 
 def entrees_selection(mesures, zones, tache, pli, mesures_train):
-    """Tableau [N, K, 7] des entrées du sélecteur pour N sujets.
-
-    mesures : table N × (mesure__zone) des sujets ; mesures_train : la même table pour le train
-    du pli, qui sert à centrer-réduire. En ordinal, moyenne des scores des deux tâches.
-    """
+    """Entrées [N, K, 7] : score, littérature, d moyen, taille, puis les 3 mesures du patient
+    centrées-réduites sur le train du pli."""
     scores = pd.read_csv(C.SCORES / "zones_scores.csv").set_index("nom").loc[zones]
     taches = list(C.TACHES) if tache == "ordinal" else [tache]
     score = np.mean([scores[f"score_{t}_pli{pli}"] for t in taches], 0)
@@ -43,16 +28,8 @@ def entrees_selection(mesures, zones, tache, pli, mesures_train):
 
 
 class SelecteurZones(nn.Module):
-    """MLP partagé : 7 descripteurs d'une zone pour un patient -> poids dans ]0, 1[.
-
-    poids = sigmoïde(a · (4 · score - 2) + MLP(descripteurs)). Au départ (MLP nul, a = 1),
-    le poids ne dépend que du score de pertinence : on garde les zones les mieux notées par
-    les cartes de différence. L'entraînement apprend ensuite à corriger ce choix selon le
-    patient (mesures) et à doser la confiance dans le score (a).
-
-    libre=True : pas de terme a priori, poids = sigmoïde(MLP(descripteurs)) avec un MLP
-    initialisé au hasard ; le MLP voit les mêmes descripteurs mais doit tout apprendre.
-    """
+    """poids = sigmoïde(a · (4 · score - 2) + MLP) ; au départ le MLP est nul, donc on garde les
+    zones les mieux notées. libre : sans le terme a priori."""
 
     def __init__(self, libre):
         super().__init__()
@@ -64,6 +41,5 @@ class SelecteurZones(nn.Module):
         self.a = nn.Parameter(torch.ones(1))
 
     def forward(self, entrees):
-        """entrees : B×K×7 (la colonne 0 est le score de pertinence) -> poids B×K."""
         a_priori = 0 if self.libre else self.a * (4 * entrees[..., 0] - 2)
         return torch.sigmoid(a_priori + self.mlp(entrees).squeeze(-1))

@@ -1,7 +1,4 @@
-"""Tableau des expériences (runs/*/resultats.json) -> experiences/bilan.md.
-
-Chaque ligne : moyenne ± écart-type des runs finis (graines différentes) ; le nombre de runs
-est entre parenthèses. Les runs sont ceux de experiences/README.md.
+"""Tableau des expériences (moyenne ± écart-type sur les graines) -> experiences/bilan.md.
 
     python experiences/bilan.py
 """
@@ -18,7 +15,6 @@ GRAINES = (1, 2, 3, 4)
 
 
 def metriques(nom, tete):
-    """Métriques principales d'un run (validation et test), None s'il n'est pas fini."""
     f = C.RUNS / nom / "resultats.json"
     if not f.exists():
         return None
@@ -32,7 +28,6 @@ def metriques(nom, tete):
 
 
 def tableau(titre, lignes, tete="sans"):
-    """lignes : [(nom de la ligne, [runs])]."""
     out = [f"## {titre} (tête {tete} âge/sexe)", ""]
     for nom, runs in lignes:
         m = [x for x in (metriques(r, tete) for r in runs) if x]
@@ -47,7 +42,6 @@ def tableau(titre, lignes, tete="sans"):
 
 
 def graines(base, premier=None):
-    """Un modèle sur 5 graines de têtes, puis l'ensemble des 5."""
     return [(f"{base} : graines", [premier or f"{base}_g42"] + [f"{base}_g{g}" for g in GRAINES]),
             (f"{base} : ensemble", [f"{base}_ens5"])]
 

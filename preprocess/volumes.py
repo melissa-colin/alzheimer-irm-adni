@@ -1,16 +1,4 @@
-"""Volumes : des IRM brutes à un tableau compact, prêt pour l'entraînement.
-
-Pour chaque sujet : IRM T1 × masque du cerveau (retire le crâne), recadrage fixe
-autour du cerveau, z-score dans le cerveau, écrêtage à ±3,5 puis 8 bits
-(0 = hors cerveau, 1..255 = intensités).
-
-Sorties dans data/preprocessed/ :
-- volumes.npy : 817 × 160 × 200 × 168, uint8 (≈ 4,4 Go), lisible en memmap ;
-- sujets.csv : une ligne par sujet, dans l'ordre de volumes.npy, avec labels,
-  âge, sexe, split et pli (de data/split/split_adni.txt).
-
-    python -m preprocess volumes
-"""
+"""Volumes : IRM brutes -> data/preprocessed/volumes.npy (817 × 160 × 200 × 168, uint8) et sujets.csv."""
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -29,7 +17,7 @@ def table_sujets():
     df = csv.merge(split[["sujet", "groupe", "split", "pli"]], on="sujet")
     df["fichier"] = [f"n_mmni_fADNI_{s}_1.5T_t1w.nii.gz" for s in df["sujet"]]
     df.insert(0, "index", np.arange(len(df)))
-    # Les colonnes 10 et 11 du CSV fourni sont identiques (ADAS-11) : on garde une seule copie.
+    # les colonnes 10 et 11 du CSV fourni sont identiques
     return df.drop(columns=["ADAS11_copie"])
 
 

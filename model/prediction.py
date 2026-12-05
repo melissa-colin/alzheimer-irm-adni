@@ -1,9 +1,4 @@
-"""Prédire avec un run entraîné, sur n'importe quelle IRM.
-
-Le run (runs/<nom>/) a 5 modèles, un par pli, et chacun son CNN des zones. Pour une IRM :
-découpe des zones, vecteurs des 5 CNN, mesures par zone pour le sélecteur, puis les 5
-modèles ; la prédiction finale est leur moyenne (comme l'évaluation sur le test).
-"""
+"""Prédire avec un run entraîné sur n'importe quelle IRM : moyenne des 5 modèles (un par pli)."""
 from types import SimpleNamespace
 
 import numpy as np
@@ -35,15 +30,14 @@ class Predicteur:
                                              modele=modele.to(C.DEVICE).eval()))
 
     def volume_sujet(self, sujet):
-        """Volume préparé d'un sujet du dataset (volumes.npy s'il est là, sinon l'IRM brute)."""
         ligne = self.sujets.set_index("sujet").loc[sujet]
         if (C.PREPROCESSED / "volumes.npy").exists():
             return np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")[ligne["index"]].copy()
         return preparer_irm(C.RAW / ligne["fichier"], C.RAW / f"mask_{ligne['fichier']}")
 
     def entrees(self, volumes, ages=None, sexes=None):
-        """Volumes N×160×200×168 -> zones découpées et, pour chaque pli, vecteurs du CNN, entrées
-        du sélecteur et âge/sexe (0 si inconnus : seule la tête « sans » a alors du sens)."""
+        """Zones découpées et, pour chaque pli, vecteurs du CNN, entrées du sélecteur et âge/sexe
+        (0 si inconnus)."""
         T = lambda a: torch.as_tensor(np.asarray(a), device=C.DEVICE).float()  # noqa: E731
         zones = Zones(torch.from_numpy(np.asarray(volumes)).to(C.DEVICE), self.plis[0].encodeur.contexte)
         mesures = mesures_zones(np.asarray(volumes))
@@ -59,8 +53,6 @@ class Predicteur:
 
     @torch.no_grad()
     def predire(self, volumes, ages=None, sexes=None):
-        """Pour chaque tête : probabilités moyennes des 5 plis (P(AD), ou P(classe > j) en
-        ordinal), classe prédite, et en ordinal la gravité et la probabilité de chaque classe."""
         _, par_pli = self.entrees(volumes, ages, sexes)
         sorties = [P.modele(e.feats, e.sel, e.ages) for P, e in zip(self.plis, par_pli)]
         res = {}
@@ -75,8 +67,7 @@ class Predicteur:
         return res
 
     def references(self, P):
-        """Références des explications pour un pli, calculées sur son train et gardées sur
-        disque : vecteur moyen et cube moyen de chaque zone."""
+        """Vecteur et cube moyens de chaque zone sur le train du pli (référence des explications)."""
         chemin = C.FEATURES / self.cfg.cnn / f"references_pli{P.pli}.pt"
         if not chemin.exists():
             volumes = torch.from_numpy(np.load(C.PREPROCESSED / "volumes.npy")).to(C.DEVICE)
@@ -90,7 +81,6 @@ class Predicteur:
 
 
 def decrire(res, classes, ordinal):
-    """Texte lisible d'une prédiction (un seul sujet)."""
     lignes = []
     for tete, nom in [("sans", "image seule"), ("avec", "image + âge/sexe")]:
         r = res[tete]

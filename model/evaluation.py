@@ -1,14 +1,5 @@
-"""Évaluation d'un run sur le test : le seul endroit où le test est lu.
-
-Ensemble des 5 plis (et des graines si plusieurs runs) : moyenne des probabilités. IC à
-95 % par bootstrap (scipy, 2 000 tirages, percentiles).
-- binaire : accuracy équilibrée, AUC, sensibilité, spécificité ; pour CN/AD, le modèle est
-  aussi appliqué tel quel aux MCI du test (pMCI = positif) ;
-- ordinal : classe = nombre de seuils franchis ; accuracy équilibrée à 4 classes, kappa
-  pondéré quadratique, part des prédictions à une classe près, matrice de confusion ; score
-  de gravité = somme des 3 probabilités cumulées, d'où les AUC CN/AD et sMCI/pMCI.
-Validation : moyenne ± écart-type sur les 5 plis. Écrit runs/<nom>/resultats.json et .md.
-"""
+"""Évaluation d'un run sur le test (le seul endroit où le test est lu) : ensemble des 5 plis,
+IC à 95 % par bootstrap ; en ordinal, BA à 4 classes, kappa, matrice de confusion."""
 import json
 
 import numpy as np
@@ -20,7 +11,6 @@ import config as C
 
 
 def aucs_gravite(y, s):
-    """Ordinal (y de 0 à 3) : AUC CN/AD et AUC sMCI/pMCI d'un score de gravité."""
     cnad, mci = np.isin(y, [0, 3]), np.isin(y, [1, 2])
     return roc_auc_score(y[cnad] == 3, s[cnad]), roc_auc_score(y[mci] == 2, s[mci])
 
@@ -49,7 +39,6 @@ def ic95(f, y, p, cle):
 
 
 def evaluer(noms, sortie=None):
-    """noms : un run, ou plusieurs runs (graines) dont on moyenne les probabilités."""
     dossier = C.RUNS / (sortie or "_".join(noms))
     dossier.mkdir(parents=True, exist_ok=True)
     tache = C.config_run(noms[0]).tache
@@ -57,7 +46,6 @@ def evaluer(noms, sortie=None):
     runs = [[json.loads(x.read_text()) for x in sorted((C.RUNS / n).glob("predictions_pli*.json"))] for n in noms]
     res, lignes = {}, [f"# Résultats de `{dossier.name}` ({tache})", ""]
     for tete in ["sans", "avec"]:
-        # p[partie][k] : probabilités du pli k, moyennées sur les runs
         p = {partie: [np.mean([r[k][partie][f"p_{tete}"] for r in runs], 0) for k in range(len(runs[0]))]
              for partie in runs[0][0] if partie in ("val", "test", "mci_test")}
         val = pd.DataFrame([f(np.array(pr["val"]["y"]), pv) for pr, pv in zip(runs[0], p["val"])])

@@ -1,13 +1,7 @@
-"""Prétraitement des IRM ADNI, étape par étape ou tout d'un coup.
+"""Prétraitement des IRM : volumes, zones, cartes, scores, mesures (voir preprocess/README.md).
 
-    python -m preprocess                 # tout : volumes, zones, cartes, scores, mesures
-    python -m preprocess cartes scores   # seulement certaines étapes
-
-- volumes : IRM brutes -> data/preprocessed/volumes.npy et sujets.csv
-- zones   : zones de l'atlas Harvard-Oxford -> data/zones/
-- cartes  : cartes de différence entre classes (d de Cohen, train seul) -> data/cartes/
-- scores  : score de pertinence 0..1 de chaque zone -> data/scores/
-- mesures : intensité, LCR et part de cerveau par sujet et par zone -> data/mesures/
+    python -m preprocess                 # tout
+    python -m preprocess cartes scores   # certaines étapes
 """
 import argparse
 import importlib

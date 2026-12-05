@@ -1,11 +1,5 @@
-"""Entraînement du sélecteur + transformer + deux têtes, pli par pli, sur les vecteurs d'un CNN.
-
-Pour chaque pli k : entraînement sur les 4 autres plis, choix du modèle sur le pli k (AUC
-moyenne des deux têtes en binaire, accuracy équilibrée à 4 classes en ordinal), arrêt quand
-la perte de validation ne baisse plus. Les prédictions du test sont enregistrées mais ne
-sont lues que par eval.py. Perte : entropie croisée (somme des 3 « classe > j » en ordinal),
-pondérée par l'inverse de l'effectif de chaque classe.
-"""
+"""Entraînement du sélecteur, du transformer et des deux têtes, pli par pli, sur les vecteurs
+d'un CNN. Modèle choisi sur la validation, arrêt quand la perte de validation ne baisse plus."""
 import json
 import math
 
@@ -22,51 +16,45 @@ from model.selection import SelecteurZones, entrees_selection
 from model.tetes import ModeleComplet
 from model.transformer import TransformerZones
 
-# hyperparamètres : modèle (zones gardées, dimension, couches et têtes du transformer, dropout)
 K, D, COUCHES, TETES, DROPOUT = 24, 128, 2, 4, 0.3
-# et entraînement (bruit ajouté aux vecteurs du CNN, arrêt après PATIENCE époques sans progrès)
 LR, WD, BATCH, EPOQUES, PATIENCE, BRUIT = 3e-4, 1e-2, 32, 300, 40, 0.1
 
 
 def construire_modele(cfg):
     zones = charger_zones()[0]
-    masque = torch.tensor([float(z not in cfg.exclure.split(",")) for z in zones])   # --exclure
+    masque = torch.tensor([float(z not in cfg.exclure.split(",")) for z in zones])
     return ModeleComplet(SelecteurZones(cfg.selecteur == "libre"),
                          TransformerZones(len(zones), 128, D, COUCHES, TETES, K, DROPOUT),
                          D, DROPOUT, cfg.tache == "ordinal", masque)
 
 
 def age_sexe(sujets, train):
-    """Âge centré-réduit sur le train du pli et sexe en ±1."""
     age = (sujets["age"].to_numpy() - train["age"].mean()) / train["age"].std()
     return np.stack([age, sujets["sexe"].to_numpy() * 2.0 - 1], 1).astype(np.float32)
 
 
 def score_grading(cfg, pli, sujets, feats):
-    """Score de pertinence appris (--score grading) : AUC de chaque zone seule (tête par zone
-    du CNN) sur le train du pli, ramenée à 0..1 (0 = hasard, 1 = meilleure zone)."""
+    """AUC de chaque zone seule sur le train du pli, ramenée à 0..1 (0 = hasard)."""
     etat = torch.load(C.FEATURES / cfg.cnn / f"encodeur_pli{pli}.pt", map_location="cpu")
     train = sujets_pli(sujets, cfg.tache, pli)[0]
     h = feats[train["index"].to_numpy()]
-    s = h @ etat["tete.weight"][0].numpy() + etat["tete.bias"].item() + etat["biais_zone"].numpy()   # N×K
+    s = h @ etat["tete.weight"][0].numpy() + etat["tete.bias"].item() + etat["biais_zone"].numpy()
     a = np.array([auc(cible(train, cfg.tache), z) for z in s.T])
     return np.clip((a - 0.5) / (a.max() - 0.5), 0, 1)
 
 
 def donnees_pli(cfg, pli, sujets):
-    """Entrées du modèle pour les 817 sujets : vecteurs du CNN, entrées du sélecteur, âge/sexe."""
     train = sujets_pli(sujets, cfg.tache, pli)[0]
     mesures = pd.read_csv(C.MESURES / "mesures_zones.csv").set_index("index")
     sel = entrees_selection(mesures, charger_zones()[0], cfg.tache, pli, mesures.loc[train["index"]])
     feats = charger_features(cfg.cnn, pli)
-    if cfg.score == "grading":   # gardé dans runs/<nom>/ pour les prédictions
+    if cfg.score == "grading":   # gardé pour run.py
         sel[..., 0] = score_grading(cfg, pli, sujets, feats)
         np.save(C.RUNS / cfg.nom / f"grading_pli{pli}.npy", sel[0, :, 0])
     return feats, sel, age_sexe(sujets, train)
 
 
 def score_validation(y, p):
-    """AUC (binaire) ou accuracy équilibrée à 4 classes (ordinal, p : probabilités cumulées)."""
     return roc_auc_score(y, p) if p.ndim == 1 else balanced_accuracy_score(y, (p > 0.5).sum(1))
 
 
@@ -86,7 +74,7 @@ def entrainer_pli(args, pli, sujets, dossier):
 
     def perte(b, bruit=0):
         sans, avec = modele(feats[b] + bruit * torch.randn_like(feats[b]), sel[b], ages[b])
-        cumul = lambda s: s if s.dim() == 2 else s[:, None]  # noqa: E731   (binaire : un seul seuil)
+        cumul = lambda s: s if s.dim() == 2 else s[:, None]  # noqa: E731
         l = perte_cumulee(cumul(sans), y[b], poids_classe) + perte_cumulee(cumul(avec), y[b], poids_classe)
         return l, sans, avec
 

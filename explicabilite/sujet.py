@@ -1,11 +1,5 @@
-"""Explicabilité pour UNE IRM : prédiction, importance des zones selon chaque méthode,
-consensus, cartes au voxel sur l'IRM du sujet, le tout dans un PDF.
-
-Les méthodes sont celles de methodes.py, moyennées sur les 5 plis. Sens d'une zone :
-signe des Integrated Gradients sur ses vecteurs (positif = pousse vers la maladie).
-Une zone est « sûre » pour ce sujet si elle est dans le top N d'au moins `seuil` des
-8 méthodes (6 par zone + 2 au voxel sommées par zone).
-"""
+"""Explicabilité pour une IRM : prédiction, importance des zones selon chaque méthode,
+consensus et cartes au voxel, dans un PDF (runs/<nom>/explications/)."""
 import numpy as np
 import pandas as pd
 from matplotlib.backends.backend_pdf import PdfPages
@@ -61,7 +55,7 @@ def expliquer_sujet(pred, volume, nom, age=None, sexe=None, infos="", top=15, se
         pdf.savefig(fig)
         plt.close(fig)
 
-        # page 2 : rang de chaque zone dans chaque méthode, pour les 25 premières
+        # page 2 : rang des 25 premières zones dans chaque méthode
         haut = tab.head(25)
         fig, ax = plt.subplots(figsize=(11.7, 8.3))
         r = haut[[f"rang_{m}" for m in methodes]].to_numpy()

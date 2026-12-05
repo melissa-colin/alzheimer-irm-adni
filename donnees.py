@@ -7,12 +7,11 @@ import torch.nn.functional as F
 
 import config as C
 
-TAILLE = 40   # chaque zone est ramenée à un cube TAILLE³
+TAILLE = 40   # côté des cubes des zones
 
 
 def sujets_pli(sujets, tache, pli):
-    """train, val, test d'une tâche : le pli k sert de validation, les 4 autres d'entraînement,
-    le test est le même pour tous (colonne split de data/split/split_adni.txt)."""
+    """Le pli k sert de validation, les 4 autres d'entraînement ; le test est commun."""
     s = sujets[sujets["groupe"].isin(C.CLASSES[tache])]
     hors_test = s[s["split"] != "test"]
     est_val = hors_test["pli"].astype(str) == str(pli)
@@ -20,13 +19,12 @@ def sujets_pli(sujets, tache, pli):
 
 
 def cible(df, tache):
-    """Rang de la classe : 0/1 en binaire, 0..3 (CN < sMCI < pMCI < AD) en ordinal."""
+    """0/1 en binaire, 0..3 (CN < sMCI < pMCI < AD) en ordinal."""
     return df["groupe"].map({c: i for i, c in enumerate(C.CLASSES[tache])}).to_numpy()
 
 
 def preparer_irm(t1, masque):
-    """IRM T1 et masque du cerveau (NIfTI MNI 1 mm) -> volume uint8 160×200×168 : crâne retiré,
-    recadrage, z-score dans le cerveau, écrêtage à ±3,5, puis 1..255."""
+    """Crâne retiré, recadrage, z-score dans le cerveau, codage en uint8."""
     t1 = nib.load(t1).get_fdata(dtype=np.float32)[C.RECADRAGE]
     masque = nib.load(masque).get_fdata(dtype=np.float32)[C.RECADRAGE] > 0
     cerveau = t1[masque]
@@ -35,7 +33,7 @@ def preparer_irm(t1, masque):
 
 
 def charger_zones():
-    """Noms des zones et, pour chacune, (coin de sa boîte, probabilité 0..1 dans la boîte)."""
+    """Noms des zones et, pour chacune, (coin de sa boîte, probabilité dans la boîte)."""
     z = np.load(C.ZONES / "zones.npz")
     noms = [str(n) for n in z["noms"]]
     return noms, [(z[f"debut_{k}"], z[f"zone_{k}"].astype(np.float32) / 100) for k in range(len(noms))]
@@ -46,8 +44,7 @@ def boite(debut, forme):
 
 
 def mesures_zones(volumes):
-    """Volumes uint8 N×160×200×168 -> table N × (3 mesures × K zones), moyennes pondérées par
-    la probabilité de la zone : intensité, part de LCR, part de la zone dans le cerveau."""
+    """Intensité, part de LCR et part dans le cerveau de chaque zone, pondérées par l'atlas."""
     colonnes = {}
     for nom, (debut, w) in zip(*charger_zones()):
         v = volumes[(slice(None),) + boite(debut, w.shape)]
@@ -60,8 +57,8 @@ def mesures_zones(volumes):
 
 
 class Zones:
-    """Les zones sur le device, et la découpe d'un lot d'IRM en cubes TAILLE³. Canaux : l'IRM
-    dans la zone (0 ailleurs), la probabilité de la zone, et si contexte l'IRM autour."""
+    """Découpe d'un lot d'IRM en cubes TAILLE³ : l'IRM dans la zone, la probabilité de la zone
+    et, si contexte, l'IRM autour."""
 
     def __init__(self, volumes, contexte=False):
         self.noms, zones = charger_zones()
@@ -70,7 +67,7 @@ class Zones:
         self.volumes, self.contexte = volumes, contexte
 
     def cubes(self, idx, decalage=0):
-        """B×K×C×TAILLE³. decalage : translation aléatoire de l'IRM sous l'atlas (augmentation)."""
+        """decalage : petite translation aléatoire (augmentation)."""
         vols = self.volumes[torch.as_tensor(idx, device=self.volumes.device)]
         d = np.random.randint(-decalage, decalage + 1, 3)
         out = []
@@ -83,7 +80,6 @@ class Zones:
 
 
 def charger_features(cnn, pli):
-    """Vecteurs du CNN (format de docs/interface_cnn_transformer.md), dans l'ordre de sujets.csv."""
     f = np.load(C.FEATURES / cnn / f"features_pli{pli}.npz")
     ordre = np.argsort(f["index"])
     return f["features"][ordre] * f["presente"][ordre][..., None]

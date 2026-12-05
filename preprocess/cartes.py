@@ -1,21 +1,5 @@
-"""Cartes : cartes de différence entre classes, voxel par voxel, sur le train seul.
-
-Pour chaque tâche (CN/AD, sMCI/pMCI) et chaque pli (0..4, et « tous » = train + val pour
-le modèle final), on calcule le d de Cohen entre les deux classes, après correction de
-l'âge :
-- les IRM sont lissées (gaussienne σ = 2 voxels, ≈ 4,7 mm de largeur à mi-hauteur) ;
-- l'effet de l'âge est estimé voxel par voxel par régression linéaire sur la première
-  classe (CN ou sMCI) du train, puis retiré des deux classes ;
-- d > 0 : intensité plus forte dans la première classe, donc moins de LCR / plus de tissu
-  que dans la seconde (signe attendu d'atrophie chez AD ou pMCI).
-Le test n'est jamais utilisé.
-
-Sorties dans data/cartes/ :
-- d_<tache>_pli<k>.npy : carte du d de Cohen signé (float16, grille 160×200×168) ;
-- cartes_difference.png : les cartes « tous » des deux tâches.
-
-    python -m preprocess cartes
-"""
+"""Cartes : d de Cohen entre classes, voxel par voxel, corrigé de l'âge, pour chaque tâche et
+chaque pli, sur le train seul -> data/cartes/."""
 from concurrent.futures import ThreadPoolExecutor
 
 import matplotlib
@@ -31,7 +15,6 @@ SIGMA = 2.0
 
 
 def lisser_tout(volumes, indices):
-    """IRM lissées, intensités ramenées dans [0, 1] (float32), pour les sujets demandés."""
     out = np.empty((len(indices), *C.GRILLE), np.float32)
 
     def job(j):
@@ -43,8 +26,7 @@ def lisser_tout(volumes, indices):
 
 
 def d_corrige_age(xa, age_a, xb, age_b):
-    """d de Cohen (A - B) voxel par voxel, après retrait de l'effet de l'âge estimé par
-    régression linéaire sur le groupe A (une pente par voxel)."""
+    """d de Cohen (A - B) après retrait de l'effet de l'âge, estimé sur A (une pente par voxel)."""
     ca = age_a - age_a.mean()
     pente = np.tensordot(ca, xa - xa.mean(0), 1) / (ca ** 2).sum()
     ra = xa - pente * ca[:, None, None, None]

@@ -1,22 +1,5 @@
-"""Zones : toutes les zones candidates de l'atlas Harvard-Oxford, avec une valeur de 0 à 1 par voxel.
-
-Atlas : Harvard-Oxford (FSL), le même que HOA06 sur scalablebrainatlas.incf.org, dans sa
-version probabiliste. Pour chaque région :
-- la valeur d'un voxel est la probabilité (0..1) qu'il appartienne à la région ;
-- on ne garde que les voxels de probabilité >= SEUIL, dans la plus grande composante
-  connexe (retire les îlots isolés) ;
-- l'atlas cortical ne sépare pas les hémisphères : on coupe par le signe de x (x < 0 = G) ;
-- ventricules latéraux : l'atlas vient d'adultes jeunes, nos sujets ont 75 ans en moyenne.
-  On ajoute les voxels voisins (12 mm max) qui sont du LCR chez une partie des 817 sujets,
-  avec pour valeur cette fréquence. Aucun label n'est utilisé : pas de fuite.
-On écarte « Cerebral White Matter » et « Cerebral Cortex », qui couvrent tout l'hémisphère.
-
-Sorties dans data/zones/ :
-- zones.npz : chaque zone dans sa boîte englobante (grille recadrée 160×200×168), uint8 0..100 ;
-- zones.csv : le catalogue (nom, étiquette, côté, taille, boîte dans la grille d'origine, centre) ;
-- zones_atlas.nii.gz : les zones en 4D dans la grille d'origine 181×217×181 (pour ITK-SNAP) ;
-- zones_etiquettes.nii.gz : une étiquette par voxel (zone la plus probable), pour l'affichage ;
-- controle_zones.png : les zones superposées au cerveau moyen.
+"""Zones : les régions de l'atlas probabiliste Harvard-Oxford, une valeur de 0 à 1 par voxel,
+recalées sur notre grille -> data/zones/.
 
     python -m preprocess zones
 """
@@ -34,8 +17,9 @@ import config as C
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-SEUIL = 0.05           # probabilité minimale d'appartenance
-FREQ_LCR = 0.3         # ventricules : fraction de sujets où le voxel voisin est du LCR
+SEUIL = 0.05
+# ventricules agrandis : l'atlas vient d'adultes jeunes, nos sujets ont 75 ans en moyenne
+FREQ_LCR = 0.3
 VOISINAGE_VENTRICULES = 12
 EXCLUES = {"Left Cerebral White Matter", "Right Cerebral White Matter",
            "Left Cerebral Cortex", "Right Cerebral Cortex"}
