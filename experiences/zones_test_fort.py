@@ -8,11 +8,13 @@ que le modèle utilise (gardées pour au moins la moitié des sujets). Inspiré 
     python experiences/zones_test_fort.py v1          # affiche : sures <zones> puis hasard<i> <zones>
 """
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-import config as C
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # racine du dépôt
+import config as C  # noqa: E402
 
 nom = sys.argv[1]
 n_hasard = int(sys.argv[2]) if len(sys.argv) > 2 else 3
