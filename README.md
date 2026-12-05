@@ -14,7 +14,7 @@ pip install -r requirements.txt
 python -m preprocess                                     # IRM brutes -> data/ (environ 1 h)
 python train.py --nom cn_ad --tache CN_AD                 # modèle CN/AD -> runs/cn_ad/ (environ 1 h 30 sur GPU)
 python train.py --nom stades --tache ordinal              # modèle 4 stades -> runs/stades/
-python eval.py --nom cn_ad                                # résultats sur le test -> runs/cn_ad/resultats.md
+python eval.py --nom cn_ad                                # résultats sur le test, et du CNN seul -> runs/cn_ad/resultats.md
 python eval.py --nom cn_ad --expliquer                    # + explicabilité sur tout le test et consensus
 python run.py --nom cn_ad --sujet 002_S_0295              # prédiction pour un sujet du dataset
 python run.py --nom cn_ad --irm t1.nii.gz --masque masque.nii.gz --age 74 --sexe 1 --expliquer   # IRM quelconque + PDF
@@ -30,7 +30,7 @@ python run.py --nom cn_ad --irm t1.nii.gz --masque masque.nii.gz --age 74 --sexe
 | `train.py` | `--selecteur apriori\|libre` | sélecteur initialisé par le score, ou sans a priori |
 | `train.py` | `--exclure z1,z2,...` | zones interdites au modèle (test fort) |
 | `eval.py` | `--nom r1 r2 ... --sortie ens` | ensemble de plusieurs runs, résultats dans `runs/ens/` |
-| `eval.py` | `--expliquer [val]` | explicabilité de groupe sur le test, ou sur la validation |
+| `eval.py` | `--expliquer [val]` | explicabilité de groupe sur le test, ou sur la validation (avec le grading et les zones du test fort) |
 | `run.py` | `--expliquer` | PDF d'explication pour l'IRM |
 
 Les options d'un run sont gardées dans `runs/<nom>/config.json`, `eval.py` et `run.py` les
@@ -48,10 +48,8 @@ python train.py --nom experiences/cn_ad_resnet --tache CN_AD --cnn cn_ad_resnet 
 python train.py --nom experiences/cn_ad_cnn2 --tache CN_AD --cnn cn_ad_cnn2 --graine 101
 python train.py --nom experiences/cn_ad_grading --tache CN_AD --cnn cn_ad --sans-cnn --score grading
 python train.py --nom experiences/cn_ad_libre --tache CN_AD --cnn cn_ad --sans-cnn --selecteur libre
-# explicabilité ante hoc et test fort
-python experiences/grading_zones.py cn_ad
-python eval.py --nom cn_ad --expliquer val
-python experiences/zones_test_fort.py cn_ad explicabilite_val      # affiche les zones sûres et 3 tirages au hasard
+# test fort : zones sûres trouvées sur la validation, et 3 tirages au hasard
+python eval.py --nom cn_ad --expliquer val       # -> runs/cn_ad/explicabilite_val/zones_test_fort.txt
 python train.py --nom experiences/cn_ad_sans_sures_val --tache CN_AD --cnn cn_ad --sans-cnn --exclure <zones>
 ```
 
@@ -82,7 +80,9 @@ IRM T1 -> 113 zones Harvard-Oxford -> CNN 3D partagé -> sélecteur (top 24) -> 
 - `tetes.py` : deux têtes entraînées ensemble, sans et avec âge/sexe. Binaire : un logit.
   Ordinal : un score de gravité et 3 seuils ordonnés (style CORAL) ;
 - `entrainement.py` : entraînement par pli, modèle choisi sur la validation ;
-- `evaluation.py` : seul code qui lit le test, ensemble des 5 plis, IC 95 % par bootstrap ;
+- `evaluation.py` : seul code qui lit le test, ensemble des 5 plis, IC 95 % par bootstrap.
+  Il évalue aussi le CNN seul (moyenne des prédictions des zones) : c'est l'ablation qui
+  mesure ce qu'apportent le sélecteur et le transformer ;
 - `prediction.py` : prédiction sur une IRM quelconque (moyenne des 5 plis).
 
 Pas de fuite : tout ce qui utilise les labels (cartes, scores, normalisations, CNN) est
@@ -93,6 +93,9 @@ modèle (fréquence et gradient du sélecteur ; attention brute, rollout, attent
 occlusion, Integrated Gradients et permutation sur les vecteurs des zones ; Integrated
 Gradients et gradient × entrée jusqu'au voxel), plus un modèle réinitialisé comme test de
 cohérence. Une zone est « sûre » si au moins 75 % des méthodes la mettent dans leur top 15.
+Le consensus est comparé au grading, une explication ante hoc : l'AUC de validation de
+chaque zone seule, d'après la tête par zone du CNN. Pour le test fort, on réentraîne sans
+les zones sûres puis sans des zones tirées au hasard (`zones_test_fort.txt`).
 `groupe.py` fait le consensus sur tout le test, `sujet.py` le PDF d'un sujet, `figures.py`
 les cartes.
 

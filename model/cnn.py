@@ -35,7 +35,17 @@ class Encodeur(nn.Module):
 
     def forward(self, x):
         h = self.vecteurs(x)
-        return h, self.tete(h).squeeze(-1) + self.biais_zone
+        return h, self.logits(h)
+
+    def logits(self, h):
+        """Prédiction de chaque zone seule."""
+        return self.tete(h).squeeze(-1) + self.biais_zone
+
+    def proba(self, logits):
+        """Le CNN seul : probabilité moyenne des zones (P(classe > j) en ordinal)."""
+        if self.seuils is None:
+            return torch.sigmoid(logits).mean(1)
+        return torch.sigmoid(logits[..., None] - self.seuils()).mean(1)
 
 
 class EncodeurOrigine(Encodeur):
@@ -104,13 +114,6 @@ def encoder_tous(modele, zones, indices, batch=8):
     return torch.cat(feats).numpy(), torch.cat(logits).numpy()
 
 
-def score_sujet(modele, logits):
-    """Probabilité moyenne des zones (gravité moyenne en ordinal)."""
-    if modele.seuils is None:
-        return torch.sigmoid(logits).mean(1)
-    return torch.sigmoid(logits[..., None] - modele.seuils().detach().cpu()).mean(1).sum(1)
-
-
 def entrainer_pli(args, pli, sujets, zones):
     torch.manual_seed(args.graine + int(pli))
     np.random.seed(args.graine + int(pli))
@@ -141,7 +144,9 @@ def entrainer_pli(args, pli, sujets, zones):
             sched.step()
             pertes.append(perte.item())
         _, lg_va = encoder_tous(modele, zones, i_va)
-        a = auc(cible(val, args.tache), score_sujet(modele, torch.as_tensor(lg_va)).numpy())
+        with torch.no_grad():
+            p = modele.proba(torch.as_tensor(lg_va, device=C.DEVICE)).cpu().numpy()
+        a = auc(cible(val, args.tache), p if p.ndim == 1 else p.sum(1))
         journal.append({"epoque": ep, "perte": np.mean(pertes), "val_auc": a})
         print(f"[CNN {args.archi} {args.tache} pli {pli}] ep {ep:3d} perte {np.mean(pertes):.3f} val AUC {a:.3f}",
               flush=True)

@@ -1,5 +1,6 @@
 """Explicabilité sur tout le test d'un run (ou la validation), puis consensus entre méthodes :
 une zone est sûre si elle est dans le top N d'au moins `seuil` des méthodes de décision.
+On y compare le grading (ante hoc) et on tire les zones du test fort.
 Sorties dans runs/<nom>/explicabilite/."""
 import copy
 
@@ -9,13 +10,14 @@ import pandas as pd
 import torch
 
 import config as C
-from donnees import cible, sujets_pli
+from donnees import charger_features, cible, sujets_pli
 from explicabilite.methodes import METHODES_VOXELS, METHODES_ZONES, par_voxel, par_zone, permutation, vers_cerveau
 from explicabilite.figures import etiquettes_zones, image, peindre, planche, plt
+from model.entrainement import auc_zones
 
 DECISION = ["attention_brute", "attention_rollout", "attention_gradient", "occlusion", "ig_features",
             "permutation", "voxels_ig", "voxels_gradxentree"]
-REFERENCES = ["donnees_d", "selection_frequence", "selection_gradxpoids"]
+REFERENCES = ["donnees_d", "selection_frequence", "selection_gradxpoids", "grading"]
 
 
 def ecrire_zones(dos, zones, methode, importance, signee=None):
@@ -92,8 +94,28 @@ def expliquer_groupe(pred, controle=30, top=15, seuil=0.75, top_voxels=5, partie
         for c, nom_c in enumerate(pred.classes):
             if np.ndim(v[c]):   # classe absente du contrôle
                 nib.save(image(v[c]), dos / f"voxels_{m}_{nom_c}.nii.gz")
+    grading(pred, dos)
     consensus(pred, dos, top, seuil, top_voxels)
+    test_fort(dos)
     figures(pred, dos, volumes[:40].mean(0))
+
+
+def grading(pred, dos):
+    """Explication ante hoc : AUC de validation de chaque zone seule (tête par zone du CNN)."""
+    a = [auc_zones(pred.cfg, P.pli, sujets_pli(pred.sujets, pred.cfg.tache, P.pli)[1],
+                   charger_features(pred.cfg.cnn, P.pli)) for P in pred.plis]
+    ecrire_zones(dos, pred.zones, "grading", np.mean(a, 0))
+
+
+def test_fort(dos):
+    """Zones sûres et 3 tirages au hasard de même taille parmi les zones utilisées, pour train.py --exclure."""
+    sures = pd.read_csv(dos / "consensus.csv").query("statut == 'sûre'")["zone"]
+    frequence = pd.read_csv(dos / "zones_selection_frequence.csv", index_col="zone")["importance"]
+    utilisees = frequence.index[frequence >= 0.5]
+    rng = np.random.default_rng(0)
+    lignes = ["sures " + ",".join(sures)]
+    lignes += [f"hasard{i} " + ",".join(rng.choice(utilisees, len(sures), replace=False)) for i in range(3)]
+    (dos / "zones_test_fort.txt").write_text("\n".join(lignes) + "\n")
 
 
 def consensus(pred, dos, top, seuil, top_voxels):
@@ -131,6 +153,9 @@ def consensus(pred, dos, top, seuil, top_voxels):
     lignes += [f"- {z} : {r.n_methodes}/{len(DECISION)} méthodes ("
                + ", ".join(m for m in DECISION if r[f"rang_{m}"] <= top) + ")"
                for z, r in tab[(tab["statut"] == "discutée") & (tab["part_methodes"] >= 0.25)].iterrows()]
+    z = imp.index[gardees]
+    lignes += ["", f"Grading (AUC de chaque zone seule, ante hoc) contre le rang moyen du consensus : Spearman "
+               f"{imp.loc[z, 'grading'].corr(-tab.loc[z, 'rang_moyen'], method='spearman'):.2f}"]
     lignes += ["", f"## Accord entre méthodes (Spearman sur les {gardees.sum()} zones gardées)", "", "```",
                rho.round(2).to_string(), "```"]
 

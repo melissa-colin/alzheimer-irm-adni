@@ -1,5 +1,6 @@
 """Évaluation d'un run sur le test (le seul endroit où le test est lu) : ensemble des 5 plis,
-IC à 95 % par bootstrap ; en ordinal, BA à 4 classes, kappa, matrice de confusion."""
+IC à 95 % par bootstrap ; en ordinal, BA à 4 classes, kappa, matrice de confusion.
+Ablation : le CNN seul (moyenne des zones, sans sélecteur ni transformer) est évalué pareil."""
 import json
 
 import numpy as np
@@ -8,6 +9,9 @@ from scipy.stats import bootstrap
 from sklearn.metrics import balanced_accuracy_score, cohen_kappa_score, confusion_matrix, roc_auc_score
 
 import config as C
+
+TITRES = {"sans": "Tête sans âge/sexe", "avec": "Tête avec âge/sexe",
+          "cnn": "CNN seul : moyenne des zones, sans sélecteur ni transformer (ablation)"}
 
 
 def aucs_gravite(y, s):
@@ -45,12 +49,12 @@ def evaluer(noms, sortie=None):
     f = ordinal if tache == "ordinal" else binaire
     runs = [[json.loads(x.read_text()) for x in sorted((C.RUNS / n).glob("predictions_pli*.json"))] for n in noms]
     res, lignes = {}, [f"# Résultats de `{dossier.name}` ({tache})", ""]
-    for tete in ["sans", "avec"]:
+    for tete in [t for t in TITRES if f"p_{t}" in runs[0][0]["val"]]:
         p = {partie: [np.mean([r[k][partie][f"p_{tete}"] for r in runs], 0) for k in range(len(runs[0]))]
              for partie in runs[0][0] if partie in ("val", "test", "mci_test")}
         val = pd.DataFrame([f(np.array(pr["val"]["y"]), pv) for pr, pv in zip(runs[0], p["val"])])
         res[tete] = {"val": {k: [round(float(val[k].mean()), 3), round(float(val[k].std(ddof=0)), 3)] for k in val}}
-        lignes += [f"## Tête {tete} âge/sexe", "",
+        lignes += [f"## {TITRES[tete]}", "",
                    "- validation : " + ", ".join(f"{k} {m} ± {e}" for k, (m, e) in res[tete]["val"].items())]
         for partie in [x for x in ("test", "mci_test") if x in p]:
             y, prob = np.array(runs[0][0][partie]["y"]), np.mean(p[partie], 0)

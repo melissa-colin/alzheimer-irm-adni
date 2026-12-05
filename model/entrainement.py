@@ -10,7 +10,7 @@ from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 
 import config as C
 from donnees import charger_features, charger_zones, cible, sujets_pli
-from model.cnn import perte_cumulee
+from model.cnn import charger_encodeur, perte_cumulee
 from model.evaluation import auc
 from model.selection import SelecteurZones, entrees_selection
 from model.tetes import ModeleComplet
@@ -33,13 +33,17 @@ def age_sexe(sujets, train):
     return np.stack([age, sujets["sexe"].to_numpy() * 2.0 - 1], 1).astype(np.float32)
 
 
+def auc_zones(cfg, pli, df, feats):
+    """AUC de chaque zone seule (tête par zone du CNN) sur les sujets df."""
+    enc = charger_encodeur(cfg.cnn, pli)
+    with torch.no_grad():
+        s = enc.logits(torch.as_tensor(feats[df["index"].to_numpy()], device=C.DEVICE).float())
+    return np.array([auc(cible(df, cfg.tache), z) for z in s.cpu().numpy().T])
+
+
 def score_grading(cfg, pli, sujets, feats):
     """AUC de chaque zone seule sur le train du pli, ramenée à 0..1 (0 = hasard)."""
-    etat = torch.load(C.FEATURES / cfg.cnn / f"encodeur_pli{pli}.pt", map_location="cpu")
-    train = sujets_pli(sujets, cfg.tache, pli)[0]
-    h = feats[train["index"].to_numpy()]
-    s = h @ etat["tete.weight"][0].numpy() + etat["tete.bias"].item() + etat["biais_zone"].numpy()
-    a = np.array([auc(cible(train, cfg.tache), z) for z in s.T])
+    a = auc_zones(cfg, pli, sujets_pli(sujets, cfg.tache, pli)[0], feats)
     return np.clip((a - 0.5) / (a.max() - 0.5), 0, 1)
 
 
@@ -114,13 +118,16 @@ def entrainer_pli(args, pli, sujets, dossier):
     if args.tache == "CN_AD":  # le modèle CN/AD appliqué tel quel aux MCI du test (pMCI = positif)
         parties["mci_test"] = (sujets[sujets["groupe"].isin(["sMCI", "pMCI"]) & (sujets["split"] == "test")],
                                "sMCI_pMCI")
+    enc = charger_encodeur(args.cnn, pli)   # pour comparer au CNN seul
     sortie = {}
     for nom, (df, t) in parties.items():
         with torch.no_grad():
             b = T(df["index"].to_numpy())
             sans, avec = modele(feats[b], sel[b], ages[b])
+            cnn = enc.proba(enc.logits(feats[b]))
         sortie[nom] = {"index": df["index"].tolist(), "y": cible(df, t).tolist(),
-                       "p_sans": torch.sigmoid(sans).tolist(), "p_avec": torch.sigmoid(avec).tolist()}
+                       "p_sans": torch.sigmoid(sans).tolist(), "p_avec": torch.sigmoid(avec).tolist(),
+                       "p_cnn": cnn.tolist()}
     (dossier / f"predictions_pli{pli}.json").write_text(json.dumps(sortie))
     print(f"[{args.tache} pli {pli}] gardé ep {meilleur[1]}, score val moyen des têtes {meilleur[0]:.3f}, "
           f"a = {modele.selecteur.a.item():.2f}", flush=True)
