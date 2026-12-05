@@ -333,6 +333,40 @@ test AUC MCI & 0,663 / 0,668 & 0,669 / 0,670\\
 % NOTE (1:00, Aïche) : on a travaillé en parallèle : mon CNN se branche sur le même format de fichier. Avec les mêmes têtes, il fait jeu égal au test.
 
 % =====================================================================
+\begin{frame}{Ablation : ce que chaque partie apporte}
+\begin{columns}[T]
+\begin{column}{0.6\textwidth}
+\footnotesize
+\textbf{Même CNN, 5 graines des têtes, test}
+
+\medskip
+\begin{tabular}{lcc}
+\toprule
+ & CN/AD AUC & 4 stades BA4\\
+\midrule
+modèle complet & \AFAIRE{} & \AFAIRE{}\\
+\quad + âge/sexe & \AFAIRE{} & \AFAIRE{}\\
+CNN seul (moyenne des zones) & \AFAIRE{} & \AFAIRE{}\\
+sans transformer & \AFAIRE{} & \AFAIRE{}\\
+toutes les zones (pas de top-$k$) & \AFAIRE{} & \AFAIRE{}\\
+sélecteur sans a priori & \AFAIRE{} & \AFAIRE{}\\
+âge + sexe seuls & \multicolumn{2}{c}{BA 0,48--0,52}\\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.36\textwidth}
+\small
+\begin{itemize}
+  \item on retire une partie à la fois
+  \item \AFAIRE{ce que coûte le retrait du sélecteur et du transformer}
+  \item \AFAIRE{l'écart dépasse-t-il la variance entre graines ?}
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+% NOTE (0:45, Aïche) : à compléter avec les chiffres. Message : chaque partie a été testée en la retirant ; on dit honnêtement celles qui n'apportent rien.
+
+% =====================================================================
 \begin{frame}{Expliquer : 10 méthodes post hoc et un vote entre elles}
 \small
 \begin{columns}[T]

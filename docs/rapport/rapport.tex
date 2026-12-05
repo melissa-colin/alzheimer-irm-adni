@@ -461,6 +461,44 @@ hasard, tirage 2 & $-0{,}024$ & $-0{,}024$ & $-0{,}046$ & hasard, tirage 2 & $+0
 \end{tabular}
 \end{table*}
 
+\subsection{Étude d'ablation}
+\label{sec:ablation}
+
+Pour mesurer ce qu'apporte chaque partie, nous retirons une partie à la fois, le CNN des zones
+restant le même (tableau~\ref{tab:ablation}). Le \emph{CNN seul} moyenne les prédictions des
+113 têtes par zone, sans sélecteur ni transformer. \emph{Sans transformer}, les 24 tokens gardés
+sont moyennés au lieu d'être combinés par l'attention. \emph{Toutes les zones} supprime le top-$k$ :
+le transformer reçoit les 113 zones, pondérées par le sélecteur. Les deux têtes, sans et avec
+l'âge et le sexe, mesurent l'apport de ces deux variables ; seules, elles donnent le hasard.
+Chaque ligne est la moyenne de cinq graines des têtes.
+\AFAIRE{conclusion : ce que coûte chaque retrait, et si l'écart dépasse la variance entre graines (0,014 sur la BA)}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Ablation, tête sans âge/sexe sauf mention. Même CNN des zones pour toutes les lignes ;
+moyenne sur cinq graines des têtes. Validation : moyenne des plis ; test : ensemble des plis.}
+\label{tab:ablation}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{CN/AD} & \multicolumn{3}{c}{4 stades} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+ & AUC val & AUC test & BA test & BA4 val & BA4 test & AUC s/pMCI \\
+\midrule
+modèle complet & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+modèle complet, tête avec âge/sexe & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+\midrule
+CNN seul (moyenne des 113 zones) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+sans transformer (moyenne des 24 tokens) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+toutes les zones (pas de top-$k$) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+sélecteur sans a priori & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+score des zones par grading & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+\midrule
+âge et sexe seuls, sans image & \multicolumn{6}{c}{BA de 0,48 à 0,52} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \subsection{Zones qui portent la décision}
 
 \begin{figure}[t]

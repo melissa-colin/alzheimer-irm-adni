@@ -8,10 +8,10 @@ Les notes de chaque slide sont dans `soutenance.tex`, en commentaires `% NOTE (d
 |---|---|---|---|---|
 | Mélissa | 1 à 4 | titre, problème, données et protocole, prétraitement | 3:45 | 3:45 |
 | Noé | 5 à 7 | modèle, CN contre AD, 4 stades | 4:00 | 7:45 |
-| Aïche | 8 à 11 | comparaison des CNN (son CNN resnet_bn), 10 méthodes post hoc, zones sûres, explication ante hoc | 4:00 | 11:45 |
-| Manal | 12 à 15 | test fort, commandes et rapport patient, limites, résumé | 3:15 | 15:00 |
+| Aïche | 8 à 12 | comparaison des CNN (son CNN resnet_bn), ablation, 10 méthodes post hoc, zones sûres, explication ante hoc | 4:45 | 12:30 |
+| Manal | 13 à 16 | test fort, commandes et rapport patient, limites, résumé | 2:30 | 15:00 |
 
-Si on déborde : couper la démo des commandes (slide 13, 45 s), qui peut se montrer aux questions.
+La démo des commandes (slide 14) est réduite à 15 s pour laisser 45 s à l'ablation ; si on déborde, la couper et la montrer aux questions.
 
 ## Transitions
 
