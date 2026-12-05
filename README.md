@@ -1,56 +1,99 @@
 # Détection d'Alzheimer sur IRM 3D (ADNI)
 
-Projet de vision par ordinateur, I3 option IA, ENSEIRB-MATMECA (2026-2027).
-Sujet 2.6 : détecter les stades de la maladie d'Alzheimer à partir d'IRM T1 3D,
-puis expliquer quelles régions du cerveau pèsent dans la décision.
+Projet de vision par ordinateur, I3 option IA, ENSEIRB-MATMECA (2026-2027), sujet 2.6.
+Mélissa Colin, Manal El Abboudi, Aïche Kane, Noé Offredo.
+
+Détecter les stades de la maladie d'Alzheimer (CN, sMCI, pMCI, AD) à partir d'IRM T1 3D,
+puis expliquer quelles régions du cerveau pèsent dans la décision. Le cerveau est découpé
+en 113 zones anatomiques (atlas Harvard-Oxford) ; un CNN 3D partagé encode chaque zone,
+un sélecteur garde les 24 zones les plus utiles pour chaque patient, un transformer les
+combine, et deux têtes (sans / avec âge et sexe) donnent la prédiction, binaire (CN/AD) ou
+ordinale (CN < sMCI < pMCI < AD).
+
+## Contenu du rendu
+
+| Chemin | Contenu |
+|---|---|
+| `rapport/rapport.pdf` | Le rapport (8 pages + annexes) ; source `rapport.tex`, bibliographie `refs.bib` |
+| `soutenance/soutenance.pdf` | Les slides de la soutenance ; source `soutenance.tex` |
+| `train.py`, `eval.py`, `run.py`, `explain.py` | Les commandes : entraîner, évaluer sur le test, prédire, expliquer |
+| `preprocess/` | Le prétraitement, un fichier par étape (`python -m preprocess`) |
+| `model/` | Le modèle : CNN des zones, sélecteur, transformer, têtes, entraînement, évaluation, prédiction |
+| `explicabilite/` | Les méthodes d'explicabilité, le rapport PDF d'un sujet, l'analyse de groupe et le consensus |
+| `experiences/` | Les expériences complémentaires (graines, test fort, grading) et leur bilan `bilan.md` |
+| `config.py`, `donnees.py` | Chemins et constantes ; sujets d'un pli, préparation d'une IRM, mesures et découpe des zones |
+| `runs/*/resultats.md`, `data/runs/` | Résultats chiffrés des runs (sans les poids) |
+| `data/split/split_adni.txt` | Le découpage commun train / val / test, par sujet |
+| `docs/` | Le format d'échange entre le CNN des zones et le transformer |
+
+Chaque dossier a son `README.md`.
+
+## Données et poids (non inclus)
+
+- **IRM ADNI** : soumises à l'accord d'utilisation ADNI, elles ne sont pas redistribuées.
+  Placer l'archive fournie dans `data/raw/` et la décompresser dans `data/raw/adni/` (voir
+  `data/README.md`), puis `python -m preprocess` (environ 1 h, 4,4 Go de volumes).
+- **Poids des modèles** : non inclus (taille et données dérivées d'ADNI). Ils se refont avec
+  `train.py` (environ 1 h 30 pour le CNN des zones et 10 min pour le reste, sur une RTX 6000
+  Ada), et les membres du groupe qui ont accès à ADNI peuvent les récupérer auprès de nous.
+  Avec les poids, `run.py` prédit en quelques secondes sur CPU.
 
 ## Utilisation
 
 ```bash
 pip install -r requirements.txt
-python -m preprocess                                   # IRM brutes -> data/ (volumes, zones, cartes, scores, mesures)
-python train.py --nom v1 --tache CN_AD --cnn notre_cnn  # CNN des zones + modèle, 5 plis -> runs/v1/
-python eval.py --nom v1                                # résultats sur le test -> runs/v1/resultats.md
-python run.py --nom v1 --sujet 002_S_0295              # prédiction pour un sujet (ou --irm/--masque)
-python explain.py --nom v1 --sujet 002_S_0295          # PDF d'explication pour ce sujet
-python explain.py --nom v1 --groupe                    # explicabilité sur tout le test + consensus
+python -m preprocess                                     # IRM brutes -> data/ (volumes, zones, cartes, scores, mesures)
+python train.py --nom v1 --tache CN_AD --cnn notre_cnn --archi origine        # modèle CN/AD
+python train.py --nom o4_zero --tache ordinal --cnn cnn_ord --archi origine   # modèle 4 classes
+python eval.py --nom v1                                  # résultats sur le test -> runs/v1/resultats.md
+python run.py --nom v1 --sujet 002_S_0295                # prédiction pour un sujet (ou --irm/--masque)
+python explain.py --nom v1 --sujet 002_S_0295            # PDF d'explication pour ce sujet
+python explain.py --nom v1 --groupe                      # explicabilité sur tout le test + consensus
 ```
 
-Chaque commande a son aide : `python train.py -h`. Deux tâches : `CN_AD` (binaire) et
-`ordinal` (CN < sMCI < pMCI < AD). Modèles retenus : `v1` (CN/AD, CNN `notre_cnn`) et
-`o4_zero` (4 classes, CNN `cnn_ord`).
+Chaque commande a son aide (`python train.py -h`). Modèles retenus : `v1` (CN/AD) et
+`o4_zero` (4 classes), tous deux avec le CNN `origine`.
+
+## Résultats principaux (test, 84 sujets CN/AD, 144 sujets en 4 classes)
+
+Moyenne ± écart-type sur 5 graines des têtes, puis ensemble des 5 graines ; détails et
+intervalles de confiance dans le rapport et `experiences/bilan.md`.
+
+| Tâche | Métrique | tête sans âge/sexe | tête avec âge/sexe |
+|---|---|---|---|
+| CN/AD | accuracy équilibrée | 0,844 ± 0,014 (ensemble 0,850) | 0,844 ± 0,012 (ensemble 0,860) |
+| CN/AD | AUC | 0,884 ± 0,007 | 0,899 ± 0,007 |
+| 4 classes | accuracy équilibrée (hasard 0,25) | 0,411 ± 0,019 (ensemble 0,420) | 0,430 ± 0,010 (ensemble 0,453) |
+| 4 classes | kappa pondéré quadratique | 0,575 ± 0,014 | 0,604 ± 0,008 |
+| 4 classes | AUC sMCI/pMCI du score de gravité | 0,682 ± 0,008 | 0,695 ± 0,010 |
+
+Explicabilité : 10 méthodes post hoc et une méthode ante hoc (AUC de chaque zone seule)
+s'accordent sur l'hippocampe, l'amygdale et le gyrus parahippocampique ; réentraîner le
+modèle sans ces zones coûte plus que sans des zones tirées au hasard.
 
 ## Choix du CNN des zones
 
-Copie de `alzheimer-irm-adni` où l'on peut choisir le CNN des zones avec `--archi` :
+Le CNN des zones se choisit avec `--archi` (contribution de la PR #1) :
 
 | `--archi` | CNN |
 |---|---|
-| `origine` | le CNN de `alzheimer-irm-adni` |
-| `resnet_bn` (défaut) | `origine` + blocs résiduels, IRM autour de la zone en 3e canal, pooling moyenne + max, zones droites en miroir |
-| `resnet_gn` | notre première version : GroupNorm, IRM autour de la zone à la place de l'IRM masquée |
+| `origine` | 4 étages de 2 convolutions 3³, BatchNorm, entrée à 2 canaux (IRM dans la zone, probabilité de la zone) |
+| `resnet_bn` | `origine` + blocs résiduels, IRM autour de la zone en 3e canal, pooling moyenne + max, zones droites en miroir |
+| `resnet_gn` | blocs résiduels en GroupNorm, IRM autour de la zone à la place de l'IRM masquée |
 
 ```bash
 bash comparer_tout.sh             # les 3 CNN sur les 3 tâches, puis comparaison.md
 python comparer.py                # refaire le tableau à partir des runs existants
 ```
 
-## Organisation
-
-| Dossier | Contenu |
-|---|---|
-| `data/` | Les données ADNI, **non suivies par git** (voir `data/README.md`), et le découpage commun `split_adni.txt` |
-| `preprocess/` | Le prétraitement, un fichier par étape (voir son `README.md`) |
-| `model/` | Le modèle : `cnn.py`, `selection.py`, `transformer.py`, `tetes.py`, `entrainement.py`, `evaluation.py`, `prediction.py` |
-| `explicabilite/` | Les méthodes d'explicabilité, le rapport d'un sujet, l'analyse de groupe et le consensus |
-| `config.py`, `donnees.py` | Chemins et constantes ; sujets d'un pli, préparation d'une IRM, mesures et découpe des zones |
-| `runs/` | Modèles entraînés et résultats (non suivi par git) |
-| `docs/` | Le format d'échange entre le CNN et le transformer |
-
 ## Règles communes
 
-- Tout le monde utilise le même découpage : `data/split/split_adni.txt`.
-- Découper par personne d'abord, fabriquer coupes, patchs et augmentations ensuite.
-- Tout calcul qui utilise les labels (cartes de différence, sélection de régions) se fait sur le train seul.
-- Le test ne sert qu'une fois, pour l'évaluation finale.
+- Tout le monde utilise le même découpage : `data/split/split_adni.txt` (par sujet).
+- Tout calcul qui utilise les labels (cartes de différence, scores, normalisations) se fait
+  sur le train de chaque pli.
+- Le modèle se choisit sur la validation ; le test ne sert qu'à l'évaluation finale.
 - Aucune IRM ni aucun fichier dérivé des IRM dans le dépôt.
+
+## Différences avec la soutenance
+
+À compléter après la soutenance du 7 décembre.
