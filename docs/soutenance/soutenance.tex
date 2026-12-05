@@ -297,35 +297,35 @@ ordinal, CNN 4 classes (o4) & 0,43 & 0,61 & 0,69\\
 % NOTE (1:15) : la BA4 n'augmente pas mais la nature des erreurs change : les sMCI sont enfin prédits, au prix de CN classés sMCI. Le kappa quadratique récompense les erreurs d'une seule classe.
 
 % =====================================================================
-\begin{frame}{Le CNN de l'autre partie du groupe : mieux en validation, pareil au test}
+\begin{frame}{À têtes et graines égales, les deux CNN des zones se valent}
 \begin{columns}[T]
-\begin{column}{0.52\textwidth}
+\begin{column}{0.56\textwidth}
 \footnotesize
-\textbf{CNN des zones} (PR, CN/AD, image seule)
+\textbf{CN/AD, mêmes têtes que v1, 5 graines} (sans / avec âge-sexe)
 
 \medskip
 \begin{tabular}{lcc}
 \toprule
-CNN & AUC val & AUC test\\
+ & origine (v1) & resnet\_bn (PR)\\
 \midrule
-origine (réentraîné) & 0,877 & 0,888\\
-\textbf{resnet\_bn} & \textbf{0,898} & \textbf{0,890}\\
-resnet\_gn & 0,812 & 0,855\\
-\midrule
-v1, 5 graines & 0,906$\pm$0,004 & 0,884$\pm$0,007\\
+val AUC & \textbf{0,906} / \textbf{0,917} & 0,897 / 0,907\\
+ & $\pm$0,004 / $\pm$0,003 & $\pm$0,003 / $\pm$0,007\\
+test AUC & 0,884 / 0,899 & 0,886 / 0,892\\
+ & $\pm$0,007 / $\pm$0,007 & $\pm$0,012 / $\pm$0,013\\
+test BA & 0,844 / 0,844 & 0,837 / 0,839\\
+test AUC MCI & 0,663 / 0,668 & 0,669 / 0,670\\
 \bottomrule
 \end{tabular}
 
 \medskip
 \scriptsize resnet\_bn : blocs résiduels, contexte autour de la zone en 3e canal, zones droites en miroir. En ordinal : \AFAIRE{o5\_resnet}.
 \end{column}
-\begin{column}{0.44\textwidth}
+\begin{column}{0.4\textwidth}
 \small
-\textbf{Ce qu'on en retient}
 \begin{itemize}
-  \item le format d'échange \texttt{[817, 113, 128]} a permis de brancher un autre CNN sans toucher au reste
-  \item resnet\_bn bat l'origine réentraînée de 0,02 en validation ; au test, tous sont dans le même intervalle
-  \item le CNN est intégré au dépôt (\texttt{--archi})
+  \item au test, les écarts sont plus petits que la variance entre graines
+  \item origine est un peu meilleur en validation : \hi{on garde origine}
+  \item merci à l'autre partie du groupe : leur CNN est intégré au dépôt (\texttt{--archi}), branché via le format \texttt{[817, 113, 128]}
 \end{itemize}
 \end{column}
 \end{columns}

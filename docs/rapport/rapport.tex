@@ -388,15 +388,23 @@ CNN & paramètres & AUC val & AUC test & AUC s/pMCI \\
 \texttt{resnet\_gn} & 932 k & 0,812 & 0,855 & 0,656 \\
 \midrule
 \texttt{origine} (\texttt{v1}) & 896 k & 0,910 & 0,893 & 0,679 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{mêmes têtes que \texttt{v1}, 5 graines (moyenne $\pm$ é.-t.)}} \\
+\texttt{origine} & & 0,906 $\pm$ 0,004 & 0,884 $\pm$ 0,007 & 0,663 \\
+\texttt{resnet\_bn} & & 0,897 $\pm$ 0,003 & 0,886 $\pm$ 0,012 & 0,669 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\texttt{resnet\_bn} gagne 0,021 d'AUC de validation sur \texttt{origine} réentraîné, mais les deux
-entraînements de la même architecture \texttt{origine} diffèrent eux-mêmes de 0,033 (0,877 et
-0,910). L'écart entre CNN est donc dans le bruit d'un réentraînement ; au test les trois
-meilleurs sont à 0,005 d'AUC. GroupNorm fait nettement moins bien, ce qui rejoint notre choix de
-BatchNorm. En ordinal, \texttt{resnet\_bn} obtient \AFAIRE{BA4 val / test, AUC s/pMCI du run o5\_resnet}.
+Dans les runs de la PR, \texttt{resnet\_bn} gagne 0,021 d'AUC de validation sur \texttt{origine},
+mais les têtes y sont entraînées une seule fois et différemment de \texttt{v1}. Pour comparer à
+armes égales, nous avons repris les poids du CNN \texttt{resnet\_bn} CN/AD et entraîné exactement
+les mêmes têtes que \texttt{v1} sur cinq graines (bas du tableau~\ref{tab:resnet}). Les deux CNN
+sont alors équivalents au test : BA 0,837 $\pm$ 0,014 contre 0,844 $\pm$ 0,014, AUC 0,886 $\pm$ 0,012
+contre 0,884 $\pm$ 0,007 (tête sans ; tête avec : AUC 0,892 contre 0,899 ; ensemble de cinq graines :
+AUC 0,890 contre 0,887). En validation, notre critère de choix, \texttt{origine} reste un peu
+meilleur (AUC 0,906 contre 0,897, BA 0,815 contre 0,803) : nous gardons \texttt{origine}.
+GroupNorm fait nettement moins bien, ce qui rejoint notre choix de BatchNorm. En ordinal, \texttt{resnet\_bn} obtient \AFAIRE{BA4 val / test, AUC s/pMCI du run o5\_resnet}.
 
 \subsection{Variance d'un réentraînement}
 \label{sec:graines}

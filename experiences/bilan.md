@@ -16,6 +16,22 @@ Tête avec âge/sexe :
 | graines : moyenne ± é.-t. | 0.819 ± 0.007 | 0.917 ± 0.003 | 0.844 ± 0.012 | 0.899 ± 0.007 | 0.668 ± 0.010 |
 | ensemble des graines | 0.826 | 0.925 | 0.860 | 0.898 | 0.667 |
 
+## CN/AD : CNN resnet_bn de la PR (poids reçus), mêmes têtes (5 graines)
+
+Tête sans âge/sexe :
+
+|  | val BA | val AUC | test BA | test AUC | test AUC MCI |
+|---|---|---|---|---|---|
+| graines : moyenne ± é.-t. | 0.803 ± 0.017 | 0.897 ± 0.003 | 0.837 ± 0.014 | 0.886 ± 0.012 | 0.669 ± 0.015 |
+| ensemble des graines | 0.816 | 0.902 | 0.836 | 0.890 | 0.664 |
+
+Tête avec âge/sexe :
+
+|  | val BA | val AUC | test BA | test AUC | test AUC MCI |
+|---|---|---|---|---|---|
+| graines : moyenne ± é.-t. | 0.804 ± 0.017 | 0.907 ± 0.007 | 0.839 ± 0.010 | 0.892 ± 0.013 | 0.670 ± 0.013 |
+| ensemble des graines | 0.816 | 0.906 | 0.850 | 0.893 | 0.667 |
+
 ## CN/AD : sélecteur guidé par le grading (5 graines)
 
 Tête sans âge/sexe :
