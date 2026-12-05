@@ -1,7 +1,7 @@
 """Entraîner un modèle : CNN des zones puis sélecteur + transformer + deux têtes, sur les 5 plis.
 
-    python train.py --nom v1 --tache CN_AD --cnn notre_cnn
-    python train.py --nom o4_zero --tache ordinal --cnn cnn_ord
+    python train.py --nom v1 --tache CN_AD --cnn notre_cnn --archi origine        # modèles retenus : CNN origine
+    python train.py --nom o4_zero --tache ordinal --cnn cnn_ord --archi origine
     python train.py --nom essai --tache CN_AD --cnn notre_cnn --sans-cnn   # réutilise un CNN déjà entraîné
     python train.py --nom origine_CN_AD --tache CN_AD --cnn cnn_origine_CN_AD --archi origine
 

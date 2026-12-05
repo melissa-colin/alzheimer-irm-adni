@@ -9,7 +9,13 @@ le disent. Les méthodes d'explicabilité se contredisent souvent (Krishna et al
 python explain.py --nom o4_zero --sujet 002_S_0295        # PDF pour un sujet
 python explain.py --nom v1 --irm t1.nii.gz --masque masque.nii.gz --age 74 --sexe 1
 python explain.py --nom v1 --groupe                       # tout le test + consensus
+python explain.py --nom v1 --groupe --partie val          # idem sur la validation (runs/<nom>/explicabilite_val/)
 ```
+
+Avec `--partie val`, chaque modèle de pli explique les sujets de validation de son pli :
+les zones sûres ne dépendent alors pas du test (utilisé pour le test fort,
+`experiences/README.md`). Une explication ante hoc complète ces méthodes post hoc :
+`experiences/grading_zones.py` donne l'AUC de chaque zone seule (tête par zone du CNN).
 
 **Pour un sujet** (`runs/<nom>/explications/<sujet>.pdf` et `<sujet>_zones.csv`) :
 1. la prédiction ;

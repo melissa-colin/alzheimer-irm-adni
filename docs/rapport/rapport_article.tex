@@ -1,0 +1,629 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[a4paper,margin=1.8cm,columnsep=0.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\usepackage[hidelinks]{hyperref}
+\usepackage[style=numeric-comp,sorting=none,backend=biber,doi=false,url=false,isbn=false,eprint=true,maxbibnames=3,giveninits=true]{biblatex}
+\addbibresource{refs.bib}
+\renewcommand*{\bibfont}{\footnotesize}
+
+\newcommand{\AFAIRE}[1]{\textcolor{red}{[#1]}}
+\newcommand{\zone}[1]{\textsf{#1}}
+
+\definecolor{c1}{HTML}{2E6DB4}
+\definecolor{c2}{HTML}{D9822B}
+\definecolor{c3}{HTML}{3A9A5B}
+\definecolor{c4}{HTML}{8E5BB5}
+\definecolor{c5}{HTML}{C0392B}
+
+\title{\vspace{-1.2cm}\textbf{Stades de la maladie d'Alzheimer sur IRM 3D :\\ zones anatomiques, transformer et explications croisées}}
+\author{Mélissa Colin, Manal El Abboudi, Aïche Kane, Noé Offredo\\
+\small ENSEIRB-MATMECA, I3 option IA, projet de vision par ordinateur (sujet 2.6), décembre 2026}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}\noindent
+Nous classons des IRM T1 3D de la cohorte ADNI selon le stade de la maladie d'Alzheimer
+(sujet sain CN, déficit cognitif léger stable sMCI ou évolutif pMCI, malade AD) et nous
+cherchons quelles régions du cerveau portent la décision. Le cerveau est découpé en 113 zones
+anatomiques de l'atlas Harvard-Oxford ; un CNN 3D partagé encode chaque zone, un sélecteur en
+garde 24 par patient et un transformer les combine. Avec un protocole sans fuite (découpage
+par sujet, test lu une fois, cinq graines), le modèle atteint en CN contre AD une accuracy
+équilibrée de 0,844 $\pm$ 0,014 et une AUC de 0,884 $\pm$ 0,007. Une tête ordinale à seuils ordonnés
+classe les quatre stades avec une accuracy équilibrée de 0,43 (hasard 0,25) et un kappa pondéré
+de 0,60 ; séparer sMCI et pMCI reste difficile (accuracy équilibrée 0,63 à 0,66, en dessous des
+0,73 à 0,78 de la littérature). Dix méthodes d'explicabilité post hoc et une lecture ante hoc des
+prédictions par zone s'accordent sur l'hippocampe, l'amygdale et le gyrus parahippocampique,
+alors que les cartes de différence brutes mettent en avant le noyau caudé et les ventricules.
+Réentraîner le modèle sans ces zones coûte plus que retirer autant de zones au hasard.
+\end{abstract}
+
+\section{Introduction}
+
+La maladie d'Alzheimer détruit d'abord les structures du lobe temporal médian (hippocampe,
+cortex entorhinal, amygdale) puis le néocortex. Sur une IRM T1, cette atrophie se voit comme
+une perte de tissu et un élargissement des espaces de liquide céphalo-rachidien (LCR) et des
+ventricules. Le stade intermédiaire, le déficit cognitif léger (MCI), est hétérogène : certains
+patients restent stables (sMCI), d'autres évoluent vers la maladie dans les trois ans (pMCI).
+Prédire cette évolution à partir d'une seule IRM est la question la plus utile en clinique et
+la plus difficile.
+
+Le sujet demande de détecter les stades de la maladie sur IRM 3D et d'expliquer quelles régions
+pèsent dans la décision. Deux pièges guettent ce type de travail. Le premier est la fuite de
+données : plusieurs études ont obtenu des scores trop optimistes en mélangeant des coupes ou
+des examens d'un même sujet entre entraînement et test~\cite{wen2020convolutional}. Le second
+est l'explication par une seule carte de saillance, souvent présentée comme une preuve alors
+que les méthodes se contredisent~\cite{krishna2025disagreement} et que certaines cartes ne
+dépendent presque pas du modèle~\cite{adebayo2020sanity}.
+
+Nos choix découlent de ces deux pièges. Nous travaillons par zones anatomiques nommées plutôt
+que sur le volume entier, comme les approches par patchs~\cite{coupe2012scoring,nguyen2021deep}
+et par points de repère~\cite{liu2018landmark,zhu2021dual} : une explication s'exprime alors
+directement en régions du cerveau. Nos contributions sont :
+\begin{itemize}
+  \item un protocole d'évaluation commun au groupe, découpé par sujet, sans fuite ;
+  \item un modèle zones~$\to$~CNN~$\to$~sélecteur~$\to$~transformer, binaire ou ordinal ;
+  \item dix méthodes d'explicabilité comparées entre elles, un consensus qui sépare les zones
+  sûres des zones discutées, et un test par réentraînement ;
+  \item quatre commandes (\texttt{train}, \texttt{eval}, \texttt{run}, \texttt{explain}) qui
+  produisent, pour une IRM donnée, la prédiction et un rapport PDF d'explication.
+\end{itemize}
+
+\section{Données et protocole}
+
+\paragraph{Cohorte.} Nous utilisons les IRM T1 à 1,5~T de 817 sujets d'ADNI-1, un examen par
+sujet, fournies déjà prétraitées par volBrain~\cite{manjon2016volbrain} : débruitage, recalage
+affine dans l'espace MNI (181$\times$217$\times$181 voxels de 1~mm) et masque du cerveau. Le
+fichier clinique associé~\cite{tong2017multi} donne l'âge, le sexe, les scores cognitifs et le
+groupe : 228 CN, 191 AD, 129 sMCI, 171 pMCI et 98 MCI dont l'évolution est inconnue.
+
+\paragraph{Découpage.} Un fichier de découpage commun au groupe répartit les sujets, stratifiés
+par groupe : 164 sujets de test, fixés une fois pour toutes, et 653 sujets répartis en cinq plis
+de validation croisée. Comme chaque sujet n'a qu'un examen, découper par sujet suffit à éviter
+la fuite. Tout calcul qui utilise les étiquettes (cartes de différence, scores des zones,
+normalisations) est refait dans chaque pli sur son seul entraînement. Le test n'est lu qu'une
+fois, par le script d'évaluation, après le choix du modèle sur la validation.
+
+\paragraph{Tâches et métriques.} Nous traitons CN contre AD (84 sujets de test : 46 CN, 38 AD)
+et la tâche ordinale CN~$<$~sMCI~$<$~pMCI~$<$~AD (144 sujets de test). Les MCI d'évolution
+inconnue ne servent qu'au prétraitement non supervisé. Les métriques sont l'accuracy équilibrée
+(BA), l'AUC, et pour l'ordinal la BA à quatre classes (BA4, hasard 0,25) et le kappa de Cohen à
+pondération quadratique, qui pénalise davantage une erreur de deux stades. La prédiction de test
+est la moyenne des cinq modèles de la validation croisée ; les intervalles de confiance à 95~\%
+viennent d'un bootstrap sur les sujets (2\,000 tirages).
+
+\section{Prétraitement : zones et a priori}
+
+\paragraph{Volumes.} Chaque IRM est multipliée par son masque (crâne retiré), recadrée à une
+boîte fixe de 160$\times$200$\times$168 voxels qui contient le cerveau des 817 sujets, centrée
+réduite dans le cerveau, écrêtée à $\pm 3{,}5$ et stockée sur 8 bits (4,4~Go pour la cohorte).
+
+\paragraph{Zones.} Nous prenons l'atlas probabiliste Harvard-Oxford distribué avec
+FSL~\cite{desikan2006automated,jenkinson2012fsl}. Chaque voxel de probabilité $\geq 5$~\% garde
+cette probabilité comme poids, la zone a donc des bords doux ; on garde la plus grande
+composante connexe et on sépare gauche et droite par le signe de $x$. La matière blanche et le
+cortex entier sont écartés. L'atlas vient d'adultes jeunes alors que nos sujets ont 75 ans en
+moyenne : nous étendons les ventricules latéraux aux voxels voisins qui sont du LCR chez au moins
+30~\% des sujets, sans utiliser les étiquettes. La zone couvre alors 65 à 68~\% du LCR
+ventriculaire voisin, contre 41 à 49~\% pour la version à probabilité maximale. On obtient
+113 zones (figure~\ref{fig:zones} en annexe).
+
+\paragraph{Cartes de différence et scores.} Dans chaque pli, les IRM d'entraînement lissées
+($\sigma = 2$ voxels) donnent une carte du $d$ de Cohen entre CN et AD et entre sMCI et pMCI,
+après retrait de l'effet de l'âge estimé voxel par voxel sur le groupe de référence. Le score
+de pertinence d'une zone est son $|d|$ moyen pondéré, divisé par celui de la meilleure zone. Un
+second score, fixé à la main, note les régions rapportées par les travaux d'explicabilité
+du projet~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}. Enfin trois
+mesures par sujet et par zone (intensité moyenne, part de LCR, part de la zone dans le cerveau)
+permettent de choisir les zones selon le patient.
+
+\section{Modèle}
+
+La figure~\ref{fig:archi} résume le modèle.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  >={Stealth[length=2mm]}, node distance=4mm and 5mm,
+  box/.style={draw=#1, fill=#1!12, rounded corners=2pt, align=center, font=\scriptsize,
+              minimum height=9mm, inner sep=3pt},
+  lab/.style={font=\scriptsize\itshape, text=black!60}]
+\node[box=c1, text width=16mm] (irm) {IRM T1\\160$\times$200$\times$168};
+\node[box=c1, text width=20mm, right=of irm] (zones) {113 zones\\Harvard-Oxford\\$\to$ cubes 40$^3$, 2 canaux};
+\node[box=c2, text width=24mm, right=of zones] (cnn) {CNN 3D partagé\\4 blocs, BatchNorm\\$\to$ 113 vecteurs $h_k$};
+\node[box=c5, text width=20mm, below=6mm of zones] (prior) {score des cartes $|d|$,\\littérature, mesures\\du patient};
+\node[box=c5, text width=20mm, right=of prior] (sel) {sélecteur MLP\\poids $w_k \in\,]0,1[$\\top-24};
+\node[box=c4, text width=30mm, right=7mm of cnn, yshift=-7mm] (tr) {transformer, 2 couches\\token $= \mathrm{proj}(h_k)\,w_k + e_k$\\+ token CLS};
+\node[box=c3, text width=17mm, right=6mm of tr, yshift=7mm] (sans) {tête \og sans \fg{}\\image seule};
+\node[box=c3, text width=17mm, right=6mm of tr, yshift=-7mm] (avec) {tête \og avec \fg{}\\+ âge, sexe};
+\node[box=c3, text width=24mm, right=6mm of tr, xshift=23mm] (sortie) {binaire : P(AD)\\ordinal : gravité $s$,\\3 seuils, P(classe $> j$)};
+\draw[->] (irm) -- (zones);
+\draw[->] (zones) -- (cnn);
+\draw[->] (cnn.east) -- ++(2mm,0) |- ([yshift=2mm]tr.west);
+\draw[->] (prior) -- (sel);
+\draw[->] (sel.east) -- ++(2mm,0) |- ([yshift=-2mm]tr.west);
+\draw[->] (tr.east) -- ++(2mm,0) |- (sans.west);
+\draw[->] (tr.east) -- ++(2mm,0) |- (avec.west);
+\draw[->] (sans.east) -- (sortie.west |- sans.east);
+\draw[->] (avec.east) -- (sortie.west |- avec.east);
+\end{tikzpicture}
+\caption{Architecture. Le CNN est d'abord entraîné seul, chaque zone prédisant la classe ; ses
+vecteurs sont ensuite figés et le sélecteur, le transformer et les deux têtes sont entraînés
+ensemble. Les zones non gardées par le sélecteur n'influencent pas la décision.}
+\label{fig:archi}
+\end{figure*}
+
+\paragraph{CNN des zones.} Chaque zone est découpée dans sa boîte englobante puis ramenée à un
+cube de 40$^3$ voxels. Deux canaux entrent dans le CNN : l'IRM (mise à zéro hors de la zone) et
+la probabilité de la zone. Le CNN, partagé entre toutes les zones, enchaîne quatre blocs de deux
+convolutions 3$\times$3$\times$3 (16, 32, 64, 128 canaux), une moyenne globale et une couche
+linéaire vers un vecteur de 128. Nous gardons BatchNorm plutôt qu'InstanceNorm : l'intensité
+moyenne d'une zone (plus de LCR, moins de tissu) est un signe d'atrophie que l'InstanceNorm
+effacerait. Dans chaque pli, le CNN est entraîné seul : chaque zone doit prédire la classe du
+sujet à partir de son vecteur, comme le \og grading \fg{} par
+patch~\cite{coupe2012scoring,nguyen2021deep}. AdamW, OneCycle, 60 époques, une translation
+aléatoire de $\pm 2$ voxels sous l'atlas, et le meilleur modèle selon l'AUC de validation.
+Les vecteurs des 817 sujets sont ensuite exportés dans un format commun au groupe, ce qui a
+permis à une autre partie de l'équipe de brancher son propre CNN
+(section~\ref{sec:resnet}).
+
+\paragraph{Sélecteur.} Un petit MLP partagé reçoit pour chaque couple (sujet, zone) sept
+entrées : le score des cartes de différence du pli, le score littérature, le signe moyen de
+$d$, la taille de la zone et les trois mesures du patient. Il donne un poids
+$w_k = \sigma\big(a\,(4\,\text{score}_k - 2) + \mathrm{MLP}(x_k)\big)$, avec la sortie du MLP
+initialisée à zéro : au départ le modèle garde les zones les mieux notées par les données, puis
+il apprend à corriger ce choix. Les 24 zones de plus fort poids sont gardées ; leur poids
+multiplie leur token, ce qui laisse passer le gradient vers le sélecteur.
+
+\paragraph{Transformer et têtes.} Chaque zone gardée devient un token (vecteur projeté,
+multiplié par son poids, plus un embedding qui dit de quelle zone il s'agit). Un token CLS et
+deux couches d'encodeur pré-normalisées (4 têtes, dimension 128) font dialoguer les zones. Deux
+têtes lisent le CLS : la tête \og sans \fg{} utilise l'image seule, la tête \og avec \fg{}
+ajoute l'âge et le sexe. Elles sont entraînées ensemble et évaluées séparément ; sur ce jeu de
+données, l'âge et le sexe seuls donnent une BA de 0,48 à 0,52, les groupes étant appariés.
+
+\paragraph{Tête ordinale.} Pour les quatre stades, chaque tête produit un score de gravité $s$
+et trois seuils ordonnés par construction ($b_2 = b_1 + \mathrm{softplus}(\delta_2)$, etc.),
+avec $P(\text{classe} > j) = \sigma(s - b_j)$, dans l'esprit de CORAL~\cite{cao2020rank}. La
+perte somme les trois entropies croisées binaires, pondérées par l'inverse de l'effectif de la
+classe. La classe prédite est le nombre de seuils franchis. Le CNN peut lui aussi être entraîné
+sur les quatre classes avec la même sortie ordinale par zone.
+
+\paragraph{Entraînement.} AdamW ($3\cdot10^{-4}$), lots de 32, un léger bruit gaussien sur les
+vecteurs, arrêt quand la perte de validation ne baisse plus depuis 40 époques, et choix du
+modèle sur l'AUC (binaire) ou la BA4 (ordinal) de validation.
+
+\section{Explicabilité}
+\label{sec:expl}
+
+Toutes nos méthodes sont post hoc : elles s'appliquent au modèle entraîné et figé. Elles
+expliquent la tête \og sans \fg{} (logit de P(AD) ou score de gravité), sur les sujets du test,
+moyennées sur les cinq plis. Les perturbations remplacent une entrée par sa moyenne sur
+l'entraînement du pli : une IRM ou un vecteur nul imite du LCR, donc de l'atrophie, et biaise
+l'explication. Nous avons observé ce biais sur notre premier prototype, où il inversait la
+conclusion. Le tableau~\ref{tab:methodes} classe les méthodes en trois familles.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Méthodes d'explicabilité, par partie du modèle. Toutes sont post hoc.}
+\label{tab:methodes}
+\begin{tabular}{@{}>{\raggedright}p{1.5cm}>{\raggedright}p{2.4cm}>{\raggedright\arraybackslash}p{3.5cm}@{}}
+\toprule
+Famille & Méthode & Ce qu'elle mesure \\
+\midrule
+Perturbation & occlusion~\cite{zeiler2013visualizing} & changement de sortie quand le vecteur d'une zone est remplacé \\
+ & permutation~\cite{fisher2019all} & baisse d'AUC quand une zone est mélangée entre sujets \\
+\midrule
+Gradient & IG sur les vecteurs~\cite{sundararajan2017axiomatic} & Integrated Gradients sommés par zone \\
+ & IG au voxel & IG à travers le CNN, jusqu'à l'IRM \\
+ & gradient $\times$ entrée~\cite{shrikumar2017not} & au voxel, et sur les poids du sélecteur \\
+\midrule
+Attention & brute~\cite{jain2019attention} & attention du CLS, dernière couche \\
+ & rollout~\cite{abnar2020quantifying} & flux d'attention à travers les couches \\
+ & attention $\times$ gradient~\cite{chefer2021transformer} & attention pondérée par le gradient \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Consensus.} Les méthodes d'explicabilité se contredisent
+souvent~\cite{krishna2025disagreement}. Nous ne retenons donc une zone que si plusieurs
+méthodes indépendantes la désignent. Huit méthodes \og de décision \fg{} votent ; une zone est
+\emph{sûre} si elle est dans le top~15 d'au moins 75~\% d'entre elles, \emph{discutée} si au
+moins une la met dans son top~15. Deux références sont comparées sans voter : les données seules
+(score des cartes de $d$) et la fréquence de sélection (où le modèle regarde). L'accord entre
+méthodes est mesuré par la corrélation de Spearman sur les 24 zones que le sélecteur garde pour
+au moins la moitié des sujets : sur les 113 zones, les 89 zones jamais gardées valent zéro
+partout et gonflent artificiellement l'accord. Au voxel, nous croisons les deux cartes du modèle
+avec $|d|$ et nous exportons des masques NIfTI des zones et des voxels sûrs. Un contrôle refait
+les cartes au voxel avec un modèle aux poids réinitialisés~\cite{adebayo2020sanity}.
+
+\paragraph{Propriétés ante hoc.} Deux choix d'architecture donnent une explicabilité par
+construction : le modèle ne voit que des zones anatomiques nommées, et le top-$k$ garantit que
+les zones non gardées ont une influence exactement nulle. Les méthodes post hoc estiment
+seulement l'importance des 24 zones gardées.
+
+\paragraph{Grading par zone (ante hoc).} Le CNN est entraîné avec une tête par zone qui prédit
+seule la classe du sujet ; ces prédictions font partie du modèle et servaient jusqu'ici
+seulement à l'entraîner. L'AUC de chaque zone seule, mesurée sur la validation du pli, donne
+une carte de \og grading \fg{}~\cite{coupe2012scoring,nguyen2021deep} qui ne demande aucune
+méthode post hoc. Nous la comparons au consensus des méthodes post hoc.
+
+\paragraph{Test fort.} Une explication peut être cohérente entre méthodes et fausse quand même.
+Inspirés de ROAR~\cite{hooker2019benchmark}, nous réentraînons le sélecteur, le transformer et
+les têtes en interdisant les zones sûres (leur poids est mis à zéro), et nous comparons la perte
+de performance à celle obtenue en retirant autant de zones tirées au hasard parmi celles que le
+modèle utilise. Les zones sûres ayant été trouvées sur le test, le critère principal est la
+validation.
+
+\paragraph{Rapport par sujet.} La commande \texttt{explain.py} produit pour une IRM un PDF de
+trois pages : prédiction, zones sûres pour ce sujet et leur sens (vers la maladie ou vers le
+sain, signe des IG), rang de chaque zone dans chaque méthode, et cartes au voxel sur l'IRM du
+sujet (annexe~\ref{ann:sujet}).
+
+\section{Résultats}
+
+\subsection{Prototype et CN contre AD}
+
+Un premier prototype à deux régions (hippocampes) obtenait une BA de 0,88 [0,81 ; 0,95] sur un
+test de 84 sujets ; une régression logistique sur les voxels atteignait 0,81. Le modèle complet
+\texttt{v1} (tableau~\ref{tab:cnad}, graine 42) obtient une BA de test de 0,865 [0,79 ; 0,93] et une AUC
+de 0,893 (0,903 avec l'âge et le sexe) ; sur cinq graines, la BA vaut 0,844 $\pm$ 0,014
+(section~\ref{sec:graines}). Appliqué tel quel aux MCI du test, sans jamais avoir vu de
+MCI, il sépare sMCI et pMCI avec une AUC de 0,68. Le pré-entraînement auto-supervisé du CNN par
+reconstruction de blocs masqués (50~\% de blocs 8$^3$) n'a rien apporté : AUC de validation du
+CNN identique (0,856), test BA 0,828 et 0,850. Le paramètre $a$ du sélecteur reste entre 0,92 et
+0,99 : le choix des zones dépend surtout du score des données et peu du patient.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{CN contre AD, modèle \texttt{v1}, graine 42. Validation : moyenne $\pm$ écart-type sur les 5 plis.
+Test : ensemble des 5 plis, IC à 95~\%.}
+\label{tab:cnad}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & tête sans & tête avec \\
+\midrule
+BA validation & 0,843 $\pm$ 0,045 & 0,833 $\pm$ 0,036 \\
+AUC validation & 0,910 $\pm$ 0,036 & 0,917 $\pm$ 0,037 \\
+BA test & 0,865 [0,79 ; 0,93] & 0,865 [0,79 ; 0,93] \\
+AUC test & 0,893 [0,82 ; 0,96] & 0,903 [0,83 ; 0,97] \\
+sensibilité / spécificité & 0,947 / 0,783 & 0,947 / 0,783 \\
+AUC sMCI/pMCI (MCI du test) & 0,679 [0,54 ; 0,81] & 0,684 [0,54 ; 0,82] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Quatre stades ordonnés}
+
+Le tableau~\ref{tab:ordinal} compare quatre façons d'obtenir les quatre classes. Couper le score
+du modèle CN/AD par trois seuils (baseline) ordonne bien les classes en moyenne
+(CN 0,23 $<$ sMCI 0,43 $<$ pMCI 0,66 $<$ AD 0,79) mais ne prédit presque jamais sMCI. La tête
+ordinale sur les vecteurs du CNN CN/AD (\texttt{o1}) reconnaît enfin les sMCI, sans gagner en BA4.
+Entraîner le CNN lui-même sur les quatre classes, depuis zéro (\texttt{o4\_zero}), donne la
+meilleure validation (BA4 0,472, AUC sMCI/pMCI 0,736) : c'est le modèle retenu. Au test, il
+atteint une BA4 de 0,43 [0,35 ; 0,51], un kappa de 0,61 [0,50 ; 0,71] et 87~\% de prédictions
+exactes ou à un stade près. Le score de gravité sépare CN et AD avec une AUC de 0,923 mais sMCI
+et pMCI avec seulement 0,691. Ajuster le CNN CN/AD (\texttt{o3\_ft}) donne le meilleur test
+(BA4 0,455) mais une moins bonne validation : le retenir serait choisir sur le test.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Quatre stades, tête avec âge/sexe. Validation : moyenne des plis ; test : 144 sujets.}
+\label{tab:ordinal}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{validation} & \multicolumn{3}{c}{test} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-6}
+modèle & BA4 & AUC & BA4 & kappa & AUC \\
+ & & s/pMCI & & & s/pMCI \\
+\midrule
+seuils sur P(AD) & -- & -- & 0,44 & 0,55 & 0,68 \\
+\texttt{o1} CNN CN/AD figé & 0,447 & 0,709 & 0,426 & 0,604 & 0,681 \\
+\texttt{o3\_ft} CNN ajusté & 0,440 & 0,713 & 0,455 & 0,631 & 0,710 \\
+\texttt{o4\_zero} CNN 4 classes & \textbf{0,472} & \textbf{0,736} & 0,430 & 0,610 & 0,691 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La matrice de confusion de \texttt{o4\_zero} (tableau~\ref{tab:confusion}) montre que les
+erreurs restent presque toujours entre stades voisins. Les sMCI sont le stade le plus mal
+reconnu : 7 sur 26, souvent confondus avec CN ou pMCI. Le score de gravité moyen croît avec le
+stade (CN 1,04 ; sMCI 1,32 ; pMCI 1,73 ; AD 2,14 sur 3), mais les distributions se recouvrent.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Matrice de confusion de \texttt{o4\_zero} au test (lignes : vrai stade).}
+\label{tab:confusion}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & CN & sMCI & pMCI & AD \\
+\midrule
+CN (46) & \textbf{21} & 15 & 8 & 2 \\
+sMCI (26) & 9 & \textbf{7} & 7 & 3 \\
+pMCI (34) & 3 & 7 & \textbf{15} & 9 \\
+AD (38) & 0 & 3 & 14 & \textbf{21} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Autres CNN des zones}
+\label{sec:resnet}
+
+Grâce au format d'échange commun, Aïche Kane a branché d'autres CNN des zones sans toucher au
+reste du modèle (PR~\#1) : \texttt{resnet\_bn} ajoute des blocs résiduels, l'IRM autour de la
+zone en troisième canal, un pooling moyenne et max, et retourne les zones droites en miroir pour
+qu'elles ressemblent aux zones gauches ; \texttt{resnet\_gn} utilise GroupNorm. Le
+tableau~\ref{tab:resnet} donne leurs résultats en CN/AD, avec notre architecture réentraînée par
+la même équipe (\texttt{origine}).
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{CNN des zones comparés en CN/AD, tête sans âge/sexe (runs de la PR~\#1).}
+\label{tab:resnet}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+CNN & paramètres & AUC val & AUC test & AUC s/pMCI \\
+\midrule
+\texttt{origine} (réentraîné) & 896 k & 0,877 & 0,888 & 0,655 \\
+\texttt{resnet\_bn} & 924 k & 0,898 & 0,890 & 0,695 \\
+\texttt{resnet\_gn} & 932 k & 0,812 & 0,855 & 0,656 \\
+\midrule
+\texttt{origine} (\texttt{v1}) & 896 k & 0,910 & 0,893 & 0,679 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{mêmes têtes que \texttt{v1}, 5 graines (moyenne $\pm$ é.-t.)}} \\
+\texttt{origine} & & 0,906 $\pm$ 0,004 & 0,884 $\pm$ 0,007 & 0,663 \\
+\texttt{resnet\_bn} & & 0,897 $\pm$ 0,003 & 0,886 $\pm$ 0,012 & 0,669 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Dans les runs de la PR, \texttt{resnet\_bn} gagne 0,021 d'AUC de validation sur \texttt{origine},
+mais les têtes y sont entraînées une seule fois et différemment de \texttt{v1}. Pour comparer à
+armes égales, nous avons repris les poids du CNN \texttt{resnet\_bn} CN/AD et entraîné exactement
+les mêmes têtes que \texttt{v1} sur cinq graines (bas du tableau~\ref{tab:resnet}). Les deux CNN
+sont alors équivalents au test : BA 0,837 $\pm$ 0,014 contre 0,844 $\pm$ 0,014, AUC 0,886 $\pm$ 0,012
+contre 0,884 $\pm$ 0,007 (tête sans ; tête avec : AUC 0,892 contre 0,899 ; ensemble de cinq graines :
+AUC 0,890 contre 0,887). En validation, notre critère de choix, \texttt{origine} reste un peu
+meilleur (AUC 0,906 contre 0,897, BA 0,815 contre 0,803) : nous gardons \texttt{origine}.
+GroupNorm fait nettement moins bien, ce qui rejoint notre choix de BatchNorm. En ordinal, \texttt{resnet\_bn} obtient \AFAIRE{BA4 val / test, AUC s/pMCI du run o5\_resnet}.
+
+\subsection{Variance d'un réentraînement}
+\label{sec:graines}
+
+Le CNN fixé, nous réentraînons le sélecteur, le transformer et les têtes avec cinq graines
+(tableau~\ref{tab:graines}). La variance est faible en validation (écart-type de 0,004 sur l'AUC
+de \texttt{v1}) et plus forte au test (0,014 sur la BA). La graine 42, celle des chiffres des
+tableaux~\ref{tab:cnad} et~\ref{tab:ordinal}, était favorable pour \texttt{v1} : sur cinq graines la BA
+de test vaut 0,844 $\pm$ 0,014 et non 0,865. Nous retenons donc comme chiffres principaux la moyenne
+des graines et l'ensemble des cinq graines (moyenne de leurs probabilités). L'ensemble n'améliore
+presque pas la moyenne : la variance vient moins des têtes que du petit nombre de sujets de test.
+Une différence de 0,02 entre deux modèles ne veut rien dire sans répétitions.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Cinq graines des têtes (CNN fixé). Moyenne $\pm$ écart-type entre graines, puis ensemble
+des cinq. Tête sans / avec âge et sexe.}
+\label{tab:graines}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+ & & 5 graines & ensemble \\
+\midrule
+\multirow{4}{*}{\texttt{v1}} & AUC val & 0,906 $\pm$ 0,004 / 0,917 $\pm$ 0,003 & 0,917 / 0,925 \\
+ & BA test & 0,844 $\pm$ 0,014 / 0,844 $\pm$ 0,012 & 0,850 / 0,860 \\
+ & AUC test & 0,884 $\pm$ 0,007 / 0,899 $\pm$ 0,007 & 0,887 / 0,898 \\
+ & AUC MCI & 0,663 $\pm$ 0,010 / 0,668 $\pm$ 0,010 & 0,662 / 0,667 \\
+\midrule
+\multirow{5}{*}{\texttt{o4}} & BA4 val & 0,459 $\pm$ 0,002 / 0,467 $\pm$ 0,007 & 0,445 / 0,465 \\
+ & BA4 test & 0,411 $\pm$ 0,019 / 0,430 $\pm$ 0,010 & 0,420 / 0,453 \\
+ & kappa test & 0,575 $\pm$ 0,014 / 0,604 $\pm$ 0,008 & 0,599 / 0,622 \\
+ & AUC CN/AD & 0,897 $\pm$ 0,006 / 0,916 $\pm$ 0,009 & 0,895 / 0,918 \\
+ & AUC s/pMCI & 0,682 $\pm$ 0,008 / 0,695 $\pm$ 0,010 & 0,676 / 0,692 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Zones qui portent la décision}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/v1_consensus_coupes.png}
+\caption{Consensus pour \texttt{v1}, coupes passant par l'hippocampe gauche. De haut en bas :
+part des méthodes qui mettent la zone dans leur top~15, zones sûres, nombre de sources
+d'accord au voxel (IG, gradient~$\times$~entrée, $|d|$), voxels sûrs.}
+\label{fig:consensus}
+\end{figure}
+
+Pour \texttt{v1}, douze zones sont sûres (figure~\ref{fig:consensus}). Sept sont dans le top~15 des
+huit méthodes : hippocampe gauche et droit, gyrus parahippocampique antérieur gauche, amygdale
+gauche et droite, planum polare gauche et droit. S'y ajoutent, à 7 méthodes sur 8, le gyrus
+parahippocampique antérieur droit, deux zones du cortex fusiforme temporal, le gyrus temporal
+supérieur postérieur gauche et le gyrus de Heschl droit. Le modèle ordinal \texttt{o4\_zero} a
+neuf zones sûres, presque les mêmes, avec en plus le planum temporale droit et le noyau
+accumbens gauche. Ces régions sont celles que rapportent les études d'explicabilité sur
+ADNI~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}.
+
+Les méthodes de décision s'accordent fortement entre elles sur les 24 zones gardées : occlusion,
+IG sur les vecteurs et IG au voxel ont des corrélations de Spearman de 0,93 à 0,99. La permutation
+s'en éloigne un peu (0,5 à 0,7) : elle mesure une baisse d'AUC sur 84 sujets, donc bruitée.
+L'attention brute est la moins fiable ; pour \texttt{o4\_zero} elle ne corrèle qu'à 0,14--0,21 avec
+l'occlusion et l'IG, alors que le rollout et l'attention~$\times$~gradient restent à 0,6--0,9.
+Lire l'attention seule aurait donc trompé, comme l'annoncent Jain et
+Wallace~\cite{jain2019attention}.
+
+Le désaccord le plus instructif oppose le modèle aux données. Les cartes de $d$ mettent en tête le
+noyau caudé et les ventricules, et le sélecteur les garde pour presque tous les sujets ; pourtant
+les méthodes de décision les classent bas (Spearman entre $|d|$ et les méthodes de décision : 0
+à 0,2 pour \texttt{v1}, $-0{,}3$ à $-0{,}4$ pour \texttt{o4\_zero}). Le caudé borde les ventricules qui
+s'élargissent chez les malades : avec un recalage seulement affine, sa \og différence \fg{} vient
+surtout du LCR voisin. Le modèle s'appuie au contraire sur le lobe temporal médian. Au voxel,
+seulement 22~\% (\texttt{v1}) et 18~\% (\texttt{o4\_zero}) du top 5~\% des IG sont aussi dans le
+top 5~\% de $|d|$, surtout dans les hippocampes.
+
+Le contrôle par modèle aléatoire tempère les cartes au voxel : la carte IG d'un modèle aux poids
+réinitialisés corrèle à 0,63 (\texttt{v1}) et 0,51 (\texttt{o4\_zero}) avec la vraie. Une partie de la
+forme des cartes vient de l'IRM elle-même (le terme IRM~$-$~référence), pas du modèle. Nous
+nous appuyons donc sur le classement par zones plutôt que sur le détail au voxel.
+
+\subsection{Grading par zone et sélecteur guidé}
+
+La lecture ante hoc confirme le consensus post hoc. Pour \texttt{v1}, les zones qui prédisent le
+mieux seules sur la validation sont l'amygdale gauche (AUC 0,872), l'hippocampe gauche (0,852), le
+gyrus parahippocampique antérieur gauche (0,846), le pôle temporal droit (0,843), l'amygdale droite
+(0,839) et l'hippocampe droit (0,838). Pour \texttt{o4\_zero} viennent en tête l'hippocampe gauche et
+le parahippocampique antérieur gauche (0,790), l'amygdale gauche (0,778) et l'hippocampe droit
+(0,771). La corrélation de Spearman entre ce grading et le consensus post hoc vaut 0,82 (\texttt{v1})
+et 0,78 (\texttt{o4\_zero}) sur les zones gardées ; entre le grading et les cartes de $d$, sur les 113
+zones, elle ne vaut que 0,44 et 0,18. Deux méthodes de nature différente désignent donc les mêmes
+régions.
+
+Le grading montre aussi que des zones qui prédisent bien seules, comme le gyrus temporal moyen
+(0,816 et 0,814) ou le pôle temporal, ne sont pas retenues par le sélecteur, que les cartes de $d$
+orientent vers le caudé et les ventricules. Nous avons donc essayé de remplacer le score des
+cartes de $d$ par l'AUC de chaque zone seule, calculée sur l'entraînement du pli (cinq graines).
+En CN/AD la validation ne change pas (AUC 0,903 $\pm$ 0,002 contre 0,906) ; au test l'AUC est
+un peu plus haute (0,904 et 0,914 contre 0,884 et 0,899). En ordinal la BA4 de validation
+gagne 0,02 de façon stable entre graines (0,479 et 0,482), mais la BA4 de test baisse (0,376 et
+0,372) alors que l'AUC CN/AD monte (0,920 et 0,931). Le gain de validation ne se transfère pas au
+test. Nous gardons les modèles principaux \texttt{v1} et \texttt{o4\_zero}, déclarés avant ces
+expériences, et ne changeons pas de modèle après avoir vu le test.
+
+\subsection{Test fort : réentraîner sans les zones sûres}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Test fort : sélecteur, transformer et têtes réentraînés sans les zones sûres (12 pour
+\texttt{v1}, 9 pour \texttt{o4\_zero}) ou sans autant de zones tirées au hasard parmi les zones
+utilisées. Écart à la référence, tête sans âge/sexe, une graine par ligne.}
+\label{tab:testfort}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{\hspace{8mm}}lccc@{}}
+\toprule
+\texttt{v1} & AUC val & AUC test & AUC MCI & \texttt{o4\_zero} & BA4 val & kappa val & kappa test \\
+\midrule
+référence & 0,910 & 0,893 & 0,679 & référence & 0,459 & 0,542 & 0,556 \\
+sans les 12 zones sûres & $-0{,}037$ & $-0{,}029$ & $-0{,}051$ & sans les 9 zones sûres & $-0{,}033$ & $-0{,}034$ & $-0{,}058$ \\
+hasard, tirage 0 & $+0{,}010$ & $+0{,}037$ & $-0{,}023$ & hasard, tirage 0 & $-0{,}002$ & $+0{,}037$ & $-0{,}008$ \\
+hasard, tirage 1 & $-0{,}008$ & $+0{,}006$ & $-0{,}014$ & hasard, tirage 1 & $-0{,}024$ & $-0{,}018$ & $+0{,}024$ \\
+hasard, tirage 2 & $-0{,}024$ & $-0{,}024$ & $-0{,}046$ & hasard, tirage 2 & $+0{,}010$ & $+0{,}056$ & $+0{,}026$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Interdire les douze zones sûres fait baisser l'AUC de validation de \texttt{v1} de 0,037, contre
+$-0{,}007$ en moyenne pour les trois tirages au hasard (tableau~\ref{tab:testfort}) ; l'AUC des MCI
+perd 0,051. Pour \texttt{o4\_zero}, la BA4 de validation perd 0,033 sans les zones sûres contre
+$-0{,}005$ en moyenne au hasard, et le kappa de test 0,058 alors qu'il gagne en moyenne 0,014 au
+hasard ; l'AUC CN/AD de test perd 0,038 contre $-0{,}003$. La validation est le critère principal,
+car les zones sûres ont été trouvées sur le test. Retirer les zones sûres coûte donc plus que
+retirer des zones au hasard. Le modèle reste pourtant bon sans elles (AUC de validation 0,873) :
+l'information est redondante dans le lobe temporal, et le sélecteur va chercher les zones
+voisines. Nous n'avons qu'une graine par condition ; l'écart-type entre graines (0,004 sur l'AUC
+de validation) donne l'ordre de grandeur du bruit, plus petit que l'écart observé.
+
+\section{Discussion}
+
+\paragraph{Comparaison à la littérature.} Nous comparons en accuracy équilibrée. En CN/AD,
+Wen et al.~\cite{wen2020convolutional} obtiennent 0,86 à 0,88 en validation croisée sur ADNI
+avec des CNN 3D évalués sans fuite (0,88 pour un CNN sur la région de l'hippocampe) ; notre
+0,844 $\pm$ 0,014 (ensemble 0,850 à 0,860) est proche, sur un test de 84 sujets dont l'intervalle
+de confiance couvre environ $\pm 0{,}08$. En sMCI/pMCI, Wen et al. rapportent 0,73 à 0,78 avec des
+modèles ajustés sur les MCI ; Nguyen et al.~\cite{nguyen2021deep}, entraînés sur les AD/CN d'ADNI1
+comme nous, obtiennent 0,74 sur ADNI1, et 0,69 à 0,75 pour les autres méthodes de leur tableau.
+Notre modèle CN/AD transféré aux MCI atteint 0,63 à 0,66 de BA (AUC 0,66 à 0,70) : c'est notre
+point faible.
+
+\paragraph{Limites.} Les IRM sont à 1,5~T et seulement recalées de façon affine : une zone de
+l'atlas ne tombe pas exactement sur la structure de chaque sujet, ce qui explique le rôle trompeur
+du caudé. Le test est petit (84 sujets en CN/AD, 144 en ordinal) et les intervalles de confiance
+sont larges ; la variance d'un réentraînement est du même ordre que les écarts entre variantes.
+Les explications sont calculées sur le test, d'où le choix de la validation pour le test fort. Les
+cartes au voxel dépendent en partie de l'IRM seule. Enfin le sélecteur choisit presque les mêmes
+zones pour tous les patients ($a \approx 1$) : sa capacité à adapter le choix au patient est
+peu exploitée.
+
+\paragraph{Pistes.} Le grading par zone pourrait servir plus directement : comme Nguyen et
+al.~\cite{nguyen2021deep}, combiner les prédictions par zone dans un classifieur de graphe ou les
+donner au transformer. Un recalage non linéaire réduirait l'effet des ventricules. Pour le
+pronostic, les scores cognitifs disponibles dans le fichier clinique et les examens de suivi
+d'ADNI apporteraient plus que de nouveaux réglages du réseau.
+
+\section{Conclusion}
+
+Nous avons construit un modèle qui découpe le cerveau en 113 zones anatomiques, en garde 24 par
+patient et les combine par un transformer. Avec un protocole sans fuite et cinq graines, il
+classe CN contre AD avec une BA de 0,844 $\pm$ 0,014 (AUC 0,884) et les quatre stades avec un kappa
+de 0,60. Le point faible reste le pronostic des MCI (BA 0,63 à 0,66, contre 0,73 à 0,78 dans la
+littérature). Côté explicabilité, comparer dix méthodes plutôt qu'en croire une seule change la
+conclusion : les cartes de différence brutes désignent le caudé et les ventricules, alors que
+les méthodes post hoc et le grading ante hoc par zone désignent l'hippocampe, l'amygdale et le
+gyrus parahippocampique. Réentraîner le modèle sans ces zones coûte plus que retirer autant de
+zones au hasard, même si l'information reste en partie redondante. Le code fournit pour toute IRM la prédiction et un rapport d'explication.
+
+\printbibliography
+
+\clearpage
+\appendix
+\section{Annexes}
+
+\subsection{Zones de l'atlas}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{figures/controle_zones.png}
+\caption{Les 113 zones Harvard-Oxford (zone la plus probable par voxel) sur le cerveau moyen.}
+\label{fig:zones}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{figures/cartes_difference.png}
+\caption{Cartes de $d$ de Cohen corrigées de l'âge (entraînement et validation, sans le test).
+Rouge : intensité plus forte chez les CN (ou sMCI), donc plus de LCR chez les malades.}
+\end{figure}
+
+\subsection{Accord entre méthodes}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{figures/v1_accord_methodes.png}
+\caption{Corrélation de Spearman entre les classements des zones (\texttt{v1}, 24 zones gardées).}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{figures/o4_zero_consensus_coupes.png}
+\caption{Consensus pour le modèle ordinal \texttt{o4\_zero}.}
+\end{figure}
+
+\subsection{Rapport d'explication d'un sujet}
+\label{ann:sujet}
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.56\textwidth,page=2]{figures/005_S_0814.pdf}\hfill
+\includegraphics[width=0.40\textwidth,page=3,trim=40 60 40 60,clip]{figures/005_S_0814.pdf}
+\caption{Extraits du rapport produit par \texttt{explain.py --nom v1 --sujet 005\_S\_0814} (sujet AD
+du test, P(AD) = 94~\%). Gauche : rang de chaque zone dans chaque méthode (+ : pousse vers la
+maladie). Droite : Integrated Gradients et gradient~$\times$~entrée au voxel, part des méthodes et
+zones sûres, sur l'IRM du sujet. La première page du rapport donne la prédiction et la liste des
+zones sûres.}
+\end{figure*}
+
+\end{document}

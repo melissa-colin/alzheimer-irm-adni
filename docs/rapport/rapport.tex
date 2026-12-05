@@ -1,26 +1,22 @@
-\documentclass[10pt,twocolumn,a4paper]{article}
-\usepackage[a4paper,margin=1.8cm,columnsep=0.6cm]{geometry}
+% Gabarit officiel du cours (CVPR 2027, https://github.com/cvpr-org/author-kit)
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[pagenumbers]{cvpr}
+
+% Paquets supplémentaires, avant hyperref
+\input{preamble}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[french]{babel}
-\usepackage{lmodern}
 \usepackage{microtype}
-\usepackage{amsmath,amssymb}
-\usepackage{booktabs}
 \usepackage{array}
 \usepackage{multirow}
-\usepackage{graphicx}
-\usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
-\usepackage{caption}
-\captionsetup{font=small,labelfont=bf}
-\usepackage{enumitem}
 \setlist{nosep,leftmargin=*}
-\usepackage[hidelinks]{hyperref}
-\usepackage[style=numeric-comp,sorting=none,backend=biber,doi=false,url=false,isbn=false,eprint=true,maxbibnames=3,giveninits=true]{biblatex}
-\addbibresource{refs.bib}
-\renewcommand*{\bibfont}{\footnotesize}
+
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
 
 \newcommand{\AFAIRE}[1]{\textcolor{red}{[#1]}}
 \newcommand{\zone}[1]{\textsf{#1}}
@@ -31,10 +27,11 @@
 \definecolor{c4}{HTML}{8E5BB5}
 \definecolor{c5}{HTML}{C0392B}
 
-\title{\vspace{-1.2cm}\textbf{Stades de la maladie d'Alzheimer sur IRM 3D :\\ zones anatomiques, transformer et explications croisées}}
+\title{Stades de la maladie d'Alzheimer sur IRM 3D :\\ zones anatomiques, transformer et explications croisées}
+
 \author{Mélissa Colin, Manal El Abboudi, Aïche Kane, Noé Offredo\\
-\small ENSEIRB-MATMECA, I3 option IA, projet de vision par ordinateur (sujet 2.6), décembre 2026}
-\date{}
+ENSEIRB-MATMECA, I3 option IA, projet de vision par ordinateur (sujet 2.6), décembre 2026
+}
 
 \begin{document}
 \maketitle
@@ -296,6 +293,7 @@ CNN identique (0,856), test BA 0,828 et 0,850. Le paramètre $a$ du sélecteur r
 \caption{CN contre AD, modèle \texttt{v1}, graine 42. Validation : moyenne $\pm$ écart-type sur les 5 plis.
 Test : ensemble des 5 plis, IC à 95~\%.}
 \label{tab:cnad}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lcc@{}}
 \toprule
  & tête sans & tête avec \\
@@ -304,8 +302,8 @@ BA validation & 0,843 $\pm$ 0,045 & 0,833 $\pm$ 0,036 \\
 AUC validation & 0,910 $\pm$ 0,036 & 0,917 $\pm$ 0,037 \\
 BA test & 0,865 [0,79 ; 0,93] & 0,865 [0,79 ; 0,93] \\
 AUC test & 0,893 [0,82 ; 0,96] & 0,903 [0,83 ; 0,97] \\
-sensibilité / spécificité & 0,947 / 0,783 & 0,947 / 0,783 \\
-AUC sMCI/pMCI (MCI du test) & 0,679 [0,54 ; 0,81] & 0,684 [0,54 ; 0,82] \\
+sens. / spéc. & 0,947 / 0,783 & 0,947 / 0,783 \\
+AUC s/pMCI (MCI du test) & 0,679 [0,54 ; 0,81] & 0,684 [0,54 ; 0,82] \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -378,10 +376,10 @@ la même équipe (\texttt{origine}).
 \centering\footnotesize
 \caption{CNN des zones comparés en CN/AD, tête sans âge/sexe (runs de la PR~\#1).}
 \label{tab:resnet}
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-CNN & paramètres & AUC val & AUC test & AUC s/pMCI \\
+CNN & param. & AUC val & AUC test & AUC s/pMCI \\
 \midrule
 \texttt{origine} (réentraîné) & 896 k & 0,877 & 0,888 & 0,655 \\
 \texttt{resnet\_bn} & 924 k & 0,898 & 0,890 & 0,695 \\
@@ -390,8 +388,8 @@ CNN & paramètres & AUC val & AUC test & AUC s/pMCI \\
 \texttt{origine} (\texttt{v1}) & 896 k & 0,910 & 0,893 & 0,679 \\
 \midrule
 \multicolumn{5}{@{}l}{\emph{mêmes têtes que \texttt{v1}, 5 graines (moyenne $\pm$ é.-t.)}} \\
-\texttt{origine} & & 0,906 $\pm$ 0,004 & 0,884 $\pm$ 0,007 & 0,663 \\
-\texttt{resnet\_bn} & & 0,897 $\pm$ 0,003 & 0,886 $\pm$ 0,012 & 0,669 \\
+\texttt{origine} & & 0,906{\scriptsize$\pm$0,004} & 0,884{\scriptsize$\pm$0,007} & 0,663 \\
+\texttt{resnet\_bn} & & 0,897{\scriptsize$\pm$0,003} & 0,886{\scriptsize$\pm$0,012} & 0,669 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -441,6 +439,26 @@ des cinq. Tête sans / avec âge et sexe.}
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Test fort : sélecteur, transformer et têtes réentraînés sans les zones sûres (12 pour
+\texttt{v1}, 9 pour \texttt{o4\_zero}) ou sans autant de zones tirées au hasard parmi les zones
+utilisées. Écart à la référence, tête sans âge/sexe, une graine par ligne.}
+\label{tab:testfort}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{\hspace{8mm}}lccc@{}}
+\toprule
+\texttt{v1} & AUC val & AUC test & AUC MCI & \texttt{o4\_zero} & BA4 val & kappa val & kappa test \\
+\midrule
+référence & 0,910 & 0,893 & 0,679 & référence & 0,459 & 0,542 & 0,556 \\
+sans les 12 zones sûres & $-0{,}037$ & $-0{,}029$ & $-0{,}051$ & sans les 9 zones sûres & $-0{,}033$ & $-0{,}034$ & $-0{,}058$ \\
+hasard, tirage 0 & $+0{,}010$ & $+0{,}037$ & $-0{,}023$ & hasard, tirage 0 & $-0{,}002$ & $+0{,}037$ & $-0{,}008$ \\
+hasard, tirage 1 & $-0{,}008$ & $+0{,}006$ & $-0{,}014$ & hasard, tirage 1 & $-0{,}024$ & $-0{,}018$ & $+0{,}024$ \\
+hasard, tirage 2 & $-0{,}024$ & $-0{,}024$ & $-0{,}046$ & hasard, tirage 2 & $+0{,}010$ & $+0{,}056$ & $+0{,}026$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \subsection{Zones qui portent la décision}
 
@@ -509,25 +527,7 @@ expériences, et ne changeons pas de modèle après avoir vu le test.
 
 \subsection{Test fort : réentraîner sans les zones sûres}
 
-\begin{table*}[t]
-\centering\footnotesize
-\caption{Test fort : sélecteur, transformer et têtes réentraînés sans les zones sûres (12 pour
-\texttt{v1}, 9 pour \texttt{o4\_zero}) ou sans autant de zones tirées au hasard parmi les zones
-utilisées. Écart à la référence, tête sans âge/sexe, une graine par ligne.}
-\label{tab:testfort}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lccc@{\hspace{8mm}}lccc@{}}
-\toprule
-\texttt{v1} & AUC val & AUC test & AUC MCI & \texttt{o4\_zero} & BA4 val & kappa val & kappa test \\
-\midrule
-référence & 0,910 & 0,893 & 0,679 & référence & 0,459 & 0,542 & 0,556 \\
-sans les 12 zones sûres & $-0{,}037$ & $-0{,}029$ & $-0{,}051$ & sans les 9 zones sûres & $-0{,}033$ & $-0{,}034$ & $-0{,}058$ \\
-hasard, tirage 0 & $+0{,}010$ & $+0{,}037$ & $-0{,}023$ & hasard, tirage 0 & $-0{,}002$ & $+0{,}037$ & $-0{,}008$ \\
-hasard, tirage 1 & $-0{,}008$ & $+0{,}006$ & $-0{,}014$ & hasard, tirage 1 & $-0{,}024$ & $-0{,}018$ & $+0{,}024$ \\
-hasard, tirage 2 & $-0{,}024$ & $-0{,}024$ & $-0{,}046$ & hasard, tirage 2 & $+0{,}010$ & $+0{,}056$ & $+0{,}026$ \\
-\bottomrule
-\end{tabular}
-\end{table*}
+
 
 Interdire les douze zones sûres fait baisser l'AUC de validation de \texttt{v1} de 0,037, contre
 $-0{,}007$ en moyenne pour les trois tirages au hasard (tableau~\ref{tab:testfort}) ; l'AUC des MCI
@@ -579,7 +579,11 @@ les méthodes post hoc et le grading ante hoc par zone désignent l'hippocampe, 
 gyrus parahippocampique. Réentraîner le modèle sans ces zones coûte plus que retirer autant de
 zones au hasard, même si l'information reste en partie redondante. Le code fournit pour toute IRM la prédiction et un rapport d'explication.
 
-\printbibliography
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{refs}
+}
 
 \clearpage
 \appendix

@@ -52,7 +52,7 @@
 
 % =====================================================================
 \maketitle
-% NOTE (0:15) : on se présente, sujet 2.6. Annonce : on classe ET on explique, et on vérifie l'explication.
+% NOTE (0:15, Mélissa) : on se présente, sujet 2.6. Annonce : on classe ET on explique, et on vérifie l'explication.
 
 % =====================================================================
 \begin{frame}{Le problème : 4 stades sur une IRM T1, et dire pourquoi}
@@ -90,7 +90,7 @@
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:00) : insister sur sMCI/pMCI : à l'IRM de départ, deux patients MCI se ressemblent ; c'est là que la littérature plafonne.
+% NOTE (1:00, Mélissa) : insister sur sMCI/pMCI : à l'IRM de départ, deux patients MCI se ressemblent ; c'est là que la littérature plafonne.
 
 % =====================================================================
 \begin{frame}{817 sujets, un découpage commun et un test lu une seule fois}
@@ -127,7 +127,7 @@ total & 817 & 164\\
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:15) : les 98 MCI sans devenir connu ne servent ni à l'entraînement supervisé ni au test. Le test ne sert qu'à la fin : tous les choix sont faits sur la validation.
+% NOTE (1:15, Mélissa) : les 98 MCI sans devenir connu ne servent ni à l'entraînement supervisé ni au test. Le test ne sert qu'à la fin : tous les choix sont faits sur la validation.
 
 % =====================================================================
 \begin{frame}{Prétraitement : 113 zones de l'atlas et une carte de ce qui change}
@@ -146,7 +146,7 @@ total & 817 & 164\\
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:15) : l'atlas « max-prob 25 % » donnait des zones trop petites (ventricules couverts à 45 %) ; la version probabiliste + extension LCR couvre 65-68 %. Les cartes servent d'a priori au sélecteur.
+% NOTE (1:15, Mélissa) : l'atlas « max-prob 25 % » donnait des zones trop petites (ventricules couverts à 45 %) ; la version probabiliste + extension LCR couvre 65-68 %. Les cartes servent d'a priori au sélecteur.
 
 % =====================================================================
 \begin{frame}{Le modèle : un CNN par zone, un sélecteur, un transformer, deux têtes}
@@ -203,7 +203,7 @@ total & 817 & 164\\
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:30) : suivre le schéma de gauche à droite. Le sélecteur part des cartes (au départ il garde les zones les mieux notées) puis apprend à corriger selon le patient. Deux têtes : l'écart mesure l'apport de l'âge et du sexe.
+% NOTE (1:30, Noé) : suivre le schéma de gauche à droite. Le sélecteur part des cartes (au départ il garde les zones les mieux notées) puis apprend à corriger selon le patient. Deux têtes : l'écart mesure l'apport de l'âge et du sexe.
 
 % =====================================================================
 
@@ -241,7 +241,7 @@ IC 95~\% d'un modèle : $\pm$0,07 sur la BA (84 sujets).
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:15) : annoncer la moyenne sur 5 graines plutôt qu'un seul run ; on est dans la fourchette de Wen et al. 2020, référence reproductible sur ADNI.
+% NOTE (1:15, Noé) : annoncer la moyenne sur 5 graines plutôt qu'un seul run ; on est dans la fourchette de Wen et al. 2020, référence reproductible sur ADNI.
 
 % =====================================================================
 \begin{frame}{4 stades : la tête ordinale se trompe rarement de plus d'une classe}
@@ -294,7 +294,7 @@ ordinal, CNN 4 classes (o4) & 0,43 & 0,61 & 0,69\\
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:15) : la BA4 n'augmente pas mais la nature des erreurs change : les sMCI sont enfin prédits, au prix de CN classés sMCI. Le kappa quadratique récompense les erreurs d'une seule classe.
+% NOTE (1:15, Noé) : la BA4 n'augmente pas mais la nature des erreurs change : les sMCI sont enfin prédits, au prix de CN classés sMCI. Le kappa quadratique récompense les erreurs d'une seule classe.
 
 % =====================================================================
 \begin{frame}{À têtes et graines égales, les deux CNN des zones se valent}
@@ -330,7 +330,7 @@ test AUC MCI & 0,663 / 0,668 & 0,669 / 0,670\\
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:00) : travail en parallèle dans le groupe grâce à l'interface. Pas de gain significatif au test.
+% NOTE (1:00, Aïche) : travail en parallèle dans le groupe grâce à l'interface. Pas de gain significatif au test.
 
 % =====================================================================
 \begin{frame}{Expliquer : 10 méthodes post hoc et un vote entre elles}
@@ -361,7 +361,7 @@ Une zone est \hi{sûre} si elle est dans le top 15 d'au moins 75~\% des 8 métho
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:00) : toutes post hoc ; les seules garanties par construction sont les zones nommées et le top-k. Occlusion, IG et gradient x entrée s'accordent à 0,93-0,99.
+% NOTE (1:00, Aïche) : toutes post hoc ; les seules garanties par construction sont les zones nommées et le top-k. Occlusion, IG et gradient x entrée s'accordent à 0,93-0,99.
 
 % =====================================================================
 \begin{frame}{Le modèle s'appuie sur l'hippocampe, pas sur les ventricules}
@@ -384,7 +384,7 @@ Une zone est \hi{sûre} si elle est dans le top 15 d'au moins 75~\% des 8 métho
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:00) : c'est le résultat le plus intéressant : le modèle ne recopie pas l'a priori qu'on lui a donné.
+% NOTE (1:00, Aïche) : c'est le résultat le plus intéressant : le modèle ne recopie pas l'a priori qu'on lui a donné.
 
 \begin{frame}{Une explication ante hoc confirme le vote : chaque zone notée seule}
 \begin{columns}[T]
@@ -427,7 +427,7 @@ Deux familles indépendantes, l'une dans le modèle, l'autre après coup, désig
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:00) : réponse à « vos méthodes sont toutes post hoc » : la tête par zone est intrinsèque et confirme le vote.
+% NOTE (1:00, Aïche) : réponse à « vos méthodes sont toutes post hoc » : la tête par zone est intrinsèque et confirme le vote.
 
 % =====================================================================
 \begin{frame}{Vérifier l'explication : réentraîner sans les zones sûres coûte plus qu'au hasard}
@@ -468,7 +468,7 @@ Le modèle reste bon sans elles (AUC 0,87) : l'information est redondante dans l
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:15) : les zones sûres comptent plus qu'autant de zones au hasard, mais la décision ne dépend pas d'une seule région. Choix sur la validation : les zones sûres viennent d'explications sur le test.
+% NOTE (1:15, Manal) : les zones sûres comptent plus qu'autant de zones au hasard, mais la décision ne dépend pas d'une seule région. Choix sur la validation : les zones sûres viennent d'explications sur le test.
 
 % =====================================================================
 \begin{frame}[fragile]{Un outil utilisable : 4 commandes et un rapport par patient}
@@ -498,7 +498,7 @@ Bibliothèques : PyTorch, captum, nilearn, scipy.
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (0:45) : si le temps le permet, montrer le PDF d'un sujet. Pour ce patient AD, les zones sûres sont celles du groupe : parahippocampiques, hippocampes, amygdale.
+% NOTE (0:45, Manal) : si le temps le permet, montrer le PDF d'un sujet. Pour ce patient AD, les zones sûres sont celles du groupe : parahippocampiques, hippocampes, amygdale.
 
 % =====================================================================
 \begin{frame}{Limites, et ce qu'on ferait ensuite}
@@ -527,7 +527,7 @@ Bibliothèques : PyTorch, captum, nilearn, scipy.
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (0:45) : ne pas s'excuser ; présenter les limites comme des choses mesurées.
+% NOTE (0:45, Manal) : ne pas s'excuser ; présenter les limites comme des choses mesurées.
 
 % =====================================================================
 \begin{frame}{En résumé}
@@ -543,7 +543,7 @@ Bibliothèques : PyTorch, captum, nilearn, scipy.
 \centering
 \Large Merci. Questions ?
 \end{frame}
-% NOTE (0:30) : finir sur l'idée centrale : on ne se contente pas d'une carte, on la vérifie.
+% NOTE (0:30, Manal) : finir sur l'idée centrale : on ne se contente pas d'une carte, on la vérifie.
 
 % =====================================================================
 \appendix

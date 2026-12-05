@@ -54,6 +54,22 @@ python explain.py --nom v1 --groupe                      # explicabilité sur to
 Chaque commande a son aide (`python train.py -h`). Modèles retenus : `v1` (CN/AD) et
 `o4_zero` (4 classes), tous deux avec le CNN `origine`.
 
+Options utiles :
+
+| Commande | Option | Effet |
+|---|---|---|
+| `train.py` | `--archi origine\|resnet_bn\|resnet_gn` | CNN des zones (défaut `resnet_bn` ; les modèles retenus utilisent `origine`) |
+| `train.py` | `--sans-cnn` | garder le CNN déjà entraîné (`--cnn`), ne réentraîner que le reste |
+| `train.py` | `--graine` | graine du CNN et des têtes |
+| `train.py` | `--score donnees\|grading` | score de pertinence des zones : cartes de différence, ou AUC de chaque zone seule d'après le CNN (train du pli) |
+| `train.py` | `--selecteur apriori\|libre` | sélecteur initialisé par le score, ou MLP seul sans a priori |
+| `train.py` | `--exclure z1,z2,...` | zones interdites au modèle (test fort : réentraîner sans elles) |
+| `eval.py` | `--nom r1 r2 ... --sortie ens` | ensemble de plusieurs runs (graines), résultats dans `runs/ens/` |
+| `explain.py` | `--groupe --partie val` | explicabilité de groupe sur la validation (chaque modèle explique son pli) au lieu du test |
+
+Les options du run (`--score`, `--selecteur`, `--exclure`, CNN) sont gardées dans
+`runs/<nom>/config.json` : `run.py`, `eval.py` et `explain.py` les reprennent seules.
+
 ## Résultats principaux (test, 84 sujets CN/AD, 144 sujets en 4 classes)
 
 Moyenne ± écart-type sur 5 graines des têtes, puis ensemble des 5 graines ; détails et
