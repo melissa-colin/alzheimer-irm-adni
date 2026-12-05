@@ -1,9 +1,10 @@
-numpy
-pandas
-scipy
-scikit-learn
-nibabel
-nilearn
-matplotlib
-torch
-captum
+# Versions utilisées pour nos expériences (deepeirb, Python 3.12.16, GPU RTX 6000 Ada, CUDA 13.2)
+numpy==2.5.4
+pandas==3.1.1
+scipy==1.18.1
+scikit-learn==1.9.1
+nibabel==5.5.0
+nilearn==0.14.1
+matplotlib==3.11.2
+torch==2.15.0
+captum==0.9.0
