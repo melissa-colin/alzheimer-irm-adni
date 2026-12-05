@@ -33,6 +33,7 @@
 ENSEIRB-MATMECA, I3 option IA, projet de vision par ordinateur (sujet 2.6), décembre 2026
 }
 
+\usepackage{float}
 \begin{document}
 \maketitle
 
@@ -585,48 +586,76 @@ donne la prédiction et un rapport d'explication.
 }
 
 \clearpage
+\onecolumn
+\raggedbottom
 \appendix
-\section{Annexes}
+\section*{Annexes}
+\addcontentsline{toc}{section}{Annexes}
 
-\subsection{Zones de l'atlas}
-\begin{figure}[h]
+\subsection*{A. Zones de l'atlas et cartes de différence}
+
+Les 113 zones viennent de l'atlas probabiliste Harvard-Oxford (section~3). La figure~\ref{fig:zones}
+montre, pour chaque voxel, la zone la plus probable ; la figure~\ref{fig:cartes} les cartes de $d$ de
+Cohen dont sont tirés les scores de pertinence.
+
+\begin{figure}[H]
 \centering
-\includegraphics[width=\columnwidth]{figures/controle_zones.png}
+\includegraphics[width=\textwidth]{figures/controle_zones.png}
 \caption{Les 113 zones Harvard-Oxford (zone la plus probable par voxel) sur le cerveau moyen.}
 \label{fig:zones}
 \end{figure}
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\columnwidth]{figures/cartes_difference.png}
-\caption{Cartes de $d$ de Cohen corrigées de l'âge (entraînement et validation, sans le test).
-Rouge : intensité plus forte chez les CN (ou sMCI), donc plus de LCR chez les malades.}
+\includegraphics[width=0.9\textwidth]{figures/cartes_difference.png}
+\caption{Cartes de $d$ de Cohen corrigées de l'âge, calculées sur l'entraînement et la validation
+(sans le test). Rouge : intensité plus forte chez les CN (ou sMCI), donc plus de LCR chez les malades.}
+\label{fig:cartes}
 \end{figure}
 
-\subsection{Accord entre méthodes}
-\begin{figure}[h]
+\clearpage
+\subsection*{B. Explicabilité de groupe}
+
+À gauche, l'accord entre les classements de zones des différentes méthodes pour \texttt{v1} ; à
+droite, le consensus pour le modèle ordinal \texttt{o4\_zero}, à comparer à celui de \texttt{v1}
+(figure~\ref{fig:consensus}).
+
+\begin{figure}[H]
 \centering
-\includegraphics[width=\columnwidth]{figures/v1_accord_methodes.png}
-\caption{Corrélation de Spearman entre les classements des zones (\texttt{v1}, 24 zones gardées).}
+\begin{minipage}[c]{0.52\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/v1_accord_methodes.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.44\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/o4_zero_consensus_coupes.png}
+\end{minipage}
+\caption{Gauche : corrélation de Spearman entre les classements des zones par méthode
+(\texttt{v1}, sur les 24 zones gardées). Droite : consensus pour \texttt{o4\_zero} (part des méthodes,
+zones sûres, accord au voxel, voxels sûrs).}
+\label{fig:accord}
 \end{figure}
 
-\begin{figure}[h]
-\centering
-\includegraphics[width=\columnwidth]{figures/o4_zero_consensus_coupes.png}
-\caption{Consensus pour le modèle ordinal \texttt{o4\_zero}.}
-\end{figure}
-
-\subsection{Rapport d'explication d'un sujet}
+\clearpage
+\subsection*{C. Rapport d'explication d'un sujet}
 \label{ann:sujet}
-\begin{figure*}[h]
+
+Extraits du rapport produit par \texttt{explain.py --nom v1 --sujet 005\_S\_0814} pour un sujet AD
+du test (P(AD) = 94~\%). La première page du rapport, non reproduite, donne la prédiction et la
+liste des zones sûres.
+
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.56\textwidth,page=2]{figures/005_S_0814.pdf}\hfill
-\includegraphics[width=0.40\textwidth,page=3,trim=40 60 40 60,clip]{figures/005_S_0814.pdf}
-\caption{Extraits du rapport produit par \texttt{explain.py --nom v1 --sujet 005\_S\_0814} (sujet AD
-du test, P(AD) = 94~\%). Gauche : rang de chaque zone dans chaque méthode (+ : pousse vers la
-maladie). Droite : Integrated Gradients et gradient~$\times$~entrée au voxel, part des méthodes et
-zones sûres, sur l'IRM du sujet. La première page du rapport donne la prédiction et la liste des
-zones sûres.}
-\end{figure*}
+\includegraphics[width=0.72\textwidth,page=2,trim=20 25 20 0,clip]{figures/005_S_0814.pdf}
+\caption{Rang de chaque zone dans chaque méthode (1 = la plus importante ; + : pousse vers la
+maladie ; pourcentage : part des méthodes qui la mettent dans leur top 15).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.42\textwidth,page=3,trim=60 70 60 70,clip]{figures/005_S_0814.pdf}
+\caption{Sur l'IRM du sujet : Integrated Gradients et gradient~$\times$~entrée au voxel (rouge : vers
+la maladie), part des méthodes qui mettent chaque zone dans leur top, zones sûres.}
+\end{figure}
 
 \end{document}
