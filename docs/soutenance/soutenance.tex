@@ -480,12 +480,12 @@ python -m preprocess
 python train.py --nom o4 --tache ordinal
 python eval.py  --nom o4
 python run.py   --nom o4 --sujet 005_S_0814
-python explain.py --nom v1 --sujet 005_S_0814
-python explain.py --nom v1 --groupe
+python run.py --nom v1 --sujet 005_S_0814 --expliquer
+python eval.py --nom v1 --expliquer
 \end{verbatim}
 
 \small
-\texttt{run.py} et \texttt{explain.py} acceptent aussi une IRM quelconque (\texttt{--irm}, \texttt{--masque}). Prédiction en quelques secondes sur CPU.
+\texttt{run.py} accepte aussi une IRM quelconque (\texttt{--irm}, \texttt{--masque}). Prédiction en quelques secondes sur CPU.
 
 \medskip
 Bibliothèques : PyTorch, captum, nilearn, scipy.
@@ -536,7 +536,7 @@ Bibliothèques : PyTorch, captum, nilearn, scipy.
   \item un modèle par zones anatomiques : \hi{CN/AD BA 0,84 $\pm$ 0,01} (5 graines) ; 4 stades : kappa 0,60--0,62, 87~\% à une classe près
   \item une explication qui s'accorde entre 8 méthodes post hoc et la note de chaque zone seule : \hi{hippocampe, parahippocampique, amygdale}
   \item une explication testée : retirer ces zones et réentraîner coûte plus que retirer des zones au hasard
-  \item un code réutilisable : \texttt{train / eval / run / explain}, un PDF par patient
+  \item un code réutilisable : \texttt{train / eval / run}, un PDF par patient
 \end{itemize}
 
 \vfill

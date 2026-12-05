@@ -16,7 +16,7 @@ ordinale (CN < sMCI < pMCI < AD).
 |---|---|
 | `docs/rapport/rapport.pdf` | Le rapport (8 pages + annexes) ; source `rapport.tex`, bibliographie `refs.bib` |
 | `docs/soutenance/soutenance.pdf` | Les slides de la soutenance ; source `soutenance.tex` |
-| `train.py`, `eval.py`, `run.py`, `explain.py` | Les commandes : entraîner, évaluer sur le test, prédire, expliquer |
+| `train.py`, `eval.py`, `run.py` | Les commandes : entraîner ; évaluer et expliquer sur le test ; prédire et expliquer pour une IRM |
 | `preprocess/` | Le prétraitement, un fichier par étape (`python -m preprocess`) |
 | `model/` | Le modèle : CNN des zones, sélecteur, transformer, têtes, entraînement, évaluation, prédiction |
 | `explicabilite/` | Les méthodes d'explicabilité, le rapport PDF d'un sujet, l'analyse de groupe et le consensus |
@@ -47,8 +47,8 @@ python train.py --nom v1 --tache CN_AD --cnn notre_cnn         # modèle CN/AD
 python train.py --nom o4_zero --tache ordinal --cnn cnn_ord    # modèle 4 classes
 python eval.py --nom v1                                  # résultats sur le test -> runs/v1/resultats.md
 python run.py --nom v1 --sujet 002_S_0295                # prédiction pour un sujet (ou --irm/--masque)
-python explain.py --nom v1 --sujet 002_S_0295            # PDF d'explication pour ce sujet
-python explain.py --nom v1 --groupe                      # explicabilité sur tout le test + consensus
+python run.py --nom v1 --sujet 002_S_0295 --expliquer    # + PDF d'explication pour ce sujet
+python eval.py --nom v1 --expliquer                      # + explicabilité sur tout le test et consensus
 ```
 
 Chaque commande a son aide (`python train.py -h`). Modèles retenus : `v1` (CN/AD) et
@@ -65,10 +65,11 @@ Options utiles :
 | `train.py` | `--selecteur apriori\|libre` | sélecteur initialisé par le score, ou MLP seul sans a priori |
 | `train.py` | `--exclure z1,z2,...` | zones interdites au modèle (test fort : réentraîner sans elles) |
 | `eval.py` | `--nom r1 r2 ... --sortie ens` | ensemble de plusieurs runs (graines), résultats dans `runs/ens/` |
-| `explain.py` | `--groupe --partie val` | explicabilité de groupe sur la validation (chaque modèle explique son pli) au lieu du test |
+| `eval.py` | `--expliquer [val]` | explicabilité de groupe sur le test, ou sur la validation (chaque modèle explique son pli) |
+| `run.py` | `--expliquer` | PDF d'explication pour l'IRM (environ 40 s sur GPU) |
 
 Les options du run (`--score`, `--selecteur`, `--exclure`, CNN) sont gardées dans
-`runs/<nom>/config.json` : `run.py`, `eval.py` et `explain.py` les reprennent seules.
+`runs/<nom>/config.json` : `run.py` et `eval.py` les reprennent seules.
 
 ## Résultats principaux (test, 84 sujets CN/AD, 144 sujets en 4 classes)
 

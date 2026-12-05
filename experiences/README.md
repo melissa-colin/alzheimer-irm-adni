@@ -52,8 +52,8 @@ plus et pour `o4` (runs `o4_grading_*`, `o4_libre_*`).
 ## 5. Explicabilité de groupe et grading par zone
 
 ```bash
-python explain.py --nom v1 --groupe                   # sur le test -> runs/v1/explicabilite/
-python explain.py --nom v1 --groupe --partie val      # sur la validation -> runs/v1/explicabilite_val/
+python eval.py --nom v1 --expliquer                   # sur le test -> runs/v1/explicabilite/
+python eval.py --nom v1 --expliquer val               # sur la validation -> runs/v1/explicabilite_val/
 python experiences/grading_zones.py v1                # AUC de chaque zone seule (ante hoc)
 ```
 

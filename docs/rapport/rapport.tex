@@ -79,8 +79,8 @@ directement en régions du cerveau.
 Nous proposons un protocole d'évaluation commun au groupe, découpé par sujet, et un modèle
 zones~$\to$~CNN~$\to$~sélecteur~$\to$~transformer, binaire ou ordinal. Côté explicabilité, nous
 comparons dix méthodes, gardons les zones sur lesquelles elles s'accordent et vérifions ce choix
-en réentraînant le modèle sans ces zones. Quatre commandes (\texttt{train}, \texttt{eval},
-\texttt{run}, \texttt{explain}) produisent pour une IRM la prédiction et un rapport PDF
+en réentraînant le modèle sans ces zones. Trois commandes (\texttt{train}, \texttt{eval},
+\texttt{run}) produisent pour une IRM la prédiction et un rapport PDF
 d'explication.
 
 \section{Données et protocole}
@@ -269,7 +269,7 @@ de performance à celle obtenue en retirant autant de zones tirées au hasard pa
 modèle utilise. Les zones sûres ayant été trouvées sur le test, le critère principal est la
 validation.
 
-\paragraph{Rapport par sujet.} La commande \texttt{explain.py} produit pour une IRM un PDF de
+\paragraph{Rapport par sujet.} La commande \texttt{run.py --expliquer} produit pour une IRM un PDF de
 trois pages : prédiction, zones sûres pour ce sujet et leur sens (vers la maladie ou vers le
 sain, signe des IG), rang de chaque zone dans chaque méthode, et cartes au voxel sur l'IRM du
 sujet (annexe~\ref{ann:sujet}).
@@ -640,7 +640,7 @@ zones sûres, accord au voxel, voxels sûrs).}
 \subsection*{C. Rapport d'explication d'un sujet}
 \label{ann:sujet}
 
-Extraits du rapport produit par \texttt{explain.py --nom v1 --sujet 005\_S\_0814} pour un sujet AD
+Extraits du rapport produit par \texttt{run.py --nom v1 --sujet 005\_S\_0814 --expliquer} pour un sujet AD
 du test (P(AD) = 94~\%). La première page du rapport, non reproduite, donne la prédiction et la
 liste des zones sûres.
 

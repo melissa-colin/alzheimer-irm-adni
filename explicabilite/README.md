@@ -6,10 +6,10 @@ le disent. Les méthodes d'explicabilité se contredisent souvent (Krishna et al
 `krishna2025disagreement`) : une seule carte ne prouve rien.
 
 ```bash
-python explain.py --nom o4_zero --sujet 002_S_0295        # PDF pour un sujet
-python explain.py --nom v1 --irm t1.nii.gz --masque masque.nii.gz --age 74 --sexe 1
-python explain.py --nom v1 --groupe                       # tout le test + consensus
-python explain.py --nom v1 --groupe --partie val          # idem sur la validation (runs/<nom>/explicabilite_val/)
+python run.py --nom o4_zero --sujet 002_S_0295 --expliquer     # PDF pour un sujet
+python run.py --nom v1 --irm t1.nii.gz --masque masque.nii.gz --age 74 --sexe 1 --expliquer
+python eval.py --nom v1 --expliquer                            # tout le test + consensus
+python eval.py --nom v1 --expliquer val                        # idem sur la validation (runs/<nom>/explicabilite_val/)
 ```
 
 Avec `--partie val`, chaque modèle de pli explique les sujets de validation de son pli :
