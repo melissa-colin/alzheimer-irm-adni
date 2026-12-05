@@ -21,6 +21,8 @@ p.add_argument("--score", default="donnees", choices=["donnees", "grading"],
 p.add_argument("--selecteur", default="apriori", choices=["apriori", "libre"],
                help="libre : sélecteur sans a priori")
 p.add_argument("--exclure", default="", help="zones interdites, séparées par des virgules")
+p.add_argument("--ablation", default="", choices=["", "sans_transformer", "toutes_zones"],
+               help="sans_transformer : moyenne des tokens ; toutes_zones : pas de top-k, les 113 zones")
 args = p.parse_args()
 args.cnn = args.cnn or args.nom
 

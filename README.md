@@ -29,6 +29,7 @@ python run.py --nom cn_ad --irm t1.nii.gz --masque masque.nii.gz --age 74 --sexe
 | `train.py` | `--score donnees\|grading` | score des zones : cartes de différence, ou AUC de chaque zone seule d'après le CNN |
 | `train.py` | `--selecteur apriori\|libre` | sélecteur initialisé par le score, ou sans a priori |
 | `train.py` | `--exclure z1,z2,...` | zones interdites au modèle (test fort) |
+| `train.py` | `--ablation sans_transformer\|toutes_zones` | moyenne des 24 tokens au lieu du transformer, ou les 113 zones sans top-k |
 | `eval.py` | `--nom r1 r2 ... --sortie ens` | ensemble de plusieurs runs, résultats dans `runs/ens/` |
 | `eval.py` | `--expliquer [val]` | explicabilité de groupe sur le test, ou sur la validation (avec le grading et les zones du test fort) |
 | `run.py` | `--expliquer` | PDF d'explication pour l'IRM |
@@ -48,6 +49,9 @@ python train.py --nom experiences/cn_ad_resnet --tache CN_AD --cnn cn_ad_resnet 
 python train.py --nom experiences/cn_ad_cnn2 --tache CN_AD --cnn cn_ad_cnn2 --graine 101
 python train.py --nom experiences/cn_ad_grading --tache CN_AD --cnn cn_ad --sans-cnn --score grading
 python train.py --nom experiences/cn_ad_libre --tache CN_AD --cnn cn_ad --sans-cnn --selecteur libre
+# ablations (le CNN seul est déjà dans chaque resultats.md ; pareil pour stades, 4 graines de plus)
+python train.py --nom experiences/cn_ad_sans_transformer --tache CN_AD --cnn cn_ad --sans-cnn --ablation sans_transformer
+python train.py --nom experiences/cn_ad_toutes_zones --tache CN_AD --cnn cn_ad --sans-cnn --ablation toutes_zones
 # test fort : zones sûres trouvées sur la validation, et 3 tirages au hasard
 python eval.py --nom cn_ad --expliquer val       # -> runs/cn_ad/explicabilite_val/zones_test_fort.txt
 python train.py --nom experiences/cn_ad_sans_sures_val --tache CN_AD --cnn cn_ad --sans-cnn --exclure <zones>

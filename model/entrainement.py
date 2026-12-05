@@ -23,8 +23,10 @@ LR, WD, BATCH, EPOQUES, PATIENCE, BRUIT = 3e-4, 1e-2, 32, 300, 40, 0.1
 def construire_modele(cfg):
     zones = charger_zones()[0]
     masque = torch.tensor([float(z not in cfg.exclure.split(",")) for z in zones])
+    k = len(zones) if cfg.ablation == "toutes_zones" else K
+    couches = 0 if cfg.ablation == "sans_transformer" else COUCHES
     return ModeleComplet(SelecteurZones(cfg.selecteur == "libre"),
-                         TransformerZones(len(zones), 128, D, COUCHES, TETES, K, DROPOUT),
+                         TransformerZones(len(zones), 128, D, couches, TETES, k, DROPOUT),
                          D, DROPOUT, cfg.tache == "ordinal", masque)
 
 

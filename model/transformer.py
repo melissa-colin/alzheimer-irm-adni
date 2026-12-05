@@ -27,6 +27,8 @@ class TransformerZones(nn.Module):
 
     def forward(self, feats, poids):
         x, _ = self.tokens(feats, poids)
+        if not self.couches:   # ablation sans transformer : moyenne des tokens
+            return self.norme(x[:, 1:].mean(1))
         for couche in self.couches:
             x = couche(x)
         return self.norme(x[:, 0])
