@@ -56,6 +56,8 @@ class Predicteur:
         for P in self.plis:
             feats, _ = encoder_tous(P.encodeur, zones, np.arange(len(volumes)))
             sel = entrees_selection(mesures, self.zones, self.cfg.tache, P.pli, self.mesures.loc[P.train["index"]])
+            if getattr(self.cfg, "score", "donnees") == "grading":   # score des zones appris par le CNN
+                sel[..., 0] = np.load(C.RUNS / self.nom / f"grading_pli{P.pli}.npy")
             par_pli.append(SimpleNamespace(feats=T(feats), sel=T(sel),
                                            ages=T(np.nan_to_num(age_sexe(infos, P.train)))))
         return zones, par_pli

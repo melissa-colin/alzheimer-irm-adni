@@ -43,13 +43,34 @@ def age_sexe(sujets, train):
     return np.stack([age, sujets["sexe"].to_numpy() * 2.0 - 1], 1).astype(np.float32)
 
 
+def score_grading(cfg, pli, sujets, feats):
+    """Score de pertinence appris : AUC de chaque zone seule (tête par zone du CNN) sur le
+    train du pli, ramenée à 0..1 (0 = pas mieux que le hasard, 1 = la meilleure zone)."""
+    etat = torch.load(C.FEATURES / cfg.cnn / f"encodeur_pli{pli}.pt", map_location="cpu")
+    train = sujets_pli(sujets, cfg.tache, pli)[0]
+    s = feats[train["index"]] @ etat["tete.weight"][0].numpy() + etat["tete.bias"].item() + etat["biais_zone"].numpy()
+    y = cible(train, cfg.tache)
+    if cfg.tache == "ordinal":   # gravité de la zone : moyenne des AUC CN/AD et sMCI/pMCI
+        cnad, mci = np.isin(y, [0, 3]), np.isin(y, [1, 2])
+        auc = np.array([(roc_auc_score(y[cnad] == 3, z[cnad]) + roc_auc_score(y[mci] == 2, z[mci])) / 2 for z in s.T])
+    else:
+        auc = np.array([roc_auc_score(y, z) for z in s.T])
+    return np.clip((auc - 0.5) / (auc.max() - 0.5), 0, 1).astype(np.float32)
+
+
 def donnees_pli(cfg, pli, sujets):
-    """Entrées du modèle pour les 817 sujets : vecteurs du CNN, entrées du sélecteur, âge/sexe."""
+    """Entrées du modèle pour les 817 sujets : vecteurs du CNN, entrées du sélecteur, âge/sexe.
+    cfg.score = « grading » : le score de pertinence des zones vient du CNN (score_grading)
+    au lieu des cartes de différence ; il est gardé dans runs/<nom>/ pour les prédictions."""
     zones = charger_zones()[0]
     train = sujets_pli(sujets, cfg.tache, pli)[0]
     mesures = pd.read_csv(C.MESURES / "mesures_zones.csv").set_index("index")
     sel = entrees_selection(mesures.loc[sujets["index"]], zones, cfg.tache, pli, mesures.loc[train["index"]])
-    return charger_features(cfg.cnn, pli, sujets), sel, age_sexe(sujets, train)
+    feats = charger_features(cfg.cnn, pli, sujets)
+    if getattr(cfg, "score", "donnees") == "grading":
+        sel[..., 0] = score_grading(cfg, pli, sujets, feats)
+        np.save(C.RUNS / cfg.nom / f"grading_pli{pli}.npy", sel[0, :, 0])
+    return feats, sel, age_sexe(sujets, train)
 
 
 def perte(logits, y, poids_classe):

@@ -2,7 +2,8 @@
 # Expériences complémentaires (depuis la racine du dépôt, sur deepeirb) :
 #   1. variance d'une graine à l'autre et ensemble de 5 graines (têtes seules, CNN gardé) ;
 #   2. test fort : réentraîner sans les zones sûres, comparé à autant de zones au hasard ;
-#   3. CNN resnet_bn (PR #1) sur la tâche ordinale.
+#   3. CNN resnet_bn (PR #1) sur la tâche ordinale ;
+#   4. sélecteur initialisé par le grading du CNN (--score grading) au lieu des cartes de différence.
 #   bash experiences/lancer.sh graines cuda:0 ; bash experiences/lancer.sh test_fort cuda:0 ; bash experiences/lancer.sh resnet cuda:1
 set -euo pipefail
 QUOI=$1
@@ -30,6 +31,13 @@ case $QUOI in
         entrainer "${nom}_sans_${cas}" "$tache" "$cnn" --exclure "$zones"
       done
     done ;;
+  grading)
+    for g in 42 1 2 3 4; do
+      entrainer "v1_grading_g$g" CN_AD notre_cnn --graine "$g" --score grading
+      entrainer "o4_grading_g$g" ordinal cnn_ord --graine "$g" --score grading
+    done
+    $PY eval.py --nom v1_grading_g42 v1_grading_g1 v1_grading_g2 v1_grading_g3 v1_grading_g4 --sortie v1_grading_ens5
+    $PY eval.py --nom o4_grading_g42 o4_grading_g1 o4_grading_g2 o4_grading_g3 o4_grading_g4 --sortie o4_grading_ens5 ;;
   resnet)
     [ -f runs/o5_resnet/resultats.json ] || {
       $PY train.py --nom o5_resnet --tache ordinal --cnn cnn_ord_resnet --archi resnet_bn --device "$DEVICE"
