@@ -20,6 +20,21 @@ Chaque commande a son aide : `python train.py -h`. Deux tâches : `CN_AD` (binai
 `ordinal` (CN < sMCI < pMCI < AD). Modèles retenus : `v1` (CN/AD, CNN `notre_cnn`) et
 `o4_zero` (4 classes, CNN `cnn_ord`).
 
+## Choix du CNN des zones
+
+Copie de `alzheimer-irm-adni` où l'on peut choisir le CNN des zones avec `--archi` :
+
+| `--archi` | CNN |
+|---|---|
+| `origine` | le CNN de `alzheimer-irm-adni` |
+| `resnet_bn` (défaut) | `origine` + blocs résiduels, IRM autour de la zone en 3e canal, pooling moyenne + max, zones droites en miroir |
+| `resnet_gn` | notre première version : GroupNorm, IRM autour de la zone à la place de l'IRM masquée |
+
+```bash
+bash comparer_tout.sh             # les 3 CNN sur les 3 tâches, puis comparaison.md
+python comparer.py                # refaire le tableau à partir des runs existants
+```
+
 ## Organisation
 
 | Dossier | Contenu |

@@ -4,6 +4,14 @@ data/*
 !data/README.md
 !data/split/
 
+# Résultats copiés dans data/runs : seuls les .md sont suivis
+!data/runs/
+data/runs/*
+!data/runs/*.md
+!data/runs/*/
+data/runs/*/*
+!data/runs/*/*.md
+
 # Python
 __pycache__/
 *.pyc
@@ -16,4 +24,9 @@ __pycache__/
 *.nii
 *.nii.gz
 *.pt
-runs/
+
+# Runs : seuls les résultats (.md) sont suivis
+runs/*
+!runs/*/
+runs/*/*
+!runs/*/*.md
