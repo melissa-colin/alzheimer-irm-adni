@@ -15,8 +15,6 @@ Compter 15 à 30 min sur GPU.
 """
 import argparse
 
-import torch
-
 from model.evaluation import evaluer
 
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -24,11 +22,10 @@ p.add_argument("--nom", required=True, nargs="+", help="nom du run, ou plusieurs
 p.add_argument("--sortie", help="avec plusieurs runs : dossier runs/<sortie>/ des résultats")
 p.add_argument("--expliquer", nargs="?", const="test", choices=["test", "val"],
                help="explicabilité de groupe sur le test (défaut) ou sur la validation")
-p.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
 args = p.parse_args()
 
 evaluer(args.nom, args.sortie)
 if args.expliquer:   # captum n'est importé que dans ce cas
     from explicabilite.groupe import expliquer_groupe
     from model.prediction import Predicteur
-    expliquer_groupe(Predicteur(args.nom[0], args.device), partie=args.expliquer)
+    expliquer_groupe(Predicteur(args.nom[0]), partie=args.expliquer)

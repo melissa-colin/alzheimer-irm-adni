@@ -22,13 +22,18 @@ from model.selection import SelecteurZones, entrees_selection
 from model.tetes import ModeleComplet
 from model.transformer import TransformerZones
 
+# hyperparamètres : modèle (zones gardées, dimension, couches et têtes du transformer, dropout)
+K, D, COUCHES, TETES, DROPOUT = 24, 128, 2, 4, 0.3
+# et entraînement (bruit ajouté aux vecteurs du CNN, arrêt après PATIENCE époques sans progrès)
+LR, WD, BATCH, EPOQUES, PATIENCE, BRUIT = 3e-4, 1e-2, 32, 300, 40, 0.1
+
 
 def construire_modele(cfg):
     zones = charger_zones()[0]
     masque = torch.tensor([float(z not in cfg.exclure.split(",")) for z in zones])   # --exclure
     return ModeleComplet(SelecteurZones(cfg.selecteur == "libre"),
-                         TransformerZones(len(zones), 128, cfg.d, cfg.couches, cfg.tetes, cfg.k, cfg.dropout),
-                         cfg.d, cfg.dropout, cfg.tache == "ordinal", masque)
+                         TransformerZones(len(zones), 128, D, COUCHES, TETES, K, DROPOUT),
+                         D, DROPOUT, cfg.tache == "ordinal", masque)
 
 
 def age_sexe(sujets, train):
@@ -65,10 +70,10 @@ def score_validation(y, p):
     return roc_auc_score(y, p) if p.ndim == 1 else balanced_accuracy_score(y, (p > 0.5).sum(1))
 
 
-def entrainer_pli(args, pli, sujets, device, dossier):
+def entrainer_pli(args, pli, sujets, dossier):
     torch.manual_seed(args.graine + int(pli))
     np.random.seed(args.graine + int(pli))
-    T = lambda a: torch.as_tensor(a, device=device)  # noqa: E731
+    T = lambda a: torch.as_tensor(a, device=C.DEVICE)  # noqa: E731
     feats, sel, ages = (T(a).float() for a in donnees_pli(args, pli, sujets))
     train, val, test = sujets_pli(sujets, args.tache, pli)
     i_tr, i_va = train["index"].to_numpy(), val["index"].to_numpy()
@@ -76,8 +81,8 @@ def entrainer_pli(args, pli, sujets, device, dossier):
     y[i_tr], y[i_va] = T(cible(train, args.tache)), T(cible(val, args.tache))
     effectifs = torch.bincount(y[i_tr])
     poids_classe = len(i_tr) / (len(effectifs) * effectifs)
-    modele = construire_modele(args).to(device)
-    opt = torch.optim.AdamW(modele.parameters(), lr=args.lr, weight_decay=args.wd)
+    modele = construire_modele(args).to(C.DEVICE)
+    opt = torch.optim.AdamW(modele.parameters(), lr=LR, weight_decay=WD)
 
     def perte(b, bruit=0):
         sans, avec = modele(feats[b] + bruit * torch.randn_like(feats[b]), sel[b], ages[b])
@@ -86,11 +91,11 @@ def entrainer_pli(args, pli, sujets, device, dossier):
         return l, sans, avec
 
     meilleur, attente, meilleure_perte, journal = (-1, -1), 0, float("inf"), []
-    for ep in range(args.epoques):
+    for ep in range(EPOQUES):
         modele.train()
         pertes = []
-        for b in np.array_split(np.random.permutation(i_tr), math.ceil(len(i_tr) / args.batch)):
-            l = perte(T(b), args.bruit)[0]
+        for b in np.array_split(np.random.permutation(i_tr), math.ceil(len(i_tr) / BATCH)):
+            l = perte(T(b), BRUIT)[0]
             opt.zero_grad()
             l.backward()
             torch.nn.utils.clip_grad_norm_(modele.parameters(), 1.0)
@@ -111,7 +116,7 @@ def entrainer_pli(args, pli, sujets, device, dossier):
             meilleure_perte, attente = l_va, 0
         else:
             attente += 1
-            if attente >= args.patience:
+            if attente >= PATIENCE:
                 break
     pd.DataFrame(journal).to_csv(dossier / f"journal_pli{pli}.csv", index=False)
 
@@ -137,5 +142,5 @@ def entrainer(args):
     dossier = C.RUNS / args.nom
     dossier.mkdir(parents=True, exist_ok=True)
     (dossier / "config.json").write_text(json.dumps(vars(args), indent=1))
-    for pli in args.plis.split(","):
-        entrainer_pli(args, pli, C.charger_sujets(), torch.device(args.device), dossier)
+    for pli in C.PLIS_CV:
+        entrainer_pli(args, pli, C.charger_sujets(), dossier)

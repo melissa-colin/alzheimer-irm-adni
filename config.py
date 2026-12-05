@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
+import torch
 
 RACINE = Path(__file__).resolve().parent
 DATA = RACINE / "data"
@@ -39,6 +40,8 @@ TACHES = {"CN_AD": ("CN", "AD"), "sMCI_pMCI": ("sMCI", "pMCI")}   # tâches des 
 # classes de chaque tâche du modèle, dans l'ordre (la dernière est la plus malade)
 CLASSES = {"CN_AD": ["CN", "AD"], "sMCI_pMCI": ["sMCI", "pMCI"], "ordinal": ["CN", "sMCI", "pMCI", "AD"]}
 PLIS = ["0", "1", "2", "3", "4", "tous"]   # « tous » = train + val, pour les cartes et les scores
+PLIS_CV = PLIS[:5]                         # les 5 plis de la validation croisée
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")   # choisir le GPU : CUDA_VISIBLE_DEVICES
 
 
 def charger_sujets():

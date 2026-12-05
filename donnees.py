@@ -63,10 +63,10 @@ class Zones:
     """Les zones sur le device, et la découpe d'un lot d'IRM en cubes TAILLE³. Canaux : l'IRM
     dans la zone (0 ailleurs), la probabilité de la zone, et si contexte l'IRM autour."""
 
-    def __init__(self, volumes, device, contexte=False):
+    def __init__(self, volumes, contexte=False):
         self.noms, zones = charger_zones()
         self.debuts = [d for d, _ in zones]
-        self.poids = [torch.as_tensor(w, device=device) for _, w in zones]
+        self.poids = [torch.as_tensor(w, device=volumes.device) for _, w in zones]
         self.volumes, self.contexte = volumes, contexte
 
     def cubes(self, idx, decalage=0):

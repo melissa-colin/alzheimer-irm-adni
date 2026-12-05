@@ -13,11 +13,7 @@ méthodes, les zones sur lesquelles elles s'accordent et les cartes au voxel sur
 sujet (runs/<nom>/explications/<sujet>.pdf). Compter environ 40 s sur GPU.
 """
 import argparse
-import json
 from pathlib import Path
-
-import numpy as np
-import torch
 
 from donnees import preparer_irm
 from model.prediction import Predicteur, decrire
@@ -30,11 +26,9 @@ p.add_argument("--masque", help="masque du cerveau de l'IRM (NIfTI)")
 p.add_argument("--age", type=float)
 p.add_argument("--sexe", type=float)
 p.add_argument("--expliquer", action="store_true", help="écrire aussi le PDF d'explication")
-p.add_argument("--json", help="enregistrer la prédiction dans ce fichier")
-p.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
 args = p.parse_args()
 
-pred = Predicteur(args.nom, args.device)
+pred = Predicteur(args.nom)
 if args.sujet:
     ligne = pred.sujets.set_index("sujet").loc[args.sujet]
     volume, age, sexe, nom = pred.volume_sujet(args.sujet), ligne["age"], ligne["sexe"], args.sujet
@@ -51,6 +45,3 @@ if args.expliquer:   # le PDF contient aussi la prédiction (captum n'est import
 else:
     res = pred.predire(volume[None], None if age is None else [age], None if sexe is None else [sexe])
     print("\n".join(decrire(res, pred.classes, pred.ordinal)))
-    if args.json:
-        with open(args.json, "w") as f:
-            json.dump({t: {k: np.asarray(v)[0].tolist() for k, v in r.items()} for t, r in res.items()}, f, indent=1)

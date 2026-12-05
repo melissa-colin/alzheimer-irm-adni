@@ -18,8 +18,8 @@ from model.selection import entrees_selection
 
 
 class Predicteur:
-    def __init__(self, nom, device="cpu"):
-        self.nom, self.device = nom, torch.device(device)
+    def __init__(self, nom):
+        self.nom = nom
         self.cfg = C.config_run(nom)
         self.ordinal = self.cfg.tache == "ordinal"
         self.classes = C.CLASSES[self.cfg.tache]
@@ -27,12 +27,12 @@ class Predicteur:
         self.mesures = pd.read_csv(C.MESURES / "mesures_zones.csv").set_index("index")
         self.zones = charger_zones()[0]
         self.plis = []
-        for pli in self.cfg.plis.split(","):
+        for pli in C.PLIS_CV:
             modele = construire_modele(self.cfg)
             modele.load_state_dict(torch.load(C.RUNS / nom / f"modele_pli{pli}.pt", map_location="cpu"))
             self.plis.append(SimpleNamespace(pli=pli, train=sujets_pli(self.sujets, self.cfg.tache, pli)[0],
-                                             encodeur=charger_encodeur(self.cfg.cnn, pli, device),
-                                             modele=modele.to(device).eval()))
+                                             encodeur=charger_encodeur(self.cfg.cnn, pli),
+                                             modele=modele.to(C.DEVICE).eval()))
 
     def volume_sujet(self, sujet):
         """Volume préparé d'un sujet du dataset (volumes.npy s'il est là, sinon l'IRM brute)."""
@@ -44,9 +44,8 @@ class Predicteur:
     def entrees(self, volumes, ages=None, sexes=None):
         """Volumes N×160×200×168 -> zones découpées et, pour chaque pli, vecteurs du CNN, entrées
         du sélecteur et âge/sexe (0 si inconnus : seule la tête « sans » a alors du sens)."""
-        T = lambda a: torch.as_tensor(np.asarray(a), device=self.device).float()  # noqa: E731
-        zones = Zones(torch.from_numpy(np.asarray(volumes)).to(self.device), self.device,
-                      self.plis[0].encodeur.contexte)
+        T = lambda a: torch.as_tensor(np.asarray(a), device=C.DEVICE).float()  # noqa: E731
+        zones = Zones(torch.from_numpy(np.asarray(volumes)).to(C.DEVICE), self.plis[0].encodeur.contexte)
         mesures = mesures_zones(np.asarray(volumes))
         infos = pd.DataFrame({"age": ages or np.nan, "sexe": sexes or 0.5}, index=range(len(volumes)))
         par_pli = []
@@ -80,13 +79,13 @@ class Predicteur:
         disque : vecteur moyen et cube moyen de chaque zone."""
         chemin = C.FEATURES / self.cfg.cnn / f"references_pli{P.pli}.pt"
         if not chemin.exists():
-            volumes = torch.from_numpy(np.load(C.PREPROCESSED / "volumes.npy")).to(self.device)
-            zones, idx = Zones(volumes, self.device, P.encodeur.contexte), P.train["index"].to_numpy()
+            volumes = torch.from_numpy(np.load(C.PREPROCESSED / "volumes.npy")).to(C.DEVICE)
+            zones, idx = Zones(volumes, P.encodeur.contexte), P.train["index"].to_numpy()
             with torch.no_grad():
                 cube = sum(zones.cubes(idx[i:i + 8]).sum(0) for i in range(0, len(idx), 8)) / len(idx)
             feats, _ = encoder_tous(P.encodeur, zones, idx)
             torch.save({"vecteur": torch.as_tensor(feats.mean(0)), "cube": cube.half().cpu()}, chemin)
-        ref = torch.load(chemin, map_location=self.device)
+        ref = torch.load(chemin, map_location=C.DEVICE)
         return ref["vecteur"].float(), ref["cube"].float()
 
 

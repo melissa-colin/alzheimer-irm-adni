@@ -27,6 +27,8 @@ from donnees import Zones, charger_zones, cible, sujets_pli
 from model.evaluation import auc
 from model.tetes import Seuils
 
+EPOQUES, PATIENCE, BATCH, LR = 60, 15, 4, 3e-4   # entraînement du CNN des zones
+
 
 def bloc(c_in, c_out):
     return nn.Sequential(nn.Conv3d(c_in, c_out, 3, padding=1, bias=False), nn.BatchNorm3d(c_out),
@@ -97,11 +99,11 @@ class EncodeurResnet(Encodeur):
 ARCHIS = {"origine": EncodeurOrigine, "resnet_bn": EncodeurResnet}
 
 
-def charger_encodeur(cnn, pli, device):
+def charger_encodeur(cnn, pli):
     etat = torch.load(C.FEATURES / cnn / f"encodeur_pli{pli}.pt", map_location="cpu")
     enc = ARCHIS[etat.pop("archi")](ordinal="seuils.b1" in etat)
     enc.load_state_dict(etat)
-    return enc.to(device).eval()
+    return enc.to(C.DEVICE).eval()
 
 
 @torch.no_grad()
@@ -123,25 +125,25 @@ def score_sujet(modele, logits):
     return torch.sigmoid(logits[..., None] - modele.seuils().detach().cpu()).mean(1).sum(1)
 
 
-def entrainer_pli(args, pli, sujets, zones, device):
+def entrainer_pli(args, pli, sujets, zones):
     torch.manual_seed(args.graine + int(pli))
     np.random.seed(args.graine + int(pli))
     train, val, _ = sujets_pli(sujets, args.tache, pli)
     i_tr, i_va = train["index"].to_numpy(), val["index"].to_numpy()
-    y = torch.zeros(len(sujets), dtype=torch.long, device=device)
-    y[i_tr] = torch.as_tensor(cible(train, args.tache), device=device)
+    y = torch.zeros(len(sujets), dtype=torch.long, device=C.DEVICE)
+    y[i_tr] = torch.as_tensor(cible(train, args.tache), device=C.DEVICE)
     effectifs = torch.bincount(y[i_tr])
     poids_classe = len(i_tr) / (len(effectifs) * effectifs)
 
-    modele = ARCHIS[args.archi](args.tache == "ordinal").to(device)
-    opt = torch.optim.AdamW(modele.parameters(), lr=args.lr_cnn, weight_decay=1e-4)
-    pas = args.epoques_cnn * math.ceil(len(i_tr) / args.batch_cnn)
-    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr_cnn, total_steps=pas, pct_start=0.05)
+    modele = ARCHIS[args.archi](args.tache == "ordinal").to(C.DEVICE)
+    opt = torch.optim.AdamW(modele.parameters(), lr=LR, weight_decay=1e-4)
+    pas = EPOQUES * math.ceil(len(i_tr) / BATCH)
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=LR, total_steps=pas, pct_start=0.05)
     meilleur, attente, journal = (-1, None), 0, []
-    for ep in range(args.epoques_cnn):
+    for ep in range(EPOQUES):
         modele.train()
         pertes = []
-        for b in np.array_split(np.random.permutation(i_tr), math.ceil(len(i_tr) / args.batch_cnn)):
+        for b in np.array_split(np.random.permutation(i_tr), math.ceil(len(i_tr) / BATCH)):
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 _, lg = modele(zones.cubes(b, decalage=2))
             seuils = modele.seuils() if modele.seuils is not None else 0
@@ -163,7 +165,7 @@ def entrainer_pli(args, pli, sujets, zones, device):
             torch.save({**modele.state_dict(), "archi": args.archi}, C.FEATURES / args.cnn / f"encodeur_pli{pli}.pt")
         else:
             attente += 1
-            if attente >= args.patience_cnn:
+            if attente >= PATIENCE:
                 break
     pd.DataFrame(journal).to_csv(C.FEATURES / args.cnn / f"journal_pli{pli}.csv", index=False)
     return meilleur
@@ -180,24 +182,22 @@ def perte_cumulee(cumul, y, poids_classe):
 
 def entrainer(args):
     """Entraîne le CNN des zones sur chaque pli et exporte les vecteurs des 817 sujets."""
-    device = torch.device(args.device)
     torch.backends.cudnn.benchmark = True
     (C.FEATURES / args.cnn).mkdir(parents=True, exist_ok=True)
     sujets = C.charger_sujets()
-    zones = Zones(torch.from_numpy(np.load(C.PREPROCESSED / "volumes.npy")).to(device), device,
-                  ARCHIS[args.archi].contexte)
+    zones = Zones(torch.from_numpy(np.load(C.PREPROCESSED / "volumes.npy")).to(C.DEVICE), ARCHIS[args.archi].contexte)
     bilan = {}
-    for pli in args.plis.split(","):
-        auc_val, ep = entrainer_pli(args, pli, sujets, zones, device)
-        exporter(args.cnn, pli, zones, device)
+    for pli in C.PLIS_CV:
+        auc_val, ep = entrainer_pli(args, pli, sujets, zones)
+        exporter(args.cnn, pli, zones)
         bilan[pli] = {"archi": args.archi, "val_auc": auc_val, "meilleure_epoque": ep}
         print(f"[CNN pli {pli}] gardé : époque {ep}, val AUC {auc_val:.3f}", flush=True)
     (C.FEATURES / args.cnn / f"bilan_{args.tache}.json").write_text(json.dumps(bilan, indent=1))
 
 
-def exporter(cnn, pli, zones, device):
+def exporter(cnn, pli, zones):
     """Vecteurs des 817 sujets avec l'encodeur gardé (format de docs/interface_cnn_transformer.md)."""
     idx = np.arange(len(zones.volumes))
-    feats, _ = encoder_tous(charger_encodeur(cnn, pli, device), zones, idx)
+    feats, _ = encoder_tous(charger_encodeur(cnn, pli), zones, idx)
     np.savez_compressed(C.FEATURES / cnn / f"features_pli{pli}.npz", features=feats, index=idx,
                         zones=np.array(zones.noms), presente=np.ones(feats.shape[:2], bool))

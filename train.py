@@ -5,11 +5,11 @@
     python train.py --nom essai --tache CN_AD --cnn notre_cnn --sans-cnn   # réutilise un CNN déjà entraîné
 
 Le CNN va dans data/features/<cnn>/ (poids et vecteurs des zones), le modèle dans runs/<nom>/.
+Les hyperparamètres sont en tête de model/cnn.py et model/entrainement.py. Sur une machine à
+plusieurs GPU, choisir le GPU avec CUDA_VISIBLE_DEVICES=1 python train.py ...
 Ensuite : python eval.py --nom <nom>
 """
 import argparse
-
-import torch
 
 from config import CLASSES
 from model import cnn, entrainement
@@ -19,33 +19,13 @@ p.add_argument("--nom", required=True, help="nom du run (dossier runs/<nom>/)")
 p.add_argument("--tache", default="CN_AD", choices=list(CLASSES))
 p.add_argument("--cnn", default="notre_cnn", help="nom du CNN des zones (dossier data/features/<cnn>/)")
 p.add_argument("--sans-cnn", action="store_true", help="ne pas réentraîner le CNN, utiliser ses vecteurs")
-p.add_argument("--plis", default="0,1,2,3,4")
-p.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
 p.add_argument("--graine", type=int, default=42)
-g = p.add_argument_group("CNN des zones")
-g.add_argument("--archi", default="origine", choices=["origine", "resnet_bn"], help="CNN des zones (model/cnn.py)")
-g.add_argument("--epoques-cnn", type=int, default=60)
-g.add_argument("--patience-cnn", type=int, default=15)
-g.add_argument("--batch-cnn", type=int, default=4)
-g.add_argument("--lr-cnn", type=float, default=3e-4)
-g = p.add_argument_group("sélecteur + transformer + têtes")
-g.add_argument("--k", type=int, default=24, help="zones gardées par patient")
-g.add_argument("--d", type=int, default=128)
-g.add_argument("--couches", type=int, default=2)
-g.add_argument("--tetes", type=int, default=4)
-g.add_argument("--dropout", type=float, default=0.3)
-g.add_argument("--bruit", type=float, default=0.1)
-g.add_argument("--lr", type=float, default=3e-4)
-g.add_argument("--wd", type=float, default=1e-2)
-g.add_argument("--batch", type=int, default=32)
-g.add_argument("--epoques", type=int, default=300)
-g.add_argument("--patience", type=int, default=40)
-g.add_argument("--score", default="donnees", choices=["donnees", "grading"],
-               help="score de pertinence des zones pour le sélecteur : cartes de différence, ou AUC de chaque "
-                    "zone seule d'après le CNN (train du pli)")
-g.add_argument("--selecteur", default="apriori", choices=["apriori", "libre"],
-               help="apriori : poids initialisé par le score de pertinence ; libre : MLP seul, sans a priori")
-g.add_argument("--exclure", default="", help="zones interdites au modèle, séparées par des virgules (test fort)")
+p.add_argument("--archi", default="origine", choices=["origine", "resnet_bn"], help="CNN des zones (model/cnn.py)")
+p.add_argument("--score", default="donnees", choices=["donnees", "grading"],
+               help="score des zones pour le sélecteur : cartes de différence, ou AUC de chaque zone seule (CNN)")
+p.add_argument("--selecteur", default="apriori", choices=["apriori", "libre"],
+               help="apriori : poids initialisé par le score ; libre : MLP seul, sans a priori")
+p.add_argument("--exclure", default="", help="zones interdites au modèle, séparées par des virgules (test fort)")
 args = p.parse_args()
 
 if not args.sans_cnn:

@@ -23,7 +23,7 @@ nom = sys.argv[1]
 cfg = C.config_run(nom)
 sujets = C.charger_sujets()
 aucs = []
-for pli in cfg.plis.split(","):
+for pli in C.PLIS_CV:
     etat = torch.load(C.FEATURES / cfg.cnn / f"encodeur_pli{pli}.pt", map_location="cpu")
     val = sujets_pli(sujets, cfg.tache, pli)[1]
     h = charger_features(cfg.cnn, pli)[val["index"].to_numpy()]
