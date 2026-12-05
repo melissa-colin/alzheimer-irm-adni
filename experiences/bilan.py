@@ -1,4 +1,4 @@
-"""Tableau des expériences (moyenne ± écart-type sur les graines) -> experiences/bilan.md.
+"""Résultats des expériences déjà évaluées (moyenne ± écart-type sur les graines) -> experiences/bilan.txt.
 
     python experiences/bilan.py
 """
@@ -28,16 +28,13 @@ def metriques(nom, tete):
 
 
 def tableau(titre, lignes, tete="sans"):
-    out = [f"## {titre} (tête {tete} âge/sexe)", ""]
+    out = [f"{titre}, tête {tete} âge/sexe"]
     for nom, runs in lignes:
         m = [x for x in (metriques(r, tete) for r in runs) if x]
-        if not m:
-            continue
-        if len(out) == 2:
-            out += ["| | " + " | ".join(m[0]) + " |", "|---" * (len(m[0]) + 1) + "|"]
-        cases = [f"{np.mean([x[k] for x in m]):.3f}" + (f" ± {np.std([x[k] for x in m]):.3f}" if len(m) > 1 else "")
-                 for k in m[0]]
-        out.append(f"| {nom} ({len(m)}) | " + " | ".join(cases) + " |")
+        if m:
+            cases = [f"{k} {np.mean([x[k] for x in m]):.3f}" + (f"±{np.std([x[k] for x in m]):.3f}" if len(m) > 1 else "")
+                     for k in m[0]]
+            out.append(f"  {nom} ({len(m)}) : " + ", ".join(cases))
     return out + [""]
 
 
@@ -47,7 +44,7 @@ def graines(nom):
 
 
 X = "experiences/"   # les runs des expériences sont dans runs/experiences/
-texte = ["# Expériences", ""]
+texte = []
 for tete in ["sans", "avec"]:
     for tache in ["cn_ad", "stades"]:
         lignes = [(f"{tache} : graines", [tache] + [X + f"{tache}_graine{g}" for g in GRAINES]),
@@ -67,5 +64,5 @@ for tache in ["cn_ad", "stades"]:
                      [("référence", [tache, X + f"{tache}_graine1", X + f"{tache}_graine2"])]
                      + [(f"sans {c}", [X + f"{tache}_sans_{c}_val"] + [X + f"{tache}_sans_{c}_val_graine{g}" for g in (1, 2)])
                         for c in cas])
-(Path(__file__).parent / "bilan.md").write_text("\n".join(texte) + "\n")
+(Path(__file__).parent / "bilan.txt").write_text("\n".join(texte))
 print("\n".join(texte))
