@@ -1,7 +1,7 @@
 """Explication ante hoc : AUC de chaque zone seule (tête par zone du CNN) en validation,
 comparée au consensus post hoc et aux cartes de différence.
 
-    python experiences/grading_zones.py v1
+    python experiences/grading_zones.py cn_ad
 """
 import sys
 from pathlib import Path

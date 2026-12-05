@@ -1,6 +1,6 @@
 """Zones sûres du consensus et 3 tirages de zones au hasard, pour le test fort.
 
-    python experiences/zones_test_fort.py v1 explicabilite_val
+    python experiences/zones_test_fort.py cn_ad explicabilite_val
 """
 import sys
 from pathlib import Path

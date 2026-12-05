@@ -1,7 +1,7 @@
 """Prédire avec un run entraîné, pour un sujet du dataset ou une IRM T1 MNI 1 mm avec son masque.
 
-    python run.py --nom o4_zero --sujet 002_S_0295 [--expliquer]     # --expliquer : + PDF d'explication
-    python run.py --nom v1 --irm t1.nii.gz --masque masque.nii.gz --age 74 --sexe 1   # sexe : 1 = homme
+    python run.py --nom stades --sujet 002_S_0295 [--expliquer]     # --expliquer : + PDF d'explication
+    python run.py --nom cn_ad --irm t1.nii.gz --masque masque.nii.gz --age 74 --sexe 1   # sexe : 1 = homme
 """
 import argparse
 from pathlib import Path

@@ -1,8 +1,8 @@
 """Évaluer un run sur le test (une seule fois par modèle retenu), et l'expliquer.
 
-    python eval.py --nom v1
-    python eval.py --nom v1 v1_g1 v1_g2 --sortie v1_ens     # ensemble de graines
-    python eval.py --nom v1 --expliquer [val]               # + explicabilité sur le test (ou la validation)
+    python eval.py --nom cn_ad
+    python eval.py --nom cn_ad experiences/cn_ad_graine1 experiences/cn_ad_graine2 --sortie cn_ad_ensemble
+    python eval.py --nom cn_ad --expliquer [val]     # + explicabilité sur le test (ou la validation)
 """
 import argparse
 

@@ -17,12 +17,12 @@ Un fichier par partie du modèle. Deux tâches avec le même code :
 ## Lancer
 
 ```bash
-python train.py --nom v1 --tache CN_AD --cnn notre_cnn          # modèle CN/AD
-python train.py --nom o4_zero --tache ordinal --cnn cnn_ord     # modèle 4 classes
-python train.py --nom essai --tache ordinal --cnn cnn_ord --sans-cnn   # garder le CNN, réentraîner le reste
-python eval.py --nom v1
-python eval.py --nom v1 v1_g1 v1_g2 v1_g3 v1_g4 --sortie v1_ens5   # ensemble de 5 graines
-python run.py --nom o4_zero --sujet 002_S_0295
+python train.py --nom cn_ad --tache CN_AD                 # modèle CN/AD
+python train.py --nom stades --tache ordinal              # modèle 4 stades
+python train.py --nom essai --tache ordinal --cnn stades --sans-cnn   # garder le CNN, réentraîner le reste
+python eval.py --nom cn_ad
+python eval.py --nom cn_ad experiences/cn_ad_graine{1,2,3,4} --sortie cn_ad_ensemble   # ensemble de 5 graines
+python run.py --nom stades --sujet 002_S_0295
 ```
 
 Options de `train.py` qui changent le modèle (gardées dans `runs/<nom>/config.json`) :

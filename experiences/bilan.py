@@ -41,27 +41,31 @@ def tableau(titre, lignes, tete="sans"):
     return out + [""]
 
 
-def graines(base, premier=None):
-    return [(f"{base} : graines", [premier or f"{base}_g42"] + [f"{base}_g{g}" for g in GRAINES]),
-            (f"{base} : ensemble", [f"{base}_ens5"])]
+def graines(nom):
+    """Un modèle (graine 42) et ses 4 autres graines de têtes, puis l'ensemble des 5."""
+    return [(f"{nom} : graines", [nom] + [f"{nom}_graine{g}" for g in GRAINES]), (f"{nom} : ensemble", [f"{nom}_ensemble"])]
 
 
+X = "experiences/"   # les runs des expériences sont dans runs/experiences/
 texte = ["# Expériences", ""]
 for tete in ["sans", "avec"]:
-    texte += tableau("CN/AD", graines("v1", "v1") + graines("rn") + graines("v1_grading") + graines("v1_libre"), tete)
-    texte += tableau("4 classes", graines("o4", "o4_zero") + graines("o5") + graines("o4_grading")
-                     + graines("o4_libre"), tete)
+    for tache in ["cn_ad", "stades"]:
+        lignes = [(f"{tache} : graines", [tache] + [X + f"{tache}_graine{g}" for g in GRAINES]),
+                  (f"{tache} : ensemble", [f"{tache}_ensemble"])]
+        for variante in ["resnet", "grading", "libre"]:
+            lignes += graines(X + f"{tache}_{variante}")
+        texte += tableau("CN/AD" if tache == "cn_ad" else "4 stades", lignes, tete)
 texte += tableau("CN/AD : variance du CNN (une ligne par CNN, 5 graines de têtes)",
-                 [("origine, CNN de v1", ["v1"] + [f"v1_g{g}" for g in GRAINES])]
-                 + [(f"{a}, graine CNN {s}", [f"cg_{a}_s{s}"] + [f"cg_{a}_s{s}_g{g}" for g in GRAINES])
-                    for a in ("origine", "resnet_bn") for s in (1, 2)]
-                 + [("resnet_bn, CNN de rn", [f"rn_g{g}" for g in (42, *GRAINES)])])
-for ref, premier in [("v1", "v1"), ("o4_zero", "o4_zero")]:
+                 [(f"{cnn}", [X + cnn if cnn != "cn_ad" else cnn] + [X + f"{cnn}_graine{g}" for g in GRAINES])
+                  for cnn in ["cn_ad", "cn_ad_cnn2", "cn_ad_cnn3", "cn_ad_resnet", "cn_ad_resnet_cnn2",
+                              "cn_ad_resnet_cnn3"]])
+for tache in ["cn_ad", "stades"]:
     cas = ["sures", "hasard0", "hasard1", "hasard2"]
-    texte += tableau(f"Test fort `{ref}`, zones sûres trouvées sur le test (une graine)",
-                     [("référence", [premier])] + [(f"sans {c}", [f"{ref}_sans_{c}"]) for c in cas])
-    texte += tableau(f"Test fort `{ref}`, zones sûres trouvées sur la validation (3 graines)",
-                     [("référence", [premier, f"{ref[:2]}_g1", f"{ref[:2]}_g2"])]
-                     + [(f"sans {c}", [f"{ref}_val_sans_{c}_g{g}" for g in (42, 1, 2)]) for c in cas])
+    texte += tableau(f"Test fort {tache}, zones sûres trouvées sur le test (une graine)",
+                     [("référence", [tache])] + [(f"sans {c}", [X + f"{tache}_sans_{c}"]) for c in cas])
+    texte += tableau(f"Test fort {tache}, zones sûres trouvées sur la validation (3 graines)",
+                     [("référence", [tache, X + f"{tache}_graine1", X + f"{tache}_graine2"])]
+                     + [(f"sans {c}", [X + f"{tache}_sans_{c}_val"] + [X + f"{tache}_sans_{c}_val_graine{g}" for g in (1, 2)])
+                        for c in cas])
 (Path(__file__).parent / "bilan.md").write_text("\n".join(texte) + "\n")
 print("\n".join(texte))

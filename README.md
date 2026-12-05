@@ -43,16 +43,18 @@ Chaque dossier a son `README.md`.
 ```bash
 pip install -r requirements.txt
 python -m preprocess                                     # IRM brutes -> data/ (volumes, zones, cartes, scores, mesures)
-python train.py --nom v1 --tache CN_AD --cnn notre_cnn         # modèle CN/AD
-python train.py --nom o4_zero --tache ordinal --cnn cnn_ord    # modèle 4 classes
-python eval.py --nom v1                                  # résultats sur le test -> runs/v1/resultats.md
-python run.py --nom v1 --sujet 002_S_0295                # prédiction pour un sujet (ou --irm/--masque)
-python run.py --nom v1 --sujet 002_S_0295 --expliquer    # + PDF d'explication pour ce sujet
-python eval.py --nom v1 --expliquer                      # + explicabilité sur tout le test et consensus
+python train.py --nom cn_ad --tache CN_AD                 # modèle CN/AD -> runs/cn_ad/
+python train.py --nom stades --tache ordinal              # modèle 4 stades -> runs/stades/
+python eval.py --nom cn_ad                                # résultats sur le test -> runs/cn_ad/resultats.md
+python run.py --nom cn_ad --sujet 002_S_0295              # prédiction pour un sujet (ou --irm/--masque)
+python run.py --nom cn_ad --sujet 002_S_0295 --expliquer  # + PDF d'explication pour ce sujet
+python eval.py --nom cn_ad --expliquer                    # + explicabilité sur tout le test et consensus
 ```
 
-Chaque commande a son aide (`python train.py -h`). Modèles retenus : `v1` (CN/AD) et
-`o4_zero` (4 classes), tous deux avec le CNN `origine`.
+Chaque commande a son aide (`python train.py -h`). Modèles finaux, à la racine de `runs/` :
+`cn_ad` (CN contre AD) et `stades` (4 stades ordonnés CN < sMCI < pMCI < AD), avec le CNN
+`origine`, et `cn_ad_ensemble` / `stades_ensemble` (ensemble de 5 graines). Les runs des
+expériences sont dans `runs/experiences/` (voir `experiences/README.md`).
 
 Options utiles :
 

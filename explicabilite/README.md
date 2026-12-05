@@ -6,10 +6,10 @@ le disent. Les méthodes d'explicabilité se contredisent souvent (Krishna et al
 `krishna2025disagreement`) : une seule carte ne prouve rien.
 
 ```bash
-python run.py --nom o4_zero --sujet 002_S_0295 --expliquer     # PDF pour un sujet
-python run.py --nom v1 --irm t1.nii.gz --masque masque.nii.gz --age 74 --sexe 1 --expliquer
-python eval.py --nom v1 --expliquer                            # tout le test + consensus
-python eval.py --nom v1 --expliquer val                        # idem sur la validation (runs/<nom>/explicabilite_val/)
+python run.py --nom stades --sujet 002_S_0295 --expliquer     # PDF pour un sujet
+python run.py --nom cn_ad --irm t1.nii.gz --masque masque.nii.gz --age 74 --sexe 1 --expliquer
+python eval.py --nom cn_ad --expliquer                            # tout le test + consensus
+python eval.py --nom cn_ad --expliquer val                        # idem sur la validation (runs/<nom>/explicabilite_val/)
 ```
 
 Avec `--partie val`, chaque modèle de pli explique les sujets de validation de son pli :
@@ -33,8 +33,8 @@ transformer maison).
 
 ## Ce qui est expliqué
 
-La tête **sans** âge/sexe (l'image seule) : le logit de P(AD) pour un run CN/AD (`v1`),
-le score de gravité pour un run ordinal (`o4_zero`). Positif = pousse vers la maladie.
+La tête **sans** âge/sexe (l'image seule) : le logit de P(AD) pour le modèle CN/AD (`cn_ad`),
+le score de gravité pour le modèle 4 stades (`stades`). Positif = pousse vers la maladie.
 Sujets du test étiquetés, modèles des 5 plis, moyenne sur les plis.
 
 ## Méthodes, par partie du modèle

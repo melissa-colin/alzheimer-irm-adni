@@ -1,7 +1,8 @@
 """Entraîner un modèle (CNN des zones puis sélecteur + transformer + têtes) sur les 5 plis.
 
-    python train.py --nom v1 --tache CN_AD --cnn notre_cnn
-    python train.py --nom o4_zero --tache ordinal --cnn cnn_ord
+    python train.py --nom cn_ad --tache CN_AD          # modèle CN/AD -> runs/cn_ad/, CNN dans data/features/cn_ad/
+    python train.py --nom stades --tache ordinal       # modèle 4 stades (CN < sMCI < pMCI < AD)
+    python train.py --nom experiences/cn_ad_graine1 --cnn cn_ad --sans-cnn --graine 1
 """
 import argparse
 
@@ -11,7 +12,7 @@ from model import cnn, entrainement
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("--nom", required=True, help="dossier runs/<nom>/")
 p.add_argument("--tache", default="CN_AD", choices=list(CLASSES))
-p.add_argument("--cnn", default="notre_cnn", help="dossier data/features/<cnn>/")
+p.add_argument("--cnn", help="dossier data/features/<cnn>/ (par défaut, le nom du run)")
 p.add_argument("--sans-cnn", action="store_true", help="garder le CNN déjà entraîné")
 p.add_argument("--graine", type=int, default=42)
 p.add_argument("--archi", default="origine", choices=["origine", "resnet_bn"], help="CNN des zones")
@@ -21,6 +22,7 @@ p.add_argument("--selecteur", default="apriori", choices=["apriori", "libre"],
                help="libre : sélecteur sans a priori")
 p.add_argument("--exclure", default="", help="zones interdites, séparées par des virgules")
 args = p.parse_args()
+args.cnn = args.cnn or args.nom
 
 if not args.sans_cnn:
     cnn.entrainer(args)

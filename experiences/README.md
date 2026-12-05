@@ -1,63 +1,71 @@
 # Expériences
 
 Les résultats de toutes les expériences du rapport sont déjà dans `experiences/bilan.md` et
-`runs/*/resultats.md` : il n'est pas nécessaire de relancer quoi que ce soit pour les lire.
+`runs/*/resultats.md` : rien à relancer pour les lire.
 
-Pour tout refaire (environ 15 h de GPU sur une RTX 6000 Ada), voici les commandes, à taper
-depuis la racine du dépôt après le prétraitement (`python -m preprocess`). Chaque `train.py`
-est suivi de `python eval.py --nom <même nom>`. `--sans-cnn` réutilise le CNN déjà entraîné
-et ne refait que le sélecteur, le transformer et les têtes (environ 1 min 30).
+Noms des runs : `cn_ad` = modèle CN/AD, `stades` = modèle 4 stades (CN < sMCI < pMCI < AD),
+avec le CNN `origine` et la graine 42. Les modèles finaux sont à la racine de `runs/`, les
+expériences dans `runs/experiences/`. Le CNN d'un run est rangé dans `data/features/<nom>/` ;
+`--sans-cnn --cnn <nom>` le réutilise et ne réentraîne que le reste (environ 1 min 30).
 
-## 1. Modèles principaux et graines
+Pour tout refaire (environ 15 h de GPU sur une RTX 6000 Ada), depuis la racine du dépôt, après
+`python -m preprocess`. Chaque `train.py` est suivi de `python eval.py --nom <même nom>`.
+
+## 1. Modèles finaux et graines
 
 ```bash
-python train.py --nom v1 --tache CN_AD --cnn notre_cnn            # CNN origine + têtes, graine 42
-python train.py --nom o4_zero --tache ordinal --cnn cnn_ord
-for g in 1 2 3 4; do                                               # 4 graines de têtes de plus
-  python train.py --nom v1_g$g --tache CN_AD --cnn notre_cnn --sans-cnn --graine $g
-  python train.py --nom o4_g$g --tache ordinal --cnn cnn_ord --sans-cnn --graine $g
+python train.py --nom cn_ad --tache CN_AD
+python train.py --nom stades --tache ordinal
+for g in 1 2 3 4; do
+  python train.py --nom experiences/cn_ad_graine$g --tache CN_AD --cnn cn_ad --sans-cnn --graine $g
+  python train.py --nom experiences/stades_graine$g --tache ordinal --cnn stades --sans-cnn --graine $g
 done
-python eval.py --nom v1 v1_g1 v1_g2 v1_g3 v1_g4 --sortie v1_ens5   # ensemble des 5 graines
-python eval.py --nom o4_zero o4_g1 o4_g2 o4_g3 o4_g4 --sortie o4_ens5
+python eval.py --nom cn_ad experiences/cn_ad_graine{1,2,3,4} --sortie cn_ad_ensemble
+python eval.py --nom stades experiences/stades_graine{1,2,3,4} --sortie stades_ensemble
 ```
 
 ## 2. CNN `resnet_bn` (PR #1)
 
-Mêmes commandes avec `--archi resnet_bn` : runs `rn_g42` et `rn_g1..4` (CN/AD, CNN
-`cnn_resnet_bn`), `o5_g42` et `o5_g1..4` (ordinal, CNN `cnn_ord_resnet`), et leurs ensembles.
+```bash
+python train.py --nom experiences/cn_ad_resnet --tache CN_AD --cnn cn_ad_resnet --archi resnet_bn
+python train.py --nom experiences/stades_resnet --tache ordinal --cnn stades_resnet --archi resnet_bn
+```
+
+Puis 4 graines de têtes et l'ensemble, comme en 1 (`experiences/cn_ad_resnet_graine1..4`,
+`experiences/cn_ad_resnet_ensemble`, idem `stades_resnet`).
 
 ## 3. Variance du CNN lui-même
 
 Chaque architecture réentraînée en CN/AD avec deux autres graines de CNN, puis 4 graines de
-têtes de plus pour chacune :
+têtes pour chacune :
 
 ```bash
-python train.py --nom cg_origine_s1 --tache CN_AD --cnn cnn_origine_s1 --archi origine --graine 101
-python train.py --nom cg_origine_s1_g1 --tache CN_AD --cnn cnn_origine_s1 --sans-cnn --graine 1   # ... g4
+python train.py --nom experiences/cn_ad_cnn2 --tache CN_AD --cnn cn_ad_cnn2 --graine 101
+python train.py --nom experiences/cn_ad_cnn2_graine1 --tache CN_AD --cnn cn_ad_cnn2 --sans-cnn --graine 1   # ... 4
 ```
 
-Même chose pour `s2` (graine 102) et pour `--archi resnet_bn` (runs `cg_resnet_bn_*`).
+Même chose pour `cn_ad_cnn3` (graine 102) et pour `--archi resnet_bn` (`cn_ad_resnet_cnn2`, `cn_ad_resnet_cnn3`).
 
 ## 4. Sélecteur
 
 ```bash
-python train.py --nom v1_grading_g42 --tache CN_AD --cnn notre_cnn --sans-cnn --score grading
-python train.py --nom v1_libre_g42 --tache CN_AD --cnn notre_cnn --sans-cnn --selecteur libre
+python train.py --nom experiences/cn_ad_grading --tache CN_AD --cnn cn_ad --sans-cnn --score grading
+python train.py --nom experiences/cn_ad_libre --tache CN_AD --cnn cn_ad --sans-cnn --selecteur libre
 ```
 
 `--score grading` : le score des zones vient de l'AUC de chaque zone seule d'après le CNN
-(train du pli) ; `--selecteur libre` : pas de terme a priori. Même chose avec 4 graines de
-plus et pour `o4` (runs `o4_grading_*`, `o4_libre_*`).
+(train du pli) ; `--selecteur libre` : pas de terme a priori. Puis 4 graines et l'ensemble, et
+la même chose pour `stades` (`experiences/stades_grading`, `experiences/stades_libre`).
 
 ## 5. Explicabilité de groupe et grading par zone
 
 ```bash
-python eval.py --nom v1 --expliquer                   # sur le test -> runs/v1/explicabilite/
-python eval.py --nom v1 --expliquer val               # sur la validation -> runs/v1/explicabilite_val/
-python experiences/grading_zones.py v1                # AUC de chaque zone seule (ante hoc)
+python eval.py --nom cn_ad --expliquer                # sur le test -> runs/cn_ad/explicabilite/
+python eval.py --nom cn_ad --expliquer val            # sur la validation -> runs/cn_ad/explicabilite_val/
+python experiences/grading_zones.py cn_ad             # AUC de chaque zone seule (ante hoc)
 ```
 
-Même chose pour `o4_zero`.
+Même chose pour `stades`.
 
 ## 6. Test fort
 
@@ -65,12 +73,13 @@ Même chose pour `o4_zero`.
 taille parmi les zones utilisées ; on réentraîne sans elles (`--exclure`) :
 
 ```bash
-python experiences/zones_test_fort.py v1 explicabilite_val      # affiche : sures <zones>, hasard0 <zones>, ...
-python train.py --nom v1_val_sans_sures_g42 --tache CN_AD --cnn notre_cnn --sans-cnn --exclure <zones>
+python experiences/zones_test_fort.py cn_ad explicabilite_val    # affiche : sures <zones>, hasard0 <zones>, ...
+python train.py --nom experiences/cn_ad_sans_sures_val --tache CN_AD --cnn cn_ad --sans-cnn --exclure <zones>
 ```
 
-Pour chaque cas (`sures`, `hasard0..2`), graines 42, 1 et 2. Même chose avec les zones
-trouvées sur le test (`explicabilite`, runs `v1_sans_*`) et pour `o4_zero`.
+Pour chaque cas (`sures`, `hasard0..2`), graines 42, 1 et 2 (`..._val_graine1`, `..._val_graine2`).
+Avec les zones trouvées sur le test (`explicabilite`) : une graine, runs `experiences/cn_ad_sans_<cas>`.
+Même chose pour `stades`.
 
 ## Bilan
 
