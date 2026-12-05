@@ -179,7 +179,7 @@ def entrainer(args):
 
 
 def exporter(cnn, pli, zones):
-    """Vecteurs des 817 sujets (format de docs/interface_cnn_transformer.md)."""
+    """Vecteurs des 817 sujets (format décrit dans le README)."""
     idx = np.arange(len(zones.volumes))
     feats, _ = encoder_tous(charger_encodeur(cnn, pli), zones, idx)
     np.savez_compressed(C.FEATURES / cnn / f"features_pli{pli}.npz", features=feats, index=idx,

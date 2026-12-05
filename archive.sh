@@ -1,8 +1,3 @@
-#!/usr/bin/env bash
-# Archive du rendu (pour Thor) : tout ce qui est suivi par git, donc le code, le rapport et
-# les slides en PDF et les résultats chiffrés, sans données ni poids.
-#   bash archive.sh            -> alzheimer-irm-adni.zip
-set -euo pipefail
-cd "$(dirname "$0")"
-git archive --format=zip --prefix=alzheimer-irm-adni/ -o alzheimer-irm-adni.zip HEAD
+# Archive du rendu : le code suivi par git + le PDF du rapport (sans docs/ ni ce script)
+git archive --format=zip --prefix=alzheimer-irm-adni/ --add-file=docs/rapport/rapport.pdf -o alzheimer-irm-adni.zip HEAD
 unzip -l alzheimer-irm-adni.zip | tail -1

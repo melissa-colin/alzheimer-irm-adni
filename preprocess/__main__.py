@@ -1,4 +1,4 @@
-"""Prétraitement des IRM : volumes, zones, cartes, scores, mesures (voir preprocess/README.md).
+"""Prétraitement des IRM : volumes, zones, cartes, scores, mesures.
 
     python -m preprocess                 # tout
     python -m preprocess cartes scores   # certaines étapes

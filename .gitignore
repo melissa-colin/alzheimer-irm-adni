@@ -1,7 +1,6 @@
 # Données ADNI : jamais dans le dépôt (accord d'utilisation ADNI, et trop lourdes).
 # Seuls les fichiers texte de description restent suivis.
 data/*
-!data/README.md
 !data/split/
 
 # Résultats copiés dans data/runs : seuls les .md sont suivis
