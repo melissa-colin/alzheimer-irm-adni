@@ -28,7 +28,7 @@
 \definecolor{c4}{HTML}{8E5BB5}
 \definecolor{c5}{HTML}{C0392B}
 
-\title{Stades de la maladie d'Alzheimer sur IRM 3D :\\ zones anatomiques, transformer et explications croisées}
+\title{Le cerveau en 113 tokens :\\ classification ordinale et explicable des stades d'Alzheimer en IRM 3D}
 
 \author{Mélissa Colin, Manal El Abboudi, Aïche Kane, Noé Offredo\\
 ENSEIRB-MATMECA, I3 option IA, projet de vision par ordinateur (sujet 2.6), décembre 2026
@@ -45,7 +45,7 @@ ENSEIRB-MATMECA, I3 option IA, projet de vision par ordinateur (sujet 2.6), déc
 Nous classons des IRM T1 3D de la cohorte ADNI selon le stade de la maladie d'Alzheimer
 (sujet sain CN, déficit cognitif léger stable sMCI ou évolutif pMCI, malade AD) et nous
 cherchons quelles régions du cerveau portent la décision. Le cerveau est découpé en 113 zones
-anatomiques de l'atlas Harvard-Oxford ; un CNN 3D partagé encode chaque zone, un sélecteur en
+anatomiques de l'atlas Harvard-Oxford ; un CNN 3D partagé encode chaque zone en un token, un sélecteur en
 garde 24 par patient et un transformer les combine. Avec un protocole sans fuite (découpage
 par sujet, test lu une fois, cinq graines), le modèle atteint en CN contre AD une accuracy
 équilibrée de \MAJ{0,844 $\pm$ 0,014} et une AUC de \MAJ{0,884 $\pm$ 0,007}. Une tête ordinale à seuils ordonnés
