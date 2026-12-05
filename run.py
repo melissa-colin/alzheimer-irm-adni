@@ -1,7 +1,7 @@
-"""Prédire avec un run entraîné, pour un sujet du dataset ou une IRM MNI 1 mm avec son masque.
+"""Prédire avec un run entraîné, pour un sujet du dataset ou une IRM alignée comme celles du dataset (181×217×181, 1 mm) avec son masque.
 
     python run.py --nom stades --sujet 002_S_0295 [--expliquer]     # --expliquer : + PDF d'explication
-    python run.py --nom cn_ad --irm t1.nii.gz --masque masque.nii.gz --age 74 --sexe 1   # sexe : 1 = homme
+    python run.py --nom cn_ad --irm irm.nii.gz --masque masque.nii.gz --age 74 --sexe 1   # sexe : 1 = homme
 """
 import argparse
 from pathlib import Path

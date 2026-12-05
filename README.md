@@ -17,7 +17,7 @@ python train.py --nom stades --tache ordinal              # modèle 4 stades -> 
 python eval.py --nom cn_ad                                # résultats sur le test, et du CNN seul -> runs/cn_ad/resultats.md
 python eval.py --nom cn_ad --expliquer                    # + explicabilité sur tout le test et consensus
 python run.py --nom cn_ad --sujet 002_S_0295              # prédiction pour un sujet du dataset
-python run.py --nom cn_ad --irm t1.nii.gz --masque masque.nii.gz --age 74 --sexe 1 --expliquer   # IRM quelconque + PDF
+python run.py --nom cn_ad --irm irm.nii.gz --masque masque.nii.gz --age 74 --sexe 1 --expliquer   # IRM quelconque + PDF
 ```
 
 | Commande | Option | Effet |
@@ -70,10 +70,10 @@ IRM    -> 113 zones Harvard-Oxford -> CNN 3D partagé -> sélecteur (top 24) -> 
 **Prétraitement** (`preprocess/`, un fichier par étape, sorties dans `data/`) :
 1. `volumes.py` : crâne retiré avec le masque, recadrage 160×200×168, z-score ;
 2. `zones.py` : les 113 zones de l'atlas Harvard-Oxford probabiliste (voxels ≥ 5 %, gauche
-   et droite séparées, ventricules élargis au LCR des sujets âgés) ;
+   et droite séparées, ventricules élargis au liquide qui les entoure chez nos sujets âgés) ;
 3. `cartes.py` : d de Cohen CN/AD et sMCI/pMCI par voxel, corrigé de l'âge (train du pli) ;
 4. `scores.py` : score de pertinence de chaque zone tiré de ces cartes (train du pli) ;
-5. `mesures.py` : par sujet et par zone, intensité, part de LCR, part de cerveau.
+5. `mesures.py` : par sujet et par zone, intensité, part de liquide (LCR, le liquide dans et autour du cerveau), part de cerveau.
 
 **Modèle** (`model/`) :
 - `cnn.py` : un CNN 3D partagé encode chaque zone (IRM dans la zone + probabilité de la zone)

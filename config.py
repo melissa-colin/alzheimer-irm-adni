@@ -19,7 +19,7 @@ MESURES = DATA / "mesures"
 FEATURES = DATA / "features"
 RUNS = RACINE / "runs"
 
-# grille des IRM fournies (MNI 1 mm)
+# grille des IRM fournies (181×217×181 voxels de 1 mm)
 GRILLE_ORIGINE = (181, 217, 181)
 AFFINE_ORIGINE = np.array([[1, 0, 0, -90], [0, 1, 0, -126], [0, 0, 1, -72], [0, 0, 0, 1]], float)
 
@@ -30,7 +30,7 @@ GRILLE = (160, 200, 168)
 AFFINE = AFFINE_ORIGINE.copy()
 AFFINE[:3, 3] += DECALAGE
 
-# intensités : z-score écrêté à ±3,5 codé en 1..255 ; LCR si z < -1,5
+# intensités : z-score écrêté à ±3,5 codé en 1..255 ; liquide du cerveau (LCR) si z < -1,5
 Z_CLIP = 3.5
 Q_LCR = round((-1.5 + Z_CLIP) / (2 * Z_CLIP) * 254 + 1)
 

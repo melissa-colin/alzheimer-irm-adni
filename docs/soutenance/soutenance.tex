@@ -117,7 +117,7 @@ total & 817 & 164\\
 \end{tabular}
 
 \medskip
-\scriptsize Images fournies déjà recalées dans l'espace MNI, avec un masque du cerveau.
+\scriptsize Images fournies déjà alignées sur une même grille, avec un masque du cerveau.
 \end{column}
 \begin{column}{0.48\textwidth}
 \small
@@ -143,7 +143,7 @@ total & 817 & 164\\
 \begin{columns}[T]
 \begin{column}{0.5\textwidth}
 \small
-\textbf{Zones} : atlas probabiliste Harvard-Oxford \parencite{desikan2006automated,jenkinson2012fsl}, seuil 5~\%, gauche/droite séparées, ventricules élargis avec le LCR des sujets âgés.
+\textbf{Zones} : atlas probabiliste Harvard-Oxford \parencite{desikan2006automated,jenkinson2012fsl}, seuil 5~\%, gauche/droite séparées, ventricules élargis avec le LCR (le liquide du cerveau) des sujets âgés.
 \end{column}
 \begin{column}{0.48\textwidth}
 \small
@@ -389,7 +389,7 @@ lecture interne & attention brute, rollout \parencite{abnar2020quantifying}, att
 \end{tabular}
 
 \medskip
-\scriptsize Référence des perturbations : la moyenne du train. Une IRM à 0 ressemble à du LCR, donc à de l'atrophie.
+\scriptsize Référence des perturbations : la moyenne du train. Une IRM à 0 ressemble à du LCR, donc à une perte de tissu (atrophie).
 \end{column}
 \begin{column}{0.42\textwidth}
 \textbf{Les méthodes se contredisent souvent} \parencite{krishna2025disagreement}.
@@ -414,14 +414,14 @@ Une zone est \hi{sûre} si elle est dans le top 15 d'au moins 75~\% des 8 métho
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
 \small
-\textbf{cn\_ad, 8 méthodes sur 8} : \MAJ{hippocampes, parahippocampiques antérieurs, amygdales, planum polare}.
+\textbf{cn\_ad, 8 méthodes sur 8} : \MAJ{hippocampes, parahippocampiques antérieurs (à côté de l'hippocampe), amygdales, planum polare}.
 
 \smallskip
 \textbf{stades (4 stades)} : \MAJ{les mêmes, plus fusiforme temporo-occipital, planum temporale, accumbens}.
 \end{column}
 \begin{column}{0.48\textwidth}
 \small
-\textbf{Données seules} (d de Cohen) : noyau caudé et ventricules en tête. Corrélation avec le modèle : \MAJ{0,0 à 0,2} (cn\_ad), \MAJ{$-$0,3 à $-$0,4} (stades). Le caudé borde des ventricules qui grossissent : \MAJ{le modèle ne tombe pas dans ce piège} \parencite{rieke2018visualizing,bohle2019layer}.
+\textbf{Données seules} (d de Cohen) : noyau caudé (collé aux ventricules) et ventricules en tête. Corrélation avec le modèle : \MAJ{0,0 à 0,2} (cn\_ad), \MAJ{$-$0,3 à $-$0,4} (stades). Le caudé borde des ventricules qui grossissent : \MAJ{le modèle ne tombe pas dans ce piège} \parencite{rieke2018visualizing,bohle2019layer}.
 \end{column}
 \end{columns}
 \end{frame}
@@ -561,8 +561,8 @@ Bibliothèques : PyTorch, captum, nilearn, scipy.
 \medskip
 \textbf{Suite}
 \begin{itemize}
-  \item ajouter les scores cliniques (MMSE, ADAS) pour le pronostic
-  \item recalage non linéaire pour que les zones collent mieux
+  \item ajouter les scores cognitifs du fichier clinique pour le pronostic
+  \item alignement non linéaire pour que les zones collent mieux
   \item test fort zone par zone
 \end{itemize}
 \end{column}

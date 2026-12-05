@@ -1,6 +1,6 @@
 """CNN 3D partagé qui encode chaque zone en un vecteur de 128, entraîné pli par pli à prédire
 la classe du sujet depuis chaque zone seule (« grading »). Sorties dans data/features/<cnn>/.
-BatchNorm et pas InstanceNorm : l'intensité moyenne d'une zone est un signe d'atrophie."""
+BatchNorm et pas InstanceNorm : l'intensité moyenne d'une zone dit s'il y a perte de tissu."""
 import json
 import math
 

@@ -1,6 +1,6 @@
 """Méthodes d'explicabilité pour un pli et un lot de sujets.
 La sortie expliquée est la tête « sans » âge/sexe ; la référence des perturbations est la
-moyenne du train (une IRM à 0 ressemblerait à du LCR, donc à de l'atrophie)."""
+moyenne du train (une IRM à 0 ressemblerait à du liquide, donc à une perte de tissu)."""
 import math
 
 import numpy as np

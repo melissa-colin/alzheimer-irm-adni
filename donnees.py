@@ -23,12 +23,12 @@ def cible(df, tache):
     return df["groupe"].map({c: i for i, c in enumerate(C.CLASSES[tache])}).to_numpy()
 
 
-def preparer_irm(t1, masque):
+def preparer_irm(irm, masque):
     """Crâne retiré, recadrage, z-score dans le cerveau, codage en uint8."""
-    t1 = nib.load(t1).get_fdata(dtype=np.float32)[C.RECADRAGE]
+    irm = nib.load(irm).get_fdata(dtype=np.float32)[C.RECADRAGE]
     masque = nib.load(masque).get_fdata(dtype=np.float32)[C.RECADRAGE] > 0
-    cerveau = t1[masque]
-    z = np.clip((t1 - cerveau.mean()) / cerveau.std(), -C.Z_CLIP, C.Z_CLIP)
+    cerveau = irm[masque]
+    z = np.clip((irm - cerveau.mean()) / cerveau.std(), -C.Z_CLIP, C.Z_CLIP)
     return np.where(masque, np.round((z + C.Z_CLIP) / (2 * C.Z_CLIP) * 254) + 1, 0).astype(np.uint8)
 
 

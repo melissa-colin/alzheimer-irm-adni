@@ -41,7 +41,7 @@
 
 \begin{abstract}\noindent
 Nous classons des IRM 3D de la base ADNI selon le stade de la maladie d'Alzheimer
-(sujet sain CN, déficit cognitif léger stable sMCI ou évolutif pMCI, malade AD) et nous
+(sujet sain CN, troubles légers de la mémoire stables sMCI ou qui évoluent vers la maladie pMCI, malade AD) et nous
 cherchons quelles régions du cerveau comptent dans la décision. Le cerveau est découpé en 113 zones
 anatomiques de l'atlas Harvard-Oxford ; un CNN 3D partagé encode chaque zone en un token, un sélecteur en
 garde 24 par patient et un transformer les combine. Avec un protocole sans fuite (découpage
@@ -50,17 +50,18 @@ par sujet, test lu une fois, cinq graines), le modèle atteint en CN contre AD u
 classe les quatre stades avec une accuracy équilibrée de \MAJ{0,43} (hasard 0,25) et un kappa pondéré
 de \MAJ{0,60} ; séparer sMCI et pMCI reste difficile (accuracy équilibrée \MAJ{0,63 à 0,66}, en dessous des
 0,73 à 0,78 de la littérature). Dix méthodes d'explicabilité post hoc et une lecture ante hoc des
-prédictions par zone s'accordent sur \MAJ{l'hippocampe, l'amygdale et le gyrus parahippocampique},
-alors que les cartes de différence brutes mettent en avant le noyau caudé et les ventricules.
+prédictions par zone s'accordent sur \MAJ{l'hippocampe, l'amygdale et le gyrus parahippocampique (le pli juste à côté de l'hippocampe)},
+alors que les cartes de différence brutes mettent en avant le noyau caudé (collé aux ventricules) et les ventricules.
 \MAJ{Réentraîner le modèle sans ces zones coûte plus que retirer autant de zones au hasard.}
 \end{abstract}
 
 \section{Introduction}
 
-La maladie d'Alzheimer détruit d'abord les structures du lobe temporal médian (hippocampe,
-cortex entorhinal, amygdale) puis le reste du cortex. Sur une IRM, cette atrophie se voit comme
-une perte de tissu et un élargissement des espaces de liquide céphalo-rachidien (LCR) et des
-ventricules. Le stade intermédiaire, le déficit cognitif léger (MCI), regroupe des cas différents : certains
+La maladie d'Alzheimer touche d'abord la partie interne du lobe temporal, autour de l'hippocampe
+et de l'amygdale, puis le reste du cerveau. Sur une IRM, cette atrophie (perte de tissu) se voit
+comme un élargissement des espaces de LCR (le liquide dans et autour du cerveau), en particulier
+des ventricules (les cavités pleines de ce liquide au centre du cerveau). Le stade intermédiaire,
+les troubles légers de la mémoire (MCI), regroupe des cas différents : certains
 patients restent stables (sMCI), d'autres évoluent vers la maladie dans les trois ans (pMCI).
 Prédire cette évolution à partir d'une seule IRM est à la fois le plus utile pour les médecins
 et le plus difficile.
@@ -92,8 +93,8 @@ d'explication.
 \section{Données et protocole}
 
 \paragraph{Jeu de données.} Nous utilisons les IRM à 1,5~T de 817 sujets de la base ADNI, un
-examen par sujet, fournies déjà recalées dans l'espace MNI (181$\times$217$\times$181 voxels de
-1~mm) avec un masque du cerveau. Le fichier clinique fourni donne l'âge, le sexe, les scores cognitifs et le
+examen par sujet, fournies déjà alignées les unes sur les autres, sur une même grille de
+181$\times$217$\times$181 voxels de 1~mm, avec un masque du cerveau. Le fichier clinique fourni donne l'âge, le sexe, les scores cognitifs et le
 groupe : 228 CN, 191 AD, 129 sMCI, 171 pMCI et 98 MCI dont l'évolution est inconnue.
 
 \paragraph{Découpage.} Un fichier de découpage commun au groupe répartit les sujets, stratifiés
@@ -120,11 +121,11 @@ réduite dans le cerveau, tronquée à $\pm 3{,}5$ et stockée sur 8 bits (4,4~G
 \paragraph{Zones.} Nous prenons l'atlas probabiliste Harvard-Oxford distribué avec
 FSL~\cite{desikan2006automated,jenkinson2012fsl}. Chaque voxel de probabilité $\geq 5$~\% garde
 cette probabilité comme poids, la zone a donc des bords doux ; on garde la plus grande
-composante connexe et on sépare gauche et droite par le signe de $x$. La matière blanche et le
-cortex entier sont écartés. L'atlas vient d'adultes jeunes alors que nos sujets ont 75 ans en
+composante connexe et on sépare gauche et droite par le signe de $x$. Deux zones trop étendues sont écartées :
+toute la matière blanche et tout le cortex (la couche externe du cerveau). L'atlas vient d'adultes jeunes alors que nos sujets ont 75 ans en
 moyenne : nous étendons les ventricules latéraux aux voxels voisins qui sont du LCR chez au moins
 30~\% des sujets, sans utiliser les étiquettes. La zone couvre alors 65 à 68~\% du LCR
-ventriculaire voisin, contre 41 à 49~\% pour la version à probabilité maximale. On obtient
+voisin des ventricules, contre 41 à 49~\% pour la version à probabilité maximale. On obtient
 113 zones (figure~\ref{fig:zones} en annexe).
 
 \paragraph{Cartes de différence et scores.} Dans chaque pli, les IRM d'entraînement lissées
@@ -524,11 +525,11 @@ d'accord au voxel (IG, gradient~$\times$~entrée, $|d|$), voxels sûrs.}
 
 Pour \texttt{cn\_ad}, \MAJ{douze} zones sont sûres (figure~\ref{fig:consensus}). \MAJ{Sept sont dans le top~15 des
 huit méthodes : hippocampe gauche et droit, gyrus parahippocampique antérieur gauche, amygdale
-gauche et droite, planum polare gauche et droit. S'y ajoutent, à 7 méthodes sur 8, le gyrus
-parahippocampique antérieur droit, deux zones du cortex fusiforme temporal, le gyrus temporal
-supérieur postérieur gauche et le gyrus de Heschl droit.} Le modèle ordinal \texttt{stades} a
+gauche et droite, planum polare gauche et droit (face supérieure du lobe temporal). S'y ajoutent, à 7 méthodes sur 8, le gyrus
+parahippocampique antérieur droit, deux zones du cortex fusiforme temporal (face inférieure du lobe temporal), le gyrus temporal
+supérieur postérieur gauche et le gyrus de Heschl droit (zone de l'audition).} Le modèle ordinal \texttt{stades} a
 \MAJ{neuf zones sûres, presque les mêmes, avec en plus le planum temporale droit et le noyau
-accumbens gauche}. Ce sont les régions citées par les études d'explicabilité sur
+accumbens gauche (à la base du noyau caudé)}. Ce sont les régions citées par les études d'explicabilité sur
 ADNI~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}.
 
 Les méthodes de décision \MAJ{s'accordent fortement} entre elles sur les 24 zones gardées : occlusion,
@@ -543,8 +544,8 @@ Le désaccord le plus intéressant est entre le modèle et les données. Les car
 noyau caudé et les ventricules, et \MAJ{le sélecteur les garde pour presque tous les sujets} ; pourtant
 \MAJ{les méthodes de décision les classent bas} (Spearman entre $|d|$ et les méthodes de décision : \MAJ{0
 à 0,2} pour \texttt{cn\_ad}, \MAJ{$-0{,}3$ à $-0{,}4$} pour \texttt{stades}). Le caudé touche les ventricules, qui
-s'élargissent chez les malades : comme le recalage n'aligne pas parfaitement les structures, sa \og différence \fg{} vient
-surtout du LCR voisin. \MAJ{Le modèle s'appuie au contraire sur le lobe temporal médian.} Au voxel,
+s'élargissent chez les malades : comme l'alignement fourni n'est pas parfait, sa \og différence \fg{} vient
+surtout du LCR voisin. \MAJ{Le modèle s'appuie au contraire sur les zones autour de l'hippocampe.} Au voxel,
 seulement \MAJ{22~\%} (\texttt{cn\_ad}) et \MAJ{18~\%} (\texttt{stades}) du top 5~\% des IG sont aussi dans le
 top 5~\% de $|d|$, \MAJ{surtout dans les hippocampes}.
 
@@ -557,7 +558,7 @@ nous fions au classement par zones plus qu'au détail au voxel.
 
 La lecture ante hoc confirme le consensus post hoc. Pour \texttt{cn\_ad}, les zones qui prédisent le
 mieux seules sur la validation sont \MAJ{l'amygdale gauche (AUC 0,872), l'hippocampe gauche (0,852), le
-gyrus parahippocampique antérieur gauche (0,846), le pôle temporal droit (0,843), l'amygdale droite
+gyrus parahippocampique antérieur gauche (0,846), le pôle temporal droit (pointe avant du lobe temporal, 0,843), l'amygdale droite
 (0,839) et l'hippocampe droit (0,838)}. Pour \texttt{stades} viennent en tête \MAJ{l'hippocampe gauche et
 le parahippocampique antérieur gauche (0,790), l'amygdale gauche (0,778) et l'hippocampe droit
 (0,771)}. La corrélation de Spearman entre ce grading et le consensus post hoc vaut \MAJ{0,82} (\texttt{cn\_ad})
@@ -601,8 +602,8 @@ comme nous, obtiennent 0,74 sur ADNI1, et 0,69 à 0,75 pour les autres méthodes
 Notre modèle CN/AD transféré aux MCI atteint \MAJ{0,63 à 0,66} de BA (AUC \MAJ{0,66 à 0,70}) : c'est notre
 point faible.
 
-\paragraph{Limites.} Les IRM sont à 1,5~T et le recalage fourni n'aligne pas parfaitement les structures : une zone de
-l'atlas ne tombe pas exactement sur la structure de chaque sujet, ce qui explique le rôle trompeur
+\paragraph{Limites.} Les IRM sont à 1,5~T et l'alignement fourni n'est pas parfait : une zone de
+l'atlas ne tombe pas exactement au même endroit chez chaque sujet, ce qui explique le rôle trompeur
 du caudé. Le test est petit (84 sujets en CN/AD, 144 en ordinal) et les intervalles de confiance
 sont larges ; \MAJ{la variance d'un réentraînement est du même ordre que les écarts entre variantes}.
 Les explications sont calculées sur le test, d'où le choix de la validation pour le test fort. Les
@@ -611,7 +612,7 @@ zones pour tous les patients ($a \approx 1$)} : il adapte peu son choix au patie
 
 \paragraph{Pistes.} Le grading par zone pourrait servir plus directement : comme Nguyen et
 al.~\cite{nguyen2021deep}, combiner les prédictions par zone dans un classifieur de graphe ou les
-donner au transformer. Un recalage non linéaire réduirait l'effet des ventricules. Pour le
+donner au transformer. Un alignement non linéaire, plus précis, réduirait l'effet des ventricules. Pour le
 pronostic, les scores cognitifs disponibles dans le fichier clinique et les examens de suivi
 d'ADNI apporteraient plus que de nouveaux réglages du réseau.
 

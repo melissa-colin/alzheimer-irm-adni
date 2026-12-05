@@ -1,5 +1,5 @@
 """Zones : les régions de l'atlas probabiliste Harvard-Oxford, une valeur de 0 à 1 par voxel,
-recalées sur notre grille -> data/zones/.
+ramenées sur notre grille -> data/zones/.
 
     python -m preprocess zones
 """

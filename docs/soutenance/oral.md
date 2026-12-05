@@ -53,10 +53,10 @@ La démo des commandes (slide 14) est réduite à 15 s pour laisser 45 s à l'ab
    - Occlusion, Integrated Gradients et gradient × entrée s'accordent à [à vérifier : 0,93–0,99] (Spearman). L'attention brute s'en écarte pour le modèle ordinal.
    - On vérifie aussi par un test fort : réentraîner sans les zones.
 
-7. **Les images sont seulement recalées dans l'espace MNI : les zones sont-elles au bon endroit ?**
+7. **Les images sont seulement alignées sur une même grille : les zones sont-elles au bon endroit ?**
    - Non, pas exactement : l'atlas est le même pour tous et les ventricules grossissent.
    - On l'a mesuré : le noyau caudé ressort dans les cartes de différence parce qu'il borde les ventricules.
-   - Le modèle, lui, s'appuie sur l'hippocampe et l'amygdale. Un recalage non linéaire est la première amélioration à faire.
+   - Le modèle, lui, s'appuie sur l'hippocampe et l'amygdale. Un alignement non linéaire, plus précis, est la première amélioration à faire.
 
 8. **Comment vous situez-vous par rapport à la littérature ?** (en BA, chiffres vérifiés dans les articles)
    - CN/AD : [à vérifier : 0,844 ± 0,014], contre 0,86–0,88 pour les CNN 3D de Wen et al. 2020.
