@@ -16,7 +16,7 @@ from model.selection import SelecteurZones, entrees_selection
 from model.tetes import ModeleComplet
 from model.transformer import TransformerZones
 
-K, D, COUCHES, TETES, DROPOUT = 24, 128, 2, 4, 0.3
+D, COUCHES, TETES, DROPOUT = 128, 2, 4, 0.3
 LR, WD, BATCH, EPOQUES, PATIENCE, BRUIT = 3e-4, 1e-2, 32, 300, 40, 0.1
 LR_AJUSTE, EPOQUES_BOUT, PATIENCE_BOUT = 3e-5, 60, 15   # bout en bout : CNN entraîné avec le reste
 
@@ -24,7 +24,7 @@ LR_AJUSTE, EPOQUES_BOUT, PATIENCE_BOUT = 3e-5, 60, 15   # bout en bout : CNN ent
 def construire_modele(cfg):
     zones = charger_zones()[0]
     masque = torch.tensor([float(z not in cfg.exclure.split(",")) for z in zones])
-    k = len(zones) if cfg.ablation == "toutes_zones" else K
+    k = len(zones) if cfg.ablation == "toutes_zones" else cfg.k
     couches = 0 if cfg.ablation == "sans_transformer" else COUCHES
     return ModeleComplet(SelecteurZones(cfg.selecteur == "libre"),
                          TransformerZones(len(zones), 128, D, couches, TETES, k, DROPOUT),

@@ -26,6 +26,7 @@ python run.py --nom cn_ad --irm irm.nii.gz --masque masque.nii.gz --age 74 --sex
 | `train.py` | `--archi origine\|resnet_bn` | CNN des zones (défaut `origine`) |
 | `train.py` | `--cnn nom --sans-cnn` | reprendre un CNN déjà entraîné, ne réentraîner que le reste (1 min 30) |
 | `train.py` | `--graine` | graine du CNN et des têtes |
+| `train.py` | `--k` | nombre de zones gardées par le sélecteur (défaut 24) |
 | `train.py` | `--score donnees\|grading` | score des zones : cartes de différence, ou AUC de chaque zone seule d'après le CNN |
 | `train.py` | `--selecteur apriori\|libre` | sélecteur initialisé par le score, ou sans a priori |
 | `train.py` | `--exclure z1,z2,...` | zones interdites au modèle (test fort) |

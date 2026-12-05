@@ -15,6 +15,7 @@ p.add_argument("--tache", default="CN_AD", choices=list(CLASSES))
 p.add_argument("--cnn", help="dossier data/features/<cnn>/ (par défaut, le nom du run)")
 p.add_argument("--sans-cnn", action="store_true", help="garder le CNN déjà entraîné")
 p.add_argument("--graine", type=int, default=42)
+p.add_argument("--k", type=int, default=24, help="nombre de zones gardées par patient")
 p.add_argument("--archi", default="origine", choices=["origine", "resnet_bn"], help="CNN des zones")
 p.add_argument("--score", default="donnees", choices=["donnees", "grading"],
                help="score des zones : cartes de différence ou AUC de chaque zone (CNN)")

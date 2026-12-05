@@ -44,9 +44,8 @@ Nous classons des IRM 3D de la base ADNI selon le stade de la maladie d'Alzheime
 (sujet sain CN, troubles légers de la mémoire stables sMCI ou qui évoluent vers la maladie pMCI, malade AD) et nous
 cherchons quelles régions du cerveau comptent dans la décision. Le cerveau est découpé en 113 zones
 anatomiques de l'atlas Harvard-Oxford ; un CNN 3D partagé encode chaque zone en un token, un sélecteur en
-garde 24 par patient et un transformer les combine. Avec un protocole sans fuite (découpage
-par sujet, test lu une fois, cinq graines), le modèle atteint en CN contre AD une accuracy
-équilibrée de \MAJ{0,844 $\pm$ 0,014} et une AUC de \MAJ{0,884 $\pm$ 0,007}. Une tête ordinale à seuils ordonnés
+garde 24 par patient et un transformer les combine. Sur cinq graines, le modèle atteint en CN
+contre AD une accuracy équilibrée de \MAJ{0,844 $\pm$ 0,014} et une AUC de \MAJ{0,884 $\pm$ 0,007}. Une tête ordinale à seuils ordonnés
 classe les quatre stades avec une accuracy équilibrée de \MAJ{0,43} (hasard 0,25) et un kappa pondéré
 de \MAJ{0,60} ; séparer sMCI et pMCI reste difficile (accuracy équilibrée \MAJ{0,63 à 0,66}, en dessous des
 0,73 à 0,78 de la littérature). Dix méthodes d'explicabilité post hoc et une lecture ante hoc des
@@ -476,7 +475,7 @@ restant le même (tableau~\ref{tab:ablation}). Le \emph{CNN seul} moyenne les pr
 sont moyennés au lieu d'être combinés par l'attention. \emph{Toutes les zones} supprime le top-$k$ :
 le transformer reçoit les 113 zones, pondérées par le sélecteur. Les deux têtes, sans et avec
 l'âge et le sexe, mesurent l'apport de ces deux variables ; seules, elles ne font pas mieux que le hasard.
-Chaque ligne est la moyenne de cinq graines des têtes. Enfin, nous testons l'entraînement en
+Chaque ligne est la moyenne de cinq graines des têtes. Nous faisons aussi varier le nombre de zones gardées, $k \in \{8, 16, 24, 48, 113\}$, sur trois graines : \AFAIRE{résultat selon $k$}. Enfin, nous testons l'entraînement en
 deux temps lui-même : en \emph{bout en bout}, le CNN est entraîné avec le reste, soit ajusté depuis
 le CNN entraîné seul (taux d'apprentissage $3\cdot10^{-5}$), soit depuis zéro. Comme le sélecteur
 choisit les zones sans le CNN, seules les 24 zones gardées passent dans le CNN, ce qui tient dans la
@@ -614,7 +613,12 @@ zones pour tous les patients ($a \approx 1$)} : il adapte peu son choix au patie
 al.~\cite{nguyen2021deep}, combiner les prédictions par zone dans un classifieur de graphe ou les
 donner au transformer. Un alignement non linéaire, plus précis, réduirait l'effet des ventricules. Pour le
 pronostic, les scores cognitifs disponibles dans le fichier clinique et les examens de suivi
-d'ADNI apporteraient plus que de nouveaux réglages du réseau.
+d'ADNI apporteraient plus que de nouveaux réglages du réseau. Enfin, le nombre de zones gardées
+est fixé ($k = 24$) et le sélecteur choisit presque les mêmes zones pour tous les patients. On
+pourrait apprendre ce nombre, en gardant les zones dont le poids dépasse un seuil avec une pénalité
+qui pousse à en garder peu, et rendre le choix vraiment propre à chaque patient, selon des critères
+mesurés sur son IRM (par exemple la part de LCR d'une zone comparée à celle des sujets sains) :
+le nombre et la liste des zones changeraient alors d'un patient à l'autre.
 
 \section{Conclusion}
 
