@@ -1,7 +1,7 @@
 """Explicabilité pour UNE IRM : prédiction, importance des zones selon chaque méthode,
 consensus, cartes au voxel sur l'IRM du sujet, le tout dans un PDF.
 
-Les méthodes sont celles de explication.py, moyennées sur les 5 plis. Sens d'une zone :
+Les méthodes sont celles de methodes.py, moyennées sur les 5 plis. Sens d'une zone :
 signe des Integrated Gradients sur ses vecteurs (positif = pousse vers la maladie).
 Une zone est « sûre » pour ce sujet si elle est dans le top N d'au moins `seuil` des
 8 méthodes (6 par zone + 2 au voxel sommées par zone).
@@ -27,9 +27,9 @@ def expliquer_sujet(pred, volume, nom, age=None, sexe=None, infos="", top=15, se
     cartes = {m: 0 for m in METHODES_VOXELS}
     for P, e in zip(pred.plis, par_pli):
         ref_vec, ref_cube = pred.references(P)
-        for m, a in par_zone(P.modele, e.feats, e.sel, ref_vec, pred.ordinal).items():
+        for m, a in par_zone(P.modele, e.feats, e.sel, ref_vec).items():
             zone[m] = zone[m] + a[0].cpu().numpy() / n
-        for m, a in par_voxel(P.encodeur, P.modele, zones.cubes([0]), e.sel, ref_cube, pred.ordinal).items():
+        for m, a in par_voxel(P.encodeur, P.modele, zones.cubes([0]), e.sel, ref_cube).items():
             zone[f"voxels_{m}"] = zone[f"voxels_{m}"] + a.flatten(1).sum(1).cpu().numpy() / n
             cartes[m] = cartes[m] + vers_cerveau(a, zones) / n
 

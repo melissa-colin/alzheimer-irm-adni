@@ -60,11 +60,10 @@ def plus_grande_composante(support):
 
 
 def frequence_lcr(volumes):
-    q_lcr = C.q_depuis_z(C.Z_LCR)
     freq = np.zeros(C.GRILLE, np.float32)
     for i in range(0, len(volumes), 32):
         v = np.asarray(volumes[i:i + 32])
-        freq += ((v > 0) & (v < q_lcr)).sum(0)
+        freq += ((v > 0) & (v < C.Q_LCR)).sum(0)
     return freq / len(volumes)
 
 
@@ -152,7 +151,7 @@ def figure_controle(etiquettes, volumes, n):
     fig.savefig(C.ZONES / "controle_zones.png", dpi=110, facecolor="#fcfcfb")
 
 
-def main(args=None):
+def main():
     volumes = np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")
     zones = construire_zones(volumes)
     sauvegarder(zones, volumes)

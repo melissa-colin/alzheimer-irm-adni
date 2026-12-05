@@ -24,10 +24,8 @@ MESURES = ("intensite", "lcr", "cerveau")
 def entrees_selection(mesures, zones, tache, pli, mesures_train):
     """Tableau [N, K, 7] des entrées du sélecteur pour N sujets.
 
-    mesures : table N × (mesure__zone) des sujets (data/mesures/mesures_zones.csv ou
-    donnees.mesures_zones) ; mesures_train : la même table pour le train du pli, qui sert à
-    centrer-réduire. pli : « 0 » à « 4 » ou « tous » ; tache : « CN_AD », « sMCI_pMCI » ou
-    « ordinal » (moyenne des scores des deux tâches).
+    mesures : table N × (mesure__zone) des sujets ; mesures_train : la même table pour le train
+    du pli, qui sert à centrer-réduire. En ordinal, moyenne des scores des deux tâches.
     """
     scores = pd.read_csv(C.SCORES / "zones_scores.csv").set_index("nom").loc[zones]
     taches = list(C.TACHES) if tache == "ordinal" else [tache]
@@ -38,7 +36,7 @@ def entrees_selection(mesures, zones, tache, pli, mesures_train):
     for m in MESURES:
         colonnes = [f"{m}__{z}" for z in zones]
         x, xt = mesures[colonnes].to_numpy(np.float32), mesures_train[colonnes].to_numpy(np.float32)
-        par_sujet.append((x - xt.mean(0)) / (xt.std(0) + 1e-6))
+        par_sujet.append((x - xt.mean(0)) / (xt.std(0) + 1e-6))   # certaines mesures sont constantes
     entrees = np.concatenate([np.broadcast_to(statiques[None], (len(x), *statiques.shape)),
                               np.stack(par_sujet, -1)], -1)
     return entrees.astype(np.float32)
@@ -56,11 +54,10 @@ class SelecteurZones(nn.Module):
     initialisé au hasard ; le MLP voit les mêmes descripteurs mais doit tout apprendre.
     """
 
-    def __init__(self, n_entrees=7, cache=32, libre=False):
+    def __init__(self, libre):
         super().__init__()
         self.libre = libre
-        self.mlp = nn.Sequential(nn.Linear(n_entrees, cache), nn.GELU(), nn.Linear(cache, cache), nn.GELU(),
-                                 nn.Linear(cache, 1))
+        self.mlp = nn.Sequential(nn.Linear(7, 32), nn.GELU(), nn.Linear(32, 32), nn.GELU(), nn.Linear(32, 1))
         if not libre:
             nn.init.zeros_(self.mlp[-1].weight)
             nn.init.zeros_(self.mlp[-1].bias)

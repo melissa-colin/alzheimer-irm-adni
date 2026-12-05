@@ -1,6 +1,6 @@
 """Explicabilité sur tout le test d'un run (ou sur la validation, --partie val), puis consensus entre méthodes.
 
-Toutes les méthodes de explication.py sur les sujets étiquetés du test, pour les 5 plis,
+Toutes les méthodes de methodes.py sur les sujets étiquetés du test, pour les 5 plis,
 plus la fréquence de sélection et la permutation. On ne croit une zone importante que si
 plusieurs méthodes le disent (Krishna et al., « disagreement problem ») :
 - sûre : dans le top N d'au moins `seuil` des méthodes de décision ;
@@ -18,7 +18,6 @@ import nibabel as nib
 import numpy as np
 import pandas as pd
 import torch
-from sklearn.metrics import roc_auc_score
 
 import config as C
 from donnees import cible, sujets_pli
@@ -36,14 +35,6 @@ def ecrire_zones(dos, zones, methode, importance, signee=None):
         df["signee"] = signee
     df["rang"] = df["importance"].rank(ascending=False, method="min").astype(int)
     df.sort_values("rang").to_csv(dos / f"zones_{methode}.csv", index=False)
-
-
-def performance(y, ordinal):
-    """AUC sur le test (ordinal : moyenne des AUC CN/AD et sMCI/pMCI du score)."""
-    if not ordinal:
-        return lambda s: roc_auc_score(y, s)
-    cnad, mci = np.isin(y, [0, 3]), np.isin(y, [1, 2])
-    return lambda s: (roc_auc_score(y[cnad] == 3, s[cnad]) + roc_auc_score(y[mci] == 2, s[mci])) / 2
 
 
 def aleatoire(module, graine):
@@ -84,19 +75,19 @@ def expliquer_groupe(pred, controle=30, top=15, seuil=0.75, top_voxels=5, partie
            for m in METHODES_VOXELS for s in ["", "_aleatoire"]}
     for P, e, zones, y, volumes in lots(pred, partie):
         ref_vec, ref_cube = pred.references(P)
-        for m, a in par_zone(P.modele, e.feats, e.sel, ref_vec, pred.ordinal).items():
+        for m, a in par_zone(P.modele, e.feats, e.sel, ref_vec).items():
             res[m].append(a.cpu().numpy())
         with torch.no_grad():
             poids = P.modele.poids(e.sel)
         gardees = torch.zeros_like(poids).scatter(1, poids.topk(P.modele.transformer.k, 1).indices, 1)
         res["selection_frequence"].append(gardees.cpu().numpy())
-        res["permutation"].append(permutation(P.modele, e.feats, e.sel, performance(y, pred.ordinal), pred.ordinal))
+        res["permutation"].append(permutation(P.modele, e.feats, e.sel, y))
         modeles = [("", P.encodeur, P.modele, len(y))]
         if controle:
             modeles.append(("_aleatoire", aleatoire(P.encodeur, int(P.pli)), aleatoire(P.modele, int(P.pli)), controle))
         for s, enc, mod, n in modeles:
             for i in range(n):
-                for m, a in par_voxel(enc, mod, zones.cubes([i]), e.sel[i:i + 1], ref_cube, pred.ordinal).items():
+                for m, a in par_voxel(enc, mod, zones.cubes([i]), e.sel[i:i + 1], ref_cube).items():
                     v = vox[m + s]
                     v["zones"].append(a.flatten(1).sum(1).cpu().numpy())
                     vol = vers_cerveau(a, zones) / n_plis
@@ -113,7 +104,8 @@ def expliquer_groupe(pred, controle=30, top=15, seuil=0.75, top_voxels=5, partie
         ecrire_zones(dos, pred.zones, f"voxels_{m}", np.abs(z).mean(0), z.mean(0))
         nib.save(image(v["abs"]), dos / f"voxels_{m}_abs.nii.gz")
         for c, nom_c in enumerate(pred.classes):
-            nib.save(image(v[c]), dos / f"voxels_{m}_{nom_c}.nii.gz")
+            if np.ndim(v[c]):                        # classe absente des sujets du contrôle
+                nib.save(image(v[c]), dos / f"voxels_{m}_{nom_c}.nii.gz")
     consensus(pred, dos, top, seuil, top_voxels)
     figures(pred, dos, volumes[:40].mean(0))
 

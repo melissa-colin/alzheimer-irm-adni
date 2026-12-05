@@ -37,8 +37,6 @@ p.add_argument("--top", type=int, default=15, help="taille du top de chaque mét
 p.add_argument("--seuil", type=float, default=0.75, help="part des méthodes pour qu'une zone soit sûre")
 p.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
 args = p.parse_args()
-if not args.groupe and not args.sujet and not (args.irm and args.masque):
-    p.error("donner --groupe, --sujet, ou --irm et --masque")
 
 pred = Predicteur(args.nom, args.device)
 if args.groupe:

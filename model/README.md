@@ -26,8 +26,7 @@ python run.py --nom o4_zero --sujet 002_S_0295
 ```
 
 Options de `train.py` qui changent le modèle (gardées dans `runs/<nom>/config.json`) :
-- `--archi origine|resnet_bn|resnet_gn` : CNN des zones (`cnn.py`) ; défaut `resnet_bn`, les
-  modèles retenus utilisent `origine` ;
+- `--archi origine|resnet_bn` : CNN des zones (`cnn.py`), défaut `origine` ;
 - `--score grading` : le score de pertinence donné au sélecteur est l'AUC de chaque zone
   seule d'après la tête par zone du CNN, sur le train du pli (`entrainement.score_grading`),
   au lieu du score des cartes de différence ;

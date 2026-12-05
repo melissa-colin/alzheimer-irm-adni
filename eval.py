@@ -14,6 +14,4 @@ p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDes
 p.add_argument("--nom", required=True, nargs="+", help="nom du run, ou plusieurs runs à moyenner (ensemble)")
 p.add_argument("--sortie", help="avec plusieurs runs : dossier runs/<sortie>/ des résultats")
 args = p.parse_args()
-if len(args.nom) > 1 and not args.sortie:   # sinon les résultats du 1er run seraient écrasés
-    p.error("avec plusieurs runs, donner --sortie")
 evaluer(args.nom, args.sortie)

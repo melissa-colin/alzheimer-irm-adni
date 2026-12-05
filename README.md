@@ -43,8 +43,8 @@ Chaque dossier a son `README.md`.
 ```bash
 pip install -r requirements.txt
 python -m preprocess                                     # IRM brutes -> data/ (volumes, zones, cartes, scores, mesures)
-python train.py --nom v1 --tache CN_AD --cnn notre_cnn --archi origine        # modèle CN/AD
-python train.py --nom o4_zero --tache ordinal --cnn cnn_ord --archi origine   # modèle 4 classes
+python train.py --nom v1 --tache CN_AD --cnn notre_cnn         # modèle CN/AD
+python train.py --nom o4_zero --tache ordinal --cnn cnn_ord    # modèle 4 classes
 python eval.py --nom v1                                  # résultats sur le test -> runs/v1/resultats.md
 python run.py --nom v1 --sujet 002_S_0295                # prédiction pour un sujet (ou --irm/--masque)
 python explain.py --nom v1 --sujet 002_S_0295            # PDF d'explication pour ce sujet
@@ -58,7 +58,7 @@ Options utiles :
 
 | Commande | Option | Effet |
 |---|---|---|
-| `train.py` | `--archi origine\|resnet_bn\|resnet_gn` | CNN des zones (défaut `resnet_bn` ; les modèles retenus utilisent `origine`) |
+| `train.py` | `--archi origine\|resnet_bn` | CNN des zones (défaut `origine`) |
 | `train.py` | `--sans-cnn` | garder le CNN déjà entraîné (`--cnn`), ne réentraîner que le reste |
 | `train.py` | `--graine` | graine du CNN et des têtes |
 | `train.py` | `--score donnees\|grading` | score de pertinence des zones : cartes de différence, ou AUC de chaque zone seule d'après le CNN (train du pli) |
@@ -95,12 +95,10 @@ Le CNN des zones se choisit avec `--archi` (contribution de la PR #1) :
 |---|---|
 | `origine` | 4 étages de 2 convolutions 3³, BatchNorm, entrée à 2 canaux (IRM dans la zone, probabilité de la zone) |
 | `resnet_bn` | `origine` + blocs résiduels, IRM autour de la zone en 3e canal, pooling moyenne + max, zones droites en miroir |
-| `resnet_gn` | blocs résiduels en GroupNorm, IRM autour de la zone à la place de l'IRM masquée |
 
-```bash
-bash comparer_tout.sh             # les 3 CNN sur les 3 tâches, puis comparaison.md
-python comparer.py                # refaire le tableau à partir des runs existants
-```
+Tout ce que cite le rapport (modèles, graines, CNN, explicabilité, test fort) se refait avec
+`bash experiences/tout.sh cuda:0` (voir `experiences/README.md`). La comparaison faite par
+l'autre partie du groupe avec la première version du code reste dans `data/runs/comparaison.md`.
 
 ## Règles communes
 

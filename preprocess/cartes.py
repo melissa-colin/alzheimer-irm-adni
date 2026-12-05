@@ -54,7 +54,7 @@ def d_corrige_age(xa, age_a, xb, age_b):
     return ((ra.mean(0) - rb.mean(0)) / (ecart + 1e-3)).astype(np.float32)
 
 
-def main(args=None):
+def main():
     C.CARTES.mkdir(parents=True, exist_ok=True)
     sujets = C.charger_sujets()
     volumes = np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")
@@ -71,7 +71,7 @@ def main(args=None):
 
     cartes_tous = {}
     for tache, (gA, gB) in C.TACHES.items():
-        for pli in C.plis():
+        for pli in C.PLIS:
             train = hors_test[hors_test["pli"].astype(str) != pli]
             A, B = train[train["groupe"] == gA], train[train["groupe"] == gB]
             d = d_corrige_age(lisses[[position[v] for v in A["index"]]], A["age"].to_numpy(np.float32),

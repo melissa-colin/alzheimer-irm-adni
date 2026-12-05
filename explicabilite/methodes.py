@@ -26,18 +26,17 @@ import torch.nn.functional as F
 from captum.attr import FeatureAblation, InputXGradient, IntegratedGradients, Saliency
 
 import config as C
-from donnees import TAILLE
+from donnees import TAILLE, boite
+from model.evaluation import auc
 
 METHODES_ZONES = ["selection_gradxpoids", "attention_brute", "attention_rollout", "attention_gradient",
                   "occlusion", "ig_features"]
 METHODES_VOXELS = ["ig", "gradxentree"]
 
 
-def score(modele, feats, poids, ordinal):
-    """Sortie expliquée (B), à partir des vecteurs du CNN et des poids du sélecteur."""
-    resume = modele.transformer(feats, poids)
-    tete = modele.tetes.sans
-    return (tete.score(resume) if ordinal else tete(resume)).squeeze(-1)
+def score(modele, feats, poids):
+    """Sortie expliquée (B) : score de la tête « sans » (logit, ou gravité avant les seuils)."""
+    return modele.sans.score(modele.transformer(feats, poids)).squeeze(-1)
 
 
 def attentions(modele, feats, poids):
@@ -59,16 +58,15 @@ def attentions(modele, feats, poids):
     return tr.norme(x[:, 0]), garder, As
 
 
-def par_zone(modele, feats, sel, ref, ordinal):
+def par_zone(modele, feats, sel, ref):
     """Les 6 méthodes par zone -> dict méthode -> B×K (0 pour les zones non gardées)."""
     with torch.no_grad():
         poids = modele.poids(sel)
-    sortie = lambda f, w=poids: score(modele, f, w, ordinal)  # noqa: E731
-    res = {"selection_gradxpoids": InputXGradient(lambda w: score(modele, feats, w, ordinal)).attribute(poids)}
+    sortie = lambda f, w=poids: score(modele, f, w)  # noqa: E731
+    res = {"selection_gradxpoids": InputXGradient(lambda w: score(modele, feats, w)).attribute(poids)}
 
     resume, garder, As = attentions(modele, feats, poids)
-    tete = modele.tetes.sans
-    (tete.score(resume) if ordinal else tete(resume)).sum().backward()
+    modele.sans.score(resume).sum().backward()
     T = As[0].shape[-1]
     I = torch.eye(T, device=feats.device)
     with torch.no_grad():
@@ -90,7 +88,7 @@ def par_zone(modele, feats, sel, ref, ordinal):
     return {m: v.detach() for m, v in res.items()}
 
 
-def par_voxel(encodeur, modele, cubes, sel, ref_cube, ordinal):
+def par_voxel(encodeur, modele, cubes, sel, ref_cube):
     """IG et gradient × entrée à travers le CNN, pour UN sujet -> dict méthode -> K×40³ (canal IRM)."""
     with torch.no_grad():
         poids = modele.poids(sel)
@@ -98,7 +96,7 @@ def par_voxel(encodeur, modele, cubes, sel, ref_cube, ordinal):
     def sortie(x, w):
         with torch.autocast("cuda", dtype=torch.bfloat16):
             h, _ = encodeur(x)
-        return score(modele, h.float(), w, ordinal)
+        return score(modele, h.float(), w)
 
     ig = IntegratedGradients(sortie).attribute(cubes, baselines=ref_cube[None], n_steps=24, method="riemann_right",
                                                internal_batch_size=4, additional_forward_args=(poids,))
@@ -113,20 +111,20 @@ def vers_cerveau(attr, zones):
     vol = torch.zeros(C.GRILLE, device=attr.device)
     for k, (deb, w) in enumerate(zip(zones.debuts, zones.poids)):
         a = F.interpolate(attr[k][None, None], size=w.shape, mode="trilinear", align_corners=False)[0, 0]
-        vol[tuple(slice(o, o + s) for o, s in zip(deb, w.shape))] += a * (TAILLE ** 3 / w.numel()) * (w > 0)
+        vol[boite(deb, w.shape)] += a * (TAILLE ** 3 / w.numel()) * (w > 0)
     return vol.cpu().numpy()
 
 
 @torch.no_grad()
-def permutation(modele, feats, sel, performance, ordinal, n=20, graine=0):
-    """Baisse de performance quand le vecteur d'une zone est mélangé entre les sujets -> K."""
-    rng = np.random.default_rng(graine)
+def permutation(modele, feats, sel, y, n=20):
+    """Baisse d'AUC quand le vecteur d'une zone est mélangé entre les sujets -> K."""
+    rng = np.random.default_rng(0)
     poids = modele.poids(sel)
-    perf = performance(score(modele, feats, poids, ordinal).cpu().numpy())
+    perf = auc(y, score(modele, feats, poids).cpu().numpy())
     baisse = np.zeros(feats.shape[1])
     for z in range(feats.shape[1]):
         for _ in range(n):
             f = feats.clone()
             f[:, z] = feats[torch.as_tensor(rng.permutation(len(feats)), device=feats.device), z]
-            baisse[z] += (perf - performance(score(modele, f, poids, ordinal).cpu().numpy())) / n
+            baisse[z] += (perf - auc(y, score(modele, f, poids).cpu().numpy())) / n
     return baisse

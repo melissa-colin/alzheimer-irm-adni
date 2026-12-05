@@ -18,7 +18,7 @@ import config as C
 from donnees import mesures_zones
 
 
-def main(args=None):
+def main():
     sujets = C.charger_sujets()
     volumes = np.load(C.PREPROCESSED / "volumes.npy")   # 4,4 Go en mémoire
     mesures = mesures_zones(volumes)

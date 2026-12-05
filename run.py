@@ -26,8 +26,6 @@ p.add_argument("--sexe", type=float)
 p.add_argument("--json", help="enregistrer la prédiction dans ce fichier")
 p.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
 args = p.parse_args()
-if not args.sujet and not (args.irm and args.masque):
-    p.error("donner --sujet, ou --irm et --masque")
 
 pred = Predicteur(args.nom, args.device)
 if args.sujet:

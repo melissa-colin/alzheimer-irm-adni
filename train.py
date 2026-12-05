@@ -1,9 +1,8 @@
 """Entraîner un modèle : CNN des zones puis sélecteur + transformer + deux têtes, sur les 5 plis.
 
-    python train.py --nom v1 --tache CN_AD --cnn notre_cnn --archi origine        # modèles retenus : CNN origine
-    python train.py --nom o4_zero --tache ordinal --cnn cnn_ord --archi origine
+    python train.py --nom v1 --tache CN_AD --cnn notre_cnn
+    python train.py --nom o4_zero --tache ordinal --cnn cnn_ord
     python train.py --nom essai --tache CN_AD --cnn notre_cnn --sans-cnn   # réutilise un CNN déjà entraîné
-    python train.py --nom origine_CN_AD --tache CN_AD --cnn cnn_origine_CN_AD --archi origine
 
 Le CNN va dans data/features/<cnn>/ (poids et vecteurs des zones), le modèle dans runs/<nom>/.
 Ensuite : python eval.py --nom <nom>
@@ -12,8 +11,8 @@ import argparse
 
 import torch
 
-from model import cnn, entrainement
 from config import CLASSES
+from model import cnn, entrainement
 
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("--nom", required=True, help="nom du run (dossier runs/<nom>/)")
@@ -24,8 +23,7 @@ p.add_argument("--plis", default="0,1,2,3,4")
 p.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
 p.add_argument("--graine", type=int, default=42)
 g = p.add_argument_group("CNN des zones")
-g.add_argument("--archi", default="resnet_bn", choices=["origine", "resnet_bn", "resnet_gn"],
-               help="CNN des zones (voir model/cnn.py)")
+g.add_argument("--archi", default="origine", choices=["origine", "resnet_bn"], help="CNN des zones (model/cnn.py)")
 g.add_argument("--epoques-cnn", type=int, default=60)
 g.add_argument("--patience-cnn", type=int, default=15)
 g.add_argument("--batch-cnn", type=int, default=4)
@@ -47,7 +45,7 @@ g.add_argument("--score", default="donnees", choices=["donnees", "grading"],
                     "zone seule d'après le CNN (train du pli)")
 g.add_argument("--selecteur", default="apriori", choices=["apriori", "libre"],
                help="apriori : poids initialisé par le score de pertinence ; libre : MLP seul, sans a priori")
-g.add_argument("--exclure", default=None, help="zones interdites au modèle, séparées par des virgules (test fort)")
+g.add_argument("--exclure", default="", help="zones interdites au modèle, séparées par des virgules (test fort)")
 args = p.parse_args()
 
 if not args.sans_cnn:

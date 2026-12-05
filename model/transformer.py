@@ -12,7 +12,7 @@ import torch.nn as nn
 
 
 class TransformerZones(nn.Module):
-    def __init__(self, n_zones, dim_cnn=128, d=128, couches=2, tetes=4, k=24, dropout=0.2):
+    def __init__(self, n_zones, dim_cnn, d, couches, tetes, k, dropout):
         super().__init__()
         self.k = k
         self.proj = nn.Sequential(nn.LayerNorm(dim_cnn), nn.Linear(dim_cnn, d))
@@ -28,7 +28,7 @@ class TransformerZones(nn.Module):
 
     def tokens(self, feats, poids):
         """Tokens d'entrée (CLS + k zones gardées) et indices des zones gardées."""
-        garder = poids.topk(min(self.k, feats.shape[1]), dim=1).indices      # B×k
+        garder = poids.topk(self.k, dim=1).indices      # B×k
         f = torch.gather(feats, 1, garder[..., None].expand(-1, -1, feats.shape[-1]))
         w = torch.gather(poids, 1, garder)[..., None]
         x = torch.cat([self.cls.expand(len(f), -1, -1), self.proj(f) * w + self.emb_zone(garder)], 1)

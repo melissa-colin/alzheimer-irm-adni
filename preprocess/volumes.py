@@ -9,7 +9,7 @@ Sorties dans data/preprocessed/ :
 - sujets.csv : une ligne par sujet, dans l'ordre de volumes.npy, avec labels,
   âge, sexe, split et pli (de data/split/split_adni.txt).
 
-    python -m preprocess volumes [--limite 20]
+    python -m preprocess volumes
 """
 from concurrent.futures import ThreadPoolExecutor
 
@@ -26,32 +26,23 @@ COLONNES_CSV = ["sujet", "id_court", "age", "sexe", "groupe_adni", "conversion",
 def table_sujets():
     csv = pd.read_csv(C.RAW / "list_standardized_tongtong_2017.csv", header=None, names=COLONNES_CSV)
     split = pd.read_csv(C.SPLIT, sep="\t", comment="#")
-    df = csv.merge(split[["sujet", "groupe", "split", "pli"]], on="sujet", how="left", validate="1:1")
-    if df["split"].isna().any():
-        raise ValueError("des sujets du CSV sont absents de split_adni.txt")
+    df = csv.merge(split[["sujet", "groupe", "split", "pli"]], on="sujet")
     df["fichier"] = [f"n_mmni_fADNI_{s}_1.5T_t1w.nii.gz" for s in df["sujet"]]
     df.insert(0, "index", np.arange(len(df)))
     # Les colonnes 10 et 11 du CSV fourni sont identiques (ADAS-11) : on garde une seule copie.
     return df.drop(columns=["ADAS11_copie"])
 
 
-def main(args):
+def main():
     df = table_sujets()
-    if args.limite:
-        df = df.head(args.limite).copy()
     C.PREPROCESSED.mkdir(parents=True, exist_ok=True)
     volumes = np.lib.format.open_memmap(C.PREPROCESSED / "volumes.npy", mode="w+", dtype=np.uint8,
                                         shape=(len(df), *C.GRILLE))
 
     def job(i):
-        fichier = df["fichier"].iloc[i]
-        volumes[i] = preparer_irm(C.RAW / fichier, C.RAW / f"mask_{fichier}")
+        volumes[i] = preparer_irm(C.RAW / df["fichier"][i], C.RAW / f"mask_{df['fichier'][i]}")
 
-    with ThreadPoolExecutor(args.workers) as pool:
-        for k, _ in enumerate(pool.map(job, range(len(df))), 1):
-            if k % 100 == 0 or k == len(df):
-                print(f"{k}/{len(df)}", flush=True)
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(job, range(len(df))))
     volumes.flush()
     df.to_csv(C.PREPROCESSED / "sujets.csv", index=False)
-    print("écrit", C.PREPROCESSED / "volumes.npy", volumes.shape)
-
