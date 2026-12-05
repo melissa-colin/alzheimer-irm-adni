@@ -14,8 +14,8 @@ ordinale (CN < sMCI < pMCI < AD).
 
 | Chemin | Contenu |
 |---|---|
-| `rapport/rapport.pdf` | Le rapport (8 pages + annexes) ; source `rapport.tex`, bibliographie `refs.bib` |
-| `soutenance/soutenance.pdf` | Les slides de la soutenance ; source `soutenance.tex` |
+| `docs/rapport/rapport.pdf` | Le rapport (8 pages + annexes) ; source `rapport.tex`, bibliographie `refs.bib` |
+| `docs/soutenance/soutenance.pdf` | Les slides de la soutenance ; source `soutenance.tex` |
 | `train.py`, `eval.py`, `run.py`, `explain.py` | Les commandes : entraîner, évaluer sur le test, prédire, expliquer |
 | `preprocess/` | Le prétraitement, un fichier par étape (`python -m preprocess`) |
 | `model/` | Le modèle : CNN des zones, sélecteur, transformer, têtes, entraînement, évaluation, prédiction |
@@ -24,7 +24,7 @@ ordinale (CN < sMCI < pMCI < AD).
 | `config.py`, `donnees.py` | Chemins et constantes ; sujets d'un pli, préparation d'une IRM, mesures et découpe des zones |
 | `runs/*/resultats.md`, `data/runs/` | Résultats chiffrés des runs (sans les poids) |
 | `data/split/split_adni.txt` | Le découpage commun train / val / test, par sujet |
-| `docs/` | Le format d'échange entre le CNN des zones et le transformer |
+| `docs/` | Rapport, slides, et le format d'échange entre le CNN des zones et le transformer |
 
 Chaque dossier a son `README.md`.
 

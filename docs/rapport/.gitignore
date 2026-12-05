@@ -13,5 +13,3 @@
 *.snm
 *.vrb
 *.bak
-# Rapports de sujets individuels (dérivés d'IRM ADNI) : seulement dans le PDF du rapport
-figures/0*_S_*.pdf
