@@ -476,12 +476,13 @@ cartes de d (données) & \MAJ{0,44} & \MAJ{0,18}\\
 \begin{columns}[T]
 \begin{column}{0.42\textwidth}
 \small
-\textbf{Test fort} (ROAR, \cite{hooker2019benchmark}) : réentraîner en interdisant les zones sûres, ou autant de zones tirées au hasard parmi celles que le modèle utilise.
+\textbf{Test fort} (ROAR, \cite{hooker2019benchmark}) : réentraîner en interdisant les zones sûres, autant de zones au hasard, ou autant de zones parmi les plus différentes dans les cartes de différence.
 
 \medskip
 \begin{itemize}
   \item cn\_ad : AUC val \hi{\MAJ{$-$0,037}} sans les zones sûres, \MAJ{$-$0,007} en moyenne au hasard
   \item stades : kappa val \hi{\MAJ{$-$0,034}} contre \MAJ{+0,025} ; AUC CN/AD test \MAJ{$-$0,038} contre \MAJ{$-$0,003}
+  \item sans les zones des cartes (caudé, ventricules, putamen) : \AFAIRE{écart}
 \end{itemize}
 
 \medskip

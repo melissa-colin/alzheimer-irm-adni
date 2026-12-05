@@ -271,8 +271,8 @@ méthode post hoc. Nous la comparons au consensus des méthodes post hoc.
 En nous inspirant de ROAR~\cite{hooker2019benchmark}, nous réentraînons le sélecteur, le transformer et
 les têtes en interdisant les zones sûres (leur poids est mis à zéro), et nous comparons la perte
 de performance à celle obtenue en retirant autant de zones tirées au hasard parmi celles que le
-modèle utilise. Les zones sûres ayant été trouvées sur le test, le critère principal est la
-validation.
+modèle utilise, ou autant de zones parmi les plus différentes dans les cartes de différence. Les
+zones sûres sont trouvées sur la validation, pour que le test n'intervienne pas dans leur choix.
 
 \paragraph{Rapport par sujet.} La commande \texttt{run.py --expliquer} produit pour une IRM un PDF de
 trois pages : prédiction, zones sûres pour ce sujet et leur sens (vers la maladie ou vers le
@@ -448,20 +448,21 @@ des cinq. Tête sans / avec âge et sexe.}
 
 \begin{table*}[t]
 \centering\footnotesize
-\caption{Test fort : sélecteur, transformer et têtes réentraînés sans les zones sûres (\MAJ{12} pour
-\texttt{cn\_ad}, \MAJ{9} pour \texttt{stades}) ou sans autant de zones tirées au hasard parmi les zones
-utilisées. Écart à la référence, tête sans âge/sexe, une graine par ligne.}
+\caption{Test fort : sélecteur, transformer et têtes réentraînés sans les zones sûres trouvées sur la
+validation, sans autant de zones tirées au hasard parmi les zones utilisées, ou sans autant de zones
+parmi les plus différentes dans les cartes de différence. Écart à la référence, tête sans âge/sexe,
+moyenne de trois graines.}
 \label{tab:testfort}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccc@{\hspace{8mm}}lccc@{}}
 \toprule
 \texttt{cn\_ad} & AUC val & AUC test & AUC MCI & \texttt{stades} & BA4 val & kappa val & kappa test \\
 \midrule
-référence & \MAJ{0,910} & \MAJ{0,893} & \MAJ{0,679} & référence & \MAJ{0,459} & \MAJ{0,542} & \MAJ{0,556} \\
-sans les \MAJ{12} zones sûres & \MAJ{$-0{,}037$} & \MAJ{$-0{,}029$} & \MAJ{$-0{,}051$} & sans les \MAJ{9} zones sûres & \MAJ{$-0{,}033$} & \MAJ{$-0{,}034$} & \MAJ{$-0{,}058$} \\
-hasard, tirage 0 & \MAJ{$+0{,}010$} & \MAJ{$+0{,}037$} & \MAJ{$-0{,}023$} & hasard, tirage 0 & \MAJ{$-0{,}002$} & \MAJ{$+0{,}037$} & \MAJ{$-0{,}008$} \\
-hasard, tirage 1 & \MAJ{$-0{,}008$} & \MAJ{$+0{,}006$} & \MAJ{$-0{,}014$} & hasard, tirage 1 & \MAJ{$-0{,}024$} & \MAJ{$-0{,}018$} & \MAJ{$+0{,}024$} \\
-hasard, tirage 2 & \MAJ{$-0{,}024$} & \MAJ{$-0{,}024$} & \MAJ{$-0{,}046$} & hasard, tirage 2 & \MAJ{$+0{,}010$} & \MAJ{$+0{,}056$} & \MAJ{$+0{,}026$} \\
+référence & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & référence & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+sans les zones sûres & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & sans les zones sûres & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+hasard (moyenne des 3 tirages) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & hasard (moyenne des 3 tirages) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+cartes de différence & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & cartes de différence & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+cartes, hors zones sûres & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & cartes, hors zones sûres & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -578,16 +579,13 @@ expériences, et ne changeons pas de modèle après avoir vu le test.
 
 \subsection{Test fort : réentraîner sans les zones sûres}
 
-Interdire les \MAJ{douze} zones sûres fait baisser l'AUC de validation de \texttt{cn\_ad} de \MAJ{0,037}, contre
-\MAJ{$-0{,}007$} en moyenne pour les trois tirages au hasard (tableau~\ref{tab:testfort}) ; l'AUC des MCI
-perd \MAJ{0,051}. Pour \texttt{stades}, la BA4 de validation perd \MAJ{0,033} sans les zones sûres contre
-\MAJ{$-0{,}005$} en moyenne au hasard, et le kappa de test \MAJ{0,058} alors qu'il gagne en moyenne \MAJ{0,014} au
-hasard ; l'AUC CN/AD de test perd \MAJ{0,038} contre \MAJ{$-0{,}003$}. La validation est le critère principal,
-car les zones sûres ont été trouvées sur le test. Sur ce critère, \MAJ{retirer les zones sûres coûte
-plus que retirer des zones au hasard}. Le modèle reste pourtant bon sans elles (AUC de validation \MAJ{0,873}) :
-l'information se retrouve dans plusieurs zones du lobe temporal, et le sélecteur va chercher
-les zones voisines. Nous n'avons qu'une graine par condition ; l'écart-type entre graines (\MAJ{0,004} sur l'AUC
-de validation) donne l'ordre de grandeur du bruit, \MAJ{plus petit que l'écart observé}.
+Le tableau~\ref{tab:testfort} compare les trois façons de retirer des zones (section~5). Les zones
+les plus différentes dans les cartes de différence recoupent en partie les zones
+sûres (l'hippocampe y est \MAJ{3\textsuperscript{e}} en CN/AD) ; une dernière variante retire donc les
+zones les plus différentes sauf les zones sûres, surtout le noyau caudé, les ventricules et le
+putamen. Si les zones sûres sont bien celles dont le modèle se sert, les retirer doit coûter plus
+que le hasard et plus que retirer les zones mises en avant par les seules cartes de différence.
+\AFAIRE{résultats et conclusion}
 
 \section{Discussion}
 

@@ -108,13 +108,18 @@ def grading(pred, dos):
 
 
 def test_fort(dos):
-    """Zones sûres et 3 tirages au hasard de même taille parmi les zones utilisées, pour train.py --exclure."""
-    sures = pd.read_csv(dos / "consensus.csv").query("statut == 'sûre'")["zone"]
+    """Zones sûres, 3 tirages au hasard de même taille parmi les zones utilisées, et autant de zones
+    parmi les plus différentes dans les cartes de différence (avec ou sans les zones sûres), pour train.py --exclure."""
+    consensus = pd.read_csv(dos / "consensus.csv")
+    sures = consensus.query("statut == 'sûre'")["zone"]
+    par_d = consensus.sort_values("rang_donnees_d")["zone"]
     frequence = pd.read_csv(dos / "zones_selection_frequence.csv", index_col="zone")["importance"]
     utilisees = frequence.index[frequence >= 0.5]
     rng = np.random.default_rng(0)
     lignes = ["sures " + ",".join(sures)]
     lignes += [f"hasard{i} " + ",".join(rng.choice(utilisees, len(sures), replace=False)) for i in range(3)]
+    lignes.append("donnees " + ",".join(par_d[:len(sures)]))
+    lignes.append("donnees_hors_sures " + ",".join(par_d[~par_d.isin(sures)][:len(sures)]))
     (dos / "zones_test_fort.txt").write_text("\n".join(lignes) + "\n")
 
 
