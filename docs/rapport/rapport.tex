@@ -19,6 +19,7 @@
 \usepackage[breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
 
 \newcommand{\AFAIRE}[1]{\textcolor{red}{[#1]}}
+\newcommand{\MAJ}[1]{\textcolor{orange}{#1}}
 \newcommand{\zone}[1]{\textsf{#1}}
 
 \definecolor{c1}{HTML}{2E6DB4}
@@ -36,6 +37,9 @@ ENSEIRB-MATMECA, I3 option IA, projet de vision par ordinateur (sujet 2.6), déc
 \usepackage{float}
 \begin{document}
 \maketitle
+% NOTE-COULEURS-DEBUT
+\noindent{\small\textcolor{red}{Version de travail : en rouge, à compléter ;} \MAJ{en orange, chiffres et noms qui peuvent changer avec le réentraînement du 6 décembre.}}\par
+% NOTE-COULEURS-FIN
 
 \begin{abstract}\noindent
 Nous classons des IRM T1 3D de la cohorte ADNI selon le stade de la maladie d'Alzheimer
@@ -44,13 +48,13 @@ cherchons quelles régions du cerveau portent la décision. Le cerveau est déco
 anatomiques de l'atlas Harvard-Oxford ; un CNN 3D partagé encode chaque zone, un sélecteur en
 garde 24 par patient et un transformer les combine. Avec un protocole sans fuite (découpage
 par sujet, test lu une fois, cinq graines), le modèle atteint en CN contre AD une accuracy
-équilibrée de 0,844 $\pm$ 0,014 et une AUC de 0,884 $\pm$ 0,007. Une tête ordinale à seuils ordonnés
-classe les quatre stades avec une accuracy équilibrée de 0,43 (hasard 0,25) et un kappa pondéré
-de 0,60 ; séparer sMCI et pMCI reste difficile (accuracy équilibrée 0,63 à 0,66, en dessous des
+équilibrée de \MAJ{0,844 $\pm$ 0,014} et une AUC de \MAJ{0,884 $\pm$ 0,007}. Une tête ordinale à seuils ordonnés
+classe les quatre stades avec une accuracy équilibrée de \MAJ{0,43} (hasard 0,25) et un kappa pondéré
+de \MAJ{0,60} ; séparer sMCI et pMCI reste difficile (accuracy équilibrée \MAJ{0,63 à 0,66}, en dessous des
 0,73 à 0,78 de la littérature). Dix méthodes d'explicabilité post hoc et une lecture ante hoc des
-prédictions par zone s'accordent sur l'hippocampe, l'amygdale et le gyrus parahippocampique,
+prédictions par zone s'accordent sur \MAJ{l'hippocampe, l'amygdale et le gyrus parahippocampique},
 alors que les cartes de différence brutes mettent en avant le noyau caudé et les ventricules.
-Réentraîner le modèle sans ces zones coûte plus que retirer autant de zones au hasard.
+\MAJ{Réentraîner le modèle sans ces zones coûte plus que retirer autant de zones au hasard.}
 \end{abstract}
 
 \section{Introduction}
@@ -280,17 +284,17 @@ sujet (annexe~\ref{ann:sujet}).
 
 Un premier prototype à deux régions (hippocampes) obtenait une BA de 0,88 [0,81 ; 0,95] sur un
 test de 84 sujets ; une régression logistique sur les voxels atteignait 0,81. Le modèle complet
-\texttt{v1} (tableau~\ref{tab:cnad}, graine 42) obtient une BA de test de 0,865 [0,79 ; 0,93] et une AUC
-de 0,893 (0,903 avec l'âge et le sexe) ; sur cinq graines, la BA vaut 0,844 $\pm$ 0,014
+\texttt{cn\_ad} (tableau~\ref{tab:cnad}, graine 42) obtient une BA de test de \MAJ{0,865 [0,79 ; 0,93]} et une AUC
+de \MAJ{0,893} (\MAJ{0,903} avec l'âge et le sexe) ; sur cinq graines, la BA vaut \MAJ{0,844 $\pm$ 0,014}
 (section~\ref{sec:graines}). Appliqué tel quel aux MCI du test, sans jamais avoir vu de
-MCI, il sépare sMCI et pMCI avec une AUC de 0,68. Le pré-entraînement auto-supervisé du CNN par
+MCI, il sépare sMCI et pMCI avec une AUC de \MAJ{0,68}. Le pré-entraînement auto-supervisé du CNN par
 reconstruction de blocs masqués (50~\% de blocs 8$^3$) n'a rien apporté : AUC de validation du
-CNN identique (0,856), test BA 0,828 et 0,850. Le paramètre $a$ du sélecteur reste entre 0,92 et
-0,99 : le choix des zones dépend surtout du score des données et peu du patient.
+CNN identique (0,856), test BA 0,828 et 0,850. Le paramètre $a$ du sélecteur reste entre \MAJ{0,92 et
+0,99} : \MAJ{le choix des zones dépend surtout du score des données et peu du patient}.
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{CN contre AD, modèle \texttt{v1}, graine 42. Validation : moyenne $\pm$ écart-type sur les 5 plis.
+\caption{CN contre AD, modèle \texttt{cn\_ad}, graine 42. Validation : moyenne $\pm$ écart-type sur les 5 plis.
 Test : ensemble des 5 plis, IC à 95~\%.}
 \label{tab:cnad}
 \setlength{\tabcolsep}{3pt}
@@ -298,12 +302,12 @@ Test : ensemble des 5 plis, IC à 95~\%.}
 \toprule
  & tête sans & tête avec \\
 \midrule
-BA validation & 0,843 $\pm$ 0,045 & 0,833 $\pm$ 0,036 \\
-AUC validation & 0,910 $\pm$ 0,036 & 0,917 $\pm$ 0,037 \\
-BA test & 0,865 [0,79 ; 0,93] & 0,865 [0,79 ; 0,93] \\
-AUC test & 0,893 [0,82 ; 0,96] & 0,903 [0,83 ; 0,97] \\
-sens. / spéc. & 0,947 / 0,783 & 0,947 / 0,783 \\
-AUC s/pMCI (MCI du test) & 0,679 [0,54 ; 0,81] & 0,684 [0,54 ; 0,82] \\
+BA validation & \MAJ{0,843 $\pm$ 0,045} & \MAJ{0,833 $\pm$ 0,036} \\
+AUC validation & \MAJ{0,910 $\pm$ 0,036} & \MAJ{0,917 $\pm$ 0,037} \\
+BA test & \MAJ{0,865 [0,79 ; 0,93]} & \MAJ{0,865 [0,79 ; 0,93]} \\
+AUC test & \MAJ{0,893 [0,82 ; 0,96]} & \MAJ{0,903 [0,83 ; 0,97]} \\
+sens. / spéc. & \MAJ{0,947 / 0,783} & \MAJ{0,947 / 0,783} \\
+AUC s/pMCI (MCI du test) & \MAJ{0,679 [0,54 ; 0,81]} & \MAJ{0,684 [0,54 ; 0,82]} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -314,11 +318,11 @@ Le tableau~\ref{tab:ordinal} compare quatre façons d'obtenir les quatre classes
 du modèle CN/AD par trois seuils (baseline) ordonne bien les classes en moyenne
 (CN 0,23 $<$ sMCI 0,43 $<$ pMCI 0,66 $<$ AD 0,79) mais ne prédit presque jamais sMCI. La tête
 ordinale sur les vecteurs du CNN CN/AD (\texttt{o1}) reconnaît enfin les sMCI, sans gagner en BA4.
-Entraîner le CNN lui-même sur les quatre classes, depuis zéro (\texttt{o4\_zero}), donne la
-meilleure validation (BA4 0,472, AUC sMCI/pMCI 0,736) : c'est le modèle retenu. Au test, il
-atteint une BA4 de 0,43 [0,35 ; 0,51], un kappa de 0,61 [0,50 ; 0,71] et 87~\% de prédictions
-exactes ou à un stade près. Le score de gravité sépare CN et AD avec une AUC de 0,923 mais sMCI
-et pMCI avec seulement 0,691. Ajuster le CNN CN/AD (\texttt{o3\_ft}) donne le meilleur test
+Entraîner le CNN lui-même sur les quatre classes, depuis zéro (\texttt{stades}), \MAJ{donne la
+meilleure validation (BA4 0,472, AUC sMCI/pMCI 0,736)} : c'est le modèle retenu. Au test, il
+atteint une BA4 de \MAJ{0,43 [0,35 ; 0,51]}, un kappa de \MAJ{0,61 [0,50 ; 0,71]} et \MAJ{87~\%} de prédictions
+exactes ou à un stade près. Le score de gravité sépare CN et AD avec une AUC de \MAJ{0,923} mais sMCI
+et pMCI avec seulement \MAJ{0,691}. Ajuster le CNN CN/AD (\texttt{o3\_ft}) \MAJ{donne le meilleur test}
 (BA4 0,455) mais une moins bonne validation : le retenir serait choisir sur le test.
 
 \begin{table}[t]
@@ -336,28 +340,28 @@ modèle & BA4 & AUC & BA4 & kappa & AUC \\
 seuils sur P(AD) & -- & -- & 0,44 & 0,55 & 0,68 \\
 \texttt{o1} CNN CN/AD figé & 0,447 & 0,709 & 0,426 & 0,604 & 0,681 \\
 \texttt{o3\_ft} CNN ajusté & 0,440 & 0,713 & 0,455 & 0,631 & 0,710 \\
-\texttt{o4\_zero} CNN 4 classes & \textbf{0,472} & \textbf{0,736} & 0,430 & 0,610 & 0,691 \\
+\texttt{stades} CNN 4 classes & \MAJ{\textbf{0,472}} & \MAJ{\textbf{0,736}} & \MAJ{0,430} & \MAJ{0,610} & \MAJ{0,691} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-La matrice de confusion de \texttt{o4\_zero} (tableau~\ref{tab:confusion}) montre que les
-erreurs restent presque toujours entre stades voisins. Les sMCI sont le stade le plus mal
-reconnu : 7 sur 26, souvent confondus avec CN ou pMCI. Le score de gravité moyen croît avec le
-stade (CN 1,04 ; sMCI 1,32 ; pMCI 1,73 ; AD 2,14 sur 3), mais les distributions se recouvrent.
+La matrice de confusion de \texttt{stades} (tableau~\ref{tab:confusion}) montre que \MAJ{les
+erreurs restent presque toujours entre stades voisins}. \MAJ{Les sMCI sont le stade le plus mal
+reconnu : 7 sur 26, souvent confondus avec CN ou pMCI}. Le score de gravité moyen \MAJ{croît avec le
+stade (CN 1,04 ; sMCI 1,32 ; pMCI 1,73 ; AD 2,14 sur 3)}, mais les distributions se recouvrent.
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{Matrice de confusion de \texttt{o4\_zero} au test (lignes : vrai stade).}
+\caption{Matrice de confusion de \texttt{stades} au test (lignes : vrai stade).}
 \label{tab:confusion}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
  & CN & sMCI & pMCI & AD \\
 \midrule
-CN (46) & \textbf{21} & 15 & 8 & 2 \\
-sMCI (26) & 9 & \textbf{7} & 7 & 3 \\
-pMCI (34) & 3 & 7 & \textbf{15} & 9 \\
-AD (38) & 0 & 3 & 14 & \textbf{21} \\
+CN (46) & \MAJ{\textbf{21}} & \MAJ{15} & \MAJ{8} & \MAJ{2} \\
+sMCI (26) & \MAJ{9} & \MAJ{\textbf{7}} & \MAJ{7} & \MAJ{3} \\
+pMCI (34) & \MAJ{3} & \MAJ{7} & \MAJ{\textbf{15}} & \MAJ{9} \\
+AD (38) & \MAJ{0} & \MAJ{3} & \MAJ{14} & \MAJ{\textbf{21}} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -385,37 +389,37 @@ CNN & param. & AUC val & AUC test & AUC s/pMCI \\
 \texttt{resnet\_bn} & 924 k & 0,898 & 0,890 & 0,695 \\
 \texttt{resnet\_gn} & 932 k & 0,812 & 0,855 & 0,656 \\
 \midrule
-\texttt{origine} (\texttt{v1}) & 896 k & 0,910 & 0,893 & 0,679 \\
+\texttt{origine} (\texttt{cn\_ad}) & 896 k & \MAJ{0,910} & \MAJ{0,893} & \MAJ{0,679} \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{mêmes têtes que \texttt{v1}, 5 graines (moyenne $\pm$ é.-t.)}} \\
-\texttt{origine} & & 0,906{\scriptsize$\pm$0,004} & 0,884{\scriptsize$\pm$0,007} & 0,663 \\
-\texttt{resnet\_bn} & & 0,897{\scriptsize$\pm$0,003} & 0,886{\scriptsize$\pm$0,012} & 0,669 \\
+\multicolumn{5}{@{}l}{\emph{mêmes têtes que \texttt{cn\_ad}, 5 graines (moyenne $\pm$ é.-t.)}} \\
+\texttt{origine} & & \MAJ{0,906{\scriptsize$\pm$0,004}} & \MAJ{0,884{\scriptsize$\pm$0,007}} & \MAJ{0,663} \\
+\texttt{resnet\_bn} & & \MAJ{0,897{\scriptsize$\pm$0,003}} & \MAJ{0,886{\scriptsize$\pm$0,012}} & \MAJ{0,669} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Dans les runs de la PR, \texttt{resnet\_bn} gagne 0,021 d'AUC de validation sur \texttt{origine},
-mais les têtes y sont entraînées une seule fois et différemment de \texttt{v1}. Pour comparer à
+mais les têtes y sont entraînées une seule fois et différemment de \texttt{cn\_ad}. Pour comparer à
 armes égales, nous avons repris les poids du CNN \texttt{resnet\_bn} CN/AD et entraîné exactement
-les mêmes têtes que \texttt{v1} sur cinq graines (bas du tableau~\ref{tab:resnet}). Les deux CNN
-sont alors équivalents au test : BA 0,837 $\pm$ 0,014 contre 0,844 $\pm$ 0,014, AUC 0,886 $\pm$ 0,012
-contre 0,884 $\pm$ 0,007 (tête sans ; tête avec : AUC 0,892 contre 0,899 ; ensemble de cinq graines :
-AUC 0,890 contre 0,887). En validation, notre critère de choix, \texttt{origine} reste un peu
-meilleur (AUC 0,906 contre 0,897, BA 0,815 contre 0,803) : nous gardons \texttt{origine}.
+les mêmes têtes que \texttt{cn\_ad} sur cinq graines (bas du tableau~\ref{tab:resnet}). Les deux CNN
+sont alors \MAJ{équivalents au test} : BA \MAJ{0,837 $\pm$ 0,014} contre \MAJ{0,844 $\pm$ 0,014}, AUC \MAJ{0,886 $\pm$ 0,012}
+contre \MAJ{0,884 $\pm$ 0,007} (tête sans ; tête avec : AUC \MAJ{0,892} contre \MAJ{0,899} ; ensemble de cinq graines :
+AUC \MAJ{0,890} contre \MAJ{0,887}). En validation, notre critère de choix, \MAJ{\texttt{origine} reste un peu
+meilleur (AUC 0,906 contre 0,897, BA 0,815 contre 0,803) : nous gardons \texttt{origine}}.
 GroupNorm fait nettement moins bien, ce qui rejoint notre choix de BatchNorm. En ordinal,
-\texttt{resnet\_bn} obtient \AFAIRE{BA4 val / test, AUC s/pMCI du run o5\_resnet}.
+\texttt{resnet\_bn} obtient \AFAIRE{BA4 val / test, AUC s/pMCI du run stades\_resnet}.
 
 \subsection{Variance d'un réentraînement}
 \label{sec:graines}
 
 Le CNN fixé, nous réentraînons le sélecteur, le transformer et les têtes avec cinq graines
-(tableau~\ref{tab:graines}). La variance est faible en validation (écart-type de 0,004 sur l'AUC
-de \texttt{v1}) et plus forte au test (0,014 sur la BA). La graine 42, celle des chiffres des
-tableaux~\ref{tab:cnad} et~\ref{tab:ordinal}, était favorable pour \texttt{v1} : sur cinq graines la BA
-de test vaut 0,844 $\pm$ 0,014 et non 0,865. Nous retenons donc comme chiffres principaux la moyenne
-des graines et l'ensemble des cinq graines (moyenne de leurs probabilités). L'ensemble n'améliore
-presque pas la moyenne : la variance vient moins des têtes que du petit nombre de sujets de test.
-Une différence de 0,02 entre deux modèles ne veut rien dire sans répétitions.
+(tableau~\ref{tab:graines}). \MAJ{La variance est faible en validation (écart-type de 0,004 sur l'AUC
+de \texttt{cn\_ad}) et plus forte au test (0,014 sur la BA)}. \MAJ{La graine 42, celle des chiffres des
+tableaux~\ref{tab:cnad} et~\ref{tab:ordinal}, était favorable pour \texttt{cn\_ad} : sur cinq graines la BA
+de test vaut 0,844 $\pm$ 0,014 et non 0,865}. Nous retenons donc comme chiffres principaux la moyenne
+des graines et l'ensemble des cinq graines (moyenne de leurs probabilités). \MAJ{L'ensemble n'améliore
+presque pas la moyenne : la variance vient moins des têtes que du petit nombre de sujets de test}.
+Une différence de \MAJ{0,02} entre deux modèles ne veut rien dire sans répétitions.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -427,36 +431,36 @@ des cinq. Tête sans / avec âge et sexe.}
 \toprule
  & & 5 graines & ensemble \\
 \midrule
-\multirow{4}{*}{\texttt{v1}} & AUC val & 0,906 $\pm$ 0,004 / 0,917 $\pm$ 0,003 & 0,917 / 0,925 \\
- & BA test & 0,844 $\pm$ 0,014 / 0,844 $\pm$ 0,012 & 0,850 / 0,860 \\
- & AUC test & 0,884 $\pm$ 0,007 / 0,899 $\pm$ 0,007 & 0,887 / 0,898 \\
- & AUC MCI & 0,663 $\pm$ 0,010 / 0,668 $\pm$ 0,010 & 0,662 / 0,667 \\
+\multirow{4}{*}{\texttt{cn\_ad}} & AUC val & \MAJ{0,906 $\pm$ 0,004 / 0,917 $\pm$ 0,003} & \MAJ{0,917 / 0,925} \\
+ & BA test & \MAJ{0,844 $\pm$ 0,014 / 0,844 $\pm$ 0,012} & \MAJ{0,850 / 0,860} \\
+ & AUC test & \MAJ{0,884 $\pm$ 0,007 / 0,899 $\pm$ 0,007} & \MAJ{0,887 / 0,898} \\
+ & AUC MCI & \MAJ{0,663 $\pm$ 0,010 / 0,668 $\pm$ 0,010} & \MAJ{0,662 / 0,667} \\
 \midrule
-\multirow{5}{*}{\texttt{o4}} & BA4 val & 0,459 $\pm$ 0,002 / 0,467 $\pm$ 0,007 & 0,445 / 0,465 \\
- & BA4 test & 0,411 $\pm$ 0,019 / 0,430 $\pm$ 0,010 & 0,420 / 0,453 \\
- & kappa test & 0,575 $\pm$ 0,014 / 0,604 $\pm$ 0,008 & 0,599 / 0,622 \\
- & AUC CN/AD & 0,897 $\pm$ 0,006 / 0,916 $\pm$ 0,009 & 0,895 / 0,918 \\
- & AUC s/pMCI & 0,682 $\pm$ 0,008 / 0,695 $\pm$ 0,010 & 0,676 / 0,692 \\
+\multirow{5}{*}{\texttt{stades}} & BA4 val & \MAJ{0,459 $\pm$ 0,002 / 0,467 $\pm$ 0,007} & \MAJ{0,445 / 0,465} \\
+ & BA4 test & \MAJ{0,411 $\pm$ 0,019 / 0,430 $\pm$ 0,010} & \MAJ{0,420 / 0,453} \\
+ & kappa test & \MAJ{0,575 $\pm$ 0,014 / 0,604 $\pm$ 0,008} & \MAJ{0,599 / 0,622} \\
+ & AUC CN/AD & \MAJ{0,897 $\pm$ 0,006 / 0,916 $\pm$ 0,009} & \MAJ{0,895 / 0,918} \\
+ & AUC s/pMCI & \MAJ{0,682 $\pm$ 0,008 / 0,695 $\pm$ 0,010} & \MAJ{0,676 / 0,692} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table*}[t]
 \centering\footnotesize
-\caption{Test fort : sélecteur, transformer et têtes réentraînés sans les zones sûres (12 pour
-\texttt{v1}, 9 pour \texttt{o4\_zero}) ou sans autant de zones tirées au hasard parmi les zones
+\caption{Test fort : sélecteur, transformer et têtes réentraînés sans les zones sûres (\MAJ{12} pour
+\texttt{cn\_ad}, \MAJ{9} pour \texttt{stades}) ou sans autant de zones tirées au hasard parmi les zones
 utilisées. Écart à la référence, tête sans âge/sexe, une graine par ligne.}
 \label{tab:testfort}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccc@{\hspace{8mm}}lccc@{}}
 \toprule
-\texttt{v1} & AUC val & AUC test & AUC MCI & \texttt{o4\_zero} & BA4 val & kappa val & kappa test \\
+\texttt{cn\_ad} & AUC val & AUC test & AUC MCI & \texttt{stades} & BA4 val & kappa val & kappa test \\
 \midrule
-référence & 0,910 & 0,893 & 0,679 & référence & 0,459 & 0,542 & 0,556 \\
-sans les 12 zones sûres & $-0{,}037$ & $-0{,}029$ & $-0{,}051$ & sans les 9 zones sûres & $-0{,}033$ & $-0{,}034$ & $-0{,}058$ \\
-hasard, tirage 0 & $+0{,}010$ & $+0{,}037$ & $-0{,}023$ & hasard, tirage 0 & $-0{,}002$ & $+0{,}037$ & $-0{,}008$ \\
-hasard, tirage 1 & $-0{,}008$ & $+0{,}006$ & $-0{,}014$ & hasard, tirage 1 & $-0{,}024$ & $-0{,}018$ & $+0{,}024$ \\
-hasard, tirage 2 & $-0{,}024$ & $-0{,}024$ & $-0{,}046$ & hasard, tirage 2 & $+0{,}010$ & $+0{,}056$ & $+0{,}026$ \\
+référence & \MAJ{0,910} & \MAJ{0,893} & \MAJ{0,679} & référence & \MAJ{0,459} & \MAJ{0,542} & \MAJ{0,556} \\
+sans les \MAJ{12} zones sûres & \MAJ{$-0{,}037$} & \MAJ{$-0{,}029$} & \MAJ{$-0{,}051$} & sans les \MAJ{9} zones sûres & \MAJ{$-0{,}033$} & \MAJ{$-0{,}034$} & \MAJ{$-0{,}058$} \\
+hasard, tirage 0 & \MAJ{$+0{,}010$} & \MAJ{$+0{,}037$} & \MAJ{$-0{,}023$} & hasard, tirage 0 & \MAJ{$-0{,}002$} & \MAJ{$+0{,}037$} & \MAJ{$-0{,}008$} \\
+hasard, tirage 1 & \MAJ{$-0{,}008$} & \MAJ{$+0{,}006$} & \MAJ{$-0{,}014$} & hasard, tirage 1 & \MAJ{$-0{,}024$} & \MAJ{$-0{,}018$} & \MAJ{$+0{,}024$} \\
+hasard, tirage 2 & \MAJ{$-0{,}024$} & \MAJ{$-0{,}024$} & \MAJ{$-0{,}046$} & hasard, tirage 2 & \MAJ{$+0{,}010$} & \MAJ{$+0{,}056$} & \MAJ{$+0{,}026$} \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -475,7 +479,7 @@ deux temps lui-même : en \emph{bout en bout}, le CNN est entraîné avec le res
 le CNN entraîné seul (taux d'apprentissage $3\cdot10^{-5}$), soit depuis zéro. Comme le sélecteur
 choisit les zones sans le CNN, seules les 24 zones gardées passent dans le CNN, ce qui tient en
 mémoire (14~Go).
-\AFAIRE{conclusion : ce que coûte chaque retrait, et si l'écart dépasse la variance entre graines (0,014 sur la BA)}
+\AFAIRE{conclusion : ce que coûte chaque retrait, et si l'écart dépasse la variance entre graines (\MAJ{0,014} sur la BA)}
 
 \begin{table*}[t]
 \centering\footnotesize
@@ -511,98 +515,98 @@ bout en bout depuis zéro$^*$ & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/v1_consensus_coupes.png}
-\caption{Consensus pour \texttt{v1}, coupes passant par l'hippocampe gauche. De haut en bas :
+\caption{Consensus pour \texttt{cn\_ad}, coupes passant par l'hippocampe gauche \MAJ{(figure à régénérer)}. De haut en bas :
 part des méthodes qui mettent la zone dans leur top~15, zones sûres, nombre de sources
 d'accord au voxel (IG, gradient~$\times$~entrée, $|d|$), voxels sûrs.}
 \label{fig:consensus}
 \end{figure}
 
-Pour \texttt{v1}, douze zones sont sûres (figure~\ref{fig:consensus}). Sept sont dans le top~15 des
+Pour \texttt{cn\_ad}, \MAJ{douze} zones sont sûres (figure~\ref{fig:consensus}). \MAJ{Sept sont dans le top~15 des
 huit méthodes : hippocampe gauche et droit, gyrus parahippocampique antérieur gauche, amygdale
 gauche et droite, planum polare gauche et droit. S'y ajoutent, à 7 méthodes sur 8, le gyrus
 parahippocampique antérieur droit, deux zones du cortex fusiforme temporal, le gyrus temporal
-supérieur postérieur gauche et le gyrus de Heschl droit. Le modèle ordinal \texttt{o4\_zero} a
-neuf zones sûres, presque les mêmes, avec en plus le planum temporale droit et le noyau
-accumbens gauche. Ces régions sont celles que rapportent les études d'explicabilité sur
+supérieur postérieur gauche et le gyrus de Heschl droit.} Le modèle ordinal \texttt{stades} a
+\MAJ{neuf zones sûres, presque les mêmes, avec en plus le planum temporale droit et le noyau
+accumbens gauche}. Ces régions sont celles que rapportent les études d'explicabilité sur
 ADNI~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}.
 
-Les méthodes de décision s'accordent fortement entre elles sur les 24 zones gardées : occlusion,
-IG sur les vecteurs et IG au voxel ont des corrélations de Spearman de 0,93 à 0,99. La permutation
-s'en éloigne un peu (0,5 à 0,7) : elle mesure une baisse d'AUC sur 84 sujets, donc bruitée.
-L'attention brute est la moins fiable ; pour \texttt{o4\_zero} elle ne corrèle qu'à 0,14 à 0,21 avec
-l'occlusion et l'IG, alors que le rollout et l'attention~$\times$~gradient restent à 0,6 à 0,9.
+Les méthodes de décision \MAJ{s'accordent fortement} entre elles sur les 24 zones gardées : occlusion,
+IG sur les vecteurs et IG au voxel ont des corrélations de Spearman de \MAJ{0,93 à 0,99}. La permutation
+s'en éloigne un peu (\MAJ{0,5 à 0,7}) : elle mesure une baisse d'AUC sur 84 sujets, donc bruitée.
+\MAJ{L'attention brute est la moins fiable} ; pour \texttt{stades} elle ne corrèle qu'à \MAJ{0,14 à 0,21} avec
+l'occlusion et l'IG, alors que le rollout et l'attention~$\times$~gradient restent à \MAJ{0,6 à 0,9}.
 Lire l'attention seule aurait trompé, comme l'annoncent Jain et
 Wallace~\cite{jain2019attention}.
 
 Le désaccord le plus instructif oppose le modèle aux données. Les cartes de $d$ mettent en tête le
-noyau caudé et les ventricules, et le sélecteur les garde pour presque tous les sujets ; pourtant
-les méthodes de décision les classent bas (Spearman entre $|d|$ et les méthodes de décision : 0
-à 0,2 pour \texttt{v1}, $-0{,}3$ à $-0{,}4$ pour \texttt{o4\_zero}). Le caudé borde les ventricules qui
+noyau caudé et les ventricules, et \MAJ{le sélecteur les garde pour presque tous les sujets} ; pourtant
+\MAJ{les méthodes de décision les classent bas} (Spearman entre $|d|$ et les méthodes de décision : \MAJ{0
+à 0,2} pour \texttt{cn\_ad}, \MAJ{$-0{,}3$ à $-0{,}4$} pour \texttt{stades}). Le caudé borde les ventricules qui
 s'élargissent chez les malades : avec un recalage seulement affine, sa \og différence \fg{} vient
-surtout du LCR voisin. Le modèle s'appuie au contraire sur le lobe temporal médian. Au voxel,
-seulement 22~\% (\texttt{v1}) et 18~\% (\texttt{o4\_zero}) du top 5~\% des IG sont aussi dans le
-top 5~\% de $|d|$, surtout dans les hippocampes.
+surtout du LCR voisin. \MAJ{Le modèle s'appuie au contraire sur le lobe temporal médian.} Au voxel,
+seulement \MAJ{22~\%} (\texttt{cn\_ad}) et \MAJ{18~\%} (\texttt{stades}) du top 5~\% des IG sont aussi dans le
+top 5~\% de $|d|$, \MAJ{surtout dans les hippocampes}.
 
 Le contrôle par modèle aléatoire tempère les cartes au voxel : la carte IG d'un modèle aux poids
-réinitialisés corrèle à 0,63 (\texttt{v1}) et 0,51 (\texttt{o4\_zero}) avec la vraie. Une partie de la
+réinitialisés corrèle à \MAJ{0,63} (\texttt{cn\_ad}) et \MAJ{0,51} (\texttt{stades}) avec la vraie. Une partie de la
 forme des cartes vient de l'IRM elle-même (le terme IRM~$-$~référence), pas du modèle. Nous
 nous fions au classement par zones plus qu'au détail au voxel.
 
 \subsection{Grading par zone et sélecteur guidé}
 
-La lecture ante hoc confirme le consensus post hoc. Pour \texttt{v1}, les zones qui prédisent le
-mieux seules sur la validation sont l'amygdale gauche (AUC 0,872), l'hippocampe gauche (0,852), le
+La lecture ante hoc confirme le consensus post hoc. Pour \texttt{cn\_ad}, les zones qui prédisent le
+mieux seules sur la validation sont \MAJ{l'amygdale gauche (AUC 0,872), l'hippocampe gauche (0,852), le
 gyrus parahippocampique antérieur gauche (0,846), le pôle temporal droit (0,843), l'amygdale droite
-(0,839) et l'hippocampe droit (0,838). Pour \texttt{o4\_zero} viennent en tête l'hippocampe gauche et
+(0,839) et l'hippocampe droit (0,838)}. Pour \texttt{stades} viennent en tête \MAJ{l'hippocampe gauche et
 le parahippocampique antérieur gauche (0,790), l'amygdale gauche (0,778) et l'hippocampe droit
-(0,771). La corrélation de Spearman entre ce grading et le consensus post hoc vaut 0,82 (\texttt{v1})
-et 0,78 (\texttt{o4\_zero}) sur les zones gardées ; entre le grading et les cartes de $d$, sur les 113
-zones, elle ne vaut que 0,44 et 0,18. Deux lectures de nature différente, l'une interne au
-modèle, l'autre post hoc, désignent les mêmes régions.
+(0,771)}. La corrélation de Spearman entre ce grading et le consensus post hoc vaut \MAJ{0,82} (\texttt{cn\_ad})
+et \MAJ{0,78} (\texttt{stades}) sur les zones gardées ; entre le grading et les cartes de $d$, sur les 113
+zones, elle ne vaut que \MAJ{0,44 et 0,18}. \MAJ{Deux lectures de nature différente, l'une interne au
+modèle, l'autre post hoc, désignent les mêmes régions}.
 
 Le grading montre aussi que des zones qui prédisent bien seules, comme le gyrus temporal moyen
-(0,816 et 0,814) ou le pôle temporal, ne sont pas retenues par le sélecteur, que les cartes de $d$
+(\MAJ{0,816 et 0,814}) ou le pôle temporal, \MAJ{ne sont pas retenues par le sélecteur}, que les cartes de $d$
 orientent vers le caudé et les ventricules. Nous avons donc essayé de remplacer le score des
 cartes de $d$ par l'AUC de chaque zone seule, calculée sur l'entraînement du pli (cinq graines).
-En CN/AD la validation ne change pas (AUC 0,903 $\pm$ 0,002 contre 0,906) ; au test l'AUC est
-un peu plus haute (0,904 et 0,914 contre 0,884 et 0,899). En ordinal la BA4 de validation
+En CN/AD \MAJ{la validation ne change pas (AUC 0,903 $\pm$ 0,002 contre 0,906)} ; \MAJ{au test l'AUC est
+un peu plus haute (0,904 et 0,914 contre 0,884 et 0,899)}. En ordinal \MAJ{la BA4 de validation
 gagne 0,02 de façon stable entre graines (0,479 et 0,482), mais la BA4 de test baisse (0,376 et
-0,372) alors que l'AUC CN/AD monte (0,920 et 0,931). Le gain de validation ne se transfère pas au
-test. Nous gardons les modèles principaux \texttt{v1} et \texttt{o4\_zero}, déclarés avant ces
+0,372) alors que l'AUC CN/AD monte (0,920 et 0,931)}. \MAJ{Le gain de validation ne se transfère pas au
+test}. Nous gardons les modèles principaux \texttt{cn\_ad} et \texttt{stades}, déclarés avant ces
 expériences, et ne changeons pas de modèle après avoir vu le test.
 
 \subsection{Test fort : réentraîner sans les zones sûres}
 
-Interdire les douze zones sûres fait baisser l'AUC de validation de \texttt{v1} de 0,037, contre
-$-0{,}007$ en moyenne pour les trois tirages au hasard (tableau~\ref{tab:testfort}) ; l'AUC des MCI
-perd 0,051. Pour \texttt{o4\_zero}, la BA4 de validation perd 0,033 sans les zones sûres contre
-$-0{,}005$ en moyenne au hasard, et le kappa de test 0,058 alors qu'il gagne en moyenne 0,014 au
-hasard ; l'AUC CN/AD de test perd 0,038 contre $-0{,}003$. La validation est le critère principal,
-car les zones sûres ont été trouvées sur le test. Sur ce critère, retirer les zones sûres coûte
-plus que retirer des zones au hasard. Le modèle reste pourtant bon sans elles (AUC de validation 0,873) :
+Interdire les \MAJ{douze} zones sûres fait baisser l'AUC de validation de \texttt{cn\_ad} de \MAJ{0,037}, contre
+\MAJ{$-0{,}007$} en moyenne pour les trois tirages au hasard (tableau~\ref{tab:testfort}) ; l'AUC des MCI
+perd \MAJ{0,051}. Pour \texttt{stades}, la BA4 de validation perd \MAJ{0,033} sans les zones sûres contre
+\MAJ{$-0{,}005$} en moyenne au hasard, et le kappa de test \MAJ{0,058} alors qu'il gagne en moyenne \MAJ{0,014} au
+hasard ; l'AUC CN/AD de test perd \MAJ{0,038} contre \MAJ{$-0{,}003$}. La validation est le critère principal,
+car les zones sûres ont été trouvées sur le test. Sur ce critère, \MAJ{retirer les zones sûres coûte
+plus que retirer des zones au hasard}. Le modèle reste pourtant bon sans elles (AUC de validation \MAJ{0,873}) :
 l'information est redondante dans le lobe temporal, et le sélecteur va chercher les zones
-voisines. Nous n'avons qu'une graine par condition ; l'écart-type entre graines (0,004 sur l'AUC
-de validation) donne l'ordre de grandeur du bruit, plus petit que l'écart observé.
+voisines. Nous n'avons qu'une graine par condition ; l'écart-type entre graines (\MAJ{0,004} sur l'AUC
+de validation) donne l'ordre de grandeur du bruit, \MAJ{plus petit que l'écart observé}.
 
 \section{Discussion}
 
 \paragraph{Comparaison à la littérature.} Nous comparons en accuracy équilibrée. En CN/AD,
 Wen et al.~\cite{wen2020convolutional} obtiennent 0,86 à 0,88 en validation croisée sur ADNI
 avec des CNN 3D évalués sans fuite (0,88 pour un CNN sur la région de l'hippocampe) ; notre
-0,844 $\pm$ 0,014 (ensemble 0,850 à 0,860) est proche, sur un test de 84 sujets dont l'intervalle
-de confiance couvre environ $\pm 0{,}08$. En sMCI/pMCI, Wen et al. rapportent 0,73 à 0,78 avec des
+\MAJ{0,844 $\pm$ 0,014 (ensemble 0,850 à 0,860) est proche}, sur un test de 84 sujets dont l'intervalle
+de confiance couvre environ \MAJ{$\pm 0{,}08$}. En sMCI/pMCI, Wen et al. rapportent 0,73 à 0,78 avec des
 modèles ajustés sur les MCI ; Nguyen et al.~\cite{nguyen2021deep}, entraînés sur les AD/CN d'ADNI1
 comme nous, obtiennent 0,74 sur ADNI1, et 0,69 à 0,75 pour les autres méthodes de leur tableau.
-Notre modèle CN/AD transféré aux MCI atteint 0,63 à 0,66 de BA (AUC 0,66 à 0,70) : c'est notre
+Notre modèle CN/AD transféré aux MCI atteint \MAJ{0,63 à 0,66} de BA (AUC \MAJ{0,66 à 0,70}) : c'est notre
 point faible.
 
 \paragraph{Limites.} Les IRM sont à 1,5~T et seulement recalées de façon affine : une zone de
 l'atlas ne tombe pas exactement sur la structure de chaque sujet, ce qui explique le rôle trompeur
 du caudé. Le test est petit (84 sujets en CN/AD, 144 en ordinal) et les intervalles de confiance
-sont larges ; la variance d'un réentraînement est du même ordre que les écarts entre variantes.
+sont larges ; \MAJ{la variance d'un réentraînement est du même ordre que les écarts entre variantes}.
 Les explications sont calculées sur le test, d'où le choix de la validation pour le test fort. Les
-cartes au voxel dépendent en partie de l'IRM seule. Enfin le sélecteur choisit presque les mêmes
-zones pour tous les patients ($a \approx 1$) : sa capacité à adapter le choix au patient est
+cartes au voxel dépendent en partie de l'IRM seule. Enfin \MAJ{le sélecteur choisit presque les mêmes
+zones pour tous les patients ($a \approx 1$)} : sa capacité à adapter le choix au patient est
 peu exploitée.
 
 \paragraph{Pistes.} Le grading par zone pourrait servir plus directement : comme Nguyen et
@@ -615,13 +619,13 @@ d'ADNI apporteraient plus que de nouveaux réglages du réseau.
 
 Nous avons construit un modèle qui découpe le cerveau en 113 zones anatomiques, en garde 24 par
 patient et les combine par un transformer. Avec un protocole sans fuite et cinq graines, il
-classe CN contre AD avec une BA de 0,844 $\pm$ 0,014 (AUC 0,884) et les quatre stades avec un kappa
-de 0,60. Le point faible reste le pronostic des MCI (BA 0,63 à 0,66, contre 0,73 à 0,78 dans la
+classe CN contre AD avec une BA de \MAJ{0,844 $\pm$ 0,014} (AUC \MAJ{0,884}) et les quatre stades avec un kappa
+de \MAJ{0,60}. Le point faible reste le pronostic des MCI (BA \MAJ{0,63 à 0,66}, contre 0,73 à 0,78 dans la
 littérature). Côté explicabilité, comparer dix méthodes au lieu d'en croire une seule modifie la
 lecture : les cartes de différence brutes désignent le caudé et les ventricules, alors que
-les méthodes post hoc et le grading ante hoc par zone désignent l'hippocampe, l'amygdale et le
-gyrus parahippocampique. Réentraîner le modèle sans ces zones coûte plus que retirer autant de
-zones au hasard, même si l'information reste en partie redondante. Pour toute IRM, le code
+les méthodes post hoc et le grading ante hoc par zone désignent \MAJ{l'hippocampe, l'amygdale et le
+gyrus parahippocampique}. \MAJ{Réentraîner le modèle sans ces zones coûte plus que retirer autant de
+zones au hasard}, même si l'information reste en partie redondante. Pour toute IRM, le code
 donne la prédiction et un rapport d'explication.
 
 {
@@ -661,8 +665,8 @@ Cohen dont sont tirés les scores de pertinence.
 \clearpage
 \subsection*{B. Explicabilité de groupe}
 
-À gauche, l'accord entre les classements de zones des différentes méthodes pour \texttt{v1} ; à
-droite, le consensus pour le modèle ordinal \texttt{o4\_zero}, à comparer à celui de \texttt{v1}
+À gauche, l'accord entre les classements de zones des différentes méthodes pour \texttt{cn\_ad} ; à
+droite, le consensus pour le modèle ordinal \texttt{stades}, à comparer à celui de \texttt{cn\_ad}
 (figure~\ref{fig:consensus}).
 
 \begin{figure}[H]
@@ -676,8 +680,8 @@ droite, le consensus pour le modèle ordinal \texttt{o4\_zero}, à comparer à c
 \includegraphics[width=\linewidth]{figures/o4_zero_consensus_coupes.png}
 \end{minipage}
 \caption{Gauche : corrélation de Spearman entre les classements des zones par méthode
-(\texttt{v1}, sur les 24 zones gardées). Droite : consensus pour \texttt{o4\_zero} (part des méthodes,
-zones sûres, accord au voxel, voxels sûrs).}
+(\texttt{cn\_ad}, sur les 24 zones gardées). Droite : consensus pour \texttt{stades} (part des méthodes,
+zones sûres, accord au voxel, voxels sûrs). \MAJ{(figures à régénérer)}}
 \label{fig:accord}
 \end{figure}
 
@@ -685,22 +689,22 @@ zones sûres, accord au voxel, voxels sûrs).}
 \subsection*{C. Rapport d'explication d'un sujet}
 \label{ann:sujet}
 
-Extraits du rapport produit par \texttt{run.py --nom v1 --sujet 005\_S\_0814 --expliquer} pour un sujet AD
-du test (P(AD) = 94~\%). La première page du rapport, non reproduite, donne la prédiction et la
+Extraits du rapport produit par \texttt{run.py --nom cn\_ad --sujet 005\_S\_0814 --expliquer} pour un sujet AD
+du test (P(AD) = \MAJ{94~\%}). La première page du rapport, non reproduite, donne la prédiction et la
 liste des zones sûres.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.72\textwidth,page=2,trim=20 25 20 0,clip]{figures/005_S_0814.pdf}
 \caption{Rang de chaque zone dans chaque méthode (1 = la plus importante ; + : pousse vers la
-maladie ; pourcentage : part des méthodes qui la mettent dans leur top 15).}
+maladie ; pourcentage : part des méthodes qui la mettent dans leur top 15). \MAJ{(figure à régénérer)}}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.42\textwidth,page=3,trim=60 70 60 70,clip]{figures/005_S_0814.pdf}
 \caption{Sur l'IRM du sujet : Integrated Gradients et gradient~$\times$~entrée au voxel (rouge : vers
-la maladie), part des méthodes qui mettent chaque zone dans leur top, zones sûres.}
+la maladie), part des méthodes qui mettent chaque zone dans leur top, zones sûres. \MAJ{(figure à régénérer)}}
 \end{figure}
 
 \end{document}
