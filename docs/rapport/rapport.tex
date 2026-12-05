@@ -73,15 +73,14 @@ dépendent presque pas du modèle~\cite{adebayo2020sanity}.
 Nos choix découlent de ces deux pièges. Nous travaillons par zones anatomiques nommées plutôt
 que sur le volume entier, comme les approches par patchs~\cite{coupe2012scoring,nguyen2021deep}
 et par points de repère~\cite{liu2018landmark,zhu2021dual} : une explication s'exprime alors
-directement en régions du cerveau. Nos contributions sont :
-\begin{itemize}
-  \item un protocole d'évaluation commun au groupe, découpé par sujet, sans fuite ;
-  \item un modèle zones~$\to$~CNN~$\to$~sélecteur~$\to$~transformer, binaire ou ordinal ;
-  \item dix méthodes d'explicabilité comparées entre elles, un consensus qui sépare les zones
-  sûres des zones discutées, et un test par réentraînement ;
-  \item quatre commandes (\texttt{train}, \texttt{eval}, \texttt{run}, \texttt{explain}) qui
-  produisent, pour une IRM donnée, la prédiction et un rapport PDF d'explication.
-\end{itemize}
+directement en régions du cerveau.
+
+Nous proposons un protocole d'évaluation commun au groupe, découpé par sujet, et un modèle
+zones~$\to$~CNN~$\to$~sélecteur~$\to$~transformer, binaire ou ordinal. Côté explicabilité, nous
+comparons dix méthodes, gardons les zones sur lesquelles elles s'accordent et vérifions ce choix
+en réentraînant le modèle sans ces zones. Quatre commandes (\texttt{train}, \texttt{eval},
+\texttt{run}, \texttt{explain}) produisent pour une IRM la prédiction et un rapport PDF
+d'explication.
 
 \section{Données et protocole}
 
@@ -210,12 +209,12 @@ modèle sur l'AUC (binaire) ou la BA4 (ordinal) de validation.
 \section{Explicabilité}
 \label{sec:expl}
 
-Toutes nos méthodes sont post hoc : elles s'appliquent au modèle entraîné et figé. Elles
+Les dix méthodes du tableau~\ref{tab:methodes} sont post hoc : elles s'appliquent au modèle entraîné et figé. Elles
 expliquent la tête \og sans \fg{} (logit de P(AD) ou score de gravité), sur les sujets du test,
 moyennées sur les cinq plis. Les perturbations remplacent une entrée par sa moyenne sur
 l'entraînement du pli : une IRM ou un vecteur nul imite du LCR, donc de l'atrophie, et biaise
 l'explication. Nous avons observé ce biais sur notre premier prototype, où il inversait la
-conclusion. Le tableau~\ref{tab:methodes} classe les méthodes en trois familles.
+conclusion. Elles se rangent en trois familles.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -402,7 +401,8 @@ sont alors équivalents au test : BA 0,837 $\pm$ 0,014 contre 0,844 $\pm$ 0,014,
 contre 0,884 $\pm$ 0,007 (tête sans ; tête avec : AUC 0,892 contre 0,899 ; ensemble de cinq graines :
 AUC 0,890 contre 0,887). En validation, notre critère de choix, \texttt{origine} reste un peu
 meilleur (AUC 0,906 contre 0,897, BA 0,815 contre 0,803) : nous gardons \texttt{origine}.
-GroupNorm fait nettement moins bien, ce qui rejoint notre choix de BatchNorm. En ordinal, \texttt{resnet\_bn} obtient \AFAIRE{BA4 val / test, AUC s/pMCI du run o5\_resnet}.
+GroupNorm fait nettement moins bien, ce qui rejoint notre choix de BatchNorm. En ordinal,
+\texttt{resnet\_bn} obtient \AFAIRE{BA4 val / test, AUC s/pMCI du run o5\_resnet}.
 
 \subsection{Variance d'un réentraînement}
 \label{sec:graines}
@@ -483,9 +483,9 @@ ADNI~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}.
 Les méthodes de décision s'accordent fortement entre elles sur les 24 zones gardées : occlusion,
 IG sur les vecteurs et IG au voxel ont des corrélations de Spearman de 0,93 à 0,99. La permutation
 s'en éloigne un peu (0,5 à 0,7) : elle mesure une baisse d'AUC sur 84 sujets, donc bruitée.
-L'attention brute est la moins fiable ; pour \texttt{o4\_zero} elle ne corrèle qu'à 0,14--0,21 avec
-l'occlusion et l'IG, alors que le rollout et l'attention~$\times$~gradient restent à 0,6--0,9.
-Lire l'attention seule aurait donc trompé, comme l'annoncent Jain et
+L'attention brute est la moins fiable ; pour \texttt{o4\_zero} elle ne corrèle qu'à 0,14 à 0,21 avec
+l'occlusion et l'IG, alors que le rollout et l'attention~$\times$~gradient restent à 0,6 à 0,9.
+Lire l'attention seule aurait trompé, comme l'annoncent Jain et
 Wallace~\cite{jain2019attention}.
 
 Le désaccord le plus instructif oppose le modèle aux données. Les cartes de $d$ mettent en tête le
@@ -500,7 +500,7 @@ top 5~\% de $|d|$, surtout dans les hippocampes.
 Le contrôle par modèle aléatoire tempère les cartes au voxel : la carte IG d'un modèle aux poids
 réinitialisés corrèle à 0,63 (\texttt{v1}) et 0,51 (\texttt{o4\_zero}) avec la vraie. Une partie de la
 forme des cartes vient de l'IRM elle-même (le terme IRM~$-$~référence), pas du modèle. Nous
-nous appuyons donc sur le classement par zones plutôt que sur le détail au voxel.
+nous fions au classement par zones plus qu'au détail au voxel.
 
 \subsection{Grading par zone et sélecteur guidé}
 
@@ -511,8 +511,8 @@ gyrus parahippocampique antérieur gauche (0,846), le pôle temporal droit (0,84
 le parahippocampique antérieur gauche (0,790), l'amygdale gauche (0,778) et l'hippocampe droit
 (0,771). La corrélation de Spearman entre ce grading et le consensus post hoc vaut 0,82 (\texttt{v1})
 et 0,78 (\texttt{o4\_zero}) sur les zones gardées ; entre le grading et les cartes de $d$, sur les 113
-zones, elle ne vaut que 0,44 et 0,18. Deux méthodes de nature différente désignent donc les mêmes
-régions.
+zones, elle ne vaut que 0,44 et 0,18. Deux lectures de nature différente, l'une interne au
+modèle, l'autre post hoc, désignent les mêmes régions.
 
 Le grading montre aussi que des zones qui prédisent bien seules, comme le gyrus temporal moyen
 (0,816 et 0,814) ou le pôle temporal, ne sont pas retenues par le sélecteur, que les cartes de $d$
@@ -527,15 +527,13 @@ expériences, et ne changeons pas de modèle après avoir vu le test.
 
 \subsection{Test fort : réentraîner sans les zones sûres}
 
-
-
 Interdire les douze zones sûres fait baisser l'AUC de validation de \texttt{v1} de 0,037, contre
 $-0{,}007$ en moyenne pour les trois tirages au hasard (tableau~\ref{tab:testfort}) ; l'AUC des MCI
 perd 0,051. Pour \texttt{o4\_zero}, la BA4 de validation perd 0,033 sans les zones sûres contre
 $-0{,}005$ en moyenne au hasard, et le kappa de test 0,058 alors qu'il gagne en moyenne 0,014 au
 hasard ; l'AUC CN/AD de test perd 0,038 contre $-0{,}003$. La validation est le critère principal,
-car les zones sûres ont été trouvées sur le test. Retirer les zones sûres coûte donc plus que
-retirer des zones au hasard. Le modèle reste pourtant bon sans elles (AUC de validation 0,873) :
+car les zones sûres ont été trouvées sur le test. Sur ce critère, retirer les zones sûres coûte
+plus que retirer des zones au hasard. Le modèle reste pourtant bon sans elles (AUC de validation 0,873) :
 l'information est redondante dans le lobe temporal, et le sélecteur va chercher les zones
 voisines. Nous n'avons qu'une graine par condition ; l'écart-type entre graines (0,004 sur l'AUC
 de validation) donne l'ordre de grandeur du bruit, plus petit que l'écart observé.
@@ -573,11 +571,12 @@ Nous avons construit un modèle qui découpe le cerveau en 113 zones anatomiques
 patient et les combine par un transformer. Avec un protocole sans fuite et cinq graines, il
 classe CN contre AD avec une BA de 0,844 $\pm$ 0,014 (AUC 0,884) et les quatre stades avec un kappa
 de 0,60. Le point faible reste le pronostic des MCI (BA 0,63 à 0,66, contre 0,73 à 0,78 dans la
-littérature). Côté explicabilité, comparer dix méthodes plutôt qu'en croire une seule change la
-conclusion : les cartes de différence brutes désignent le caudé et les ventricules, alors que
+littérature). Côté explicabilité, comparer dix méthodes au lieu d'en croire une seule modifie la
+lecture : les cartes de différence brutes désignent le caudé et les ventricules, alors que
 les méthodes post hoc et le grading ante hoc par zone désignent l'hippocampe, l'amygdale et le
 gyrus parahippocampique. Réentraîner le modèle sans ces zones coûte plus que retirer autant de
-zones au hasard, même si l'information reste en partie redondante. Le code fournit pour toute IRM la prédiction et un rapport d'explication.
+zones au hasard, même si l'information reste en partie redondante. Pour toute IRM, le code
+donne la prédiction et un rapport d'explication.
 
 {
     \small

@@ -52,7 +52,7 @@
 
 % =====================================================================
 \maketitle
-% NOTE (0:15, Mélissa) : on se présente, sujet 2.6. Annonce : on classe ET on explique, et on vérifie l'explication.
+% NOTE (0:15, Mélissa) : on se présente, sujet 2.6. On classe les stades, on explique la décision, puis on vérifie l'explication.
 
 % =====================================================================
 \begin{frame}{Le problème : 4 stades sur une IRM T1, et dire pourquoi}
@@ -118,8 +118,8 @@ total & 817 & 164\\
 \small
 \textbf{Protocole sans fuite}
 \begin{itemize}
-  \item découpage \hi{par sujet}, stratifié, partagé par tout le groupe
-  \item 653 sujets hors test en \hi{5 plis} : 4 pour apprendre, 1 pour choisir
+  \item découpage par sujet, stratifié, partagé par tout le groupe
+  \item 653 sujets hors test en 5 plis : 4 pour apprendre, 1 pour choisir
   \item tout ce qui utilise les labels (cartes, scores) est recalculé \hi{sur le train de chaque pli}
   \item test : moyenne des 5 modèles, lu une fois, IC 95~\% par bootstrap
 \end{itemize}
@@ -330,7 +330,7 @@ test AUC MCI & 0,663 / 0,668 & 0,669 / 0,670\\
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:00, Aïche) : travail en parallèle dans le groupe grâce à l'interface. Pas de gain significatif au test.
+% NOTE (1:00, Aïche) : on a travaillé en parallèle : mon CNN se branche sur le même format de fichier. Avec les mêmes têtes, il fait jeu égal au test.
 
 % =====================================================================
 \begin{frame}{Expliquer : 10 méthodes post hoc et un vote entre elles}
@@ -384,7 +384,7 @@ Une zone est \hi{sûre} si elle est dans le top 15 d'au moins 75~\% des 8 métho
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:00, Aïche) : c'est le résultat le plus intéressant : le modèle ne recopie pas l'a priori qu'on lui a donné.
+% NOTE (1:00, Aïche) : on a donné au modèle un a priori qui met le caudé en tête. Il ne le recopie pas : il va chercher l'hippocampe.
 
 \begin{frame}{Une explication ante hoc confirme le vote : chaque zone notée seule}
 \begin{columns}[T]
@@ -501,7 +501,7 @@ Bibliothèques : PyTorch, captum, nilearn, scipy.
 % NOTE (0:45, Manal) : si le temps le permet, montrer le PDF d'un sujet. Pour ce patient AD, les zones sûres sont celles du groupe : parahippocampiques, hippocampes, amygdale.
 
 % =====================================================================
-\begin{frame}{Limites, et ce qu'on ferait ensuite}
+\begin{frame}{Limites : petit test, un seul site, sMCI/pMCI à 0,69}
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
 \small
@@ -530,10 +530,10 @@ Bibliothèques : PyTorch, captum, nilearn, scipy.
 % NOTE (0:45, Manal) : ne pas s'excuser ; présenter les limites comme des choses mesurées.
 
 % =====================================================================
-\begin{frame}{En résumé}
+\begin{frame}{On classe les stades, et on vérifie ce qui fait la décision}
 \small
 \begin{itemize}
-  \item un modèle par zones anatomiques : \hi{CN/AD BA 0,84 $\pm$ 0,01} (5 graines) ; 4 stades : \hi{kappa 0,60--0,62}, 87~\% à une classe près
+  \item un modèle par zones anatomiques : \hi{CN/AD BA 0,84 $\pm$ 0,01} (5 graines) ; 4 stades : kappa 0,60--0,62, 87~\% à une classe près
   \item une explication qui s'accorde entre 8 méthodes post hoc et la note de chaque zone seule : \hi{hippocampe, parahippocampique, amygdale}
   \item une explication testée : retirer ces zones et réentraîner coûte plus que retirer des zones au hasard
   \item un code réutilisable : \texttt{train / eval / run / explain}, un PDF par patient

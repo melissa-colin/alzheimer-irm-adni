@@ -17,7 +17,7 @@ Si on déborde : couper la démo des commandes (slide 13, 45 s), qui peut se mon
 
 - **Mélissa → Noé** (après le prétraitement) : « On a donc 113 zones et un score par zone ; Noé va montrer comment le modèle s'en sert. »
 - **Noé → Aïche** (après les 4 stades) : « Le CNN des zones est une brique qu'on peut changer ; Aïche a testé une autre architecture. »
-- **Aïche → Manal** (après l'ante hoc) : « Deux familles de méthodes désignent les mêmes zones ; Manal va montrer comment on vérifie qu'elles comptent vraiment. »
+- **Aïche → Manal** (après l'ante hoc) : « Deux familles de méthodes désignent les mêmes zones ; Manal va montrer comment on vérifie qu'elles comptent. »
 
 ## Questions probables du jury
 
@@ -66,7 +66,7 @@ Si on déborde : couper la démo des commandes (slide 13, 45 s), qui peut se mon
    - Test fort : sans les zones sûres, l'AUC de validation perd 0,037, contre 0,007 en moyenne pour des zones au hasard.
    - Version avec les zones sûres trouvées sur la validation : \AFAIRE.
 
-10. **Le sélecteur sert-il vraiment ?**
+10. **À quoi sert le sélecteur ?**
     - Il garde 24 zones sur 113, et les autres ont une influence exactement nulle : c'est une garantie par construction.
     - Mais il dépend peu du patient : son paramètre `a` reste entre 0,92 et 0,99.
     - Variante sans a priori (sélecteur libre) : \AFAIRE.
