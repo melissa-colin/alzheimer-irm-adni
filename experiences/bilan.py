@@ -16,6 +16,7 @@ import config as C  # noqa: E402
 
 GROUPES = {
     "CN/AD : graines du modèle v1": (["v1", "v1_g1", "v1_g2", "v1_g3", "v1_g4"], "v1_ens5"),
+    "CN/AD : CNN resnet_bn de la PR (poids reçus), mêmes têtes": ([f"rn_g{g}" for g in (42, 1, 2, 3, 4)], "rn_ens5"),
     "CN/AD : sélecteur guidé par le grading": ([f"v1_grading_g{g}" for g in (42, 1, 2, 3, 4)], "v1_grading_ens5"),
     "4 classes : graines du modèle o4_zero": (["o4_zero", "o4_g1", "o4_g2", "o4_g3", "o4_g4"], "o4_ens5"),
     "4 classes : sélecteur guidé par le grading": ([f"o4_grading_g{g}" for g in (42, 1, 2, 3, 4)], "o4_grading_ens5"),

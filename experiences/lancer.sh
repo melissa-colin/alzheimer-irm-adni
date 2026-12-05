@@ -38,6 +38,10 @@ case $QUOI in
     done
     $PY eval.py --nom v1_grading_g42 v1_grading_g1 v1_grading_g2 v1_grading_g3 v1_grading_g4 --sortie v1_grading_ens5
     $PY eval.py --nom o4_grading_g42 o4_grading_g1 o4_grading_g2 o4_grading_g3 o4_grading_g4 --sortie o4_grading_ens5 ;;
+  resnet_pr)   # CNN resnet_bn CN/AD de la PR (poids reçus), mêmes têtes et graines que v1
+    [ -f data/features/cnn_resnet_bn/features_pli4.npz ] || $PY experiences/exporter_features.py cnn_resnet_bn
+    for g in 42 1 2 3 4; do entrainer "rn_g$g" CN_AD cnn_resnet_bn --graine "$g"; done
+    $PY eval.py --nom rn_g42 rn_g1 rn_g2 rn_g3 rn_g4 --sortie rn_ens5 ;;
   resnet)
     [ -f runs/o5_resnet/resultats.json ] || {
       $PY train.py --nom o5_resnet --tache ordinal --cnn cnn_ord_resnet --archi resnet_bn --device "$DEVICE"
