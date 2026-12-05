@@ -66,12 +66,13 @@ class Zones:
         self.poids = [torch.as_tensor(w, device=volumes.device) for _, w in zones]
         self.volumes, self.contexte = volumes, contexte
 
-    def cubes(self, idx, decalage=0):
-        """decalage : petite translation aléatoire (augmentation)."""
+    def cubes(self, idx, decalage=0, zones=None):
+        """decalage : petite translation aléatoire (augmentation) ; zones : indices des zones (toutes par défaut)."""
         vols = self.volumes[torch.as_tensor(idx, device=self.volumes.device)]
         d = np.random.randint(-decalage, decalage + 1, 3)
         out = []
-        for deb, w in zip(self.debuts, self.poids):
+        for z in range(len(self.poids)) if zones is None else zones:
+            deb, w = self.debuts[z], self.poids[z]
             lo = np.clip(deb + d, 0, np.array(vols.shape[1:]) - w.shape)
             x = vols[(slice(None),) + boite(lo, w.shape)].float() / 255
             canaux = [x * (w > 0), w.expand_as(x)] + ([x] if self.contexte else [])

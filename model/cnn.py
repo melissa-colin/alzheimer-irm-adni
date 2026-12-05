@@ -57,7 +57,7 @@ class EncodeurOrigine(Encodeur):
                                  bloc(32, 64), nn.MaxPool3d(2), bloc(64, 128),
                                  nn.AdaptiveAvgPool3d(1), nn.Flatten(), nn.Linear(128, 128))
 
-    def vecteurs(self, x):
+    def vecteurs(self, x, zones=None):
         return self.cnn(x.flatten(0, 1)).view(*x.shape[:2], -1)
 
 
@@ -84,9 +84,10 @@ class EncodeurResnet(Encodeur):
                                  BlocResiduel(32, 64), nn.MaxPool3d(2), BlocResiduel(64, 128))
         self.projection = nn.Linear(256, 128)
 
-    def vecteurs(self, x):
+    def vecteurs(self, x, zones=None):
+        droite = self.droite if zones is None else self.droite[zones]
         x = x.clone()
-        x[:, self.droite] = x[:, self.droite].flip(3)   # zones droites en miroir
+        x[:, droite] = x[:, droite].flip(3)   # zones droites en miroir
         h = self.cnn(x.flatten(0, 1))
         h = torch.cat([h.mean((2, 3, 4)), h.amax((2, 3, 4))], 1)
         return self.projection(h).view(*x.shape[:2], -1)

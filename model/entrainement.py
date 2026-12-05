@@ -9,8 +9,8 @@ import torch
 from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 
 import config as C
-from donnees import charger_features, charger_zones, cible, sujets_pli
-from model.cnn import charger_encodeur, perte_cumulee
+from donnees import Zones, charger_features, charger_zones, cible, sujets_pli
+from model.cnn import ARCHIS, LR as LR_CNN, charger_encodeur, exporter, perte_cumulee
 from model.evaluation import auc
 from model.selection import SelecteurZones, entrees_selection
 from model.tetes import ModeleComplet
@@ -18,6 +18,7 @@ from model.transformer import TransformerZones
 
 K, D, COUCHES, TETES, DROPOUT = 24, 128, 2, 4, 0.3
 LR, WD, BATCH, EPOQUES, PATIENCE, BRUIT = 3e-4, 1e-2, 32, 300, 40, 0.1
+LR_AJUSTE, EPOQUES_BOUT, PATIENCE_BOUT = 3e-5, 60, 15   # bout en bout : CNN entraîné avec le reste
 
 
 def construire_modele(cfg):
@@ -53,22 +54,34 @@ def donnees_pli(cfg, pli, sujets):
     train = sujets_pli(sujets, cfg.tache, pli)[0]
     mesures = pd.read_csv(C.MESURES / "mesures_zones.csv").set_index("index")
     sel = entrees_selection(mesures, charger_zones()[0], cfg.tache, pli, mesures.loc[train["index"]])
-    feats = charger_features(cfg.cnn, pli)
+    feats = None if cfg.bout_en_bout else charger_features(cfg.cnn, pli)
     if cfg.score == "grading":   # gardé pour run.py
         sel[..., 0] = score_grading(cfg, pli, sujets, feats)
         np.save(C.RUNS / cfg.nom / f"grading_pli{pli}.npy", sel[0, :, 0])
     return feats, sel, age_sexe(sujets, train)
 
 
+def vecteurs_cnn(enc, zones, modele, sel, b, augmenter):
+    """Bout en bout : seules les zones gardées passent dans le CNN, les autres restent à 0."""
+    with torch.no_grad():
+        u = modele.poids(sel[b]).topk(modele.transformer.k, 1).indices.unique()
+    with torch.autocast("cuda", dtype=torch.bfloat16):
+        h = enc.vecteurs(zones.cubes(b, 2 * augmenter, u.tolist()), u).float()
+    f = torch.zeros(len(b), sel.shape[1], h.shape[-1], device=h.device)
+    f[:, u] = h
+    return f
+
+
 def score_validation(y, p):
     return roc_auc_score(y, p) if p.ndim == 1 else balanced_accuracy_score(y, (p > 0.5).sum(1))
 
 
-def entrainer_pli(args, pli, sujets, dossier):
+def entrainer_pli(args, pli, sujets, dossier, zones):
     torch.manual_seed(args.graine + int(pli))
     np.random.seed(args.graine + int(pli))
     T = lambda a: torch.as_tensor(a, device=C.DEVICE)  # noqa: E731
-    feats, sel, ages = (T(a).float() for a in donnees_pli(args, pli, sujets))
+    feats, sel, ages = donnees_pli(args, pli, sujets)
+    sel, ages = T(sel).float(), T(ages).float()
     train, val, test = sujets_pli(sujets, args.tache, pli)
     i_tr, i_va = train["index"].to_numpy(), val["index"].to_numpy()
     y = T(np.zeros(len(sujets), int))
@@ -76,26 +89,43 @@ def entrainer_pli(args, pli, sujets, dossier):
     effectifs = torch.bincount(y[i_tr])
     poids_classe = len(i_tr) / (len(effectifs) * effectifs)
     modele = construire_modele(args).to(C.DEVICE)
-    opt = torch.optim.AdamW(modele.parameters(), lr=LR, weight_decay=WD)
+    modules, groupes, epoques, patience = [modele], [{"params": modele.parameters()}], EPOQUES, PATIENCE
+    if args.bout_en_bout:
+        enc = (charger_encodeur(args.cnn_depart, pli) if args.bout_en_bout == "ajuste"
+               else ARCHIS[args.archi](args.tache == "ordinal").to(C.DEVICE))
+        modules.append(enc)
+        groupes.append({"params": enc.parameters(), "lr": LR_AJUSTE if args.bout_en_bout == "ajuste" else LR_CNN})
+        epoques, patience = EPOQUES_BOUT, PATIENCE_BOUT
+    else:
+        feats = T(feats).float()
+    opt = torch.optim.AdamW(groupes, lr=LR, weight_decay=WD)
 
-    def perte(b, bruit=0):
-        sans, avec = modele(feats[b] + bruit * torch.randn_like(feats[b]), sel[b], ages[b])
+    def vecteurs(b, augmenter=False):
+        if not args.bout_en_bout:
+            return feats[b] + augmenter * BRUIT * torch.randn_like(feats[b])
+        return torch.cat([vecteurs_cnn(enc, zones, modele, sel, c, augmenter) for c in b.split(BATCH)])
+
+    def perte(b, augmenter=False):
+        sans, avec = modele(vecteurs(b, augmenter), sel[b], ages[b])
         cumul = lambda s: s if s.dim() == 2 else s[:, None]  # noqa: E731
         l = perte_cumulee(cumul(sans), y[b], poids_classe) + perte_cumulee(cumul(avec), y[b], poids_classe)
         return l, sans, avec
 
     meilleur, attente, meilleure_perte, journal = (-1, -1), 0, float("inf"), []
-    for ep in range(EPOQUES):
-        modele.train()
+    for ep in range(epoques):
+        for m in modules:
+            m.train()
         pertes = []
         for b in np.array_split(np.random.permutation(i_tr), math.ceil(len(i_tr) / BATCH)):
-            l = perte(T(b), BRUIT)[0]
+            l = perte(T(b), True)[0]
             opt.zero_grad()
             l.backward()
-            torch.nn.utils.clip_grad_norm_(modele.parameters(), 1.0)
+            for m in modules:
+                torch.nn.utils.clip_grad_norm_(m.parameters(), 1.0)
             opt.step()
             pertes.append(l.item())
-        modele.eval()
+        for m in modules:
+            m.eval()
         with torch.no_grad():
             l_va, sans, avec = perte(T(i_va))
         l_va = l_va.item()
@@ -106,13 +136,21 @@ def entrainer_pli(args, pli, sujets, dossier):
         if (val_sans + val_avec) / 2 > meilleur[0]:
             meilleur = ((val_sans + val_avec) / 2, ep)
             torch.save(modele.state_dict(), dossier / f"modele_pli{pli}.pt")
+            if args.bout_en_bout:
+                torch.save({**enc.state_dict(), "archi": args.archi}, C.FEATURES / args.cnn / f"encodeur_pli{pli}.pt")
+        if args.bout_en_bout:
+            print(f"[{args.tache} pli {pli}] ep {ep:3d} perte {np.mean(pertes):.3f} val {val_sans:.3f} / {val_avec:.3f}",
+                  flush=True)
         if l_va < meilleure_perte - 1e-4:
             meilleure_perte, attente = l_va, 0
         else:
             attente += 1
-            if attente >= PATIENCE:
+            if attente >= patience:
                 break
     pd.DataFrame(journal).to_csv(dossier / f"journal_pli{pli}.csv", index=False)
+    if args.bout_en_bout:   # vecteurs du CNN retenu, pour les prédictions et l'explicabilité
+        exporter(args.cnn, pli, zones)
+        feats = T(charger_features(args.cnn, pli)).float()
 
     modele.load_state_dict(torch.load(dossier / f"modele_pli{pli}.pt"))
     modele.eval()
@@ -128,8 +166,9 @@ def entrainer_pli(args, pli, sujets, dossier):
             sans, avec = modele(feats[b], sel[b], ages[b])
             cnn = enc.proba(enc.logits(feats[b]))
         sortie[nom] = {"index": df["index"].tolist(), "y": cible(df, t).tolist(),
-                       "p_sans": torch.sigmoid(sans).tolist(), "p_avec": torch.sigmoid(avec).tolist(),
-                       "p_cnn": cnn.tolist()}
+                       "p_sans": torch.sigmoid(sans).tolist(), "p_avec": torch.sigmoid(avec).tolist()}
+        if not args.bout_en_bout:   # en bout en bout, les têtes par zone du CNN ne sont plus entraînées
+            sortie[nom]["p_cnn"] = cnn.tolist()
     (dossier / f"predictions_pli{pli}.json").write_text(json.dumps(sortie))
     print(f"[{args.tache} pli {pli}] gardé ep {meilleur[1]}, score val moyen des têtes {meilleur[0]:.3f}, "
           f"a = {modele.selecteur.a.item():.2f}", flush=True)
@@ -138,6 +177,12 @@ def entrainer_pli(args, pli, sujets, dossier):
 def entrainer(args):
     dossier = C.RUNS / args.nom
     dossier.mkdir(parents=True, exist_ok=True)
+    zones = None
+    if args.bout_en_bout:   # le CNN entraîné avec le reste est rangé sous le nom du run
+        args.cnn_depart, args.cnn = args.cnn, args.nom
+        (C.FEATURES / args.cnn).mkdir(parents=True, exist_ok=True)
+        volumes = torch.from_numpy(np.load(C.PREPROCESSED / "volumes.npy")).to(C.DEVICE)
+        zones = Zones(volumes, ARCHIS[args.archi].contexte)
     (dossier / "config.json").write_text(json.dumps(vars(args), indent=1))
     for pli in C.PLIS_CV:
-        entrainer_pli(args, pli, C.charger_sujets(), dossier)
+        entrainer_pli(args, pli, C.charger_sujets(), dossier, zones)

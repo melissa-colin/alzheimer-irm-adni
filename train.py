@@ -23,10 +23,12 @@ p.add_argument("--selecteur", default="apriori", choices=["apriori", "libre"],
 p.add_argument("--exclure", default="", help="zones interdites, séparées par des virgules")
 p.add_argument("--ablation", default="", choices=["", "sans_transformer", "toutes_zones"],
                help="sans_transformer : moyenne des tokens ; toutes_zones : pas de top-k, les 113 zones")
+p.add_argument("--bout-en-bout", default="", choices=["", "ajuste", "zero"],
+               help="CNN entraîné avec le reste : ajusté depuis --cnn, ou depuis zéro")
 args = p.parse_args()
 args.cnn = args.cnn or args.nom
 
-if not args.sans_cnn:
+if not args.sans_cnn and not args.bout_en_bout:
     cnn.entrainer(args)
 entrainement.entrainer(args)
 print(f"\nfini ; évaluer sur le test : python eval.py --nom {args.nom}")

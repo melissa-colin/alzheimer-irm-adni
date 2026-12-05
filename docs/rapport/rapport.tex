@@ -470,13 +470,17 @@ restant le même (tableau~\ref{tab:ablation}). Le \emph{CNN seul} moyenne les pr
 sont moyennés au lieu d'être combinés par l'attention. \emph{Toutes les zones} supprime le top-$k$ :
 le transformer reçoit les 113 zones, pondérées par le sélecteur. Les deux têtes, sans et avec
 l'âge et le sexe, mesurent l'apport de ces deux variables ; seules, elles donnent le hasard.
-Chaque ligne est la moyenne de cinq graines des têtes.
+Chaque ligne est la moyenne de cinq graines des têtes. Enfin, nous testons l'entraînement en
+deux temps lui-même : en \emph{bout en bout}, le CNN est entraîné avec le reste, soit ajusté depuis
+le CNN entraîné seul (taux d'apprentissage $3\cdot10^{-5}$), soit depuis zéro. Comme le sélecteur
+choisit les zones sans le CNN, seules les 24 zones gardées passent dans le CNN, ce qui tient en
+mémoire (14~Go).
 \AFAIRE{conclusion : ce que coûte chaque retrait, et si l'écart dépasse la variance entre graines (0,014 sur la BA)}
 
 \begin{table*}[t]
 \centering\footnotesize
 \caption{Ablation, tête sans âge/sexe sauf mention. Même CNN des zones pour toutes les lignes ;
-moyenne sur cinq graines des têtes. Validation : moyenne des plis ; test : ensemble des plis.}
+moyenne sur cinq graines des têtes ($^*$ : une graine). Validation : moyenne des plis ; test : ensemble des plis.}
 \label{tab:ablation}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccccc@{}}
@@ -493,6 +497,9 @@ sans transformer (moyenne des 24 tokens) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \
 toutes les zones (pas de top-$k$) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
 sélecteur sans a priori & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
 score des zones par grading & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+\midrule
+bout en bout, CNN ajusté$^*$ & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+bout en bout depuis zéro$^*$ & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
 \midrule
 âge et sexe seuls, sans image & \multicolumn{6}{c}{BA de 0,48 à 0,52} \\
 \bottomrule

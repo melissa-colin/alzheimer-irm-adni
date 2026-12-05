@@ -30,6 +30,7 @@ python run.py --nom cn_ad --irm t1.nii.gz --masque masque.nii.gz --age 74 --sexe
 | `train.py` | `--selecteur apriori\|libre` | sélecteur initialisé par le score, ou sans a priori |
 | `train.py` | `--exclure z1,z2,...` | zones interdites au modèle (test fort) |
 | `train.py` | `--ablation sans_transformer\|toutes_zones` | moyenne des 24 tokens au lieu du transformer, ou les 113 zones sans top-k |
+| `train.py` | `--bout-en-bout ajuste\|zero` | CNN entraîné avec le reste (seules les 24 zones gardées passent dans le CNN) : ajusté depuis `--cnn`, ou depuis zéro |
 | `eval.py` | `--nom r1 r2 ... --sortie ens` | ensemble de plusieurs runs, résultats dans `runs/ens/` |
 | `eval.py` | `--expliquer [val]` | explicabilité de groupe sur le test, ou sur la validation (avec le grading et les zones du test fort) |
 | `run.py` | `--expliquer` | PDF d'explication pour l'IRM |
@@ -52,6 +53,8 @@ python train.py --nom experiences/cn_ad_libre --tache CN_AD --cnn cn_ad --sans-c
 # ablations (le CNN seul est déjà dans chaque resultats.md ; pareil pour stades, 4 graines de plus)
 python train.py --nom experiences/cn_ad_sans_transformer --tache CN_AD --cnn cn_ad --sans-cnn --ablation sans_transformer
 python train.py --nom experiences/cn_ad_toutes_zones --tache CN_AD --cnn cn_ad --sans-cnn --ablation toutes_zones
+python train.py --nom experiences/cn_ad_ajuste --tache CN_AD --cnn cn_ad --bout-en-bout ajuste   # CNN ajusté avec le reste
+python train.py --nom experiences/cn_ad_zero --tache CN_AD --bout-en-bout zero                   # tout depuis zéro
 # test fort : zones sûres trouvées sur la validation, et 3 tirages au hasard
 python eval.py --nom cn_ad --expliquer val       # -> runs/cn_ad/explicabilite_val/zones_test_fort.txt
 python train.py --nom experiences/cn_ad_sans_sures_val --tache CN_AD --cnn cn_ad --sans-cnn --exclure <zones>
@@ -88,6 +91,11 @@ IRM T1 -> 113 zones Harvard-Oxford -> CNN 3D partagé -> sélecteur (top 24) -> 
   Il évalue aussi le CNN seul (moyenne des prédictions des zones) : c'est l'ablation qui
   mesure ce qu'apportent le sélecteur et le transformer ;
 - `prediction.py` : prédiction sur une IRM quelconque (moyenne des 5 plis).
+
+Par défaut l'entraînement se fait en deux temps : le CNN d'abord, chaque zone prédisant la
+classe, puis le reste sur ses vecteurs, CNN gelé. `--bout-en-bout` entraîne tout ensemble ;
+c'est possible parce que le sélecteur choisit les zones sans le CNN, donc seules les 24 zones
+gardées passent dans le CNN.
 
 Pas de fuite : tout ce qui utilise les labels (cartes, scores, normalisations, CNN) est
 calculé sur le train de chaque pli du découpage commun `data/split/split_adni.txt`.
