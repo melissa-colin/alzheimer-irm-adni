@@ -96,8 +96,9 @@ Le CNN des zones se choisit avec `--archi` (contribution de la PR #1) :
 | `origine` | 4 étages de 2 convolutions 3³, BatchNorm, entrée à 2 canaux (IRM dans la zone, probabilité de la zone) |
 | `resnet_bn` | `origine` + blocs résiduels, IRM autour de la zone en 3e canal, pooling moyenne + max, zones droites en miroir |
 
-Tout ce que cite le rapport (modèles, graines, CNN, explicabilité, test fort) se refait avec
-`bash experiences/tout.sh cuda:0` (voir `experiences/README.md`). La comparaison faite par
+Les résultats de tout ce que cite le rapport (modèles, graines, CNN, explicabilité, test fort)
+sont dans `experiences/bilan.md` ; les commandes pour tout refaire sont dans
+`experiences/README.md`. La comparaison faite par
 l'autre partie du groupe avec la première version du code reste dans `data/runs/comparaison.md`.
 
 ## Règles communes

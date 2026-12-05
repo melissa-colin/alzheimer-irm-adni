@@ -1,7 +1,7 @@
 """Tableau des expériences (runs/*/resultats.json) -> experiences/bilan.md.
 
 Chaque ligne : moyenne ± écart-type des runs finis (graines différentes) ; le nombre de runs
-est entre parenthèses. Les runs sont ceux de experiences/tout.sh.
+est entre parenthèses. Les runs sont ceux de experiences/README.md.
 
     python experiences/bilan.py
 """
