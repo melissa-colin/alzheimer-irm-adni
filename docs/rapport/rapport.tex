@@ -479,17 +479,6 @@ fait pour les MCI. Il reconnaît bien les pMCI (sensibilité 0,81) mais classe t
 malades (spécificité 0,54) : la confusion se fait entre stades voisins
 (figure~\ref{fig:confusion}). Les intervalles de confiance restent larges avec 60 sujets.
 
-\subsection{Variance d'un réentraînement}
-\label{sec:seeds}
-
-Avec le même CNN de départ, nous réentraînons le modèle final avec cinq seeds
-(tableau~\ref{tab:seeds} en annexe). La variance est faible en validation (écart-type de \ACORR{0,002} sur l'AUC
-CN/AD, 0,009 sur la BA4) et plus forte au test, surtout pour la BA CN/AD (\ACORR{0,045}), qui dépend du
-seuil. Nous retenons comme chiffres principaux la moyenne des seeds et l'ensemble des cinq
-seeds (moyenne de leurs probabilités). L'ensemble ne fait pas mieux que la moyenne des seeds au test (BA4 0,487 et 0,473, kappa
-0,675 et 0,679) : la variance vient surtout du petit nombre de sujets de test. Une différence de 0,01
-entre deux modèles ne veut donc rien dire sans répétitions.
-
 \subsection{Étude d'ablation}
 \label{sec:ablation}
 
@@ -830,29 +819,6 @@ CNN 4 stades, de bout en bout (final) & 0,489 & 0,479 & 0,652 & 0,712 \\
 \end{tabular}
 \end{table}
 
-\begin{table}[H]
-\centering\footnotesize
-\caption{Modèle final, cinq seeds. Moyenne $\pm$ écart-type entre seeds, puis ensemble
-des cinq.}
-\label{tab:seeds}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}llcc@{}}
-\toprule
- & & 5 seeds & ensemble \\
-\midrule
-\multirow{4}{*}{CN/AD} & AUC val & \ACORR{0,927} $\pm$ \ACORR{0,002} & \ACORR{0,931} \\
- & BA test & \ACORR{0,831} $\pm$ \ACORR{0,045} & \ACORR{0,830} \\
- & AUC test & \ACORR{0,917} $\pm$ \ACORR{0,007} & \ACORR{0,918} \\
- & AUC MCI & \ACORR{0,677} $\pm$ \ACORR{0,010} & \ACORR{0,676} \\
-\midrule
-\multirow{5}{*}{4 stades} & BA4 val & 0,485 $\pm$ 0,009 & 0,464 \\
- & BA4 test & 0,487 $\pm$ 0,006 & 0,473 \\
- & kappa test & 0,675 $\pm$ 0,012 & 0,679 \\
- & AUC CN/AD & 0,945 $\pm$ 0,004 & 0,946 \\
- & AUC s/pMCI & 0,716 $\pm$ 0,004 & 0,718 \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \begin{table}[H]
 \centering\footnotesize
