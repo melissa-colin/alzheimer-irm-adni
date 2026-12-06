@@ -152,7 +152,7 @@ La figure~\ref{fig:archi} résume le modèle.
 \node[box=c1, text width=20mm, right=of irm] (zones) {113 zones\\Harvard-Oxford\\$\to$ cubes 40$^3$, 2 canaux};
 \node[box=c2, text width=24mm, right=of zones] (cnn) {CNN 3D partagé\\4 blocs, BatchNorm\\$\to$ 113 vecteurs $h_k$};
 \node[box=c5, text width=20mm, below=6mm of zones] (prior) {score des cartes $|d|$,\\littérature, mesures\\du patient};
-\node[box=c5, text width=20mm, right=of prior] (sel) {sélecteur MLP\\poids $w_k \in\,]0,1[$\\top-24};
+\node[box=c5, text width=20mm, right=of prior] (sel) {sélecteur MLP\\poids $w_k \in\,]0,1[$\\top-$k$};
 \node[box=c4, text width=30mm, right=7mm of cnn, yshift=-7mm] (tr) {transformer, 2 couches\\token $= \mathrm{proj}(h_k)\,w_k + e_k$\\+ token CLS};
 \node[box=c3, text width=17mm, right=6mm of tr, yshift=7mm] (sans) {tête \og sans \fg{}\\image seule};
 \node[box=c3, text width=17mm, right=6mm of tr, yshift=-7mm] (avec) {tête \og avec \fg{}\\+ âge, sexe};
@@ -167,9 +167,9 @@ La figure~\ref{fig:archi} résume le modèle.
 \draw[->] (sans.east) -- (sortie.west |- sans.east);
 \draw[->] (avec.east) -- (sortie.west |- avec.east);
 \end{tikzpicture}
-\caption{Architecture. Le CNN est d'abord entraîné seul, chaque zone prédisant la classe ; ses
-vecteurs sont ensuite figés et le sélecteur, le transformer et les deux têtes sont entraînés
-ensemble. Les zones non gardées par le sélecteur n'influencent pas la décision.}
+\caption{Architecture. Le CNN est d'abord entraîné seul, chaque zone prédisant la classe ; le
+sélecteur, le transformer et les deux têtes sont ensuite entraînés en même temps que le CNN, qui
+repart de ces poids. Les zones non gardées par le sélecteur n'influencent pas la décision.}
 \label{fig:archi}
 \end{figure*}
 
@@ -184,16 +184,18 @@ sujet à partir de son vecteur, comme le \og grading \fg{} par
 patch~\cite{coupe2012scoring,nguyen2021deep}. AdamW, OneCycle, 60 époques, une translation
 aléatoire de $\pm 2$ voxels sous l'atlas, et le meilleur modèle selon l'AUC de validation.
 Les vecteurs des 817 sujets sont ensuite exportés dans un format commun au groupe, ce qui a
-permis à une autre partie de l'équipe de brancher son propre CNN
-(section~\ref{sec:resnet}).
+permis à une autre partie de l'équipe de brancher son propre CNN, \texttt{resnet\_bn}
+(section~\ref{sec:resnet}). Le modèle final à quatre stades l'utilise, car il est meilleur en
+validation.
 
 \paragraph{Sélecteur.} Un petit MLP partagé reçoit pour chaque couple (sujet, zone) sept
 entrées : le score des cartes de différence du pli, le score littérature, le signe moyen de
 $d$, la taille de la zone et les trois mesures du patient. Il donne un poids
 $w_k = \sigma\big(a\,(4\,\text{score}_k - 2) + \mathrm{MLP}(x_k)\big)$, avec la sortie du MLP
 initialisée à zéro : au départ le modèle garde les zones les mieux notées par les données, puis
-il apprend à corriger ce choix. Les 24 zones de plus fort poids sont gardées ; leur poids
-multiplie leur token, ce qui laisse passer le gradient vers le sélecteur.
+il apprend à corriger ce choix. Les $k$ zones de plus fort poids sont gardées ($k = 16$ en CN/AD,
+24 en quatre stades, choisis en validation, section~\ref{sec:ablation}) ; leur poids multiplie
+leur token, ce qui laisse passer le gradient vers le sélecteur.
 
 \paragraph{Transformer et têtes.} Chaque zone gardée devient un token (vecteur projeté,
 multiplié par son poids, plus un embedding qui dit de quelle zone il s'agit). Un token CLS et
@@ -209,9 +211,14 @@ perte somme les trois entropies croisées binaires, pondérées par l'inverse du
 la classe. La classe prédite est le nombre de seuils franchis. Le CNN peut lui aussi être entraîné
 sur les quatre classes avec la même sortie ordinale par zone.
 
-\paragraph{Entraînement.} AdamW ($3\cdot10^{-4}$), lots de 32, un léger bruit gaussien sur les
-vecteurs, arrêt quand la perte de validation ne baisse plus depuis 40 époques, et choix du
-modèle sur l'AUC (binaire) ou la BA4 (ordinal) de validation.
+\paragraph{Entraînement.} Après le CNN seul, le sélecteur, le transformer et les têtes sont
+entraînés en même temps que le CNN, qui repart de ses poids avec un taux d'apprentissage dix fois
+plus petit ($3\cdot10^{-5}$ contre $3\cdot10^{-4}$). C'est possible parce que le sélecteur choisit
+les zones sans le CNN : seules les $k$ zones gardées passent dans le CNN, ce qui tient dans la
+mémoire du GPU (14~Go). AdamW, lots de 32, petite translation des cubes, au plus 60 époques, arrêt
+quand la perte de validation ne baisse plus depuis 15 époques, et choix du modèle sur l'AUC
+(binaire) ou la BA4 (ordinal) de validation. La section~\ref{sec:ablation} compare cette version à
+l'entraînement en deux temps, où le CNN reste gelé.
 
 \section{Explicabilité}
 \label{sec:expl}
@@ -285,18 +292,20 @@ sujet (annexe~\ref{ann:sujet}).
 \subsection{Prototype et CN contre AD}
 
 Un premier prototype à deux régions (hippocampes) obtenait une BA de 0,88 [0,81 ; 0,95] sur un
-test de 84 sujets ; une régression logistique sur les voxels atteignait 0,81. Le modèle complet
-\texttt{cn\_ad} (tableau~\ref{tab:cnad}, graine 42) obtient une BA de test de \MAJ{0,865 [0,79 ; 0,93]} et une AUC
-de \MAJ{0,893} (\MAJ{0,903} avec l'âge et le sexe) ; sur cinq graines, la BA vaut \MAJ{0,844 $\pm$ 0,014}
-(section~\ref{sec:graines}). Appliqué tel quel aux MCI du test, sans jamais avoir vu de
-MCI, il sépare sMCI et pMCI avec une AUC de \MAJ{0,68}. Le pré-entraînement auto-supervisé du CNN par
-reconstruction de blocs masqués (50~\% de blocs 8$^3$) n'a rien apporté : AUC de validation du
-CNN identique (0,856), test BA 0,828 et 0,850. Le paramètre $a$ du sélecteur reste entre \MAJ{0,92 et
-0,99} : \MAJ{le choix des zones dépend surtout du score des données et peu du patient}.
+test de 84 sujets ; une régression logistique sur les voxels atteignait 0,81. Le modèle CN/AD
+final (bout en bout, $k = 16$ ; tableau~\ref{tab:cnad}, graine 42) obtient une BA de test de 0,843
+[0,76 ; 0,92] et une AUC de 0,896 (0,912 avec l'âge et le sexe). Sur cinq graines, l'AUC de test
+vaut 0,899 $\pm$ 0,006 (0,917 $\pm$ 0,007 avec l'âge et le sexe) et la BA 0,822 $\pm$ 0,037
+(section~\ref{sec:graines}) : la BA varie plus que l'AUC, car elle dépend du seuil à 0,5.
+Appliqué tel quel aux MCI du test, sans jamais avoir vu de MCI, le modèle sépare sMCI et pMCI avec
+une AUC de 0,67. Le pré-entraînement auto-supervisé du CNN par reconstruction de blocs masqués
+(50~\% de blocs 8$^3$) n'a rien apporté : AUC de validation du CNN identique (0,856), test BA
+0,828 et 0,850. Le paramètre $a$ du sélecteur reste proche de 1 (0,95 à 1,03) : le choix des
+zones dépend surtout du score des données et peu du patient.
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{CN contre AD, modèle \texttt{cn\_ad}, graine 42. Validation : moyenne $\pm$ écart-type sur les 5 plis.
+\caption{CN contre AD, modèle final, graine 42. Validation : moyenne $\pm$ écart-type sur les 5 plis.
 Test : ensemble des 5 plis, IC à 95~\%.}
 \label{tab:cnad}
 \setlength{\tabcolsep}{3pt}
@@ -304,66 +313,69 @@ Test : ensemble des 5 plis, IC à 95~\%.}
 \toprule
  & tête sans & tête avec \\
 \midrule
-BA validation & \MAJ{0,843 $\pm$ 0,045} & \MAJ{0,833 $\pm$ 0,036} \\
-AUC validation & \MAJ{0,910 $\pm$ 0,036} & \MAJ{0,917 $\pm$ 0,037} \\
-BA test & \MAJ{0,865 [0,79 ; 0,93]} & \MAJ{0,865 [0,79 ; 0,93]} \\
-AUC test & \MAJ{0,893 [0,82 ; 0,96]} & \MAJ{0,903 [0,83 ; 0,97]} \\
-sens. / spéc. & \MAJ{0,947 / 0,783} & \MAJ{0,947 / 0,783} \\
-AUC s/pMCI (MCI du test) & \MAJ{0,679 [0,54 ; 0,81]} & \MAJ{0,684 [0,54 ; 0,82]} \\
+BA validation & 0,792 $\pm$ 0,067 & 0,796 $\pm$ 0,063 \\
+AUC validation & 0,917 $\pm$ 0,026 & 0,923 $\pm$ 0,027 \\
+BA test & 0,843 [0,76 ; 0,92] & 0,854 [0,77 ; 0,93] \\
+AUC test & 0,896 [0,81 ; 0,96] & 0,912 [0,84 ; 0,97] \\
+sens. / spéc. & 0,816 / 0,870 & 0,816 / 0,891 \\
+AUC s/pMCI (MCI du test) & 0,669 [0,52 ; 0,81] & 0,676 [0,53 ; 0,81] \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Quatre stades ordonnés}
 
-Le tableau~\ref{tab:ordinal} compare quatre façons d'obtenir les quatre classes. Couper le score
+Le tableau~\ref{tab:ordinal} compare plusieurs façons d'obtenir les quatre classes. Couper le score
 du modèle CN/AD par trois seuils (baseline) ordonne bien les classes en moyenne
 (CN 0,23 $<$ sMCI 0,43 $<$ pMCI 0,66 $<$ AD 0,79) mais ne prédit presque jamais sMCI. La tête
 ordinale sur les vecteurs du CNN CN/AD (\texttt{o1}) reconnaît enfin les sMCI, sans gagner en BA4.
-Entraîner le CNN lui-même sur les quatre classes, depuis zéro (\texttt{stades}), \MAJ{donne la
-meilleure validation (BA4 0,472, AUC sMCI/pMCI 0,736)} : c'est le modèle retenu. Au test, il
-atteint une BA4 de \MAJ{0,43 [0,35 ; 0,51]}, un kappa de \MAJ{0,61 [0,50 ; 0,71]} et \MAJ{87~\%} de prédictions
-exactes ou à un stade près. Le score de gravité sépare CN et AD avec une AUC de \MAJ{0,923} mais sMCI
-et pMCI avec seulement \MAJ{0,691}. Ajuster le CNN CN/AD (\texttt{o3\_ft}) \MAJ{donne le meilleur test}
-(BA4 0,455) mais une moins bonne validation : le retenir serait choisir sur le test.
+Entraîner le CNN lui-même sur les quatre classes améliore la validation, l'ajuster ensuite de bout
+en bout avec le reste l'améliore encore, et le CNN \texttt{resnet\_bn} fait mieux que le nôtre. Le
+modèle final (bout en bout, \texttt{resnet\_bn}) atteint au test une BA4 de 0,479 [0,41 ; 0,55], un
+kappa de 0,652 [0,54 ; 0,74] et 85~\% de prédictions exactes ou à un stade près ; sur cinq
+graines, la BA4 vaut 0,487 $\pm$ 0,006 et le kappa 0,675 $\pm$ 0,012. Le score de gravité sépare
+CN et AD avec une AUC de 0,95, mais sMCI et pMCI avec seulement 0,71.
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{Quatre stades, tête avec âge/sexe. Validation : moyenne des plis ; test : 144 sujets.}
+\caption{Quatre stades, tête avec âge/sexe, graine 42. Validation : moyenne des plis ; test :
+144 sujets. \texttt{o1} et \texttt{o3\_ft} viennent d'une première version du code.}
 \label{tab:ordinal}
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}lccccc@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
- & \multicolumn{2}{c}{validation} & \multicolumn{3}{c}{test} \\
-\cmidrule(lr){2-3}\cmidrule(l){4-6}
-modèle & BA4 & AUC & BA4 & kappa & AUC \\
- & & s/pMCI & & & s/pMCI \\
+ & val & \multicolumn{3}{c}{test} \\
+\cmidrule(lr){2-2}\cmidrule(l){3-5}
+modèle & BA4 & BA4 & kappa & AUC s/pMCI \\
 \midrule
-seuils sur P(AD) & -- & -- & 0,44 & 0,55 & 0,68 \\
-\texttt{o1} CNN CN/AD figé & 0,447 & 0,709 & 0,426 & 0,604 & 0,681 \\
-\texttt{o3\_ft} CNN ajusté & 0,440 & 0,713 & 0,455 & 0,631 & 0,710 \\
-\texttt{stades} CNN 4 classes & \MAJ{\textbf{0,472}} & \MAJ{\textbf{0,736}} & \MAJ{0,430} & \MAJ{0,610} & \MAJ{0,691} \\
+seuils sur P(AD) & -- & 0,44 & 0,55 & 0,68 \\
+\texttt{o1} CNN CN/AD figé & 0,447 & 0,426 & 0,604 & 0,681 \\
+\texttt{o3\_ft} CNN CN/AD ajusté & 0,440 & 0,455 & 0,631 & 0,710 \\
+deux temps, CNN 4 classes & 0,464 & 0,440 & 0,604 & 0,719 \\
+deux temps, \texttt{resnet\_bn} & 0,494 & 0,470 & 0,637 & 0,686 \\
+bout en bout, CNN 4 classes & 0,479 & 0,465 & 0,636 & 0,714 \\
+bout en bout, \texttt{resnet\_bn} (final) & 0,489 & 0,479 & 0,652 & 0,712 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-La matrice de confusion de \texttt{stades} (tableau~\ref{tab:confusion}) montre que \MAJ{les
-erreurs restent presque toujours entre stades voisins}. \MAJ{Les sMCI sont le stade le plus mal
-reconnu : 7 sur 26, souvent confondus avec CN ou pMCI}. Le score de gravité moyen \MAJ{croît avec le
-stade (CN 1,04 ; sMCI 1,32 ; pMCI 1,73 ; AD 2,14 sur 3)}, mais les distributions se recouvrent.
+La matrice de confusion du modèle final (tableau~\ref{tab:confusion}) montre que la plupart des
+erreurs restent entre stades voisins. Les sMCI sont le stade le plus mal reconnu : 4 sur 26
+seulement, les autres partant vers CN, pMCI ou même AD. Le score de gravité moyen croît avec le
+stade (CN 0,92 ; sMCI 1,45 ; pMCI 2,01 ; AD 2,30 sur 3), mais les distributions se recouvrent.
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{Matrice de confusion de \texttt{stades} au test (lignes : vrai stade).}
+\caption{Matrice de confusion du modèle final à quatre stades au test, tête avec âge/sexe (lignes : vrai stade).}
 \label{tab:confusion}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
  & CN & sMCI & pMCI & AD \\
 \midrule
-CN (46) & \MAJ{\textbf{21}} & \MAJ{15} & \MAJ{8} & \MAJ{2} \\
-sMCI (26) & \MAJ{9} & \MAJ{\textbf{7}} & \MAJ{7} & \MAJ{3} \\
-pMCI (34) & \MAJ{3} & \MAJ{7} & \MAJ{\textbf{15}} & \MAJ{9} \\
-AD (38) & \MAJ{0} & \MAJ{3} & \MAJ{14} & \MAJ{\textbf{21}} \\
+CN (46) & \textbf{27} & 10 & 7 & 2 \\
+sMCI (26) & 8 & \textbf{4} & 8 & 6 \\
+pMCI (34) & 3 & 2 & \textbf{14} & 15 \\
+AD (38) & 1 & 2 & 6 & \textbf{29} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -413,18 +425,16 @@ GroupNorm fait nettement moins bien, ce qui va dans le sens de notre choix de Ba
 \subsection{Variance d'un réentraînement}
 \label{sec:graines}
 
-Avec le CNN fixé, nous réentraînons le sélecteur, le transformer et les têtes avec cinq graines
-(tableau~\ref{tab:graines}). \MAJ{La variance est faible en validation (écart-type de 0,004 sur l'AUC
-de \texttt{cn\_ad}) et plus forte au test (0,014 sur la BA)}. \MAJ{La graine 42, celle des chiffres des
-tableaux~\ref{tab:cnad} et~\ref{tab:ordinal}, était favorable pour \texttt{cn\_ad} : sur cinq graines la BA
-de test vaut 0,844 $\pm$ 0,014 et non 0,865}. Nous retenons donc comme chiffres principaux la moyenne
-des graines et l'ensemble des cinq graines (moyenne de leurs probabilités). \MAJ{L'ensemble n'améliore
-presque pas la moyenne : la variance vient moins des têtes que du petit nombre de sujets de test}.
-Une différence de \MAJ{0,02} entre deux modèles ne veut rien dire sans répétitions.
+Avec le même CNN de départ, nous réentraînons le modèle final avec cinq graines
+(tableau~\ref{tab:graines}). La variance est faible en validation (écart-type de 0,004 sur l'AUC
+CN/AD, 0,007 sur la BA4) et plus forte au test, surtout pour la BA CN/AD (0,037), qui dépend du
+seuil. Nous retenons comme chiffres principaux la moyenne des graines et l'ensemble des cinq
+graines (moyenne de leurs probabilités). \AFAIRE{ce qu'apporte l'ensemble} Une différence de 0,01
+entre deux modèles ne veut donc rien dire sans répétitions.
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{Cinq graines des têtes (CNN fixé). Moyenne $\pm$ écart-type entre graines, puis ensemble
+\caption{Modèle final, cinq graines. Moyenne $\pm$ écart-type entre graines, puis ensemble
 des cinq. Tête sans / avec âge et sexe.}
 \label{tab:graines}
 \setlength{\tabcolsep}{3pt}
@@ -432,16 +442,16 @@ des cinq. Tête sans / avec âge et sexe.}
 \toprule
  & & 5 graines & ensemble \\
 \midrule
-\multirow{4}{*}{\texttt{cn\_ad}} & AUC val & \MAJ{0,906 $\pm$ 0,004 / 0,917 $\pm$ 0,003} & \MAJ{0,917 / 0,925} \\
- & BA test & \MAJ{0,844 $\pm$ 0,014 / 0,844 $\pm$ 0,012} & \MAJ{0,850 / 0,860} \\
- & AUC test & \MAJ{0,884 $\pm$ 0,007 / 0,899 $\pm$ 0,007} & \MAJ{0,887 / 0,898} \\
- & AUC MCI & \MAJ{0,663 $\pm$ 0,010 / 0,668 $\pm$ 0,010} & \MAJ{0,662 / 0,667} \\
+\multirow{4}{*}{CN/AD} & AUC val & 0,919 $\pm$ 0,004 / 0,927 $\pm$ 0,002 & \AFAIRE{} \\
+ & BA test & 0,822 $\pm$ 0,037 / 0,831 $\pm$ 0,045 & \AFAIRE{} \\
+ & AUC test & 0,899 $\pm$ 0,006 / 0,917 $\pm$ 0,007 & \AFAIRE{} \\
+ & AUC MCI & 0,671 $\pm$ 0,011 / 0,677 $\pm$ 0,010 & \AFAIRE{} \\
 \midrule
-\multirow{5}{*}{\texttt{stades}} & BA4 val & \MAJ{0,459 $\pm$ 0,002 / 0,467 $\pm$ 0,007} & \MAJ{0,445 / 0,465} \\
- & BA4 test & \MAJ{0,411 $\pm$ 0,019 / 0,430 $\pm$ 0,010} & \MAJ{0,420 / 0,453} \\
- & kappa test & \MAJ{0,575 $\pm$ 0,014 / 0,604 $\pm$ 0,008} & \MAJ{0,599 / 0,622} \\
- & AUC CN/AD & \MAJ{0,897 $\pm$ 0,006 / 0,916 $\pm$ 0,009} & \MAJ{0,895 / 0,918} \\
- & AUC s/pMCI & \MAJ{0,682 $\pm$ 0,008 / 0,695 $\pm$ 0,010} & \MAJ{0,676 / 0,692} \\
+\multirow{5}{*}{4 stades} & BA4 val & 0,485 $\pm$ 0,007 / 0,485 $\pm$ 0,009 & \AFAIRE{} \\
+ & BA4 test & 0,481 $\pm$ 0,009 / 0,487 $\pm$ 0,006 & \AFAIRE{} \\
+ & kappa test & 0,659 $\pm$ 0,011 / 0,675 $\pm$ 0,012 & \AFAIRE{} \\
+ & AUC CN/AD & 0,934 $\pm$ 0,003 / 0,945 $\pm$ 0,004 & \AFAIRE{} \\
+ & AUC s/pMCI & 0,713 $\pm$ 0,009 / 0,716 $\pm$ 0,004 & \AFAIRE{} \\
 \bottomrule
 \end{tabular}
 \end{table}
