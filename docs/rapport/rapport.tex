@@ -367,10 +367,14 @@ quatre stades), \emph{discutée} si au moins une l'y place.
 \paragraph{Consensus.} Sur tout le test, nous moyennons l'importance de chaque zone sur les
 sujets, puis nous appliquons la même règle de vote avec en plus la permutation : les huit méthodes 3 à 10
 votent. Nous comparons ces zones sûres aux deux méthodes du sélecteur et aux zones qui diffèrent
-le plus dans les cartes de différence. L'accord entre deux méthodes est
-mesuré par la corrélation de Spearman entre leurs classements des zones, seulement sur les zones
-souvent gardées. Enfin, nous recalculons les cartes au voxel avec un modèle aux poids
-aléatoires : si elles ne changent pas, elles ne disent rien du modèle~\cite{adebayo2020sanity}.
+le plus dans les cartes de différence. Pour savoir si deux méthodes sont d'accord,
+nous comparons leurs classements des zones avec la corrélation de Spearman : elle vaut 1 si les
+deux méthodes rangent les zones dans le même ordre, 0 si leurs ordres n'ont aucun lien.
+
+\paragraph{Contrôle au voxel.} Une carte au voxel peut surtout refléter l'IRM elle-même plutôt que
+ce que le modèle a appris~\cite{adebayo2020sanity}. Pour le vérifier, nous recalculons les cartes
+avec un modèle aux poids tirés au hasard, qui n'a rien appris : plus sa carte ressemble à celle du
+vrai modèle, moins la carte nous renseigne sur le modèle.
 
 \paragraph{Grading par zone.} Le CNN est entraîné avec une tête par zone qui prédit seule la
 classe du sujet. L'AUC de chaque zone seule, mesurée sur la validation du fold, donne une carte de
