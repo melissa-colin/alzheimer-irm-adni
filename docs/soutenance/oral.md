@@ -9,11 +9,11 @@ Les notes de chaque slide sont dans `soutenance.tex`, en commentaires `% NOTE (d
 | Orateur | Slides | Contenu | Durée | Fin à |
 |---|---|---|---|---|
 | Mélissa | 1 à 4 | titre, les 4 stades, données, zones | 3:00 | 3:00 |
-| Noé | 5 à 7 | modèle, tête ordinale, résultats et état de l'art | 4:00 | 7:00 |
-| Aïche | 8 à 10 | ablation, vote des méthodes, zones sûres et grading | 3:45 | 10:45 |
-| Manal | 11 à 13 | test fort, conclusion, questions | 2:15 | 13:00 |
+| Noé | 5 à 9 | modèle en entier, zoom CNN et sélecteur, zoom tokens et CLS, tête ordinale et entraînement, résultats | 6:00 | 9:00 |
+| Aïche | 10 à 12 | ablation, vote des méthodes, zones sûres et grading | 3:30 | 12:30 |
+| Manal | 13 à 15 | test fort, conclusion, questions | 2:15 | 14:45 |
 
-Il reste environ 2 min de marge sur les 15 min. Chaque slide a un bandeau en bas : c'est la phrase à dire en dernier avant de passer à la suivante.
+Il reste environ 15 s de marge sur les 15 min : l'architecture est la partie la plus détaillée. Chaque slide a un bandeau en bas : c'est la phrase à dire en dernier avant de passer à la suivante.
 
 ## Transitions
 
