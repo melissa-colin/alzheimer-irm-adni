@@ -313,13 +313,12 @@ prédiction est la moyenne des sorties des cinq modèles.
 \section{Explicabilité}
 \label{sec:expl}
 
-Les dix méthodes du tableau~\ref{tab:methodes} sont post hoc : elles s'appliquent au modèle entraîné et figé. Huit
-d'entre elles expliquent la prédiction de la tête \og sans \fg{} pour un
-patient : elles donnent l'importance de chaque zone, ou de chaque voxel, pour ce patient. La permutation et la fréquence de sélection n'ont de sens que sur un
-groupe de sujets. Nous les utilisons à deux niveaux : pour un patient (rapport par sujet) et
-pour l'ensemble du test, en moyennant les importances sur ses sujets (consensus). Les perturbations remplacent une entrée par sa moyenne sur
-l'entraînement du fold : une IRM ou un vecteur nul imite du LCR, donc de l'atrophie, et biaise
-l'explication. Elles se rangent en quatre familles, une par partie du modèle.
+Le modèle est en partie explicable par construction : il ne voit que des zones anatomiques
+nommées, et le top-$k$ garantit que les zones non gardées ont une influence exactement nulle. Pour
+mesurer l'importance des $k$ zones gardées, nous utilisons les dix méthodes post hoc du
+tableau~\ref{tab:methodes}, une ou plusieurs par partie du modèle. Elles expliquent la tête
+\og sans \fg{}. Les perturbations remplacent une entrée par sa moyenne sur l'entraînement du fold :
+une IRM ou un vecteur nul imite du LCR, donc de l'atrophie, et biaiserait l'explication.
 
 \begin{table}[h!]
 \centering\footnotesize
@@ -346,42 +345,44 @@ Gradient & IG sur les vecteurs~\cite{sundararajan2017axiomatic} & Integrated Gra
 \end{tabular}
 \end{table}
 
-\paragraph{Consensus.} Les méthodes d'explicabilité se contredisent
-souvent~\cite{krishna2025disagreement}. Nous ne retenons donc une zone que si plusieurs
-méthodes indépendantes la désignent. Huit méthodes \og de décision \fg{} votent ; une zone est
-\emph{sûre} si au moins 75~\% d'entre elles la placent dans la première moitié des $k$ zones
-gardées (top~8 en CN/AD, top~12 en quatre stades), \emph{discutée} si au moins une l'y place.
-Lier ce seuil à $k$ est nécessaire : avec un top~15 fixe et 16 zones gardées, presque toutes les
-zones gardées seraient sûres. Deux références sont comparées sans voter : les données seules
-(score des cartes de $d$) et la fréquence de sélection (où le modèle regarde). L'accord entre
-méthodes est mesuré par la corrélation de Spearman sur les zones que le sélecteur garde pour
-au moins la moitié des sujets (17 en CN/AD, 23 en quatre stades). Sur les 113 zones, les zones
-jamais gardées valent zéro partout et gonfleraient artificiellement l'accord. Au voxel, nous croisons les deux cartes du modèle
-avec $|d|$ et nous exportons des masques NIfTI des zones et des voxels sûrs. Un contrôle refait
-les cartes au voxel avec un modèle aux poids réinitialisés~\cite{adebayo2020sanity}.
+\subsection{Expliquer la prédiction d'un patient}
 
-\paragraph{Propriétés ante hoc.} Deux choix d'architecture donnent une explicabilité par
-construction : le modèle ne voit que des zones anatomiques nommées, et le top-$k$ garantit que
-les zones non gardées ont une influence exactement nulle. Les méthodes post hoc estiment
-seulement l'importance des $k$ zones gardées.
+Pour un patient, sept méthodes donnent l'importance de chaque zone dans sa prédiction : les trois
+méthodes d'attention, l'occlusion, les IG sur les vecteurs, et les deux méthodes au voxel, sommées
+par zone. Ces méthodes se contredisent souvent~\cite{krishna2025disagreement} ; nous ne retenons
+donc une zone que si plusieurs la désignent. Une zone est \emph{sûre} si au moins 75~\% des
+méthodes la placent dans la première moitié des $k$ zones gardées (top~8 en CN/AD, top~12 en
+quatre stades), \emph{discutée} si au moins une l'y place. Lier ce seuil à $k$ est nécessaire :
+avec un top~15 fixe et 16 zones gardées, presque toutes les zones gardées seraient sûres.
 
-\paragraph{Grading par zone (ante hoc).} Le CNN est entraîné avec une tête par zone qui prédit
-seule la classe du sujet ; ces prédictions font partie du modèle et servaient jusqu'ici
-seulement à l'entraîner. L'AUC de chaque zone seule, mesurée sur la validation du fold, donne
-une carte de \og grading \fg{}~\cite{coupe2012scoring,nguyen2021deep} qui ne demande aucune
-méthode post hoc. Nous la comparons au consensus des méthodes post hoc.
+La commande \texttt{run.py --expliquer} produit pour une IRM un PDF de trois pages : prédiction,
+zones sûres pour ce patient et leur sens (vers la maladie ou vers le sain, signe des IG), rang de
+chaque zone dans chaque méthode, et cartes au voxel sur son IRM (annexe~\ref{ann:sujet}).
+
+\subsection{Expliquer le modèle sur un groupe}
+
+\paragraph{Consensus.} Sur l'ensemble du test, nous moyennons les importances des sujets, puis nous
+appliquons la même règle de vote, avec en plus la permutation, qui n'a de sens que sur un groupe
+(huit méthodes). Deux références sont comparées sans voter : les données seules (score des cartes
+de $d$) et la fréquence de sélection (où le modèle regarde). L'accord entre méthodes est mesuré par
+la corrélation de Spearman sur les zones que le sélecteur garde pour au moins la moitié des sujets
+(17 en CN/AD, 23 en quatre stades) : les zones jamais gardées valent zéro partout et gonfleraient
+artificiellement l'accord. Au voxel, nous croisons les deux cartes du modèle avec $|d|$ et nous
+exportons des masques NIfTI des zones et des voxels sûrs. Un contrôle refait les cartes au voxel
+avec un modèle aux poids réinitialisés~\cite{adebayo2020sanity}.
+
+\paragraph{Grading par zone.} Le CNN est entraîné avec une tête par zone qui prédit seule la
+classe du sujet. L'AUC de chaque zone seule, mesurée sur la validation du fold, donne une carte de
+\og grading \fg{}~\cite{coupe2012scoring,nguyen2021deep}, une explication ante hoc qui ne demande
+aucune méthode post hoc. Nous la comparons au consensus.
 
 \paragraph{Test fort.} Une explication peut être cohérente entre méthodes et fausse quand même.
-En nous inspirant de ROAR~\cite{hooker2019benchmark}, nous réentraînons le sélecteur, le transformer et
-les têtes en interdisant les zones sûres (leur poids est mis à zéro), et nous comparons la perte
-de performance à celle obtenue en retirant autant de zones tirées au hasard parmi celles que le
-modèle utilise, ou autant de zones parmi les plus différentes dans les cartes de différence. Les
-zones sûres sont trouvées sur la validation, pour que le test n'intervienne pas dans leur choix.
-
-\paragraph{Rapport par sujet.} La commande \texttt{run.py --expliquer} produit pour une IRM un PDF de
-trois pages : prédiction, zones sûres pour ce sujet et leur sens (vers la maladie ou vers le
-sain, signe des IG), rang de chaque zone dans chaque méthode, et cartes au voxel sur l'IRM du
-sujet (annexe~\ref{ann:sujet}).
+En nous inspirant de ROAR~\cite{hooker2019benchmark}, nous réentraînons le sélecteur, le
+transformer et les têtes en interdisant les zones sûres (leur poids est mis à zéro), et nous
+comparons la perte de performance à celle obtenue en retirant autant de zones tirées au hasard
+parmi celles que le modèle utilise, ou autant de zones parmi les plus différentes dans les cartes
+de différence. Les zones sûres sont trouvées sur la validation, pour que le test n'intervienne
+pas dans leur choix.
 
 \section{Résultats}
 
