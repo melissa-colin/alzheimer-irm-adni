@@ -67,10 +67,11 @@ l'avancée de la maladie~\cite{doyle2014predicting,li2017deep}. Nous choisissons
 quatre stades comme des classes ordonnées, du sain au malade, plutôt que comme des classes
 indépendantes.
 
-Classer ne suffit pas : il faut aussi savoir quelles régions du cerveau pèsent dans la décision.
-Une seule carte de saillance est souvent présentée comme une preuve, alors que les méthodes
-d'explicabilité se contredisent~\cite{krishna2025disagreement} et que certaines cartes ne
-dépendent presque pas du modèle~\cite{adebayo2020sanity}.
+Nous voulons aussi savoir sur quelles régions du cerveau le modèle s'appuie. Pour une même
+prédiction, les méthodes d'explicabilité donnent souvent des résultats
+différents~\cite{krishna2025disagreement,colin2024performances}, et certaines ne dépendent presque
+pas du modèle~\cite{adebayo2020sanity}. En utiliser plusieurs permet de vérifier la fiabilité des
+explications obtenues~\cite{colin2024performances}.
 
 Nous travaillons donc par zones anatomiques nommées plutôt
 que sur le volume entier, comme les approches par patchs~\cite{coupe2012scoring,nguyen2021deep}
