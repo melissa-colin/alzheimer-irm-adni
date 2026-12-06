@@ -44,8 +44,8 @@
 Nous classons des IRM 3D de la base ADNI en quatre stades de la maladie d'Alzheimer (sain CN,
 troubles légers stables sMCI ou évolutifs pMCI, malade AD) et cherchons quelles régions du cerveau
 comptent dans la décision. Le cerveau est découpé en 113 zones anatomiques ; un CNN 3D encode
-chaque zone en un token, un sélecteur en garde $k$ par patient et un transformer les combine. Sur
-cinq graines, le modèle atteint une AUC de 0,90 en CN contre AD et un kappa pondéré de 0,66 sur les
+chaque zone en un token, un sélecteur en garde $k$ par patient et un transformer les combine. Le
+modèle atteint une AUC de 0,90 en CN contre AD et un kappa pondéré de 0,66 sur les
 quatre stades ; séparer sMCI et pMCI reste difficile (AUC 0,71). Dix méthodes d'explicabilité
 s'accordent sur l'hippocampe, l'amygdale et le gyrus parahippocampique, alors que les cartes de
 différence brutes mettent en avant le noyau caudé et les ventricules.
