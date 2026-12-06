@@ -256,12 +256,14 @@ Attention & brute~\cite{jain2019attention} & attention du CLS, dernière couche 
 \paragraph{Consensus.} Les méthodes d'explicabilité se contredisent
 souvent~\cite{krishna2025disagreement}. Nous ne retenons donc une zone que si plusieurs
 méthodes indépendantes la désignent. Huit méthodes \og de décision \fg{} votent ; une zone est
-\emph{sûre} si elle est dans le top~15 d'au moins 75~\% d'entre elles, \emph{discutée} si au
-moins une la met dans son top~15. Deux références sont comparées sans voter : les données seules
+\emph{sûre} si au moins 75~\% d'entre elles la placent dans la première moitié des $k$ zones
+gardées (top~8 en CN/AD, top~12 en quatre stades), \emph{discutée} si au moins une l'y place.
+Lier ce seuil à $k$ est nécessaire : avec un top~15 fixe et 16 zones gardées, presque toutes les
+zones gardées seraient sûres. Deux références sont comparées sans voter : les données seules
 (score des cartes de $d$) et la fréquence de sélection (où le modèle regarde). L'accord entre
-méthodes est mesuré par la corrélation de Spearman sur les 24 zones que le sélecteur garde pour
-au moins la moitié des sujets. Sur les 113 zones, les 89 zones jamais gardées valent zéro
-partout et gonfleraient artificiellement l'accord. Au voxel, nous croisons les deux cartes du modèle
+méthodes est mesuré par la corrélation de Spearman sur les zones que le sélecteur garde pour
+au moins la moitié des sujets (17 en CN/AD, 23 en quatre stades). Sur les 113 zones, les zones
+jamais gardées valent zéro partout et gonfleraient artificiellement l'accord. Au voxel, nous croisons les deux cartes du modèle
 avec $|d|$ et nous exportons des masques NIfTI des zones et des voxels sûrs. Un contrôle refait
 les cartes au voxel avec un modèle aux poids réinitialisés~\cite{adebayo2020sanity}.
 
@@ -522,66 +524,67 @@ bout en bout ajusté, $k=16$ / \texttt{resnet\_bn} & \AFAIRE{} & \AFAIRE{} & \AF
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/v1_consensus_coupes.png}
-\caption{Consensus pour \texttt{cn\_ad}, coupes passant par l'hippocampe gauche \MAJ{(figure à régénérer)}. De haut en bas :
-part des méthodes qui mettent la zone dans leur top~15, zones sûres, nombre de sources
+\includegraphics[width=\columnwidth]{figures/cn_ad_consensus_coupes.png}
+\caption{Consensus du modèle CN/AD final, coupes passant par l'hippocampe gauche. De haut en bas :
+part des méthodes qui placent la zone dans leur top~8, zones sûres, nombre de sources
 d'accord au voxel (IG, gradient~$\times$~entrée, $|d|$), voxels sûrs.}
 \label{fig:consensus}
 \end{figure}
 
-Pour \texttt{cn\_ad}, \MAJ{douze} zones sont sûres (figure~\ref{fig:consensus}). \MAJ{Sept sont dans le top~15 des
-huit méthodes : hippocampe gauche et droit, gyrus parahippocampique antérieur gauche, amygdale
-gauche et droite, planum polare gauche et droit (face supérieure du lobe temporal). S'y ajoutent, à 7 méthodes sur 8, le gyrus
-parahippocampique antérieur droit, deux zones du cortex fusiforme temporal (face inférieure du lobe temporal), le gyrus temporal
-supérieur postérieur gauche et le gyrus de Heschl droit (zone de l'audition).} Le modèle ordinal \texttt{stades} a
-\MAJ{neuf zones sûres, presque les mêmes, avec en plus le planum temporale droit et le noyau
-accumbens gauche (à la base du noyau caudé)}. Ce sont les régions citées par les études d'explicabilité sur
+Pour le modèle CN/AD, huit zones sont sûres (figure~\ref{fig:consensus}). Six sont dans le top~8
+des huit méthodes : l'amygdale gauche, les deux hippocampes, les deux gyrus parahippocampiques
+antérieurs (juste à côté de l'hippocampe) et le planum polare gauche (face supérieure du lobe
+temporal). S'y ajoutent, à 6 méthodes sur 8, le cortex fusiforme temporo-occipital droit (face
+inférieure du lobe temporal) et le gyrus de Heschl droit (zone de l'audition). Le modèle à quatre
+stades a dix zones sûres, presque les mêmes : les deux amygdales et les deux hippocampes, les
+parahippocampiques, le planum polare des deux côtés, le planum temporale droit et le fusiforme
+temporo-occipital gauche. Ce sont les régions citées par les études d'explicabilité sur
 ADNI~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}.
 
-Les méthodes de décision \MAJ{s'accordent fortement} entre elles sur les 24 zones gardées : occlusion,
-IG sur les vecteurs et IG au voxel ont des corrélations de Spearman de \MAJ{0,93 à 0,99}. La permutation
-s'en éloigne un peu (\MAJ{0,5 à 0,7}) : elle mesure une baisse d'AUC sur 84 sujets, donc bruitée.
-\MAJ{L'attention brute est la moins fiable} ; pour \texttt{stades} elle ne corrèle qu'à \MAJ{0,14 à 0,21} avec
-l'occlusion et l'IG, alors que le rollout et l'attention~$\times$~gradient restent à \MAJ{0,6 à 0,9}.
-Se fier à l'attention seule nous aurait trompés, comme le montrent Jain et
-Wallace~\cite{jain2019attention}.
+Les méthodes de décision s'accordent fortement entre elles sur les zones gardées : occlusion,
+IG sur les vecteurs et IG au voxel ont des corrélations de Spearman de 0,82 à 0,98 (CN/AD) et de
+0,93 à 0,97 (quatre stades). La permutation s'en éloigne un peu (0,64 à 0,84) : elle mesure une
+baisse d'AUC sur peu de sujets, donc bruitée. L'attention brute est la moins fiable ; pour le
+modèle à quatre stades elle ne corrèle qu'à 0,27 à 0,68 avec les autres méthodes, alors que le
+rollout et l'attention~$\times$~gradient restent à 0,85 à 0,96. Se fier à l'attention seule nous
+aurait trompés, comme le montrent Jain et Wallace~\cite{jain2019attention}.
 
-Le désaccord le plus intéressant est entre le modèle et les données. Les cartes de $d$ mettent en tête le
-noyau caudé et les ventricules, et \MAJ{le sélecteur les garde pour presque tous les sujets} ; pourtant
-\MAJ{les méthodes de décision les classent bas} (Spearman entre $|d|$ et les méthodes de décision : \MAJ{0
-à 0,2} pour \texttt{cn\_ad}, \MAJ{$-0{,}3$ à $-0{,}4$} pour \texttt{stades}). Le caudé touche les ventricules, qui
-s'élargissent chez les malades : comme l'alignement fourni n'est pas parfait, sa \og différence \fg{} vient
-surtout du LCR voisin. \MAJ{Le modèle s'appuie au contraire sur les zones autour de l'hippocampe.} Au voxel,
-seulement \MAJ{22~\%} (\texttt{cn\_ad}) et \MAJ{18~\%} (\texttt{stades}) du top 5~\% des IG sont aussi dans le
-top 5~\% de $|d|$, \MAJ{surtout dans les hippocampes}.
+Le désaccord le plus intéressant est entre le modèle et les données. Les cartes de $d$ mettent en
+tête le noyau caudé (collé aux ventricules), les ventricules et le putamen, et le sélecteur les
+garde pour tous les sujets ; pourtant les méthodes de décision les classent bas (Spearman entre
+$|d|$ et les méthodes de décision : $-0{,}2$ à $0{,}2$ en CN/AD, $-0{,}5$ à $-0{,}1$ en quatre stades,
+seule l'attention brute étant positive). Le caudé touche les ventricules, qui s'élargissent chez
+les malades : comme l'alignement fourni n'est pas parfait, sa \og différence \fg{} vient surtout du
+LCR voisin. Le modèle s'appuie au contraire sur les zones autour de l'hippocampe. Au voxel,
+28~\% (CN/AD) et 22~\% (quatre stades) du top 5~\% des IG sont aussi dans le top 5~\% du
+gradient~$\times$~entrée et de $|d|$, surtout dans les hippocampes.
 
-Le contrôle avec un modèle aléatoire appelle à la prudence sur les cartes au voxel : la carte IG d'un modèle aux poids
-réinitialisés corrèle à \MAJ{0,63} (\texttt{cn\_ad}) et \MAJ{0,51} (\texttt{stades}) avec la vraie. Une partie de la
-forme des cartes vient de l'IRM elle-même (le terme IRM~$-$~référence), pas du modèle. Nous
-nous fions au classement par zones plus qu'au détail au voxel.
+Le contrôle avec un modèle aléatoire appelle à la prudence sur les cartes au voxel : la carte IG
+d'un modèle aux poids réinitialisés corrèle à 0,75 (CN/AD) et 0,69 (quatre stades) avec la vraie.
+Une grande partie de la forme des cartes vient de l'IRM elle-même (le terme IRM~$-$~référence),
+pas du modèle. Nous nous fions au classement par zones plus qu'au détail au voxel.
 
 \subsection{Grading par zone et sélecteur guidé}
 
-La lecture ante hoc confirme le consensus post hoc. Pour \texttt{cn\_ad}, les zones qui prédisent le
-mieux seules sur la validation sont \MAJ{l'amygdale gauche (AUC 0,872), l'hippocampe gauche (0,852), le
-gyrus parahippocampique antérieur gauche (0,846), le pôle temporal droit (pointe avant du lobe temporal, 0,843), l'amygdale droite
-(0,839) et l'hippocampe droit (0,838)}. Pour \texttt{stades} viennent en tête \MAJ{l'hippocampe gauche et
-le parahippocampique antérieur gauche (0,790), l'amygdale gauche (0,778) et l'hippocampe droit
-(0,771)}. La corrélation de Spearman entre ce grading et le consensus post hoc vaut \MAJ{0,82} (\texttt{cn\_ad})
-et \MAJ{0,78} (\texttt{stades}) sur les zones gardées ; entre le grading et les cartes de $d$, sur les 113
-zones, elle ne vaut que \MAJ{0,44 et 0,18}. \MAJ{Deux lectures de nature différente, l'une interne au
-modèle, l'autre post hoc, désignent les mêmes régions}.
+La lecture ante hoc confirme le consensus post hoc. Pour le modèle CN/AD, les zones qui prédisent
+le mieux seules sur la validation sont l'amygdale gauche (AUC 0,889), l'hippocampe gauche
+(0,850), le gyrus parahippocampique antérieur gauche (0,848) et droit (0,826), l'amygdale droite
+(0,824) et l'hippocampe droit (0,806). Pour le modèle à quatre stades viennent en tête le
+fusiforme temporal postérieur gauche (0,801), les deux amygdales (0,799 et 0,793), les gyrus
+parahippocampiques et les hippocampes (0,77 à 0,79). La corrélation de Spearman entre ce grading
+et le consensus post hoc vaut 0,91 (CN/AD) et 0,60 (quatre stades) sur les zones gardées ; entre
+le grading et les cartes de $d$, sur les 113 zones, elle ne vaut que 0,53 et 0,49. Deux lectures
+de nature différente, l'une ante hoc, l'autre post hoc, désignent donc les mêmes régions. En
+bout en bout, les têtes par zone du CNN ne sont plus entraînées pendant l'ajustement : ce grading
+reflète surtout le CNN entraîné seul, ce qui explique l'accord plus faible en quatre stades.
 
-Le grading montre aussi un problème : des zones qui prédisent bien seules, comme le gyrus temporal moyen
-(\MAJ{0,816 et 0,814}) ou le pôle temporal, \MAJ{ne sont pas retenues par le sélecteur}, que les cartes de $d$
-orientent vers le caudé et les ventricules. Nous avons donc essayé de remplacer le score des
-cartes de $d$ par l'AUC de chaque zone seule, calculée sur l'entraînement du pli (cinq graines).
-En CN/AD \MAJ{la validation ne change pas (AUC 0,903 $\pm$ 0,002 contre 0,906)} ; \MAJ{au test l'AUC est
-un peu plus haute (0,904 et 0,914 contre 0,884 et 0,899)}. En ordinal \MAJ{la BA4 de validation
-gagne 0,02 de façon stable entre graines (0,479 et 0,482), mais la BA4 de test baisse (0,376 et
-0,372) alors que l'AUC CN/AD monte (0,920 et 0,931)}. \MAJ{Le gain de validation ne se transfère pas au
-test}. Nous gardons les modèles principaux \texttt{cn\_ad} et \texttt{stades}, choisis avant ces
-expériences, et ne changeons pas de modèle après avoir vu le test.
+Le grading montre aussi un problème : des zones qui prédisent bien seules, comme l'amygdale droite
+en CN/AD (0,824), ne sont pas retenues par le sélecteur, que les cartes de $d$ orientent vers le
+caudé et les ventricules. Nous avons donc essayé de remplacer le score des cartes de $d$ par l'AUC
+de chaque zone seule, calculée sur l'entraînement du pli (modèle en deux temps, cinq graines). La
+validation ne change pas en CN/AD (AUC 0,898 contre 0,896) et baisse un peu en quatre stades (BA4
+0,449 contre 0,455) : guider le sélecteur par le grading n'apporte rien
+(tableau~\ref{tab:ablation}).
 
 \subsection{Test fort : réentraîner sans les zones sûres}
 
@@ -705,23 +708,23 @@ Cohen qui servent à calculer les scores de pertinence.
 \clearpage
 \subsection*{B. Explicabilité de groupe}
 
-À gauche, l'accord entre les classements de zones des différentes méthodes pour \texttt{cn\_ad} ; à
-droite, le consensus pour le modèle ordinal \texttt{stades}, à comparer à celui de \texttt{cn\_ad}
+À gauche, l'accord entre les classements de zones des différentes méthodes pour le modèle CN/AD ;
+à droite, le consensus pour le modèle à quatre stades, à comparer à celui du modèle CN/AD
 (figure~\ref{fig:consensus}).
 
 \begin{figure}[H]
 \centering
 \begin{minipage}[c]{0.52\textwidth}
 \centering
-\includegraphics[width=\linewidth]{figures/v1_accord_methodes.png}
+\includegraphics[width=\linewidth]{figures/cn_ad_accord_methodes.png}
 \end{minipage}\hfill
 \begin{minipage}[c]{0.44\textwidth}
 \centering
-\includegraphics[width=\linewidth]{figures/o4_zero_consensus_coupes.png}
+\includegraphics[width=\linewidth]{figures/stades_consensus_coupes.png}
 \end{minipage}
 \caption{Gauche : corrélation de Spearman entre les classements des zones par méthode
-(\texttt{cn\_ad}, sur les 24 zones gardées). Droite : consensus pour \texttt{stades} (part des méthodes,
-zones sûres, accord au voxel, voxels sûrs). \MAJ{(figures à régénérer)}}
+(modèle CN/AD, sur les 17 zones gardées ; « grading » est la lecture ante hoc). Droite : consensus
+pour le modèle à quatre stades (part des méthodes, zones sûres, accord au voxel, voxels sûrs).}
 \label{fig:accord}
 \end{figure}
 
