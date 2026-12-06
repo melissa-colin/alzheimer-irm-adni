@@ -249,10 +249,9 @@ zone, qui joue le rôle d'un embedding de position) pour que le transformer sach
 s'agit. On place en tête de la séquence un token de plus, CLS : c'est un vecteur appris pendant
 l'entraînement, identique pour tous les patients au départ. Dans chaque
 couche d'attention, chaque token devient une moyenne pondérée de tous les tokens ; le CLS se remplit
-donc des informations des zones du patient. Après deux couches (4 têtes d'attention, dimension
-128), la sortie du CLS résume le patient et deux têtes la lisent : la tête \og sans \fg{} utilise
-l'image seule, la tête \og avec \fg{} ajoute l'âge et le sexe. Elles sont entraînées ensemble et
-évaluées séparément.
+donc des informations des zones du patient. Après deux couches, la sortie du CLS résume le patient
+et deux têtes la lisent : la tête \og sans \fg{} utilise l'image seule, la tête \og avec \fg{}
+ajoute l'âge et le sexe.
 
 \begin{figure}[h]
 \centering
@@ -272,20 +271,20 @@ l'image seule, la tête \og avec \fg{} ajoute l'âge et le sexe. Elles sont entr
   \node[b=c1] (e) at (3.0,-0.85) {embedding\\de la zone};
   \draw[arr] (h) -- (lin); \draw[arr] (lin) -- (x); \draw[arr] (w) -- (x);
   \draw[arr] (x) -- (p); \draw[arr] (e) -- (p);
-  \node[t, fill=c4!60] (c) at (3.85,0) {CLS};
-  \node[lbl] at (3.85,0.6) {appris};
-  \node[t] (z1) at (4.3,0) {$z_1$};
-  \node[font=\scriptsize] at (4.7,0) {$\dots$};
-  \node[t] (zk) at (5.1,0) {$z_k$};
-  \draw[arr] (p) -- (3.55,0);
-  \node[b=c4] (tr) at (6.35,0) {transformer\\2 couches};
-  \draw[arr] (zk) -- (tr);
-  \node[t, fill=c4!60] (co) at (7.6,0) {CLS};
+  \node[t, fill=c4!60] (c) at (4.0,1.35) {CLS};
+  \node[lbl, above=0.5mm of c] {appris};
+  \node[t] (z1) at (4.45,1.35) {$z_1$};
+  \node[font=\scriptsize] at (4.85,1.35) {$\dots$};
+  \node[t] (zk) at (5.25,1.35) {$z_k$};
+  \draw[arr] (p) -- (3.0,0.75) -| (z1.south);
+  \node[b=c4, minimum width=20mm] (tr) at (4.65,0.15) {transformer\\(2 couches)};
+  \draw[arr] (zk.south) -- (zk.south |- tr.north);
+  \node[t, fill=c4!60] (co) at (6.15,0.15) {CLS};
   \draw[arr] (tr) -- (co);
-  \node[b=c3] (tetes) at (8.6,0) {2 têtes};
+  \node[b=c3] (tetes) at (7.15,0.15) {2 têtes};
   \draw[arr] (co) -- (tetes);
 \end{tikzpicture}}
-\caption{Tokens des zones gardées et token CLS appris ; seul le CLS va aux têtes.}
+\caption{Tokens des zones et token CLS appris ; seul le CLS va aux têtes.}
 \label{fig:token}
 \end{figure}
 
@@ -311,8 +310,7 @@ Les dix méthodes du tableau~\ref{tab:methodes} sont post hoc : elles s'applique
 expliquent la tête \og sans \fg{} (logit de P(AD) ou score de gravité), sur les sujets du test,
 moyennées sur les cinq plis. Les perturbations remplacent une entrée par sa moyenne sur
 l'entraînement du pli : une IRM ou un vecteur nul imite du LCR, donc de l'atrophie, et biaise
-l'explication. Nous avons observé ce biais sur notre premier prototype, où il inversait la
-conclusion. Elles se rangent en trois familles.
+l'explication. Elles se rangent en trois familles.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -375,10 +373,9 @@ sujet (annexe~\ref{ann:sujet}).
 
 \section{Résultats}
 
-\subsection{Prototype et CN contre AD}
+\subsection{CN contre AD}
 
-Un premier prototype à deux régions (hippocampes) obtenait une BA de 0,88 [0,81 ; 0,95] sur un
-test de 84 sujets ; une régression logistique sur les voxels atteignait 0,81. Le modèle CN/AD
+Le modèle CN/AD
 final (bout en bout, $k = 16$ ; tableau~\ref{tab:cnad}, graine 42) obtient une BA de test de 0,843
 [0,76 ; 0,92] et une AUC de 0,896 (0,912 avec l'âge et le sexe). Sur cinq graines, l'AUC de test
 vaut 0,899 $\pm$ 0,006 (0,917 $\pm$ 0,007 avec l'âge et le sexe) et la BA 0,822 $\pm$ 0,037
