@@ -182,40 +182,50 @@
 \vfill
 \centering
 \resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[x=1cm,y=1cm, lbl/.append style={font=\small}, box/.append style={font=\normalsize, minimum height=11mm}]
-  % ligne 1 : choisir les zones, puis le CNN
-  \pic at (0,2.6) {cube={1.3}{1.3}{0.5}{c1}};
-  \node[lbl, anchor=north] at (0.75,2.35) {IRM 3D};
-  \foreach \k in {0,...,3} \pic at (2.6+\k*0.14,2.75+\k*0.16) {cube={0.5}{0.5}{0.2}{c1}};
-  \node[lbl, anchor=north] at (3.2,2.55) {113 zones\\cubes $40^3$};
-  \draw[arr] (1.95,3.25) -- (2.5,3.25);
-  \node[box=c5] (topk) at (6.0,3.25) {garde $k$ zones};
-  \node[box=c5] (sel) at (6.0,5.0) {sélecteur};
-  \node[lbl, left=2mm of sel] {scores des zones,\\mesures du patient};
-  \draw[arr] (sel) -- node[lbl, right] {un poids $w$ par zone} (topk);
-  \draw[arr] (3.85,3.25) -- (topk);
-  \foreach \k in {0,...,1} \pic at (8.2+\k*0.14,2.85+\k*0.16) {cube={0.5}{0.5}{0.2}{c5}};
-  \node[lbl, anchor=north] at (8.6,2.6) {$k$ zones\\16 ou 24};
-  \draw[arr] (topk) -- (8.1,3.25);
-  \node[box=c2] (cnn) at (11.6,3.25) {CNN 3D\\résiduel, partagé};
-  \draw[arr] (9.3,3.25) -- (cnn);
-  % retour vers la ligne 2
-  \draw[arr] (cnn.south) -- node[lbl, right] {1 vecteur de 128 par zone gardée} (11.6,1.75) -| (1.4,0.55);
-  % ligne 2 : tokens, transformer, têtes
-  \node[tok, fill=c4!60, minimum height=9mm] (cls) at (0.8,0) {};
-  \foreach \k in {0,...,4} \node[tok, minimum height=9mm] at (1.2+\k*0.36,0) {};
-  \node[lbl, anchor=north] at (1.9,-0.6) {CLS + $k$ tokens};
-  \node[box=c4] (tr) at (5.2,0) {transformer\\2 couches, 4 têtes};
-  \draw[arr] (3.0,0) -- (tr);
-  \node[tok, fill=c4!60, minimum height=9mm] (co) at (7.6,0) {};
-  \node[lbl, above=1mm of co] {CLS};
-  \draw[arr] (tr) -- (co);
-  \node[box=c3] (avec) at (10.6,0.85) {tête « avec »\\+ âge, sexe};
-  \node[box=c3, dashed] (sans) at (10.6,-0.85) {tête « sans »\\image seule};
-  \draw[arr] (co.east) -- ++(0.6,0) |- (avec);
-  \draw[arr] (co.east) -- ++(0.6,0) |- (sans);
-  \node[lbl, right=2mm of avec] {prédiction};
-  \node[lbl, right=2mm of sans] {entraînement seulement};
+\begin{tikzpicture}[x=1cm, y=1cm, >={Stealth[length=2.2mm]},
+  n/.style={draw=ink!70, fill=white, rounded corners=1pt, align=center, font=\small, minimum height=10mm, inner sep=4pt},
+  op/.style={draw=c1!80!black, fill=c1!8, rounded corners=1pt, align=center, font=\small, minimum height=10mm, inner sep=4pt},
+  dim/.style={font=\footnotesize, text=muted, align=center},
+  etape/.style={draw=gray!55, dashed, rounded corners=3pt, inner sep=6pt},
+  num/.style={font=\footnotesize\semibold, text=c1!80!black, anchor=south west},
+  fl/.style={->, thick, ink!75}]
+  % ---- ligne 1 : découpage, sélection, encodage
+  \pic at (0,2.75) {cube={1.1}{1.1}{0.4}{gray}};
+  \node[dim, anchor=north] at (0.7,2.6) {IRM $x$\\$160{\times}200{\times}168$};
+  \node[n] (dec) at (3.3,3.3) {découpage\\en 113 zones};
+  \node[dim, below=1mm of dec] {$X \in \mathbb{R}^{113\times 3\times 40^3}$};
+  \draw[fl] (1.75,3.3) -- (dec);
+  \node[op] (mlp) at (6.9,4.55) {MLP};
+  \node[dim, anchor=east] (sm) at (4.9,4.55) {scores $s_i$,\\mesures $m_i$};
+  \draw[fl] (sm) -- (mlp);
+  \node[op] (topk) at (6.9,3.3) {top-$k$};
+  \draw[fl] (mlp) -- node[dim, right=1mm] {$w \in [0,1]^{113}$} (topk);
+  \draw[fl] (dec) -- (topk);
+  \node[dim, below=1mm of topk] (xk) {$X_k \in \mathbb{R}^{k\times 3\times 40^3}$};
+  \node[op] (cnn) at (10.6,3.3) {CNN 3D $f_\theta$\\partagé};
+  \draw[fl] (topk) -- (cnn);
+  \node[dim, below=1mm of cnn] (hl) {$H \in \mathbb{R}^{k\times 128}$};
+  \node[etape, fit=(mlp)(topk)(xk)] (e1) {};
+  \node[num] at (e1.north west) {1 sélection};
+  \node[etape, fit=(cnn)(hl)] (e2) {};
+  \node[num] at (e2.north west) {2 encodage};
+  % ---- ligne 2 : tokens, transformer, têtes
+  \node[op] (tok) at (2.2,0) {$t_i = W h_i\, w_i + e_{z_i}$};
+  \node[dim, below=1mm of tok] (tl) {$[\mathrm{CLS};\, t_1 \dots t_k] \in \mathbb{R}^{(k+1)\times 128}$};
+  \draw[fl] (e2.south) -- ++(0,-0.45) -| (tok.north);
+  \node[op] (tr) at (6.9,0) {transformer\\$\times 2$ couches, 4 têtes};
+  \draw[fl] (tok) -- (tr);
+  \node[op] (z) at (9.7,0) {$z_{\mathrm{CLS}}$};
+  \draw[fl] (tr) -- (z);
+  \node[op] (tete) at (14.0,0) {$P(y > j) = \sigma(s - b_j)$};
+  \draw[fl] (z) -- node[dim, above] {$+$ âge, sexe} (tete);
+  \node[dim, below=1mm of tete] (bl) {$s$ : score de gravité\\$b_j$ : seuils appris};
+  \node[etape, fit=(tok)(tl)] (e3) {};
+  \node[num] at (e3.north west) {3 tokens};
+  \node[etape, fit=(tr)(z)] (e4) {};
+  \node[num] at (e4.north west) {4 agrégation};
+  \node[etape, fit=(tete)(bl)] (e5) {};
+  \node[num] at (e5.north west) {5 tête ordinale};
 \end{tikzpicture}}
 \vfill
 \retenir{Les zones non gardées n'ont aucune influence : la décision ne repose que sur $k$ zones nommées.}
