@@ -308,7 +308,8 @@ dans la mémoire du GPU. À chaque étape, on garde l'epoch de meilleure validat
 complet : AUC en CN/AD, BA4 en quatre stades).
 
 \paragraph{Inférence.} L'entraînement donne un modèle par fold. Pour un nouveau patient, la
-prédiction est la moyenne des sorties des cinq modèles.
+prédiction est la moyenne des sorties des cinq modèles ; seule la tête \og avec \fg{} sert à
+l'inférence.
 
 \section{Explicabilité}
 \label{sec:expl}
@@ -399,7 +400,6 @@ pas dans leur choix.
 
 \section{Résultats}
 
-Tous les résultats sont ceux de la tête \og avec \fg{}, utilisée à l'inférence.
 
 
 
