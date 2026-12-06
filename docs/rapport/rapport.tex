@@ -212,7 +212,7 @@ contre moins de la moitié avec la version stricte de l'atlas. Nous obtenons au 
 lissées, donnent une carte du $d$ de Cohen entre CN et AD et entre sMCI et pMCI (en chaque voxel,
 la différence de moyenne entre les deux groupes divisée par l'écart-type),
 après avoir retiré l'effet normal de l'âge, mesuré voxel par voxel chez les sujets sains (ou
-sMCI). Le score
+sMCI ; figure~\ref{fig:cartes} en annexe). Le score
 de pertinence d'une zone est son $|d|$ moyen, ramené entre 0 et 1 en le divisant par le plus grand
 $|d|$ moyen des 113 zones. Un
 second score, fixé à la main, note les régions citées par les travaux d'explicabilité
@@ -362,7 +362,8 @@ sans peser sur la prédiction. Elles ne votent donc pas et servent de comparaiso
 la permutation (7), qui n'a de sens que sur un groupe. Ces méthodes se contredisent souvent~\cite{krishna2025disagreement} ; nous ne retenons
 donc une zone que si plusieurs la désignent. Une zone est \emph{sûre} si au moins 75~\% des
 méthodes la placent dans la première moitié des $k$ zones gardées (\ACORR{top~8} en CN/AD, top~12 en
-quatre stades), \emph{discutée} si au moins une l'y place.
+quatre stades), \emph{discutée} si au moins une l'y place. L'annexe~C montre l'explication
+obtenue pour un patient.
 
 
 \subsection{Expliquer les prédictions d'un groupe}
@@ -561,7 +562,7 @@ temporo-occipital gauche. Ce sont les régions citées par les études d'explica
 ADNI~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}.
 
 Les méthodes de décision s'accordent fortement entre elles sur les zones gardées : occlusion,
-IG sur les vecteurs et IG au voxel ont des corrélations de Spearman de \ACORR{0,82} à \ACORR{0,98} (CN/AD) et de
+IG sur les vecteurs et IG au voxel (figure~\ref{fig:accord} en annexe) ont des corrélations de Spearman de \ACORR{0,82} à \ACORR{0,98} (CN/AD) et de
 \ACORR{0,93} à \ACORR{0,97} (quatre stades). La permutation s'en éloigne un peu (\ACORR{0,64} à \ACORR{0,84}) : elle mesure une
 baisse d'AUC sur peu de sujets, donc bruitée. L'attention brute est la moins fiable ; pour le
 modèle à quatre stades elle ne corrèle qu'à \ACORR{0,27} à \ACORR{0,68} avec les autres méthodes, alors que le
@@ -699,7 +700,7 @@ Cohen qui servent à calculer les scores de pertinence.
 \centering
 \includegraphics[width=0.9\textwidth]{figures/cartes_difference.png}
 \caption{Cartes de $d$ de Cohen corrigées de l'âge, calculées sur l'entraînement et la validation
-(sans le test). Rouge : intensité plus forte chez les CN (ou sMCI), donc plus de LCR chez les malades.}
+(sans le test). Rouge : intensité plus forte chez les CN (ou sMCI), donc plus de liquide chez les malades.}
 \label{fig:cartes}
 \end{figure}
 
