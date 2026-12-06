@@ -114,11 +114,12 @@ gardons les voxels où cette probabilité dépasse 5~\%, et elle sert de poids :
 la zone compte moins qu'un voxel au centre. Le seuil est bas, car c'est le poids qui compte et
 l'alignement des sujets n'est pas parfait. Si une zone est en plusieurs morceaux, seul le plus
 gros est gardé, et chaque zone est coupée en une partie gauche et une partie droite. Deux zones trop étendues sont écartées :
-toute la matière blanche et tout le cortex (la couche externe du cerveau). L'atlas vient d'adultes jeunes alors que nos sujets ont 75 ans en
-moyenne : nous étendons les ventricules latéraux aux voxels voisins qui sont du LCR chez au moins
-30~\% des sujets, sans utiliser les étiquettes. La zone couvre alors 65 à 68~\% du LCR
-voisin des ventricules, contre 41 à 49~\% pour la version à probabilité maximale. On obtient
-113 zones (figure~\ref{fig:zones} en annexe).
+toute la matière blanche et tout le cortex (la couche externe du cerveau). L'atlas a été construit sur des adultes jeunes, alors que nos
+sujets ont 75 ans en moyenne et des ventricules plus grands. Nous agrandissons donc les deux
+zones des ventricules : nous y ajoutons les voxels voisins qui contiennent du liquide chez au
+moins 30~\% des sujets. Ces zones couvrent alors environ deux tiers du liquide qui les entoure,
+contre moins de la moitié avec la version stricte de l'atlas. Nous obtenons au total 113 zones
+(figure~\ref{fig:zones} en annexe).
 
 \paragraph{Cartes de différence et scores.} Dans chaque pli, les IRM d'entraînement lissées
 ($\sigma = 2$ voxels) donnent une carte du $d$ de Cohen entre CN et AD et entre sMCI et pMCI,
