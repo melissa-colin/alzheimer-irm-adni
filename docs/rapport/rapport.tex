@@ -298,13 +298,14 @@ donnant plus de poids aux classes rares. Les deux têtes sont entraînées ensem
 séparément : la tête \og sans \fg{} oblige le reste du modèle à tirer l'information de l'image,
 alors qu'une tête seule avec l'âge pourrait surtout s'appuyer sur lui, très lié au stade.
 
-\paragraph{Entraînement.} Après le CNN seul, le sélecteur, le transformer et les têtes sont
-entraînés en même temps que le CNN, qui repart de ses poids avec un taux d'apprentissage dix fois
-plus petit ($3\cdot10^{-5}$ contre $3\cdot10^{-4}$). C'est possible parce que le sélecteur choisit
-les zones sans le CNN : seules les $k$ zones gardées passent dans le CNN, ce qui tient dans la
-mémoire du GPU (14~Go). Le modèle est choisi sur l'AUC (binaire) ou la BA4 (ordinal) de
-validation. La section~\ref{sec:ablation} compare cette version à
-l'entraînement en deux temps, où le CNN reste gelé.
+\paragraph{Entraînement.} L'entraînement se fait en deux étapes, avec AdamW et au plus 60 époques,
+arrêtées après 15 époques sans progrès en validation. On entraîne d'abord le CNN seul, avec sa
+tête par zone (taux d'apprentissage $3\cdot10^{-4}$, lots de 4 sujets). On entraîne ensuite le
+modèle complet, CNN compris (taux $3\cdot10^{-4}$, et $3\cdot10^{-5}$ pour le CNN qui repart de
+ses poids ; lots de 32 sujets). Seules les $k$ zones gardées passent dans le CNN, ce qui tient
+dans la mémoire du GPU. À chaque étape, on garde l'époque de meilleure validation : AUC en CN/AD,
+BA4 en quatre stades. La section~\ref{sec:ablation} compare à un entraînement où le CNN reste
+gelé.
 
 \section{Explicabilité}
 \label{sec:expl}
