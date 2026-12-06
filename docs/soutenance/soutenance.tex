@@ -345,8 +345,8 @@
   \foreach \nom/\v/\res/\col [count=\r from 1] in {
       zone A/{1,1,1,1,1,1,1,1}/8 sur 8 : sûre/c3,
       zone B/{1,1,1,1,1,0,1,1}/7 sur 8 : sûre/c3,
-      zone C/{1,0,1,0,1,0,0,0}/3 sur 8 : discutée/c2,
-      zone D/{0,0,0,0,0,0,0,0}/0 sur 8 : écartée/muted} {
+      zone C/{1,0,1,0,1,0,0,0}/3 sur 8 : non retenue/muted,
+      zone D/{0,0,0,0,0,0,0,0}/0 sur 8 : non retenue/muted} {
     \node[anchor=east] at (0.35,-\r+0.1) {\nom};
     \foreach \b [count=\c] in \v {
       \ifnum\b=1
