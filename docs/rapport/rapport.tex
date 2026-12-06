@@ -36,7 +36,6 @@
 \usepackage{flafter}
 \usepackage{stfloats}   % figures pleine largeur possibles en bas de page   % une figure ou un tableau ne passe jamais avant sa section
 \begin{document}
-\raggedbottom   % pas de blancs étirés entre les paragraphes
 \maketitle
 % NOTE-COULEURS-DEBUT
 \noindent{\small\textcolor{red}{Version de travail : en rouge, à compléter ;} \MAJ{en orange, chiffres et noms qui peuvent changer avec le réentraînement du 6 décembre.}}\par
@@ -150,6 +149,7 @@ est la moyenne des cinq modèles de la validation croisée. Les intervalles de c
 sont obtenus en retirant 2\,000 fois au hasard, avec remise, les sujets du test.
 
 \section{Prétraitement : zones et scores}
+\label{sec:pretraitement}
 
 \paragraph{Zones.} Nous utilisons l'atlas probabiliste Harvard-Oxford, fourni avec le logiciel
 d'imagerie cérébrale FSL~\cite{desikan2006automated,jenkinson2012fsl}. Pour chaque
@@ -211,8 +211,9 @@ de pertinence d'une zone est son $|d|$ moyen, ramené entre 0 et 1 en le divisan
 $|d|$ moyen des 113 zones. Un
 second score, fixé à la main, note les régions citées par les travaux d'explicabilité
 du projet~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}. Enfin trois
-mesures par sujet et par zone (intensité moyenne, part de LCR, part de la zone dans le cerveau)
-permettent de choisir les zones selon le patient.
+mesures, calculées sur l'IRM de chaque sujet et pour chaque zone, permettent d'adapter le choix
+des zones au patient : l'intensité moyenne de la zone, la part de liquide, et la part de la zone qui tombe dans le cerveau. Elles n'utilisent pas les
+étiquettes et sont normalisées sur l'entraînement de chaque pli.
 
 \section{Modèle}
 
@@ -235,7 +236,7 @@ ressembler aux zones gauches.
 
 \paragraph{Sélecteur.} Un petit MLP partagé reçoit pour chaque couple (sujet, zone) sept
 entrées : le score des cartes de différence du pli, le score littérature, le signe moyen de
-$d$, la taille de la zone et les trois mesures du patient. Il donne un poids
+$d$, la taille de la zone et les trois mesures du patient (section~\ref{sec:pretraitement}). Il donne un poids
 $w_k = \sigma\big(a\,(4\,\text{score}_k - 2) + \mathrm{MLP}(x_k)\big)$, avec la sortie du MLP
 initialisée à zéro : au départ le modèle garde les zones les mieux notées par les données, puis
 il apprend à corriger ce choix. Les $k$ zones de plus fort poids sont gardées ($k = 16$ en CN/AD,
