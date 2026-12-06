@@ -478,21 +478,39 @@ caudé, ventricules, putamen
 
 % =====================================================================
 \begin{frame}{Les méthodes sont d'accord, et les 4 stades regardent au même endroit}
+\vfill
 \begin{columns}[c]
-\begin{column}{0.55\textwidth}\centering
+\begin{column}{0.5\textwidth}\centering
 \tete{Modèle à 4 stades : 10 zones sûres}
 \includegraphics[width=\linewidth]{stades_part.png}\\[1mm]
 \includegraphics[width=\linewidth]{stades_sures.png}
 \leg{mêmes couleurs que la slide précédente}
 \end{column}
-\begin{column}{0.42\textwidth}\centering
-\chiffre[18]{0,93 à 0,99}{accord entre les méthodes 3 à 10\\(1 : même classement des zones)}
-\vspace{3mm}
-\chiffre[18]{0,25 à 0,68}{accord de l'attention brute seule}
-\vspace{3mm}
-\chiffre[18]{0,71}{accord avec la note de chaque zone seule}
+\begin{column}{0.48\textwidth}\centering
+\tete{Même classement des zones ?}
+\begin{tikzpicture}[x=4.2cm, y=1cm]
+  \fill[c3!20] (0,2.6) rectangle (1,2.92);
+  \fill[c3] (0.93,2.6) rectangle (0.99,2.92);
+  \node[font=\small, anchor=south west, inner sep=1pt] at (0,2.96) {méthodes 3 à 10 entre elles};
+  \node[font=\small\semibold, text=c3!80!black, anchor=west] at (1.02,2.76) {0,93 à 0,99};
+  \fill[c1!20] (0,1.5) rectangle (1,1.82);
+  \fill[c1] (0.71,1.66) circle (4pt);
+  \node[font=\small, anchor=south west, inner sep=1pt] at (0,1.8599999999999999) {note de chaque zone seule};
+  \node[font=\small\semibold, text=c1!80!black, anchor=west] at (1.02,1.66) {0,71};
+  \fill[c5!20] (0,0.4) rectangle (1,0.72);
+  \fill[c5] (0.25,0.4) rectangle (0.68,0.72);
+  \node[font=\small, anchor=south west, inner sep=1pt] at (0,0.76) {attention brute seule};
+  \node[font=\small\semibold, text=c5!80!black, anchor=west] at (1.02,0.56) {0,25 à 0,68};
+  \draw[gray!60] (0,0) -- (1,0);
+  \draw[gray!60] (0,0) -- (0,0.1) (0.5,0) -- (0.5,0.1) (1,0) -- (1,0.1);
+  \node[font=\scriptsize, text=muted, below] at (0,0) {0 : aucun lien};
+  \node[font=\scriptsize, text=muted, below] at (0.5,0) {0,5};
+  \node[font=\scriptsize, text=muted, below] at (1,0) {1 : même ordre};
+\end{tikzpicture}
+\leg{corrélation entre les classements des zones, modèle CN/AD}
 \end{column}
 \end{columns}
+\vfill
 \retenir{L'attention seule ne suffit pas ; le vote de plusieurs méthodes est stable.}
 \end{frame}
 % NOTE (1:00) : à gauche, corrélation de Spearman entre les classements de zones (1 = même ordre). Les cartes de différence et la fréquence de sélection ne disent pas la même chose que les méthodes de décision.
