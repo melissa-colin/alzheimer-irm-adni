@@ -148,7 +148,7 @@ REGLAGES = {   # (modèle, lr, batch, époques, patience, weight decay) d'après
 
 def entrees(methode, volumes, idx, decalage=0):
     """Lot d'entrées sur le GPU : cerveau entier, ou boîtes des hippocampes (gauche, droite)."""
-    v = volumes[torch.as_tensor(idx, device=volumes.device)]
+    v = volumes[torch.as_tensor(idx)].to(C.DEVICE)   # IRM gardées en mémoire CPU, un lot à la fois sur le GPU
     if decalage:
         v = torch.roll(v, tuple(int(d) for d in np.random.randint(-decalage, decalage + 1, 3)), (1, 2, 3))
     v = v.float() / 255
@@ -260,7 +260,7 @@ if __name__ == "__main__":
     if args.methode == "wen_svm":
         volumes = volumes_svm()
     else:
-        volumes = torch.from_numpy(np.load(C.PREPROCESSED / "volumes.npy")).to(C.DEVICE)
+        volumes = torch.from_numpy(np.load(C.PREPROCESSED / "volumes.npy"))
     for pli in C.PLIS_CV:
         if args.methode == "wen_svm":
             res = wen_svm(sujets, args.tache, pli, volumes)
