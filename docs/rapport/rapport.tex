@@ -108,9 +108,11 @@ sont obtenus en retirant 2\,000 fois au hasard, avec remise, les sujets du test.
 \section{Prétraitement : zones et scores}
 
 \paragraph{Zones.} Nous utilisons l'atlas probabiliste Harvard-Oxford, fourni avec le logiciel
-d'imagerie cérébrale FSL~\cite{desikan2006automated,jenkinson2012fsl}. Chaque voxel de probabilité $\geq 5$~\% garde
-cette probabilité comme poids, la zone a donc des bords doux ; on garde la plus grande
-composante connexe et on sépare gauche et droite par le signe de $x$. Deux zones trop étendues sont écartées :
+d'imagerie cérébrale FSL~\cite{desikan2006automated,jenkinson2012fsl}. Pour chaque
+zone, l'atlas donne en chaque voxel la probabilité que ce voxel appartienne à la zone. Nous
+gardons les voxels où cette probabilité dépasse 5~\%, et elle sert de poids : un voxel au bord de
+la zone compte moins qu'un voxel au centre. Si une zone est en plusieurs morceaux, seul le plus
+gros est gardé, et chaque zone est coupée en une partie gauche et une partie droite. Deux zones trop étendues sont écartées :
 toute la matière blanche et tout le cortex (la couche externe du cerveau). L'atlas vient d'adultes jeunes alors que nos sujets ont 75 ans en
 moyenne : nous étendons les ventricules latéraux aux voxels voisins qui sont du LCR chez au moins
 30~\% des sujets, sans utiliser les étiquettes. La zone couvre alors 65 à 68~\% du LCR
