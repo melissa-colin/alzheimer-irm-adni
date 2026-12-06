@@ -311,8 +311,9 @@ complet : AUC en CN/AD, BA4 en quatre stades).
 
 Les dix méthodes du tableau~\ref{tab:methodes} sont post hoc : elles s'appliquent au modèle entraîné et figé. Huit
 d'entre elles expliquent la prédiction de la tête \og sans \fg{} (logit de P(AD) ou score de gravité) pour un
-patient : elles donnent l'importance de chaque zone, ou de chaque voxel, pour ce patient, en
-moyenne sur les cinq folds. La permutation et la fréquence de sélection n'ont de sens que sur un
+patient : elles donnent l'importance de chaque zone, ou de chaque voxel, pour ce patient. La
+prédiction est la moyenne des cinq modèles entraînés en validation croisée (un par fold) ;
+l'explication est de même la moyenne de leurs cinq explications. La permutation et la fréquence de sélection n'ont de sens que sur un
 groupe de sujets. Nous les utilisons à deux niveaux : pour un patient (rapport par sujet) et
 pour l'ensemble du test, en moyennant les importances sur ses sujets (consensus). Les perturbations remplacent une entrée par sa moyenne sur
 l'entraînement du fold : une IRM ou un vecteur nul imite du LCR, donc de l'atrophie, et biaise
