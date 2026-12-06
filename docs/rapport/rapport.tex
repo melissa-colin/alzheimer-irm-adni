@@ -377,33 +377,37 @@ votent.
 % tableau de la section Résultats : source placée ici pour qu'il tombe en bas de la page 4
 \begin{table*}[b]
 \centering\small
-\renewcommand{\arraystretch}{1.12}
-\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{6pt}
 \begin{tabular}{@{}llcccccc@{}}
 \toprule
  & & \multicolumn{2}{c}{CN contre AD} & \multicolumn{2}{c}{sMCI contre pMCI} & \multicolumn{2}{c}{4 stades} \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
 Méthode & Entrée & BA & AUC & BA & AUC & BA4 & kappa \\
 \midrule
-Wen \etal~\cite{wen2020convolutional}, SVM & cerveau entier & 0,88 & -- & 0,75 & -- & -- & -- \\
-Wen \etal~\cite{wen2020convolutional}, CNN 3D & cerveau entier & 0,82 & -- & 0,69 & -- & -- & -- \\
-Wen \etal~\cite{wen2020convolutional}, CNN 3D & hippocampes & 0,89 & -- & 0,74 & -- & -- & -- \\
-Wen \etal~\cite{wen2020convolutional}, multi-patchs & patchs & 0,81 & -- & 0,70 & -- & -- & -- \\
-\addlinespace
-LDMIL~\cite{liu2018landmark} & patchs & 0,91$^\dagger$ & 0,96 & 0,77$^\dagger$ & 0,78 & -- & -- \\
-HybNet~\cite{lian2022attention} & patchs & 0,92$^\dagger$ & \textbf{0,97} & \textbf{0,83}$^\dagger$ & \textbf{0,79} & -- & -- \\
-Deep grading~\cite{nguyen2021deep} & patchs, structures & 0,87 & -- & 0,74 & -- & -- & -- \\
-M3T~\cite{jang2022m3t} & cerveau entier & \textbf{0,93}$^\dagger$ & 0,96 & -- & -- & -- & -- \\
-\addlinespace
-Deep ordinal ranking~\cite{li2017deep} & hippocampes & -- & 0,94 & -- & -- & 0,47 & -- \\
+\multicolumn{8}{@{}l}{\emph{Refaits sur notre découpage}} \\
+\quad SVM~\cite{wen2020convolutional} & cerveau entier & 0,81 & 0,87 & 0,55 & 0,57 & -- & -- \\
+\quad CNN 3D~\cite{wen2020convolutional} & cerveau entier & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & -- & -- \\
+\quad CNN 3D~\cite{wen2020convolutional} & hippocampes & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & -- & -- \\
+\quad Deep ordinal ranking~\cite{li2017deep} & hippocampes & -- & -- & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+\rowcolor{gray!12}\quad \textbf{Notre modèle} & 113 zones & \textbf{0,86} & \textbf{0,91} & \textbf{0,67} & \textbf{0,72} & \textbf{0,49} & \textbf{0,68} \\
 \midrule
-\rowcolor{gray!12}\textbf{Notre modèle} (5 seeds) & 113 zones & 0,86 & 0,91 & 0,67 & 0,72 & \textbf{0,49} & \textbf{0,68} \\
+\multicolumn{8}{@{}l}{\emph{Publiés, sur d'autres sujets d'ADNI et d'autres découpages}} \\
+\quad SVM~\cite{wen2020convolutional} & cerveau entier & 0,88 & -- & 0,75 & -- & -- & -- \\
+\quad CNN 3D~\cite{wen2020convolutional} & cerveau entier & 0,82 & -- & 0,69 & -- & -- & -- \\
+\quad CNN 3D~\cite{wen2020convolutional} & hippocampes & 0,89 & -- & 0,74 & -- & -- & -- \\
+\quad CNN 3D multi-patchs~\cite{wen2020convolutional} & patchs & 0,81 & -- & 0,70 & -- & -- & -- \\
+\quad LDMIL~\cite{liu2018landmark} & patchs & 0,91$^\dagger$ & 0,96 & 0,77$^\dagger$ & 0,78 & -- & -- \\
+\quad HybNet~\cite{lian2022attention} & patchs & 0,92$^\dagger$ & 0,97 & 0,83$^\dagger$ & 0,79 & -- & -- \\
+\quad Deep grading~\cite{nguyen2021deep} & patchs, structures & 0,87 & -- & 0,74 & -- & -- & -- \\
+\quad M3T~\cite{jang2022m3t} & cerveau entier & 0,93$^\dagger$ & 0,96 & -- & -- & -- & -- \\
+\quad Deep ordinal ranking~\cite{li2017deep} & hippocampes & -- & 0,94 & -- & -- & 0,47 & -- \\
 \bottomrule
 \end{tabular}
-\caption{Nos résultats au test et ceux publiés sur ADNI. BA : accuracy équilibrée ; kappa : kappa de Cohen à pondération quadratique ; $^\dagger$ accuracy
-simple ; -- : non rapporté ; en gras, le meilleur de chaque colonne. sMCI/pMCI : notre modèle à quatre
-stades. Les chiffres publiés viennent d'autres sujets d'ADNI et d'autres découpages : ordre de grandeur
-seulement.}
+\caption{Résultats au test. En haut, méthodes refaites sur notre découpage, avec nos IRM (en gras : le
+meilleur sur notre découpage) ; en bas, chiffres publiés, ordre de grandeur seulement. BA : accuracy
+équilibrée ; $^\dagger$ accuracy simple ; -- : non rapporté. sMCI/pMCI : notre modèle à quatre stades ;
+CNN de Wen \etal : ajusté sur les MCI ; SVM : modèle CN/AD appliqué aux MCI. Nous : moyenne de 5 seeds.}
 \label{tab:sota}
 \end{table*}
 
