@@ -89,11 +89,12 @@ examen par sujet, fournies déjà alignées les unes sur les autres, sur une mê
 181$\times$217$\times$181 voxels de 1~mm, avec un masque du cerveau. Le fichier clinique fourni donne l'âge, le sexe, les scores cognitifs et le
 groupe : 228 CN, 191 AD, 129 sMCI, 171 pMCI et 98 MCI dont l'évolution est inconnue.
 
-\paragraph{Découpage.} Un fichier de découpage commun au groupe répartit les sujets, stratifiés
-par groupe : 164 sujets de test, fixés une fois pour toutes, et 653 sujets répartis en cinq plis
-de validation croisée. Tout calcul qui utilise les étiquettes (cartes de différence, scores des zones,
-normalisations) est refait dans chaque pli sur son seul entraînement. Le test n'est lu qu'une
-fois, par le script d'évaluation, après le choix du modèle sur la validation.
+\paragraph{Découpage.} Tout le groupe utilise le même découpage, avec la même proportion de
+chaque stade partout : 164 sujets pour le test, mis de côté dès le début, et 653 sujets répartis
+en cinq plis pour la validation croisée. Tout ce qui utilise les étiquettes (cartes de différence,
+scores des zones, normalisations) est recalculé dans chaque pli, uniquement sur ses sujets
+d'entraînement. Le modèle est choisi sur la validation, et le test n'est utilisé qu'une seule
+fois, à la fin.
 
 \paragraph{Tâches et métriques.} Nous traitons CN contre AD (84 sujets de test : 46 CN, 38 AD)
 et la tâche ordinale CN~$<$~sMCI~$<$~pMCI~$<$~AD (144 sujets de test). Les MCI d'évolution
