@@ -403,9 +403,10 @@ Sauf dans l'ablation, les résultats sont ceux de la tête \og avec \fg{}, utili
 
 
 
-\subsection{CN contre AD}
+\subsection{Modèles finaux}
+\label{sec:finaux}
 
-Le modèle CN/AD
+\paragraph{CN contre AD.} Le modèle CN/AD
 final (bout en bout, $k = 16$, seed 42) obtient une BA de test de \ACORR{0,854}
 [\ACORR{0,77} ; \ACORR{0,93}] et une AUC de \ACORR{0,912} [\ACORR{0,84} ; \ACORR{0,97}]. Sur cinq seeds, l'AUC de test vaut
 \ACORR{0,917} $\pm$ \ACORR{0,007} et la BA \ACORR{0,831} $\pm$ \ACORR{0,045} (section~\ref{sec:seeds}) : la BA varie plus que l'AUC, car elle dépend du seuil à 0,5.
@@ -413,9 +414,7 @@ Le paramètre $a$ du sélecteur reste proche de 1 (\ACORR{0,95} à \ACORR{1,03})
 zones dépend surtout du score des données et peu du patient.
 
 
-\subsection{Quatre stades ordonnés}
-
-Le tableau~\ref{tab:ordinal} compare plusieurs façons d'obtenir les quatre classes. Couper le score
+\paragraph{Quatre stades.} Le tableau~\ref{tab:ordinal} compare plusieurs façons d'obtenir les quatre classes. Couper le score
 du modèle CN/AD par trois seuils (baseline) ordonne bien les classes en moyenne
 (CN \ACORR{0,23} $<$ sMCI \ACORR{0,43} $<$ pMCI \ACORR{0,66} $<$ AD \ACORR{0,79}) mais ne prédit
 presque jamais sMCI. La tête ordinale sur les vecteurs du CNN CN/AD \AFAIRE{résultat}. Entraîner le
@@ -466,10 +465,7 @@ AD (38) & 1 & 2 & 6 & \textbf{29} \\
 \end{tabular}
 \end{table}
 
-\subsection{sMCI contre pMCI}
-\label{sec:mci}
-
-Prédire si un patient MCI va évoluer vers la maladie est la question la plus utile en pratique, et
+\paragraph{sMCI contre pMCI.}\label{sec:mci} Prédire si un patient MCI va évoluer vers la maladie est la question la plus utile en pratique, et
 la plus difficile. Nous l'évaluons sur les 60 MCI du test (26 sMCI, 34 pMCI), avec les deux
 modèles finaux (tableau~\ref{tab:mci}). Le modèle CN/AD n'a jamais vu de MCI : on prédit pMCI si
 P(AD) dépasse 0,5. Le modèle à quatre stades prédit pMCI s'il classe le patient en pMCI ou en AD.
