@@ -19,6 +19,11 @@ from model.entrainement import auc_zones
 DECISION = ["attention_brute", "attention_rollout", "attention_gradient", "occlusion", "ig_features",
             "permutation", "voxels_ig", "voxels_gradxentree"]
 REFERENCES = ["donnees_d", "selection_frequence", "selection_gradxpoids", "grading"]
+NOMS = {"selection_frequence": "1 fréquence de sélection", "selection_gradxpoids": "2 gradient × poids",
+        "attention_brute": "3 attention brute", "attention_rollout": "4 rollout",
+        "attention_gradient": "5 attention × gradient", "occlusion": "6 occlusion", "permutation": "7 permutation",
+        "ig_features": "8 IG (vecteurs)", "voxels_ig": "9 IG (voxels)", "voxels_gradxentree": "10 gradient × entrée",
+        "donnees_d": "cartes de différence", "grading": "grading par zone"}   # numéros du tableau du rapport
 
 
 def ecrire_zones(dos, zones, methode, importance, signee=None):
@@ -219,6 +224,8 @@ def figures(pred, dos, fond):
             fond, dos / "consensus_coupes.png")
 
     rho = pd.read_csv(dos / "accord_methodes.csv", index_col=0)
+    ordre = [m for m in NOMS if m in rho.index]
+    rho = rho.loc[ordre, ordre].rename(index=NOMS, columns=NOMS)
     fig, ax = plt.subplots(figsize=(8, 7))
     ax.imshow(rho, cmap="RdBu_r", vmin=-1, vmax=1)
     ax.set_xticks(range(len(rho)), rho.columns, rotation=60, ha="right", fontsize=8)
