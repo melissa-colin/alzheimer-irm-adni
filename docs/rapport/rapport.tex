@@ -131,8 +131,6 @@ permettent de choisir les zones selon le patient.
 
 \section{Modèle}
 
-La figure~\ref{fig:archi} résume le modèle.
-
 \begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
@@ -166,7 +164,7 @@ repart de ces poids. Les zones non gardées par le sélecteur n'influencent pas 
 \end{figure*}
 
 \paragraph{CNN des zones.} Chaque zone est découpée dans sa boîte englobante puis ramenée à un
-cube de 40$^3$ voxels. Deux canaux entrent dans le CNN : l'IRM (mise à zéro hors de la zone) et
+cube de 40$^3$ voxels (figure~\ref{fig:archi}). Deux canaux entrent dans le CNN : l'IRM (mise à zéro hors de la zone) et
 la probabilité de la zone. Le CNN, partagé entre toutes les zones, enchaîne quatre blocs de deux
 convolutions 3$\times$3$\times$3 (16, 32, 64, 128 canaux), une moyenne globale et une couche
 linéaire vers un vecteur de 128. Nous gardons BatchNorm plutôt qu'InstanceNorm : l'intensité
