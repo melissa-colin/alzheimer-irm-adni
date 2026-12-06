@@ -23,57 +23,63 @@ Il reste environ 1 min 30 de marge sur les 15 min.
 
 ## Questions probables du jury
 
+Les chiffres sont ceux de la tête « avec » (moyenne de 5 seeds). [à compléter] : résultats de la nuit.
+
 1. **Comment évitez-vous la fuite de données ?**
-   - Le découpage se fait par sujet, un examen par sujet, et il est commun à tout le groupe.
-   - Tout ce qui utilise les labels est calculé sur le train de chaque fold : cartes de différence, scores des zones, normalisations.
-   - Le test n'est lu qu'à l'évaluation finale.
+   - Une IRM par sujet ; le découpage est fait par sujet.
+   - Tout ce qui utilise les labels est calculé sur l'entraînement de chaque fold : cartes de différence, scores des zones, normalisations.
+   - Tous les choix se font sur la validation ; le test n'est lu qu'à la fin.
 
 2. **Pourquoi l'accuracy équilibrée et pas l'accuracy ?**
-   - Les classes sont déséquilibrées : 46 CN contre 38 AD, et 26 sMCI dans le test à 4 classes.
-   - La BA moyenne la sensibilité de chaque classe, et le hasard vaut toujours 0,5 en binaire et 0,25 à 4 classes.
+   - Les classes sont déséquilibrées : 46 CN contre 38 AD, et seulement 26 sMCI dans le test à 4 stades.
+   - La BA moyenne la sensibilité de chaque classe ; le hasard vaut 0,5 en binaire et 0,25 en 4 stades.
 
 3. **Pourquoi une tête ordinale ?**
    - Les stades sont ordonnés (CN < sMCI < pMCI < AD).
-   - Un score de gravité et 3 seuils ordonnés (style CORAL) punissent moins une erreur d'un stade qu'une erreur de trois.
-   - Résultat (5 seeds) : kappa quadratique 0,675 ± 0,012 (0,659 sans âge/sexe), BA4 0,487, et 85 à 88 % des prédictions exactes ou à un stade près.
+   - Une seule tête pour les deux tâches : un score de gravité et des seuils appris (1 en CN/AD, 3 en 4 stades), comme CORAL. Une erreur d'un stade coûte moins qu'une erreur de trois.
+   - Résultat : kappa pondéré 0,675 ± 0,012, BA4 0,487 ± 0,006, 85 à 88 % des prédictions exactes ou à un stade près.
 
-4. **Vos résultats sont-ils stables ?**
-   - Sur 5 seeds, l'écart-type est de 0,004 en AUC de validation CN/AD et de 0,037 en BA de test : la BA dépend du seuil à 0,5.
-   - CN/AD : AUC de test 0,899 ± 0,006, BA 0,822 ± 0,037 (de 0,76 à 0,88 selon la seed). La seed 42 donne 0,843 ; c'est pour ça qu'on donne la moyenne des seeds.
-   - Variance du CNN lui-même : deux CNN entraînés avec des seeds différentes diffèrent jusqu'à 0,019 d'AUC de validation.
+4. **Pourquoi deux têtes si on n'en utilise qu'une ?**
+   - Seule la tête « avec » (image + âge et sexe) sert à prédire.
+   - La tête « sans » n'est utile qu'à l'entraînement : elle oblige le modèle à tirer l'information de l'image, sinon il pourrait surtout s'appuyer sur l'âge, très lié au stade.
+   - L'ablation « une seule tête » mesure son effet : [à compléter].
 
-5. **Pourquoi choisir sur la validation alors que le test est meilleur ailleurs ?**
-   - Avec 84 à 144 sujets de test, les IC font environ ±0,08.
-   - Choisir sur le test le rendrait optimiste.
-   - Exemple : en CN/AD, k = 8 donne la meilleure BA de test (0,872 contre 0,822), mais pas la meilleure validation : on a gardé k = 16, choisi sur la validation.
+5. **Vos résultats sont-ils stables ?**
+   - CN/AD sur 5 seeds : AUC de test 0,911 ± 0,010, BA 0,860 ± 0,020.
+   - 4 stades : BA4 0,487 ± 0,006, kappa 0,675 ± 0,012.
+   - Avec 84 sujets de test en CN/AD, l'intervalle de confiance de la BA fait environ ± 0,08 : une différence de 0,01 entre deux modèles ne veut rien dire sans répétitions.
 
-6. **L'attention, ce n'est pas une explication ?**
-   - Non, à elle seule (Jain et Wallace 2019). C'est pour ça qu'on compare 10 méthodes post hoc.
-   - Occlusion, Integrated Gradients sur les vecteurs et IG au voxel s'accordent à 0,82–0,98 en CN/AD et 0,93–0,97 en 4 stades (Spearman). L'attention brute s'en écarte pour le modèle à 4 stades (0,27–0,68).
+6. **Comment avez-vous choisi k ?**
+   - Sur la validation : k = 16 en CN/AD (AUC 0,914, BA 0,824 en validation, contre 0,909 et 0,785 pour k = 24), 24 en 4 stades.
+   - Choisir k automatiquement, ou des zones différentes selon le patient, est une piste.
+
+7. **L'attention, ce n'est pas une explication ?**
+   - Pas à elle seule (Jain et Wallace 2019) : c'est pour ça qu'on fait voter 8 méthodes.
+   - Les méthodes de décision s'accordent à 0,93–0,99 en CN/AD et 0,91–0,97 en 4 stades (Spearman) ; l'attention brute s'en écarte (0,25–0,68).
    - On vérifie aussi par un test fort : réentraîner sans les zones.
 
-7. **Les images sont seulement alignées sur une même grille : les zones sont-elles au bon endroit ?**
-   - Non, pas exactement : l'atlas est le même pour tous et les ventricules grossissent.
-   - On l'a mesuré : le noyau caudé ressort dans les cartes de différence parce qu'il borde les ventricules.
-   - Le sélecteur garde le caudé, les ventricules et le putamen pour tous les sujets, mais les méthodes les classent bas : la décision s'appuie sur l'hippocampe et l'amygdale. Un alignement non linéaire, plus précis, est la première amélioration à faire.
+8. **Les zones de l'atlas sont-elles au bon endroit chez chaque patient ?**
+   - Pas exactement : l'atlas est le même pour tous et les ventricules grossissent avec la maladie.
+   - C'est pour ça que le noyau caudé ressort dans les cartes de différence : il borde les ventricules.
+   - Le sélecteur garde le caudé, les ventricules et le putamen pour tous les sujets, mais les méthodes les classent bas : la décision s'appuie sur l'hippocampe et l'amygdale.
 
-8. **Comment vous situez-vous par rapport à la littérature ?** (en BA, chiffres vérifiés dans les articles)
-   - CN/AD : 0,822 ± 0,037, contre 0,86–0,88 pour les CNN 3D de Wen et al. 2020 : un peu en dessous, mais notre IC couvre environ ±0,08.
-   - sMCI/pMCI : BA 0,53–0,67 pour le modèle CN/AD appliqué aux MCI, AUC 0,71 pour le modèle à 4 stades, contre 0,73–0,78 (Wen) et 0,74 (Nguyen 2021).
-   - On est en dessous sur sMCI/pMCI : nous n'ajustons pas sur les MCI et n'avons qu'un examen par sujet.
+9. **Comment vous situez-vous par rapport à la littérature ?**
+   - CN/AD : BA 0,86, au-dessus d'un CNN 3D sur le cerveau entier (0,82), proche des méthodes par patchs (0,87 à 0,89), sous les meilleures (0,92–0,93, en accuracy simple).
+   - 4 stades : BA4 0,49, contre 0,47 pour le seul travail comparable (Li et al. 2017).
+   - sMCI/pMCI : BA 0,67, contre 0,69 à 0,83 ; les meilleurs sont entraînés ou ajustés sur les MCI.
+   - Attention : ces chiffres publiés sont sur d'autres sujets d'ADNI et d'autres découpages ; ordre de grandeur seulement. [à compléter : méthodes refaites sur notre découpage]
 
-9. **Vos explications sont-elles fidèles au modèle ?**
-   - Contrôle avec un modèle aux poids aléatoires : sa carte IG corrèle à 0,75 (CN/AD) et 0,69 (4 stades) avec la vraie. Le détail au voxel est donc à prendre avec prudence ; le classement par zones est plus fiable.
-   - Le grading par zone (ante hoc) s'accorde avec le consensus post hoc : Spearman 0,91 (CN/AD) et 0,60 (4 stades).
-   - Test fort, zones sûres trouvées sur la validation : sans elles, on perd 0,041 d'AUC de validation en CN/AD (0,021 au hasard, 0,010 sans les zones des cartes) et 0,058 de kappa en 4 stades (0,033 au hasard, 0,029 sans les cartes). Les zones des cartes qui ne sont pas sûres ne coûtent presque rien. Au test, les écarts restent dans le bruit : le modèle réentraîné compense avec des zones voisines.
+10. **Vos explications sont-elles fidèles au modèle ?**
+    - Contrôle avec un modèle aux poids aléatoires : sa carte IG corrèle à 0,76 (CN/AD) et 0,70 (4 stades) avec la vraie. Le détail au voxel est donc à prendre avec prudence ; le classement par zones est plus fiable.
+    - Le grading par zone (ante hoc) s'accorde avec le vote : Spearman 0,71 (CN/AD) et 0,60 (4 stades).
+    - Test fort, zones sûres trouvées sur la validation : [à compléter].
 
-10. **À quoi sert le sélecteur ?**
-    - Il garde 16 zones sur 113 en CN/AD et 24 en 4 stades, et les autres ont une influence exactement nulle : c'est une garantie par construction.
-    - Mais il dépend peu du patient : son paramètre `a` reste entre 0,95 et 1,03.
-    - Sans les scores des zones (sélecteur libre), il choisit mal : AUC de validation 0,836 contre 0,896, BA4 0,427 contre 0,455.
+11. **À quoi sert le sélecteur ?**
+    - Il garde 16 zones sur 113 en CN/AD et 24 en 4 stades ; les autres ont une influence exactement nulle : c'est une garantie par construction.
+    - Il dépend peu du patient : il garde presque les mêmes zones pour tous.
+    - Sans les scores des zones : [à compléter].
 
-11. **Pourquoi le bout en bout et pas seulement deux temps ?**
-    - En deux temps, le CNN est gelé après son entraînement seul ; il n'apprend pas ce qui sert au transformer.
-    - Dans l'ablation, ajuster le CNN avec le reste, en partant de ses poids, gagne environ 0,01 en validation dans les deux tâches (AUC 0,908 contre 0,896, BA4 0,468 contre 0,455), plus que l'écart entre seeds (environ 0,005).
-    - Le CNN seul reste nécessaire comme point de départ : de bout en bout depuis zéro, le modèle fait moins bien et devient instable (écart-type de 0,023 sur l'AUC).
-    - C'est faisable parce que le sélecteur choisit les zones sans le CNN : seules les k zones gardées passent dans le CNN, ce qui tient dans le GPU.
+12. **Pourquoi entraîner tout le modèle ensemble ?**
+    - Après le CNN seul, tout le modèle est entraîné ensemble, le CNN repartant de ses poids : il apprend ce qui sert au transformer.
+    - Gain par rapport au CNN gelé, et entraînement depuis zéro : [à compléter].
+    - C'est possible parce que seules les k zones gardées passent dans le CNN, ce qui tient dans la mémoire du GPU.
