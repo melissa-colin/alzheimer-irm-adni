@@ -430,7 +430,8 @@ Avec le même CNN de départ, nous réentraînons le modèle final avec cinq gra
 (tableau~\ref{tab:graines}). La variance est faible en validation (écart-type de 0,004 sur l'AUC
 CN/AD, 0,007 sur la BA4) et plus forte au test, surtout pour la BA CN/AD (0,037), qui dépend du
 seuil. Nous retenons comme chiffres principaux la moyenne des graines et l'ensemble des cinq
-graines (moyenne de leurs probabilités). \AFAIRE{ce qu'apporte l'ensemble} Une différence de 0,01
+graines (moyenne de leurs probabilités). L'ensemble ne fait pas mieux que la moyenne des graines au test (BA4 0,487 et 0,473, kappa
+0,675 et 0,679) : la variance vient surtout du petit nombre de sujets de test. Une différence de 0,01
 entre deux modèles ne veut donc rien dire sans répétitions.
 
 \begin{table}[t]
@@ -443,16 +444,16 @@ des cinq. Tête sans / avec âge et sexe.}
 \toprule
  & & 5 graines & ensemble \\
 \midrule
-\multirow{4}{*}{CN/AD} & AUC val & 0,919 $\pm$ 0,004 / 0,927 $\pm$ 0,002 & \AFAIRE{} \\
- & BA test & 0,822 $\pm$ 0,037 / 0,831 $\pm$ 0,045 & \AFAIRE{} \\
- & AUC test & 0,899 $\pm$ 0,006 / 0,917 $\pm$ 0,007 & \AFAIRE{} \\
- & AUC MCI & 0,671 $\pm$ 0,011 / 0,677 $\pm$ 0,010 & \AFAIRE{} \\
+\multirow{4}{*}{CN/AD} & AUC val & 0,919 $\pm$ 0,004 / 0,927 $\pm$ 0,002 & 0,928 / 0,931 \\
+ & BA test & 0,822 $\pm$ 0,037 / 0,831 $\pm$ 0,045 & 0,856 / 0,830 \\
+ & AUC test & 0,899 $\pm$ 0,006 / 0,917 $\pm$ 0,007 & 0,901 / 0,918 \\
+ & AUC MCI & 0,671 $\pm$ 0,011 / 0,677 $\pm$ 0,010 & 0,672 / 0,676 \\
 \midrule
-\multirow{5}{*}{4 stades} & BA4 val & 0,485 $\pm$ 0,007 / 0,485 $\pm$ 0,009 & \AFAIRE{} \\
- & BA4 test & 0,481 $\pm$ 0,009 / 0,487 $\pm$ 0,006 & \AFAIRE{} \\
- & kappa test & 0,659 $\pm$ 0,011 / 0,675 $\pm$ 0,012 & \AFAIRE{} \\
- & AUC CN/AD & 0,934 $\pm$ 0,003 / 0,945 $\pm$ 0,004 & \AFAIRE{} \\
- & AUC s/pMCI & 0,713 $\pm$ 0,009 / 0,716 $\pm$ 0,004 & \AFAIRE{} \\
+\multirow{5}{*}{4 stades} & BA4 val & 0,485 $\pm$ 0,007 / 0,485 $\pm$ 0,009 & 0,465 / 0,464 \\
+ & BA4 test & 0,481 $\pm$ 0,009 / 0,487 $\pm$ 0,006 & 0,487 / 0,473 \\
+ & kappa test & 0,659 $\pm$ 0,011 / 0,675 $\pm$ 0,012 & 0,675 / 0,679 \\
+ & AUC CN/AD & 0,934 $\pm$ 0,003 / 0,945 $\pm$ 0,004 & 0,938 / 0,946 \\
+ & AUC s/pMCI & 0,713 $\pm$ 0,009 / 0,716 $\pm$ 0,004 & 0,719 / 0,718 \\
 \bottomrule
 \end{tabular}
 \end{table}

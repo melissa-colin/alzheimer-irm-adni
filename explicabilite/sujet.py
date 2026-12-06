@@ -10,7 +10,8 @@ from explicabilite.figures import etiquettes_zones, peindre, planche, plt
 from model.prediction import decrire
 
 
-def expliquer_sujet(pred, volume, nom, age=None, sexe=None, infos="", top=15, seuil=0.75):
+def expliquer_sujet(pred, volume, nom, age=None, sexe=None, infos="", seuil=0.75):
+    top = pred.cfg.k // 2   # première moitié des zones gardées
     dos = C.RUNS / pred.nom / "explications"
     dos.mkdir(parents=True, exist_ok=True)
     ages, sexes = ([age], [sexe]) if age is not None else (None, None)

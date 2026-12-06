@@ -1,5 +1,6 @@
 """Explicabilité sur tout le test d'un run (ou la validation), puis consensus entre méthodes :
-une zone est sûre si elle est dans le top N d'au moins `seuil` des méthodes de décision.
+une zone est sûre si elle est dans la première moitié des k zones gardées pour au moins `seuil`
+des méthodes de décision.
 On y compare le grading (ante hoc) et on tire les zones du test fort.
 Sorties dans runs/<nom>/explicabilite/."""
 import copy
@@ -54,7 +55,7 @@ def lots(pred, partie):
             yield P, par_pli[k], zones, cible(val, pred.cfg.tache), volumes
 
 
-def expliquer_groupe(pred, controle=30, top=15, seuil=0.75, top_voxels=5, partie="test"):
+def expliquer_groupe(pred, controle=30, seuil=0.75, top_voxels=5, partie="test"):
     dos = C.RUNS / pred.nom / ("explicabilite" if partie == "test" else f"explicabilite_{partie}")
     dos.mkdir(parents=True, exist_ok=True)
     n_plis = len(pred.plis)
@@ -95,7 +96,7 @@ def expliquer_groupe(pred, controle=30, top=15, seuil=0.75, top_voxels=5, partie
             if np.ndim(v[c]):   # classe absente du contrôle
                 nib.save(image(v[c]), dos / f"voxels_{m}_{nom_c}.nii.gz")
     grading(pred, dos)
-    consensus(pred, dos, top, seuil, top_voxels)
+    consensus(pred, dos, seuil, top_voxels)
     test_fort(dos)
     figures(pred, dos, volumes[:40].mean(0))
 
@@ -123,7 +124,8 @@ def test_fort(dos):
     (dos / "zones_test_fort.txt").write_text("\n".join(lignes) + "\n")
 
 
-def consensus(pred, dos, top, seuil, top_voxels):
+def consensus(pred, dos, seuil, top_voxels):
+    top = pred.cfg.k // 2   # première moitié des zones gardées
     taches = list(C.TACHES) if pred.ordinal else [pred.cfg.tache]
     scores = pd.read_csv(C.SCORES / "zones_scores.csv").set_index("nom").loc[pred.zones]
     ecrire_zones(dos, pred.zones, "donnees_d", np.mean([scores[f"score_{t}_plitous"] for t in taches], 0))
@@ -154,7 +156,7 @@ def consensus(pred, dos, top, seuil, top_voxels):
               f"méthodes de décision ({', '.join(DECISION)}).", "", "## Zones sûres", ""]
     lignes += [f"- {z} : {r.n_methodes}/{len(DECISION)} méthodes, rang moyen {r.rang_moyen:.1f}, "
                f"rang données {r.rang_donnees_d}" for z, r in tab[tab["statut"] == "sûre"].iterrows()] or ["(aucune)"]
-    lignes += ["", "## Zones discutées (top N d'au moins 25 % des méthodes)", ""]
+    lignes += ["", f"## Zones discutées (top {top} d'au moins 25 % des méthodes)", ""]
     lignes += [f"- {z} : {r.n_methodes}/{len(DECISION)} méthodes ("
                + ", ".join(m for m in DECISION if r[f"rang_{m}"] <= top) + ")"
                for z, r in tab[(tab["statut"] == "discutée") & (tab["part_methodes"] >= 0.25)].iterrows()]
