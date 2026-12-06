@@ -108,7 +108,9 @@ def entrainer_pli(args, pli, sujets, dossier, zones):
     def perte(b, augmenter=False):
         sans, avec = modele(vecteurs(b, augmenter), sel[b], ages[b])
         cumul = lambda s: s if s.dim() == 2 else s[:, None]  # noqa: E731
-        l = perte_cumulee(cumul(sans), y[b], poids_classe) + perte_cumulee(cumul(avec), y[b], poids_classe)
+        l = perte_cumulee(cumul(avec), y[b], poids_classe)
+        if args.ablation != "une_tete":   # la tête « sans » oblige le modèle à tirer l'information de l'image
+            l = l + perte_cumulee(cumul(sans), y[b], poids_classe)
         return l, sans, avec
 
     meilleur, attente, meilleure_perte, journal = (-1, -1), 0, float("inf"), []
@@ -133,8 +135,9 @@ def entrainer_pli(args, pli, sujets, dossier, zones):
                               for s in (sans, avec))
         journal.append({"epoque": ep, "perte": np.mean(pertes), "perte_val": l_va, "val_sans": val_sans,
                         "val_avec": val_avec})
-        if (val_sans + val_avec) / 2 > meilleur[0]:
-            meilleur = ((val_sans + val_avec) / 2, ep)
+        note = val_avec if args.ablation == "une_tete" else (val_sans + val_avec) / 2
+        if note > meilleur[0]:
+            meilleur = (note, ep)
             torch.save(modele.state_dict(), dossier / f"modele_pli{pli}.pt")
             if args.bout_en_bout:
                 torch.save(enc.state_dict(), C.FEATURES / args.cnn / f"encodeur_pli{pli}.pt")

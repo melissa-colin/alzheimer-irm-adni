@@ -21,8 +21,9 @@ p.add_argument("--score", default="donnees", choices=["donnees", "grading"],
 p.add_argument("--selecteur", default="apriori", choices=["apriori", "libre"],
                help="libre : sélecteur sans a priori")
 p.add_argument("--exclure", default="", help="zones interdites, séparées par des virgules")
-p.add_argument("--ablation", default="", choices=["", "sans_transformer", "toutes_zones"],
-               help="sans_transformer : moyenne des tokens ; toutes_zones : pas de top-k, les 113 zones")
+p.add_argument("--ablation", default="", choices=["", "sans_transformer", "toutes_zones", "une_tete"],
+               help="sans_transformer : moyenne des tokens ; toutes_zones : pas de top-k, les 113 zones ; "
+                    "une_tete : seulement la tête avec âge/sexe")
 p.add_argument("--bout-en-bout", default="", choices=["", "ajuste", "zero"],
                help="CNN entraîné avec le reste : ajusté depuis --cnn, ou depuis zéro")
 args = p.parse_args()

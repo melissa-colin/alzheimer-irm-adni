@@ -399,7 +399,7 @@ pas dans leur choix.
 
 \section{Résultats}
 
-Sauf dans l'ablation, les résultats sont ceux de la tête \og avec \fg{}, utilisée à l'inférence.
+Tous les résultats sont ceux de la tête \og avec \fg{}, utilisée à l'inférence.
 
 
 
@@ -536,8 +536,9 @@ Pour mesurer ce qu'apporte chaque partie, nous retirons une partie à la fois, l
 restant le même (tableau~\ref{tab:ablation}). Le \emph{CNN seul} moyenne les prédictions des
 113 têtes par zone, sans sélecteur ni transformer. \emph{Sans transformer}, les 24 tokens gardés
 sont moyennés au lieu d'être combinés par l'attention. \emph{Toutes les zones} supprime le top-$k$ :
-le transformer reçoit les 113 zones, pondérées par le sélecteur. Les deux têtes, sans et avec
-l'âge et le sexe, mesurent l'apport de ces deux variables ; seules, elles ne font pas mieux que le hasard.
+le transformer reçoit les 113 zones, pondérées par le sélecteur. \emph{Une seule tête} n'entraîne que la tête
+\og avec \fg{}, sans la tête \og sans \fg{}, pour voir si celle-ci aide ; l'âge et le sexe seuls ne font pas
+mieux que le hasard.
 Chaque ligne est la moyenne de cinq seeds des têtes. Nous faisons aussi varier le nombre de
 zones gardées, $k \in \{8, 16, 24, 48, 113\}$, sur trois seeds. Enfin, nous testons l'entraînement
 en deux temps lui-même : en \emph{bout en bout}, le CNN est entraîné avec le reste, soit ajusté
@@ -549,7 +550,7 @@ tient dans la mémoire du GPU (14~Go).
 
 \begin{table*}[t]
 \centering\footnotesize
-\caption{Ablation, tête sans âge/sexe sauf mention. Toutes les lignes partent du même CNN des
+\caption{Ablation. Toutes les lignes partent du même CNN des
 zones ; moyenne de cinq seeds (trois pour $k$ et depuis zéro). Validation : moyenne des folds ; test :
 ensemble des folds.}
 \label{tab:ablation}
@@ -561,7 +562,7 @@ ensemble des folds.}
  & AUC val & AUC test & BA test & BA4 val & BA4 test & AUC s/pMCI \\
 \midrule
 deux temps, CNN gelé, $k=24$ (référence) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-\quad tête avec âge/sexe & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+une seule tête (sans la tête \og sans \fg{}) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
 \midrule
 CNN seul (moyenne des 113 zones) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
 sans transformer (moyenne des 24 tokens) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
@@ -573,7 +574,7 @@ sélecteur sans les scores des zones & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAI
 score des zones par grading & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
 \midrule
 bout en bout depuis zéro & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-bout en bout, CNN ajusté (final) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & 0,485 & 0,481 & 0,713 \\
+bout en bout, CNN ajusté (final) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & 0,485 & 0,487 & 0,716 \\
 \midrule
 âge et sexe seuls, sans image & \multicolumn{6}{c}{BA de 0,48 à 0,52} \\
 \bottomrule
