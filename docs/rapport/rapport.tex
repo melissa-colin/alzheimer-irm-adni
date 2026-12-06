@@ -376,10 +376,12 @@ diffèrent le plus entre malades et sains dans les cartes de différence. Pour c
 la moins importante, et nous mesurons la ressemblance des deux classements avec la corrélation de
 Spearman (1 : même ordre, 0 : aucun lien).
 
-\paragraph{Contrôle au voxel.} Une carte au voxel peut surtout refléter l'IRM elle-même plutôt que
-ce que le modèle a appris~\cite{adebayo2020sanity}. Pour le vérifier, nous recalculons les cartes
-avec un modèle aux poids tirés au hasard, qui n'a rien appris : plus sa carte ressemble à celle du
-vrai modèle, moins la carte nous renseigne sur le modèle.
+\paragraph{Contrôle des méthodes au voxel.} Les méthodes 9 et 10 donnent une importance à chaque
+voxel : on obtient une image de la taille de l'IRM qui montre les points qui ont le plus compté.
+Comme leur calcul multiplie par l'IRM, cette image peut surtout ressembler à l'IRM elle-même au
+lieu de montrer ce que le modèle a appris~\cite{adebayo2020sanity}. Pour le vérifier, nous la
+recalculons avec un modèle aux poids tirés au hasard, qui n'a rien appris : plus elle ressemble à
+celle du vrai modèle, moins elle nous apprend sur le modèle.
 
 \paragraph{Grading par zone.} Le CNN est entraîné avec une tête par zone qui prédit seule la
 classe du sujet. L'AUC de chaque zone seule, mesurée sur la validation du fold, donne une carte de
