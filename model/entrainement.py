@@ -36,17 +36,17 @@ def age_sexe(sujets, train):
     return np.stack([age, sujets["sexe"].to_numpy() * 2.0 - 1], 1).astype(np.float32)
 
 
-def auc_zones(cfg, pli, df, feats):
+def auc_zones(cfg, pli, df, feats, cnn=None):
     """AUC de chaque zone seule (tête par zone du CNN) sur les sujets df."""
-    enc = charger_encodeur(cfg.cnn, pli)
+    enc = charger_encodeur(cnn or cfg.cnn, pli)
     with torch.no_grad():
         s = enc.logits(torch.as_tensor(feats[df["index"].to_numpy()], device=C.DEVICE).float())
     return np.array([auc(cible(df, cfg.tache), z) for z in s.cpu().numpy().T])
 
 
-def score_grading(cfg, pli, sujets, feats):
+def score_grading(cfg, pli, sujets, feats, cnn=None):
     """AUC de chaque zone seule sur le train du pli, ramenée à 0..1 (0 = hasard)."""
-    a = auc_zones(cfg, pli, sujets_pli(sujets, cfg.tache, pli)[0], feats)
+    a = auc_zones(cfg, pli, sujets_pli(sujets, cfg.tache, pli)[0], feats, cnn)
     return np.clip((a - 0.5) / (a.max() - 0.5), 0, 1)
 
 
@@ -56,7 +56,8 @@ def donnees_pli(cfg, pli, sujets):
     sel = entrees_selection(mesures, charger_zones()[0], cfg.tache, pli, mesures.loc[train["index"]])
     feats = None if cfg.bout_en_bout else charger_features(cfg.cnn, pli)
     if cfg.score == "grading":   # gardé pour run.py
-        sel[..., 0] = score_grading(cfg, pli, sujets, feats)
+        depart = getattr(cfg, "cnn_depart", None) if cfg.bout_en_bout else None   # bout en bout : CNN de départ
+        sel[..., 0] = score_grading(cfg, pli, sujets, charger_features(depart, pli) if depart else feats, depart)
         np.save(C.RUNS / cfg.nom / f"grading_pli{pli}.npy", sel[0, :, 0])
     return feats, sel, age_sexe(sujets, train)
 
