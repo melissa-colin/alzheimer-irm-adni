@@ -289,7 +289,7 @@ c'est le résumé du patient.
 
 \paragraph{Têtes.} Deux têtes lisent le résumé du patient : la tête \og sans \fg{} ne voit que
 lui, donc que l'image ; la tête \og avec \fg{} reçoit en plus l'âge et le sexe. Les deux tâches
-utilisent la même tête : un petit MLP donne un score de gravité $s$ (un seul nombre), puis des
+utilisent la même tête : un petit MLP donne un score de gravité $s$, puis des
 seuils appris $b_1 < b_2 < \dots$ découpent cet axe. Il y a un seuil pour CN/AD et trois pour les
 quatre stades (CN < sMCI < pMCI < AD). La probabilité de dépasser le seuil $j$ est
 $\sigma(s - b_j)$ et la classe prédite est le nombre de seuils dépassés, comme dans
