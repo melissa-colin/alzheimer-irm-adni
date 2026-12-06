@@ -395,11 +395,11 @@ Méthode & Entrée & BA & AUC & BA & AUC & BA4 & kappa \\
 \multicolumn{8}{@{}l}{\emph{Refaits sur notre découpage}} \\
 \quad SVM~\cite{wen2020convolutional} & cerveau entier & 0,81 & 0,87 & 0,55 & 0,57 & -- & -- \\
 \quad CNN 3D~\cite{wen2020convolutional} & cerveau entier & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & -- & -- \\
-\quad CNN 3D~\cite{wen2020convolutional} & hippocampes & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & -- & -- \\
+\quad CNN 3D~\cite{wen2020convolutional} & hippocampes & \textbf{0,87} & 0,93 & 0,66 & \textbf{0,74} & -- & -- \\
 \quad Deep ordinal ranking~\cite{li2017deep} & hippocampes & -- & -- & 0,64 & 0,70 & 0,47 & \textbf{0,69} \\
 \quad HOPE~\cite{wang2024hope} & cerveau entier & 0,76 & 0,85 & 0,59 & 0,63 & 0,39 & 0,58 \\
 \quad AXIAL~\cite{lozupone2026axial} & coupes axiales & 0,84 & \textbf{0,95} & \AFAIRE{} & \AFAIRE{} & -- & -- \\
-\rowcolor{gray!12}\quad \textbf{Notre modèle} & 113 zones & \textbf{0,86} & 0,91 & \textbf{0,67} & \textbf{0,72} & \textbf{0,49} & 0,68 \\
+\rowcolor{gray!12}\quad \textbf{Notre modèle} & 113 zones & 0,86 & 0,91 & \textbf{0,67} & 0,72 & \textbf{0,49} & 0,68 \\
 \midrule
 \multicolumn{8}{@{}l}{\emph{Publiés, sur d'autres sujets d'ADNI et d'autres découpages}} \\
 \quad SVM~\cite{wen2020convolutional} & cerveau entier & 0,88 & -- & 0,75 & -- & -- & -- \\
@@ -469,8 +469,10 @@ de grandeur, pas un classement.
 0,911 $\pm$ 0,010 et une BA de 0,860 $\pm$ 0,020 (sensibilité 0,89, spécificité 0,83). Sur notre
 découpage, c'est mieux que HOPE (BA 0,76, AUC 0,85). AXIAL obtient une meilleure AUC (0,95) mais une
 BA plus faible (0,84) : il détecte plus de malades (sensibilité 0,92) au prix de plus de fausses
-alertes (spécificité 0,76). Notre modèle ne regarde que 16 zones nommées, quand AXIAL lit 40 coupes
-entières.
+alertes (spécificité 0,76). Le CNN de Wen \etal sur les deux hippocampes fait un peu mieux que nous
+(BA 0,87, AUC 0,93) : en CN/AD, l'hippocampe suffit presque, et c'est aussi la zone que notre modèle
+utilise le plus (section~\ref{sec:zones}). Notre modèle ne regarde que 16 zones nommées, choisies
+pour chaque patient, quand AXIAL lit 40 coupes entières.
 
 \paragraph{Quatre stades.} Sur cinq seeds, le modèle à quatre stades obtient au test une BA4 de
 0,487 $\pm$ 0,006 et un kappa de 0,675 $\pm$ 0,012, avec 85~\% de prédictions exactes ou à un stade
@@ -529,8 +531,9 @@ modèles finaux (tableau~\ref{tab:mci} en annexe). Le modèle CN/AD n'a jamais v
 P(AD) dépasse 0,5. Le modèle à quatre stades prédit pMCI s'il classe le patient en pMCI ou en AD.
 
 
-Le modèle à quatre stades obtient une BA de 0,67 et une AUC de 0,72, contre 0,69 à 0,83 de BA
-dans les travaux publiés, dont les meilleurs sont entraînés ou ajustés sur les MCI. Il fait mieux
+Le modèle à quatre stades obtient une BA de 0,67 et une AUC de 0,72. Sur notre découpage, le CNN
+de Wen \etal sur les hippocampes, ajusté sur les MCI, a une BA proche (0,66) et une meilleure AUC
+(0,74) ; HOPE reste en dessous (BA 0,59, AUC 0,63). Il fait mieux
 que le modèle CN/AD, qui n'a jamais vu de MCI : BA de 0,66 à 0,69 selon la seed, contre 0,61 à
 0,64. Il reconnaît bien les pMCI (sensibilité 0,81) mais classe trop de sMCI comme
 malades (spécificité 0,54) : la confusion se fait entre stades voisins
@@ -564,7 +567,7 @@ l'améliore encore.
 
 
 
-\subsection{Zones qui portent la décision}
+\subsection{Zones qui portent la décision}\label{sec:zones}
 
 \begin{figure}[t]
 \centering
@@ -680,8 +683,9 @@ Nous avons construit un modèle qui découpe le cerveau en 113 zones anatomiques
 par patient et les combine par un transformer, le tout entraîné de bout en bout après un
 pré-entraînement du CNN zone par zone. Sur cinq seeds, il classe CN contre AD avec une AUC de
 0,911 (BA 0,86) et les quatre stades avec un kappa de 0,68 (BA4 0,49). Le point faible reste le
-pronostic des MCI (BA de 0,67 avec le modèle à quatre stades, contre 0,73 à 0,78 dans la
-littérature). Côté explicabilité, comparer dix méthodes au lieu d'en croire une seule change
+pronostic des MCI (BA de 0,67 avec le modèle à quatre stades). Sur notre découpage, un CNN sur les
+seuls hippocampes fait un peu mieux en CN/AD et en AUC sMCI/pMCI : notre apport tient aux quatre
+stades dans un seul modèle et à une décision expliquée par zones nommées. Côté explicabilité, comparer dix méthodes au lieu d'en croire une seule change
 les conclusions : les cartes de différence brutes désignent le caudé et les ventricules, alors que
 les méthodes post hoc et le grading ante hoc par zone désignent l'hippocampe, l'amygdale et le
 gyrus parahippocampique. Réentraîner le modèle sans ces zones coûte plus, en validation, que retirer
