@@ -391,25 +391,24 @@ CNN & param. & AUC val & AUC test & AUC s/pMCI \\
 \texttt{resnet\_bn} & 924 k & 0,898 & 0,890 & 0,695 \\
 \texttt{resnet\_gn} & 932 k & 0,812 & 0,855 & 0,656 \\
 \midrule
-\texttt{origine} (\texttt{cn\_ad}) & 896 k & \MAJ{0,910} & \MAJ{0,893} & \MAJ{0,679} \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{mêmes têtes que \texttt{cn\_ad}, 5 graines (moyenne $\pm$ é.-t.)}} \\
-\texttt{origine} & & \MAJ{0,906{\scriptsize$\pm$0,004}} & \MAJ{0,884{\scriptsize$\pm$0,007}} & \MAJ{0,663} \\
-\texttt{resnet\_bn} & & \MAJ{0,897{\scriptsize$\pm$0,003}} & \MAJ{0,886{\scriptsize$\pm$0,012}} & \MAJ{0,669} \\
+\multicolumn{5}{@{}l}{\emph{nos têtes, 3 CNN $\times$ 5 graines (moyenne $\pm$ é.-t. entre CNN)}} \\
+\texttt{origine} & & 0,898{\scriptsize$\pm$0,004} & 0,893{\scriptsize$\pm$0,006} & 0,656 \\
+\texttt{resnet\_bn} & & 0,895{\scriptsize$\pm$0,008} & 0,911{\scriptsize$\pm$0,009} & 0,666 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Dans les runs de la PR, \texttt{resnet\_bn} gagne 0,021 d'AUC de validation sur \texttt{origine},
-mais les têtes y sont entraînées une seule fois et différemment de \texttt{cn\_ad}. Pour comparer
-équitablement, nous avons repris les poids du CNN \texttt{resnet\_bn} CN/AD et entraîné exactement
-les mêmes têtes que \texttt{cn\_ad} sur cinq graines (bas du tableau~\ref{tab:resnet}). Les deux CNN
-sont alors \MAJ{équivalents au test} : BA \MAJ{0,837 $\pm$ 0,014} contre \MAJ{0,844 $\pm$ 0,014}, AUC \MAJ{0,886 $\pm$ 0,012}
-contre \MAJ{0,884 $\pm$ 0,007} (tête sans ; tête avec : AUC \MAJ{0,892} contre \MAJ{0,899} ; ensemble de cinq graines :
-AUC \MAJ{0,890} contre \MAJ{0,887}). En validation, notre critère de choix, \MAJ{\texttt{origine} reste un peu
-meilleur (AUC 0,906 contre 0,897, BA 0,815 contre 0,803) : nous gardons \texttt{origine}}.
-GroupNorm fait nettement moins bien, ce qui va dans le sens de notre choix de BatchNorm. En ordinal,
-\texttt{resnet\_bn} obtient \AFAIRE{BA4 val / test, AUC s/pMCI du run stades\_resnet}.
+mais les têtes y sont entraînées une seule fois et différemment des nôtres. Pour comparer
+équitablement, nous entraînons trois CNN de chaque architecture (graines 42, 101 et 102), puis
+nos têtes avec cinq graines sur chacun (bas du tableau~\ref{tab:resnet}). En CN/AD, les deux CNN
+sont à égalité en validation (0,898 contre 0,895) ; \texttt{resnet\_bn} fait mieux au test (0,911
+contre 0,893), mais le test ne sert pas au choix. L'écart entre deux CNN de même architecture
+(jusqu'à 0,019 d'AUC de validation pour \texttt{resnet\_bn}) est du même ordre que l'écart entre
+architectures. En 4 stades, \texttt{resnet\_bn} est meilleur en validation (BA4 0,484 contre 0,455)
+et au test (0,447 contre 0,417), mais moins bon pour séparer sMCI et pMCI (AUC 0,691 contre 0,710).
+GroupNorm fait nettement moins bien, ce qui va dans le sens de notre choix de BatchNorm.
 
 \subsection{Variance d'un réentraînement}
 \label{sec:graines}
@@ -455,17 +454,28 @@ restant le même (tableau~\ref{tab:ablation}). Le \emph{CNN seul} moyenne les pr
 sont moyennés au lieu d'être combinés par l'attention. \emph{Toutes les zones} supprime le top-$k$ :
 le transformer reçoit les 113 zones, pondérées par le sélecteur. Les deux têtes, sans et avec
 l'âge et le sexe, mesurent l'apport de ces deux variables ; seules, elles ne font pas mieux que le hasard.
-Chaque ligne est la moyenne de cinq graines des têtes. Nous faisons aussi varier le nombre de zones gardées, $k \in \{8, 16, 24, 48, 113\}$, sur trois graines : \AFAIRE{résultat selon $k$}. Enfin, nous testons l'entraînement en
-deux temps lui-même : en \emph{bout en bout}, le CNN est entraîné avec le reste, soit ajusté depuis
-le CNN entraîné seul (taux d'apprentissage $3\cdot10^{-5}$), soit depuis zéro. Comme le sélecteur
-choisit les zones sans le CNN, seules les 24 zones gardées passent dans le CNN, ce qui tient dans la
-mémoire du GPU (14~Go).
-\AFAIRE{conclusion : ce que coûte chaque retrait, et si l'écart dépasse la variance entre graines (\MAJ{0,014} sur la BA)}
+Chaque ligne est la moyenne de cinq graines des têtes. Nous faisons aussi varier le nombre de
+zones gardées, $k \in \{8, 16, 24, 48, 113\}$, sur trois graines. Enfin, nous testons l'entraînement
+en deux temps lui-même : en \emph{bout en bout}, le CNN est entraîné avec le reste, soit ajusté
+depuis le CNN entraîné seul (taux d'apprentissage $3\cdot10^{-5}$), soit depuis zéro. Comme le
+sélecteur choisit les zones sans le CNN, seules les 24 zones gardées passent dans le CNN, ce qui
+tient dans la mémoire du GPU (14~Go).
+
+Le CNN seul est loin derrière (AUC de validation 0,855 contre 0,896, BA4 0,31 contre 0,46) : le
+sélecteur et le transformer apportent l'essentiel. Remplacer le transformer par une moyenne des
+tokens coûte peu en validation mais plus au test en 4 stades (BA4 0,390 contre 0,417). Garder les
+113 zones ne change presque rien. Sans les scores des zones, le sélecteur choisit mal et tout
+baisse (AUC 0,836, BA4 0,427) : les cartes de différence guident bien le choix. Le nombre de zones
+compte peu entre 16 et 48 ; 16 zones donnent la meilleure validation en CN/AD (0,912), 24 à 48 en
+4 stades, et 8 zones ne suffisent plus en 4 stades. Ajuster le CNN de bout en bout gagne environ
+0,01 de validation dans les deux tâches, plus que l'écart entre graines ; depuis zéro, le modèle
+fait moins bien et devient instable (écart-type de 0,023 sur l'AUC). \AFAIRE{combinaisons ajusté + $k=16$ et ajusté + \texttt{resnet\_bn}}
 
 \begin{table*}[t]
 \centering\footnotesize
-\caption{Ablation, tête sans âge/sexe sauf mention. Même CNN des zones pour toutes les lignes ;
-moyenne sur cinq graines des têtes ($^*$ : une graine). Validation : moyenne des plis ; test : ensemble des plis.}
+\caption{Ablation, tête sans âge/sexe sauf mention. Toutes les lignes sauf « CNN \texttt{resnet\_bn} » partent du même CNN des
+zones ; moyenne de cinq graines (trois pour $k$, une pour $^*$). Validation : moyenne des plis ; test : ensemble des plis.
+L'écart-type entre graines est d'environ 0,005 en validation.}
 \label{tab:ablation}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccccc@{}}
@@ -474,17 +484,22 @@ moyenne sur cinq graines des têtes ($^*$ : une graine). Validation : moyenne de
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
  & AUC val & AUC test & BA test & BA4 val & BA4 test & AUC s/pMCI \\
 \midrule
-modèle complet & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-modèle complet, tête avec âge/sexe & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+deux temps, CNN gelé, $k=24$ (référence) & 0,896 & 0,885 & 0,841 & 0,455 & 0,417 & 0,710 \\
+\quad tête avec âge/sexe & 0,906 & 0,897 & 0,848 & 0,467 & 0,447 & 0,722 \\
 \midrule
-CNN seul (moyenne des 113 zones) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-sans transformer (moyenne des 24 tokens) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-toutes les zones (pas de top-$k$) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-sélecteur sans les scores des zones & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-score des zones par grading & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+CNN seul (moyenne des 113 zones) & 0,855 & 0,805 & 0,686 & 0,309 & 0,269 & 0,621 \\
+sans transformer (moyenne des 24 tokens) & 0,889 & 0,880 & 0,830 & 0,453 & 0,390 & 0,658 \\
+toutes les zones ($k=113$) & 0,893 & 0,909 & 0,846 & 0,458 & 0,414 & 0,673 \\
+$k=8$ & 0,876 & 0,910 & 0,872 & 0,432 & 0,376 & 0,718 \\
+$k=16$ & 0,912 & 0,900 & 0,862 & 0,423 & 0,424 & 0,686 \\
+$k=48$ & 0,905 & 0,894 & 0,852 & 0,457 & 0,418 & 0,710 \\
+sélecteur sans les scores des zones & 0,836 & 0,833 & 0,754 & 0,427 & 0,330 & 0,636 \\
+score des zones par grading & 0,898 & 0,883 & 0,835 & 0,449 & 0,426 & 0,652 \\
+CNN \texttt{resnet\_bn} & 0,885 & 0,920 & 0,846 & 0,484 & 0,447 & 0,691 \\
 \midrule
-bout en bout, CNN ajusté$^*$ & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-bout en bout depuis zéro$^*$ & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+bout en bout, CNN ajusté & 0,908 & 0,910 & 0,834 & 0,468 & 0,439 & 0,704 \\
+bout en bout depuis zéro & 0,893 & 0,902 & 0,795 & 0,420$^*$ & 0,374$^*$ & 0,624$^*$ \\
+bout en bout ajusté, $k=16$ / \texttt{resnet\_bn} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
 \midrule
 âge et sexe seuls, sans image & \multicolumn{6}{c}{BA de 0,48 à 0,52} \\
 \bottomrule
