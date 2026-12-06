@@ -295,7 +295,8 @@ quatre stades (CN < sMCI < pMCI < AD). La probabilité de dépasser le seuil $j$
 $\sigma(s - b_j)$ et la classe prédite est le nombre de seuils dépassés, comme dans
 CORAL~\cite{cao2020rank}. Chaque seuil est appris comme un problème binaire (entropie croisée), en
 donnant plus de poids aux classes rares. Les deux têtes sont entraînées ensemble et évaluées
-séparément.
+séparément : la tête \og sans \fg{} oblige le reste du modèle à tirer l'information de l'image,
+alors qu'une tête seule avec l'âge pourrait surtout s'appuyer sur lui, très lié au stade.
 
 \paragraph{Entraînement.} Après le CNN seul, le sélecteur, le transformer et les têtes sont
 entraînés en même temps que le CNN, qui repart de ses poids avec un taux d'apprentissage dix fois
