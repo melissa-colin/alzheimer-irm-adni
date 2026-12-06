@@ -242,16 +242,15 @@ il apprend à corriger ce choix. Les $k$ zones de plus fort poids sont gardées 
 24 en quatre stades, choisis en validation, section~\ref{sec:ablation}) ; leur poids multiplie
 leur token, ce qui laisse passer le gradient vers le sélecteur.
 
-\paragraph{Transformer et têtes.} Chaque zone gardée devient un token
+\paragraph{Attention.} Chaque zone gardée devient un token
 (figure~\ref{fig:token}) : son vecteur passe par une couche linéaire, est multiplié par le poids
 donné par le sélecteur, puis on lui ajoute un vecteur appris propre à la zone (un embedding de
 zone, qui joue le rôle d'un embedding de position) pour que le transformer sache de quelle zone il
 s'agit. On place en tête de la séquence un token de plus, CLS : c'est un vecteur appris pendant
 l'entraînement, identique pour tous les patients au départ. Dans chaque
 couche d'attention, chaque token devient une moyenne pondérée de tous les tokens ; le CLS se remplit
-donc des informations des zones du patient. Après deux couches, la sortie du CLS résume le patient
-et deux têtes la lisent : la tête \og sans \fg{} utilise l'image seule, la tête \og avec \fg{}
-ajoute l'âge et le sexe.
+donc des informations des zones du patient. Après deux couches, seule la sortie du CLS est gardée :
+c'est le résumé du patient.
 
 \begin{figure}[h]
 \centering
@@ -288,11 +287,15 @@ ajoute l'âge et le sexe.
 \label{fig:token}
 \end{figure}
 
-\paragraph{Tête ordinale.} Pour les quatre stades, chaque tête produit un score de gravité $s$
-et trois seuils ordonnés par construction ($b_2 = b_1 + \mathrm{softplus}(\delta_2)$, etc.),
-avec $P(\text{classe} > j) = \sigma(s - b_j)$, à la manière de CORAL~\cite{cao2020rank}. La
-perte somme les trois entropies croisées binaires, pondérées par l'inverse du nombre de sujets de
-la classe. La classe prédite est le nombre de seuils franchis. Le CNN peut lui aussi être entraîné
+\paragraph{Têtes.} Deux têtes lisent le résumé du patient : la tête \og sans \fg{} n'utilise que
+lui, donc que l'image ; la tête \og avec \fg{} reçoit en plus l'âge et le sexe. Chacune est un petit
+MLP (une couche cachée de 64) qui sort un score. En CN/AD, ce score est un logit et
+$P(\text{AD}) = \sigma(s)$. Pour les quatre stades, le score $s$ mesure la gravité et la tête
+apprend trois seuils ordonnés par construction ($b_2 = b_1 + \mathrm{softplus}(\delta_2)$, etc.),
+avec $P(\text{classe} > j) = \sigma(s - b_j)$, à la manière de CORAL~\cite{cao2020rank} ; la classe
+prédite est le nombre de seuils franchis. La perte est l'entropie croisée binaire (une par seuil en
+ordinal), pondérée par l'inverse du nombre de sujets de la classe, et additionnée sur les deux
+têtes : elles sont entraînées ensemble et évaluées séparément. Le CNN peut lui aussi être entraîné
 sur les quatre classes avec la même sortie ordinale par zone.
 
 \paragraph{Entraînement.} Après le CNN seul, le sélecteur, le transformer et les têtes sont
