@@ -46,8 +46,8 @@ Nous classons des IRM 3D de la base ADNI en quatre stades de la maladie d'Alzhei
 troubles légers stables sMCI ou évolutifs pMCI, malade AD) et cherchons quelles régions du cerveau
 comptent dans la décision. Le cerveau est découpé en 113 zones anatomiques ; un CNN 3D encode
 chaque zone en un token, un sélecteur en garde $k$ par patient et un transformer les combine. Le
-modèle atteint une AUC de 0,90 en CN contre AD et un kappa pondéré de 0,66 sur les
-quatre stades ; séparer sMCI et pMCI reste difficile (AUC 0,71). Dix méthodes d'explicabilité
+modèle atteint une AUC de 0,92 en CN contre AD et un kappa pondéré de 0,68 sur les
+quatre stades ; séparer sMCI et pMCI reste difficile (AUC 0,72). Dix méthodes d'explicabilité
 s'accordent sur l'hippocampe, l'amygdale et le gyrus parahippocampique, alors que les cartes de
 différence brutes mettent en avant le noyau caudé et les ventricules.
 Réentraîner le modèle sans ces zones coûte plus, en validation, que retirer autant de zones au
@@ -295,7 +295,7 @@ quatre stades (CN < sMCI < pMCI < AD). La probabilité de dépasser le seuil $j$
 $\sigma(s - b_j)$ et la classe prédite est le nombre de seuils dépassés, comme dans
 CORAL~\cite{cao2020rank}. Chaque seuil est appris comme un problème binaire (cross-entropy), en
 donnant plus de poids aux classes rares. Les deux têtes sont entraînées ensemble et évaluées
-séparément : la tête \og sans \fg{} oblige le reste du modèle à tirer l'information de l'image,
+séparément. À l'inférence, nous utilisons la tête \og avec \fg{} ; la tête \og sans \fg{} oblige le reste du modèle à tirer l'information de l'image,
 alors qu'une tête seule avec l'âge pourrait surtout s'appuyer sur lui, très lié au stade.
 
 \paragraph{Entraînement.} L'entraînement se fait en deux étapes, avec AdamW et au plus 60 epochs,
@@ -398,13 +398,14 @@ pas dans leur choix.
 
 \section{Résultats}
 
+Sauf dans l'ablation, les résultats sont ceux de la tête \og avec \fg{}, utilisée à l'inférence.
+
 \subsection{CN contre AD}
 
 Le modèle CN/AD
-final (bout en bout, $k = 16$ ; tableau~\ref{tab:cnad}, seed 42) obtient une BA de test de 0,843
-[0,76 ; 0,92] et une AUC de 0,896 (0,912 avec l'âge et le sexe). Sur cinq seeds, l'AUC de test
-vaut 0,899 $\pm$ 0,006 (0,917 $\pm$ 0,007 avec l'âge et le sexe) et la BA 0,822 $\pm$ 0,037
-(section~\ref{sec:seeds}) : la BA varie plus que l'AUC, car elle dépend du seuil à 0,5.
+final (bout en bout, $k = 16$ ; tableau~\ref{tab:cnad}, seed 42) obtient une BA de test de 0,854
+[0,77 ; 0,93] et une AUC de 0,912 [0,84 ; 0,97]. Sur cinq seeds, l'AUC de test vaut
+0,917 $\pm$ 0,007 et la BA 0,831 $\pm$ 0,045 (section~\ref{sec:seeds}) : la BA varie plus que l'AUC, car elle dépend du seuil à 0,5.
 Le paramètre $a$ du sélecteur reste proche de 1 (0,95 à 1,03) : le choix des
 zones dépend surtout du score des données et peu du patient.
 
@@ -414,15 +415,13 @@ zones dépend surtout du score des données et peu du patient.
 Test : ensemble des 5 folds, IC à 95~\%.}
 \label{tab:cnad}
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lcc@{}}
+\begin{tabular}{@{}lc@{}}
 \toprule
- & tête sans & tête avec \\
-\midrule
-BA validation & 0,792 $\pm$ 0,067 & 0,796 $\pm$ 0,063 \\
-AUC validation & 0,917 $\pm$ 0,026 & 0,923 $\pm$ 0,027 \\
-BA test & 0,843 [0,76 ; 0,92] & 0,854 [0,77 ; 0,93] \\
-AUC test & 0,896 [0,81 ; 0,96] & 0,912 [0,84 ; 0,97] \\
-sens. / spéc. & 0,816 / 0,870 & 0,816 / 0,891 \\
+BA validation & 0,796 $\pm$ 0,063 \\
+AUC validation & 0,923 $\pm$ 0,027 \\
+BA test & 0,854 [0,77 ; 0,93] \\
+AUC test & 0,912 [0,84 ; 0,97] \\
+sensibilité / spécificité & 0,816 / 0,891 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -442,7 +441,7 @@ CN et AD avec une AUC de 0,95, mais sMCI et pMCI avec seulement 0,71.
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{Quatre stades, tête avec âge/sexe, seed 42. Validation : moyenne des folds ; test :
+\caption{Quatre stades, seed 42. Validation : moyenne des folds ; test :
 144 sujets.}
 \label{tab:ordinal}
 \setlength{\tabcolsep}{3pt}
@@ -470,7 +469,7 @@ stade (CN 0,92 ; sMCI 1,45 ; pMCI 2,01 ; AD 2,30 sur 3), mais les distributions 
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{Matrice de confusion du modèle final à quatre stades au test, tête avec âge/sexe (lignes : vrai stade).}
+\caption{Matrice de confusion du modèle final à quatre stades au test (lignes : vrai stade).}
 \label{tab:confusion}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
@@ -494,7 +493,7 @@ P(AD) dépasse 0,5. Le modèle à quatre stades prédit pMCI s'il classe le pati
 
 \begin{table}[h!]
 \centering\footnotesize
-\caption{sMCI contre pMCI sur les 60 MCI du test, tête sans âge/sexe. Seed 42 avec IC à 95~\%,
+\caption{sMCI contre pMCI sur les 60 MCI du test. Seed 42 avec IC à 95~\%,
 puis moyenne $\pm$ écart-type sur cinq seeds.}
 \label{tab:mci}
 \setlength{\tabcolsep}{3pt}
@@ -502,27 +501,27 @@ puis moyenne $\pm$ écart-type sur cinq seeds.}
 \toprule
 modèle & AUC & BA & sens. & spéc. \\
 \midrule
-CN/AD & 0,67 {\scriptsize[0,52 ; 0,81]} & 0,65 {\scriptsize[0,52 ; 0,76]} & 0,56 & 0,73 \\
-\quad 5 seeds & 0,67 $\pm$ 0,01 & 0,61 $\pm$ 0,04 & 0,54 & 0,69 \\
+CN/AD & 0,676 {\scriptsize[0,53 ; 0,81]} & 0,630 {\scriptsize[0,51 ; 0,75]} & 0,53 & 0,73 \\
+\quad 5 seeds & 0,677 $\pm$ 0,010 & 0,609 $\pm$ 0,047 & 0,54 & 0,68 \\
 \midrule
-quatre stades & 0,71 {\scriptsize[0,57 ; 0,83]} & 0,66 {\scriptsize[0,54 ; 0,76]} & 0,85 & 0,46 \\
-\quad 5 seeds & 0,71 $\pm$ 0,01 & 0,66 $\pm$ 0,01 & 0,79 & 0,52 \\
+quatre stades & 0,712 {\scriptsize[0,57 ; 0,84]} & 0,657 {\scriptsize[0,54 ; 0,77]} & 0,85 & 0,46 \\
+\quad 5 seeds & 0,716 $\pm$ 0,004 & 0,672 $\pm$ 0,013 & 0,81 & 0,54 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Le modèle à quatre stades fait un peu mieux et surtout de façon plus stable : sa BA varie de 0,64
-à 0,67 selon la seed, contre 0,55 à 0,66 pour le modèle CN/AD, dont le seuil à 0,5 n'est pas
-fait pour les MCI. Il reconnaît bien les pMCI (sensibilité 0,79) mais classe trop de sMCI comme
-malades (spécificité 0,52) : la confusion se fait entre stades voisins
+Le modèle à quatre stades fait un peu mieux et surtout de façon plus stable : sa BA varie de 0,66
+à 0,69 selon la seed, contre 0,53 à 0,67 pour le modèle CN/AD, dont le seuil à 0,5 n'est pas
+fait pour les MCI. Il reconnaît bien les pMCI (sensibilité 0,81) mais classe trop de sMCI comme
+malades (spécificité 0,54) : la confusion se fait entre stades voisins
 (tableau~\ref{tab:confusion}). Les intervalles de confiance restent larges avec 60 sujets.
 
 \subsection{Variance d'un réentraînement}
 \label{sec:seeds}
 
 Avec le même CNN de départ, nous réentraînons le modèle final avec cinq seeds
-(tableau~\ref{tab:seeds}). La variance est faible en validation (écart-type de 0,004 sur l'AUC
-CN/AD, 0,007 sur la BA4) et plus forte au test, surtout pour la BA CN/AD (0,037), qui dépend du
+(tableau~\ref{tab:seeds}). La variance est faible en validation (écart-type de 0,002 sur l'AUC
+CN/AD, 0,009 sur la BA4) et plus forte au test, surtout pour la BA CN/AD (0,045), qui dépend du
 seuil. Nous retenons comme chiffres principaux la moyenne des seeds et l'ensemble des cinq
 seeds (moyenne de leurs probabilités). L'ensemble ne fait pas mieux que la moyenne des seeds au test (BA4 0,487 et 0,473, kappa
 0,675 et 0,679) : la variance vient surtout du petit nombre de sujets de test. Une différence de 0,01
@@ -531,23 +530,23 @@ entre deux modèles ne veut donc rien dire sans répétitions.
 \begin{table}[t]
 \centering\footnotesize
 \caption{Modèle final, cinq seeds. Moyenne $\pm$ écart-type entre seeds, puis ensemble
-des cinq. Tête sans / avec âge et sexe.}
+des cinq.}
 \label{tab:seeds}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llcc@{}}
 \toprule
  & & 5 seeds & ensemble \\
 \midrule
-\multirow{4}{*}{CN/AD} & AUC val & 0,919 $\pm$ 0,004 / 0,927 $\pm$ 0,002 & 0,928 / 0,931 \\
- & BA test & 0,822 $\pm$ 0,037 / 0,831 $\pm$ 0,045 & 0,856 / 0,830 \\
- & AUC test & 0,899 $\pm$ 0,006 / 0,917 $\pm$ 0,007 & 0,901 / 0,918 \\
- & AUC MCI & 0,671 $\pm$ 0,011 / 0,677 $\pm$ 0,010 & 0,672 / 0,676 \\
+\multirow{4}{*}{CN/AD} & AUC val & 0,927 $\pm$ 0,002 & 0,931 \\
+ & BA test & 0,831 $\pm$ 0,045 & 0,830 \\
+ & AUC test & 0,917 $\pm$ 0,007 & 0,918 \\
+ & AUC MCI & 0,677 $\pm$ 0,010 & 0,676 \\
 \midrule
-\multirow{5}{*}{4 stades} & BA4 val & 0,485 $\pm$ 0,007 / 0,485 $\pm$ 0,009 & 0,465 / 0,464 \\
- & BA4 test & 0,481 $\pm$ 0,009 / 0,487 $\pm$ 0,006 & 0,487 / 0,473 \\
- & kappa test & 0,659 $\pm$ 0,011 / 0,675 $\pm$ 0,012 & 0,675 / 0,679 \\
- & AUC CN/AD & 0,934 $\pm$ 0,003 / 0,945 $\pm$ 0,004 & 0,938 / 0,946 \\
- & AUC s/pMCI & 0,713 $\pm$ 0,009 / 0,716 $\pm$ 0,004 & 0,719 / 0,718 \\
+\multirow{5}{*}{4 stades} & BA4 val & 0,485 $\pm$ 0,009 & 0,464 \\
+ & BA4 test & 0,487 $\pm$ 0,006 & 0,473 \\
+ & kappa test & 0,675 $\pm$ 0,012 & 0,679 \\
+ & AUC CN/AD & 0,945 $\pm$ 0,004 & 0,946 \\
+ & AUC s/pMCI & 0,716 $\pm$ 0,004 & 0,718 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -687,27 +686,26 @@ validation ne change pas en CN/AD (AUC 0,898 contre 0,896) et baisse un peu en q
 \centering\footnotesize
 \caption{Test fort : sélecteur, transformer et têtes réentraînés sans les zones sûres trouvées sur la
 validation, sans autant de zones tirées au hasard parmi les zones utilisées, ou sans autant de zones
-parmi les plus différentes dans les cartes de différence. Écart à la référence, tête sans âge/sexe,
-moyenne de trois seeds.}
+parmi les plus différentes dans les cartes de différence. Écart à la référence, moyenne de trois seeds.}
 \label{tab:testfort}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
 CN/AD & AUC val & AUC test & AUC MCI \\
 \midrule
-référence & 0,919 & 0,902 & 0,679 \\
-sans les zones sûres & $\mathbf{-0{,}041}$ & $+0{,}016$ & $-0{,}004$ \\
-hasard (moyenne des 3 tirages) & $-0{,}021$ & $+0{,}005$ & $-0{,}005$ \\
-cartes de différence & $-0{,}010$ & $-0{,}001$ & $+0{,}012$ \\
-cartes, hors zones sûres & $-0{,}006$ & $+0{,}003$ & $-0{,}003$ \\
+référence & 0,926 & 0,921 & 0,684 \\
+sans les zones sûres & $\mathbf{-0{,}041}$ & $+0{,}008$ & $-0{,}006$ \\
+hasard (moyenne des 3 tirages) & $-0{,}018$ & $-0{,}001$ & $-0{,}007$ \\
+cartes de différence & $-0{,}015$ & $-0{,}010$ & $+0{,}005$ \\
+cartes, hors zones sûres & $-0{,}009$ & $-0{,}002$ & $-0{,}006$ \\
 \midrule
 4 stades & BA4 val & kappa val & kappa test \\
 \midrule
-référence & 0,482 & 0,633 & 0,650 \\
-sans les zones sûres & $\mathbf{-0{,}021}$ & $\mathbf{-0{,}058}$ & $-0{,}007$ \\
-hasard (moyenne des 3 tirages) & $-0{,}009$ & $-0{,}033$ & $0{,}000$ \\
-cartes de différence & $-0{,}007$ & $-0{,}029$ & $-0{,}013$ \\
-cartes, hors zones sûres & $+0{,}007$ & $-0{,}004$ & $+0{,}010$ \\
+référence & 0,484 & 0,644 & 0,672 \\
+sans les zones sûres & $-0{,}012$ & $\mathbf{-0{,}056}$ & $-0{,}022$ \\
+hasard (moyenne des 3 tirages) & $-0{,}013$ & $-0{,}037$ & $-0{,}012$ \\
+cartes de différence & $-0{,}010$ & $-0{,}028$ & $-0{,}019$ \\
+cartes, hors zones sûres & $-0{,}001$ & $-0{,}012$ & $-0{,}008$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -719,11 +717,12 @@ zones les plus différentes sauf les zones sûres, surtout le noyau caudé, les 
 putamen. Si les zones sûres sont bien celles dont le modèle se sert, les retirer doit coûter plus
 que le hasard et plus que retirer les zones mises en avant par les seules cartes de différence.
 En validation, retirer les zones sûres coûte le plus dans les deux tâches : $-0{,}041$ d'AUC en
-CN/AD, contre $-0{,}021$ au hasard et $-0{,}010$ sans les zones des cartes ; $-0{,}058$ de kappa
-en quatre stades, contre $-0{,}033$ et $-0{,}029$. Le seul tirage au hasard qui coûte autant
-(quatre stades, $-0{,}059$) contient 7 des 11 zones sûres. Retirer les zones des cartes qui ne
-sont pas sûres ne coûte presque rien ($-0{,}006$ et $-0{,}004$) : le modèle ne s'en sert pas,
-même si elles diffèrent entre malades et sains. Au test, en revanche, les écarts restent de l'ordre
+CN/AD, contre $-0{,}018$ au hasard et $-0{,}015$ sans les zones des cartes ; $-0{,}056$ de kappa
+en quatre stades, contre $-0{,}037$ et $-0{,}028$. La BA4, plus bruitée, ne fait pas la différence
+($-0{,}012$ contre $-0{,}013$ au hasard). Le seul tirage au hasard qui coûte autant (quatre stades,
+$-0{,}062$ de kappa) contient 7 des 11 zones sûres. Retirer les zones des cartes qui ne sont pas
+sûres coûte peu ($-0{,}009$ et $-0{,}012$) : le modèle s'en sert peu, même si elles diffèrent entre
+malades et sains. Au test, en revanche, les écarts restent de l'ordre
 de la variation entre seeds : en réentraînant, le modèle compense avec d'autres zones, car
 l'atrophie touche plusieurs zones voisines à la fois.
 
@@ -732,12 +731,12 @@ l'atrophie touche plusieurs zones voisines à la fois.
 \paragraph{Comparaison à la littérature.} Nous comparons en accuracy équilibrée. En CN/AD,
 Wen et al.~\cite{wen2020convolutional} obtiennent 0,86 à 0,88 en validation croisée sur ADNI
 avec des CNN 3D (0,88 pour un CNN sur la région de l'hippocampe) ; notre BA
-de 0,82 $\pm$ 0,04 (0,76 à 0,88 selon la seed) est un peu en dessous, sur un test de 84 sujets
+de 0,83 $\pm$ 0,05 (0,76 à 0,88 selon la seed) est un peu en dessous, sur un test de 84 sujets
 dont l'intervalle de confiance couvre environ $\pm 0{,}08$. Notre modèle est choisi sur l'AUC de
 validation, et sa BA dépend beaucoup du seuil à 0,5. En sMCI/pMCI, Wen et al. rapportent 0,73 à 0,78 avec des
 modèles ajustés sur les MCI ; Nguyen et al.~\cite{nguyen2021deep}, entraînés sur les AD/CN d'ADNI
 comme notre modèle CN/AD, obtiennent 0,74, et 0,69 à 0,75 pour les autres méthodes de leur tableau.
-Notre meilleur résultat est 0,66 de BA avec le modèle à quatre stades (0,61 pour le modèle CN/AD
+Notre meilleur résultat est 0,67 de BA avec le modèle à quatre stades (0,61 pour le modèle CN/AD
 transféré, section~\ref{sec:mci}) : c'est notre point faible.
 
 \paragraph{Limites.} Les IRM sont à 1,5~T et l'alignement fourni n'est pas parfait : une zone de
@@ -764,8 +763,8 @@ le nombre et la liste des zones changeraient alors d'un patient à l'autre.
 Nous avons construit un modèle qui découpe le cerveau en 113 zones anatomiques, en garde $k$
 par patient et les combine par un transformer, le tout entraîné de bout en bout après un
 pré-entraînement du CNN zone par zone. Sur cinq seeds, il classe CN contre AD avec une AUC de
-0,899 (BA 0,82) et les quatre stades avec un kappa de 0,66 (BA4 0,48). Le point faible reste le
-pronostic des MCI (BA de 0,66 avec le modèle à quatre stades, contre 0,73 à 0,78 dans la
+0,917 (BA 0,83) et les quatre stades avec un kappa de 0,68 (BA4 0,49). Le point faible reste le
+pronostic des MCI (BA de 0,67 avec le modèle à quatre stades, contre 0,73 à 0,78 dans la
 littérature). Côté explicabilité, comparer dix méthodes au lieu d'en croire une seule change
 les conclusions : les cartes de différence brutes désignent le caudé et les ventricules, alors que
 les méthodes post hoc et le grading ante hoc par zone désignent l'hippocampe, l'amygdale et le
