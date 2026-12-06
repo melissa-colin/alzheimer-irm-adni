@@ -406,44 +406,49 @@ Tous les résultats sont ceux de la tête \og avec \fg{}, utilisée à l'infére
 \subsection{Performances de classification}
 \label{sec:finaux}
 
-\paragraph{CN contre AD.} Le modèle CN/AD
-final (bout en bout, $k = 16$, seed 42) obtient une BA de test de \ACORR{0,854}
-[\ACORR{0,77} ; \ACORR{0,93}] et une AUC de \ACORR{0,912} [\ACORR{0,84} ; \ACORR{0,97}]. Sur cinq seeds, l'AUC de test vaut
-\ACORR{0,917} $\pm$ \ACORR{0,007} et la BA \ACORR{0,831} $\pm$ \ACORR{0,045} (section~\ref{sec:seeds}) : la BA varie plus que l'AUC, car elle dépend du seuil à 0,5.
-Le paramètre $a$ du sélecteur reste proche de 1 (\ACORR{0,95} à \ACORR{1,03}) : le choix des
-zones dépend surtout du score des données et peu du patient.
+Le tableau~\ref{tab:sota} donne nos résultats sur les trois tâches, à côté des résultats publiés sur
+ADNI. Ces derniers viennent d'autres sujets et d'autres découpages : la comparaison donne un ordre
+de grandeur, pas un classement.
 
-
-\paragraph{Quatre stades.} Le tableau~\ref{tab:ordinal} compare plusieurs façons d'obtenir les quatre classes. Couper le score
-du modèle CN/AD par trois seuils (baseline) ordonne bien les classes en moyenne
-(CN \ACORR{0,23} $<$ sMCI \ACORR{0,43} $<$ pMCI \ACORR{0,66} $<$ AD \ACORR{0,79}) mais ne prédit
-presque jamais sMCI. La tête ordinale sur les vecteurs du CNN CN/AD \AFAIRE{résultat}. Entraîner le
-CNN sur les quatre classes améliore la validation, et l'ajuster de bout en bout avec le reste
-l'améliore encore. Le modèle final atteint au test une BA4 de 0,479 [0,41 ; 0,55], un
-kappa de 0,652 [0,54 ; 0,74] et 85~\% de prédictions exactes ou à un stade près ; sur cinq
-seeds, la BA4 vaut 0,487 $\pm$ 0,006 et le kappa 0,675 $\pm$ 0,012. Le score de gravité sépare
-CN et AD avec une AUC de 0,95, mais sMCI et pMCI avec seulement 0,71.
-
-\begin{table}[h!]
-\centering\footnotesize
-\caption{Quatre stades, seed 42. Validation : moyenne des folds ; test :
-144 sujets.}
-\label{tab:ordinal}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lcccc@{}}
+\begin{table*}[t]
+\centering\small
+\caption{Comparaison aux résultats publiés sur ADNI, sur leur ensemble de test. BA : accuracy
+équilibrée ; $^\dagger$ accuracy simple, plus favorable quand les classes sont déséquilibrées ;
+-- : non rapporté ; en gras, le meilleur de chaque colonne. Pour nous, moyenne de cinq seeds ; sMCI/pMCI avec le modèle à quatre stades.
+\MAJ{En orange : chiffres publiés, sur d'autres sujets d'ADNI et d'autres découpages ; à refaire sur notre découpage.}}
+\label{tab:sota}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llccccc@{}}
 \toprule
- & val & \multicolumn{3}{c}{test} \\
-\cmidrule(lr){2-2}\cmidrule(l){3-5}
-modèle & BA4 & BA4 & kappa & AUC s/pMCI \\
+ & & \multicolumn{2}{c}{CN contre AD} & \multicolumn{2}{c}{sMCI contre pMCI} & 4 stades \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-7}
+Méthode & Entrée & BA & AUC & BA & AUC & BA4 \\
 \midrule
-seuils sur P(AD) du modèle CN/AD & -- & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-vecteurs du CNN CN/AD, CNN gelé & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-CNN 4 stades, gelé (deux temps) & 0,494 & 0,470 & 0,637 & 0,686 \\
-CNN 4 stades, de bout en bout (final) & 0,489 & 0,479 & 0,652 & 0,712 \\
+\MAJ{SVM~\cite{wen2020convolutional}} & \MAJ{cerveau entier} & \MAJ{0,88} & \MAJ{--} & \MAJ{0,75} & \MAJ{--} & \MAJ{--} \\
+\MAJ{CNN 3D~\cite{wen2020convolutional}} & \MAJ{cerveau entier} & \MAJ{0,82} & \MAJ{--} & \MAJ{0,69} & \MAJ{--} & \MAJ{--} \\
+\MAJ{CNN 3D~\cite{wen2020convolutional}} & \MAJ{hippocampes} & \MAJ{0,89} & \MAJ{--} & \MAJ{0,74} & \MAJ{--} & \MAJ{--} \\
+\MAJ{CNN 3D multi-patchs~\cite{wen2020convolutional}} & \MAJ{patchs} & \MAJ{0,81} & \MAJ{--} & \MAJ{0,70} & \MAJ{--} & \MAJ{--} \\
+\MAJ{LDMIL~\cite{liu2018landmark}} & \MAJ{patchs} & \MAJ{0,91$^\dagger$} & \MAJ{0,96} & \MAJ{0,77$^\dagger$} & \MAJ{0,78} & \MAJ{--} \\
+\MAJ{HybNet~\cite{lian2022attention}} & \MAJ{patchs} & \MAJ{0,92$^\dagger$} & \MAJ{\textbf{0,97}} & \MAJ{\textbf{0,83}$^\dagger$} & \MAJ{\textbf{0,79}} & \MAJ{--} \\
+\MAJ{Deep grading~\cite{nguyen2021deep}} & \MAJ{patchs, structures} & \MAJ{0,87} & \MAJ{--} & \MAJ{0,74} & \MAJ{--} & \MAJ{--} \\
+\MAJ{M3T~\cite{jang2022m3t}} & \MAJ{cerveau entier} & \MAJ{\textbf{0,93}$^\dagger$} & \MAJ{0,96} & \MAJ{--} & \MAJ{--} & \MAJ{--} \\
+\MAJ{Deep ordinal ranking~\cite{li2017deep}} & \MAJ{hippocampes} & \MAJ{--} & \MAJ{0,94} & \MAJ{--} & \MAJ{--} & \MAJ{0,47} \\
+\midrule
+Notre modèle & 113 zones & \ACORR{0,83} & \ACORR{0,92} & 0,67 & 0,72 & \textbf{0,49} \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
+\paragraph{CN contre AD.} Sur cinq seeds, le modèle CN/AD final obtient une AUC de test de
+\ACORR{0,917} $\pm$ \ACORR{0,007} et une BA de \ACORR{0,831} $\pm$ \ACORR{0,045} ; la BA varie plus que l'AUC,
+car elle dépend du seuil à 0,5. C'est l'ordre de grandeur des CNN 3D sur le cerveau entier
+(0,82), un peu en dessous des meilleures méthodes publiées (0,87 à 0,93), dont plusieurs donnent
+une accuracy simple.
+
+\paragraph{Quatre stades.} Sur cinq seeds, le modèle à quatre stades obtient au test une BA4 de
+0,487 $\pm$ 0,006 et un kappa de 0,675 $\pm$ 0,012, avec 85~\% de prédictions exactes ou à un stade
+près ; le seul travail comparable sur les mêmes quatre stades atteint 0,47~\cite{li2017deep}. Le
+score de gravité sépare CN et AD avec une AUC de 0,95.
 La matrice de confusion du modèle final (tableau~\ref{tab:confusion}) montre que la plupart des
 erreurs restent entre stades voisins. Les sMCI sont le stade le plus mal reconnu : 4 sur 26
 seulement, les autres partant vers CN, pMCI ou même AD. Le score de gravité moyen croît avec le
@@ -489,7 +494,9 @@ quatre stades & 0,712 {\scriptsize[0,57 ; 0,84]} & 0,657 {\scriptsize[0,54 ; 0,7
 \end{tabular}
 \end{table}
 
-Le modèle à quatre stades fait un peu mieux et surtout de façon plus stable : sa BA varie de 0,66
+Le modèle à quatre stades obtient une BA de 0,67 et une AUC de 0,72, contre 0,69 à 0,83 de BA
+dans les travaux publiés, dont les meilleurs sont entraînés ou ajustés sur les MCI. Il fait mieux
+que le modèle CN/AD et surtout de façon plus stable : sa BA varie de 0,66
 à 0,69 selon la seed, contre \ACORR{0,53} à \ACORR{0,67} pour le modèle CN/AD, dont le seuil à 0,5 n'est pas
 fait pour les MCI. Il reconnaît bien les pMCI (sensibilité 0,81) mais classe trop de sMCI comme
 malades (spécificité 0,54) : la confusion se fait entre stades voisins
@@ -545,6 +552,33 @@ en deux temps lui-même : en \emph{bout en bout}, le CNN est entraîné avec le 
 depuis le CNN entraîné seul (learning rate $3\cdot10^{-5}$), soit depuis zéro. Comme le
 sélecteur choisit les zones sans le CNN, seules les 24 zones gardées passent dans le CNN, ce qui
 tient dans la mémoire du GPU (14~Go).
+
+\paragraph{Obtenir les quatre stades.} Le tableau~\ref{tab:ordinal} compare plusieurs façons
+d'obtenir les quatre classes. Couper le score du modèle CN/AD par trois seuils ordonne bien les
+classes en moyenne (CN \ACORR{0,23} $<$ sMCI \ACORR{0,43} $<$ pMCI \ACORR{0,66} $<$ AD \ACORR{0,79}) mais ne prédit
+presque jamais sMCI. La tête ordinale sur les vecteurs du CNN CN/AD \AFAIRE{résultat}. Entraîner le
+CNN sur les quatre classes améliore la validation, et l'ajuster de bout en bout avec le reste
+l'améliore encore.
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{Quatre stades, seed 42. Validation : moyenne des folds ; test :
+144 sujets.}
+\label{tab:ordinal}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & val & \multicolumn{3}{c}{test} \\
+\cmidrule(lr){2-2}\cmidrule(l){3-5}
+modèle & BA4 & BA4 & kappa & AUC s/pMCI \\
+\midrule
+seuils sur P(AD) du modèle CN/AD & -- & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+vecteurs du CNN CN/AD, CNN gelé & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+CNN 4 stades, gelé (deux temps) & 0,494 & 0,470 & 0,637 & 0,686 \\
+CNN 4 stades, de bout en bout (final) & 0,489 & 0,479 & 0,652 & 0,712 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \AFAIRE{résultats de l'ablation avec le CNN des zones final, en cours}
 
@@ -625,34 +659,7 @@ d'un modèle aux poids réinitialisés corrèle à \ACORR{0,75} (CN/AD) et \ACOR
 Une grande partie de la forme des cartes vient de l'IRM elle-même (le terme IRM~$-$~référence),
 pas du modèle. Nous nous fions au classement par zones plus qu'au détail au voxel.
 
-\begin{table*}[t]
-\centering\small
-\caption{Comparaison aux résultats publiés sur ADNI, sur leur ensemble de test. BA : accuracy
-équilibrée ; $^\dagger$ accuracy simple, plus favorable quand les classes sont déséquilibrées ;
--- : non rapporté ; en gras, le meilleur de chaque colonne. Pour nous, moyenne de cinq seeds ; sMCI/pMCI avec le modèle à quatre stades.
-\MAJ{En orange : chiffres publiés, sur d'autres sujets d'ADNI et d'autres découpages ; à refaire sur notre découpage.}}
-\label{tab:sota}
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{@{}llccccc@{}}
-\toprule
- & & \multicolumn{2}{c}{CN contre AD} & \multicolumn{2}{c}{sMCI contre pMCI} & 4 stades \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-7}
-Méthode & Entrée & BA & AUC & BA & AUC & BA4 \\
-\midrule
-\MAJ{SVM~\cite{wen2020convolutional}} & \MAJ{cerveau entier} & \MAJ{0,88} & \MAJ{--} & \MAJ{0,75} & \MAJ{--} & \MAJ{--} \\
-\MAJ{CNN 3D~\cite{wen2020convolutional}} & \MAJ{cerveau entier} & \MAJ{0,82} & \MAJ{--} & \MAJ{0,69} & \MAJ{--} & \MAJ{--} \\
-\MAJ{CNN 3D~\cite{wen2020convolutional}} & \MAJ{hippocampes} & \MAJ{0,89} & \MAJ{--} & \MAJ{0,74} & \MAJ{--} & \MAJ{--} \\
-\MAJ{CNN 3D multi-patchs~\cite{wen2020convolutional}} & \MAJ{patchs} & \MAJ{0,81} & \MAJ{--} & \MAJ{0,70} & \MAJ{--} & \MAJ{--} \\
-\MAJ{LDMIL~\cite{liu2018landmark}} & \MAJ{patchs} & \MAJ{0,91$^\dagger$} & \MAJ{0,96} & \MAJ{0,77$^\dagger$} & \MAJ{0,78} & \MAJ{--} \\
-\MAJ{HybNet~\cite{lian2022attention}} & \MAJ{patchs} & \MAJ{0,92$^\dagger$} & \MAJ{\textbf{0,97}} & \MAJ{\textbf{0,83}$^\dagger$} & \MAJ{\textbf{0,79}} & \MAJ{--} \\
-\MAJ{Deep grading~\cite{nguyen2021deep}} & \MAJ{patchs, structures} & \MAJ{0,87} & \MAJ{--} & \MAJ{0,74} & \MAJ{--} & \MAJ{--} \\
-\MAJ{M3T~\cite{jang2022m3t}} & \MAJ{cerveau entier} & \MAJ{\textbf{0,93}$^\dagger$} & \MAJ{0,96} & \MAJ{--} & \MAJ{--} & \MAJ{--} \\
-\MAJ{Deep ordinal ranking~\cite{li2017deep}} & \MAJ{hippocampes} & \MAJ{--} & \MAJ{0,94} & \MAJ{--} & \MAJ{--} & \MAJ{0,47} \\
-\midrule
-Notre modèle & 113 zones & \ACORR{0,83} & \ACORR{0,92} & 0,67 & 0,72 & \textbf{0,49} \\
-\bottomrule
-\end{tabular}
-\end{table*}
+
 
 \subsection{Grading par zone et sélecteur guidé}
 
@@ -678,7 +685,7 @@ validation ne change pas en CN/AD (AUC \ACORR{0,898} contre \ACORR{0,896}) et ba
 
 \subsection{Test fort : réentraîner sans les zones sûres}
 
-\begin{table}[t]
+\begin{table}[h!]
 \centering\footnotesize
 \caption{Test fort : sélecteur, transformer et têtes réentraînés sans les zones sûres trouvées sur la
 validation, sans autant de zones tirées au hasard parmi les zones utilisées, ou sans autant de zones
@@ -726,18 +733,11 @@ l'atrophie touche plusieurs zones voisines à la fois.
 
 \section{Discussion}
 
-\paragraph{Comparaison à la littérature.} Le tableau~\ref{tab:sota} place nos résultats parmi ceux
-publiés sur ADNI. Les ensembles de test diffèrent d'un article à l'autre : la comparaison donne un
-ordre de grandeur, pas un classement. Nous comparons en accuracy équilibrée. En CN/AD,
-Wen et al.~\cite{wen2020convolutional} obtiennent 0,86 à 0,88 en validation croisée sur ADNI
-avec des CNN 3D (0,88 pour un CNN sur la région de l'hippocampe) ; notre BA
-de \ACORR{0,83 $\pm$ 0,05 (0,76 à 0,88} selon la seed) est un peu en dessous, sur un test de 84 sujets
-dont l'intervalle de confiance couvre environ $\pm 0{,}08$. Notre modèle est choisi sur l'AUC de
-validation, et sa BA dépend beaucoup du seuil à 0,5. En sMCI/pMCI, Wen et al. rapportent 0,73 à 0,78 avec des
-modèles ajustés sur les MCI ; Nguyen et al.~\cite{nguyen2021deep}, entraînés sur les AD/CN d'ADNI
-comme notre modèle CN/AD, obtiennent 0,74, et 0,69 à 0,75 pour les autres méthodes de leur tableau.
-Notre meilleur résultat est 0,67 de BA avec le modèle à quatre stades (\ACORR{0,61} pour le modèle CN/AD
-transféré, section~\ref{sec:mci}) : c'est notre point faible.
+\paragraph{Comparaison à la littérature.} Nos résultats sont dans l'ordre de grandeur de la
+littérature (tableau~\ref{tab:sota}), sans la dépasser en CN/AD ni en sMCI/pMCI. Les comparaisons
+restent fragiles : les sujets et les tests diffèrent, plusieurs articles donnent une accuracy simple,
+et notre test CN/AD ne compte que 84 sujets, avec un intervalle de confiance d'environ $\pm 0{,}08$
+sur la BA. Le pronostic des MCI reste notre point faible.
 
 \paragraph{Limites.} Les IRM sont à 1,5~T et l'alignement fourni n'est pas parfait : une zone de
 l'atlas ne tombe pas exactement au même endroit chez chaque sujet, ce qui explique le rôle trompeur
