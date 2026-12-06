@@ -364,12 +364,16 @@ quatre stades), \emph{discutée} si au moins une l'y place.
 \subsection{Expliquer les prédictions d'un groupe}
 \label{sec:groupe}
 
-\paragraph{Consensus.} Sur tout le test, nous moyennons l'importance de chaque zone sur les
-sujets, puis nous appliquons la même règle de vote avec en plus la permutation : les huit méthodes 3 à 10
-votent. Nous comparons ces zones sûres aux deux méthodes du sélecteur et aux zones qui diffèrent
-le plus dans les cartes de différence. Pour savoir si deux méthodes sont d'accord,
-nous comparons leurs classements des zones avec la corrélation de Spearman : elle vaut 1 si les
-deux méthodes rangent les zones dans le même ordre, 0 si leurs ordres n'ont aucun lien.
+\paragraph{Consensus.} Pour le groupe, nous faisons la même chose que pour un patient, sur tout
+le test : chaque méthode donne l'importance moyenne de chaque zone sur les sujets du test, puis les
+méthodes votent avec la même règle. La permutation (7) peut alors voter aussi : huit méthodes
+votent.
+
+\paragraph{Comparaisons.} Nous regardons ensuite si ces zones sûres sont aussi celles que le
+sélecteur garde (méthodes 1 et 2), et celles qui diffèrent le plus entre malades et sains dans les
+cartes de différence. Pour comparer deux méthodes, chacune range les zones de la plus importante à
+la moins importante, et nous mesurons la ressemblance des deux classements avec la corrélation de
+Spearman (1 : même ordre, 0 : aucun lien).
 
 \paragraph{Contrôle au voxel.} Une carte au voxel peut surtout refléter l'IRM elle-même plutôt que
 ce que le modèle a appris~\cite{adebayo2020sanity}. Pour le vérifier, nous recalculons les cartes
