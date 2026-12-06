@@ -15,7 +15,7 @@
 \addbibresource{../rapport/refs.bib}
 \setbeamertemplate{bibliography item}{}
 \renewcommand*{\bibfont}{\scriptsize}
-\setbeamertemplate{frame footer}{Le cerveau en 113 tokens : stades d'Alzheimer en IRM 3D}
+\setbeamertemplate{frame footer}{}
 \graphicspath{{figures/}{../rapport/figures/}}
 
 % chiffres encore attendus (expériences en cours)
@@ -152,22 +152,22 @@
 % =====================================================================
 \begin{frame}{Prétraitement : 113 zones et une carte de ce qui change}
 \begin{columns}[T]
-\begin{column}{0.5\textwidth}\centering
-\includegraphics[width=0.92\linewidth]{atlas_3coupes.png}
+\begin{column}{0.48\textwidth}\centering
+\includegraphics[width=0.9\linewidth]{atlas_3coupes.png}\par
 \leg{atlas Harvard-Oxford : une couleur par zone}
-\vspace{2mm}
+\vspace{1mm}
 \begin{itemize}\small
   \item IRM : crâne retiré, recadrée, intensité normalisée
-  \item \hi{113 zones} : atlas probabiliste, gauche et droite séparées, ventricules élargis au liquide qui les entoure
+  \item \hi{113 zones}, gauche et droite séparées
   \item par zone et par patient : intensité, part de liquide, part de cerveau
 \end{itemize}
 \end{column}
-\begin{column}{0.48\textwidth}\centering
-\includegraphics[width=\linewidth, trim=108 254 38 58, clip]{cartes_difference.png}
-\leg{carte de différence CN/AD, corrigée de l'âge}
-\vspace{2mm}
+\begin{column}{0.5\textwidth}\centering
+\includegraphics[width=\linewidth, trim=108 254 38 58, clip]{cartes_difference.png}\par
+\leg{\textcolor{c5}{rouge} : plus clair chez les sains, donc du liquide à la place du tissu chez les malades ; \textcolor{c1}{bleu} : l'inverse}
+\vspace{1mm}
 \begin{itemize}\small
-  \item en chaque voxel, l'écart entre groupes (CN/AD, sMCI/pMCI), après retrait de l'effet de l'âge
+  \item écart entre groupes en chaque voxel, après retrait de l'effet de l'âge
   \item calculée sur l'\hi{entraînement de chaque fold}
   \item chaque zone reçoit un \hi{score de 0 à 1} qui guide le sélecteur
 \end{itemize}
