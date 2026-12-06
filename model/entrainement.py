@@ -104,7 +104,9 @@ def entrainer_pli(args, pli, sujets, dossier, zones):
     def vecteurs(b, augmenter=False):
         if not args.bout_en_bout:
             return feats[b] + augmenter * BRUIT * torch.randn_like(feats[b])
-        return torch.cat([vecteurs_cnn(enc, zones, modele, sel, c, augmenter) for c in b.split(BATCH)])
+        # sélecteur libre : zones éparpillées entre patients, donc des paquets plus petits pour tenir en mémoire
+        paquet = 4 if args.selecteur == "libre" else BATCH
+        return torch.cat([vecteurs_cnn(enc, zones, modele, sel, c, augmenter) for c in b.split(paquet)])
 
     def perte(b, augmenter=False):
         sans, avec = modele(vecteurs(b, augmenter), sel[b], ages[b])
