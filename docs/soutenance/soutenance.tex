@@ -32,7 +32,7 @@
 \definecolor{ink}{HTML}{1F2933}   % texte
 \definecolor{muted}{HTML}{6B7280} % légendes
 \tikzset{
-  entree/.style={draw=#1, fill=#1!8, rounded corners=2pt, font=\small, minimum width=3.6cm, minimum height=6mm},
+  entree/.style={draw=#1, fill=#1!8, rounded corners=2pt, font=\small, minimum width=3.9cm, minimum height=5mm},
   m/.style={draw=#1, fill=white, rounded corners=2pt, font=\small, align=left, minimum width=3.4cm, text width=3.2cm, inner sep=3pt},
   n/.style={font=\small\semibold, text=#1!80!black},
   >={Stealth[length=2mm]},
@@ -244,7 +244,7 @@
 \begin{frame}{Zoom : le CNN des zones et le sélecteur}
 \centering
 \tete{CNN 3D partagé par les 113 zones}
-\resizebox{0.76\textwidth}{!}{%
+\resizebox{0.7\textwidth}{!}{%
 \begin{tikzpicture}[x=1cm,y=1cm, lbl/.append style={font=\small}]
   \pic at (0,0.1) {cube={1.1}{1.1}{0.45}{c1}};
   \node[lbl, anchor=north] at (0.7,-0.1) {cube $40^3$, 3 canaux :\\IRM dans la zone,\\probabilité de la zone,\\IRM autour};
@@ -262,14 +262,15 @@
 \vspace{-1mm}\tete{Sélecteur : un poids par zone et par patient}
 \resizebox{0.7\textwidth}{!}{%
 \begin{tikzpicture}[x=1cm,y=1cm, lbl/.append style={font=\small}, box/.append style={font=\small}]
-  \node[entree=c1] (e1) at (0,1.05) {score des cartes};
-  \node[entree=c1] (e2) at (0,0.35) {score de la littérature};
-  \node[entree=c1] (e3) at (0,-0.35) {sens de la différence, taille};
-  \node[entree=c2] (e4) at (0,-1.05) {mesures du patient (3)};
-  \node[lbl, anchor=east, text=c1!80!black] at (-1.9,0.35) {zone};
-  \node[lbl, anchor=east, text=c2!80!black] at (-1.9,-1.05) {patient};
+  \node[entree=c1] (e1) at (0,1.4) {score des cartes};
+  \node[entree=c1] (e2) at (0,0.8) {score de la littérature};
+  \node[entree=c1] (e3) at (0,0.2) {sens : plus claire chez CN ou AD};
+  \node[entree=c1] (e4) at (0,-0.4) {taille de la zone};
+  \node[entree=c2, align=center] (e5) at (0,-1.25) {intensité, part de liquide,\\part dans le cerveau};
+  \node[lbl, anchor=east, text=c1!80!black, align=right] at (-2.65,0.5) {même pour\\tous};
+  \node[lbl, anchor=east, text=c2!80!black, align=right] at (-2.65,-1.25) {propre au\\patient};
   \node[box=c5, minimum height=12mm, minimum width=1.4cm] (mlp) at (3.4,0) {MLP};
-  \foreach \k in {1,...,4} \draw[arr] (e\k.east) -- (mlp.west);
+  \foreach \k in {1,...,5} \draw[arr] (e\k.east) -- (mlp.west);
   \node[circle, draw=gray!70!black, inner sep=1pt, font=\normalsize] (plus) at (6.0,0) {$+$};
   \draw[arr] (mlp) -- node[lbl, above] {correction} (plus);
   \draw[arr] (e1.east) -- ++(0.3,0) |- (2.3,1.9) -| node[lbl, above, pos=0.25] {au départ : la note de la zone} (plus.north);
