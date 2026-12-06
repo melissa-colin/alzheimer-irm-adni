@@ -384,10 +384,12 @@ lieu de montrer ce que le modèle a appris~\cite{adebayo2020sanity}. Pour le vé
 recalculons avec un modèle aux poids tirés au hasard, qui n'a rien appris : plus elle ressemble à
 celle du vrai modèle, moins elle nous apprend sur le modèle.
 
-\paragraph{Grading par zone.} Le CNN est entraîné avec une tête par zone qui prédit seule la
-classe du sujet. L'AUC de chaque zone seule, mesurée sur la validation du fold, donne une carte de
-\og grading \fg{}~\cite{coupe2012scoring,nguyen2021deep}, une explication ante hoc qui ne demande
-aucune méthode post hoc. Nous la comparons au consensus.
+\paragraph{Grading par zone.} En plus des dix méthodes, nous utilisons une explication tirée du
+modèle lui-même. Pendant son pré-entraînement, le CNN a une tête par zone qui prédit la classe du
+sujet à partir de cette seule zone. Nous mesurons sur la validation l'AUC de chacune de ces têtes :
+plus une zone classe bien les sujets à elle seule, plus elle est importante. C'est une explication
+ante hoc, proche du grading par patch~\cite{coupe2012scoring,nguyen2021deep}, que nous comparons au
+consensus.
 
 \paragraph{Test fort.} Une explication peut être cohérente entre méthodes et fausse quand même.
 En nous inspirant de ROAR~\cite{hooker2019benchmark}, nous réentraînons le sélecteur, le
