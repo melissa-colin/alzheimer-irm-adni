@@ -321,25 +321,29 @@ tableau~\ref{tab:methodes}, une ou plusieurs par partie du modèle. Elles expliq
 
 \begin{table}[h!]
 \centering\footnotesize
-\caption{Les dix méthodes d'explicabilité, par partie du modèle. Toutes sont post hoc.}
+\caption{Les dix méthodes d'explicabilité post hoc, rangées par partie du modèle expliquée.}
 \label{tab:methodes}
-\begin{tabular}{@{}>{\raggedright}p{1.5cm}>{\raggedright}p{2.4cm}>{\raggedright\arraybackslash}p{3.5cm}@{}}
+\begin{tabular}{@{}r>{\raggedright}p{2.7cm}>{\raggedright\arraybackslash}p{4.45cm}@{}}
 \toprule
-Famille & Méthode & Ce qu'elle mesure \\
+& Méthode & Ce qu'elle mesure pour une zone \\
 \midrule
-Sélecteur & fréquence de sélection & part des sujets pour qui la zone est gardée \\
- & gradient $\times$ poids~\cite{shrikumar2017not} & effet du poids du sélecteur sur la sortie \\
+\multicolumn{3}{@{}l}{\emph{Sélecteur}} \\
+1 & fréquence de sélection & part des sujets pour qui elle est gardée \\
+2 & gradient $\times$ poids~\cite{shrikumar2017not} & effet de son poids sur la sortie \\
 \midrule
-Attention & brute~\cite{jain2019attention} & attention du CLS, dernière couche \\
- & rollout~\cite{abnar2020quantifying} & flux d'attention à travers les couches \\
- & attention $\times$ gradient~\cite{chefer2021transformer} & attention pondérée par le gradient \\
+\multicolumn{3}{@{}l}{\emph{Transformer}} \\
+3 & attention brute~\cite{jain2019attention} & attention du CLS, dernière couche \\
+4 & rollout~\cite{abnar2020quantifying} & attention cumulée sur les couches \\
+5 & attention $\times$ gradient~\cite{chefer2021transformer} & attention pondérée par le gradient \\
 \midrule
-Perturbation & occlusion~\cite{zeiler2013visualizing} & changement de sortie quand le vecteur d'une zone est remplacé \\
- & permutation~\cite{fisher2019all} & baisse d'AUC quand une zone est mélangée entre sujets \\
+\multicolumn{3}{@{}l}{\emph{Vecteurs des zones}} \\
+6 & occlusion~\cite{zeiler2013visualizing} & effet du remplacement de son vecteur \\
+7 & permutation~\cite{fisher2019all} & baisse d'AUC si mélangée entre sujets \\
+8 & IG~\cite{sundararajan2017axiomatic} & Integrated Gradients sur son vecteur \\
 \midrule
-Gradient & IG sur les vecteurs~\cite{sundararajan2017axiomatic} & Integrated Gradients sommés par zone \\
- & IG au voxel & IG à travers le CNN, jusqu'à l'IRM \\
- & gradient $\times$ entrée au voxel~\cite{shrikumar2017not} & gradient multiplié par l'IRM \\
+\multicolumn{3}{@{}l}{\emph{Voxels (à travers le CNN)}} \\
+9 & IG & Integrated Gradients jusqu'à l'IRM \\
+10 & gradient $\times$ entrée~\cite{shrikumar2017not} & gradient multiplié par l'IRM \\
 \bottomrule
 \end{tabular}
 \end{table}
