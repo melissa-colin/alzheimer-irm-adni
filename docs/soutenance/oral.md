@@ -8,18 +8,18 @@ Les notes de chaque slide sont dans `soutenance.tex`, en commentaires `% NOTE (d
 
 | Orateur | Slides | Contenu | Durée | Fin à |
 |---|---|---|---|---|
-| Mélissa | 1 à 4 | titre, les 4 stades, données, zones | 3:00 | 3:00 |
-| Noé | 5 à 9 | modèle en entier, zoom CNN et sélecteur, zoom tokens et CLS, tête ordinale et entraînement, résultats | 6:00 | 9:00 |
-| Aïche | 10 à 12 | ablation, vote des méthodes, zones sûres et grading | 3:30 | 12:30 |
-| Manal | 13 à 15 | test fort, conclusion, questions | 2:15 | 14:45 |
+| Mélissa | 1 à 3 | titre, les 4 stades et les données, prétraitement | 2:45 | 2:45 |
+| Noé | 4 à 7 | modèle en entier, zoom CNN et sélecteur, zoom tokens et CLS, tête ordinale et entraînement | 5:00 | 7:45 |
+| Aïche | 8 à 10 | vote des méthodes, zones sûres et grading, test fort | 3:30 | 11:15 |
+| Manal | 11 à 14 | résultats et état de l'art, ablation, conclusion et suite, questions | 3:15 | 14:30 |
 
-Il reste environ 15 s de marge sur les 15 min : l'architecture est la partie la plus détaillée. Chaque slide a un bandeau en bas : c'est la phrase à dire en dernier avant de passer à la suivante.
+Il reste environ 30 s de marge. Chaque slide a un bandeau en bas : c'est la phrase à dire en dernier avant de passer à la suivante.
 
 ## Transitions
 
-- **Mélissa → Noé** (après les zones) : « On a donc 113 zones et un score par zone ; Noé va montrer comment le modèle s'en sert. »
-- **Noé → Aïche** (après les résultats) : « Aïche va montrer ce que chaque partie du modèle apporte, puis comment on l'explique. »
-- **Aïche → Manal** (après les zones sûres) : « Manal va montrer comment on vérifie que ces zones comptent vraiment. »
+- **Mélissa → Noé** (après le prétraitement) : « On a donc 113 zones et un score par zone ; Noé va montrer comment le modèle s'en sert. »
+- **Noé → Aïche** (après l'entraînement) : « Aïche va montrer comment on explique ses décisions. »
+- **Aïche → Manal** (après le test fort) : « Manal va montrer les résultats et ce que chaque partie apporte. »
 
 ## Questions probables du jury
 

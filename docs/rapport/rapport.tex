@@ -103,31 +103,38 @@ en réentraînant le modèle sans ces zones.
     \fill[#4!35, draw=#4] (0,#2) -- ++(#3,#3) -- ++(#1,0) -- ++(-#3,-#3) -- cycle;
     \fill[#4!50, draw=#4] (#1,0) -- ++(#3,#3) -- ++(0,#2) -- ++(-#3,-#3) -- cycle;}}]
   \pic at (0,0.3) {cube={1.3}{1.3}{0.5}{c1}};
-  \node[lbl] at (0.8,-0.1) {IRM};
-  \foreach \k in {0,...,3} \pic at (2.4+\k*0.14,0.45+\k*0.16) {cube={0.5}{0.5}{0.2}{c1}};
-  \node[lbl] at (2.95,-0.15) {113 zones};
-  \draw[arr] (1.9,0.95) -- (2.3,0.95);
-  \node[box=c2] (cnn) at (4.9,0.95) {CNN 3D\\partagé};
+  \node[lbl, anchor=north] at (0.75,0.05) {IRM 3D};
+  \foreach \k in {0,...,3} \pic at (2.5+\k*0.14,0.45+\k*0.16) {cube={0.5}{0.5}{0.2}{c1}};
+  \node[lbl, anchor=north] at (3.1,0.25) {113 zones};
+  \draw[arr] (1.95,0.95) -- (2.4,0.95);
+  % sélecteur : choisit avant le CNN
+  \node[box=c5] (topk) at (5.6,0.95) {garde $k$ zones};
+  \node[box=c5] (sel) at (5.6,2.75) {sélecteur};
+  \node[lbl, left=2mm of sel] {scores des zones,\\mesures du patient};
+  \draw[arr] (sel) -- node[lbl, right] {poids $w$} (topk);
+  \draw[arr] (3.75,0.95) -- (topk);
+  \foreach \k in {0,...,1} \pic at (7.4+\k*0.14,0.55+\k*0.16) {cube={0.5}{0.5}{0.2}{c5}};
+  \node[lbl, anchor=north] at (7.85,0.3) {$k$ zones\\(16 ou 24)};
+  \draw[arr] (topk) -- (7.3,0.95);
+  % CNN
+  \node[box=c2] (cnn) at (10.0,0.95) {CNN 3D\\partagé};
   \node[lbl, below=1mm of cnn] {1 vecteur\\par zone};
-  \draw[arr] (3.6,0.95) -- (cnn);
-  \node[box=c5] (sel) at (4.9,2.6) {sélecteur};
-  \node[lbl, left=1mm of sel] {scores des zones,\\mesures du patient};
-  \node[box=c5] (topk) at (6.9,2.0) {garde\\$k$ zones};
-  \draw[arr] (sel) -| (topk);
-  \node[tok, fill=c4!60] (cls) at (6.6,0.95) {};
-  \foreach \k in {0,...,4} \node[tok] at (7.0+\k*0.36,0.95) {};
-  \node[lbl] at (7.6,0.25) {$k$ tokens};
+  \draw[arr] (8.45,0.95) -- (cnn);
+  % tokens
+  \node[tok, fill=c4!60] (cls) at (11.7,0.95) {};
+  \foreach \k in {0,...,4} \node[tok] at (12.1+\k*0.36,0.95) {};
+  \node[lbl, anchor=north] at (12.8,0.45) {CLS + $k$ tokens};
   \draw[arr] (cnn) -- (cls);
-  \draw[arr] (topk) -- (7.7,1.3);
-  \node[box=c4] (tr) at (10.3,0.95) {transformer};
-  \draw[arr] (8.9,0.95) -- (tr);
-  \node[box=c3] (sans) at (13.2,1.7) {tête « image seule »};
-  \node[box=c3] (avec) at (13.2,0.2) {tête « + âge, sexe »};
+  % transformer
+  \node[box=c4] (tr) at (15.3,0.95) {transformer};
+  \draw[arr] (13.75,0.95) -- (tr);
+  \node[box=c3] (sans) at (18.2,1.7) {tête « image seule »};
+  \node[box=c3] (avec) at (18.2,0.2) {tête « + âge, sexe »};
   \draw[arr] (tr.east) -- ++(0.3,0) |- (sans);
   \draw[arr] (tr.east) -- ++(0.3,0) |- (avec);
 \end{tikzpicture}}
-\caption{Architecture du modèle. Chaque zone est encodée par un CNN 3D partagé ; le sélecteur
-garde $k$ zones par patient, le transformer les combine et deux têtes donnent la prédiction, sans
+\caption{Architecture du modèle. Le sélecteur garde $k$ zones par patient ; seules ces zones passent
+dans le CNN 3D partagé, qui en fait des vecteurs ; le transformer les combine et deux têtes donnent la prédiction, sans
 et avec l'âge et le sexe. Les zones non gardées n'influencent pas la décision.}
 \label{fig:archi}
 \end{figure*}
