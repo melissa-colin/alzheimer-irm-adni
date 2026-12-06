@@ -472,7 +472,7 @@ hippocampes G et D, parahippocampiques antérieures G et D, amygdale G, planum p
 caudé, ventricules, putamen
 \end{column}
 \end{columns}
-\retenir{La note de chaque zone seule, lue dans le CNN, désigne les mêmes zones (accord 0,71).}
+\retenir{Le grading (AUC de chaque zone seule, lue dans le CNN) désigne les mêmes zones.}
 \end{frame}
 % NOTE (1:15) : consensus du modèle CN/AD sur tout le test. Les cartes de différence mettent en avant le caudé et les ventricules, que le modèle utilise peu. Le grading (AUC de chaque zone seule) est une explication ante hoc qui confirme le vote.
 
@@ -488,19 +488,19 @@ caudé, ventricules, putamen
 \end{column}
 \begin{column}{0.52\textwidth}\centering
 \tete{Même ordre des zones ?}
-{\scriptsize\color{muted}chaque méthode range les zones par importance ;\\on compare deux rangements\par}\vspace{2mm}
+{\scriptsize\color{muted}numéros de la slide 7 ; chaque méthode range les zones\\par importance, on compare deux rangements\par}\vspace{2mm}
 \begin{tikzpicture}[x=3.6cm, y=1cm]
   \fill[c3!20] (0,2.6) rectangle (1,2.92);
   \fill[c3] (0.93,2.6) rectangle (0.99,2.92);
-  \node[font=\small, anchor=south west, inner sep=1pt] at (0,2.96) {occlusion, IG, gradient $\times$ entrée};
+  \node[font=\small, anchor=south west, inner sep=1pt] at (0,2.96) {méthodes \textbf{6, 8, 9, 10} entre elles};
   \node[font=\small\semibold, text=c3!80!black, anchor=west] at (1.02,2.76) {0,93 à 0,99};
   \fill[c1!20] (0,1.5) rectangle (1,1.82);
   \fill[c1] (0.71,1.66) circle (4pt);
-  \node[font=\small, anchor=south west, inner sep=1pt] at (0,1.8599999999999999) {vote / note de chaque zone seule};
+  \node[font=\small, anchor=south west, inner sep=1pt] at (0,1.8599999999999999) {vote des méthodes \textbf{3 à 10} / grading};
   \node[font=\small\semibold, text=c1!80!black, anchor=west] at (1.02,1.66) {0,71};
   \fill[c5!20] (0,0.4) rectangle (1,0.72);
   \fill[c5] (0.25,0.4) rectangle (0.68,0.72);
-  \node[font=\small, anchor=south west, inner sep=1pt] at (0,0.76) {attention du CLS / autres méthodes};
+  \node[font=\small, anchor=south west, inner sep=1pt] at (0,0.76) {méthode \textbf{3} / chacune des autres};
   \node[font=\small\semibold, text=c5!80!black, anchor=west] at (1.02,0.56) {0,25 à 0,68};
   \draw[gray!60] (0,0) -- (1,0);
   \draw[gray!60] (0,0) -- (0,0.1) (0.5,0) -- (0.5,0.1) (1,0) -- (1,0.1);
