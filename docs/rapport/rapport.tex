@@ -313,26 +313,29 @@ Les dix méthodes du tableau~\ref{tab:methodes} sont post hoc : elles s'applique
 expliquent la tête \og sans \fg{} (logit de P(AD) ou score de gravité), sur les sujets du test,
 moyennées sur les cinq folds. Les perturbations remplacent une entrée par sa moyenne sur
 l'entraînement du fold : une IRM ou un vecteur nul imite du LCR, donc de l'atrophie, et biaise
-l'explication. Elles se rangent en trois familles.
+l'explication. Elles se rangent en quatre familles, une par partie du modèle.
 
-\begin{table}[t]
+\begin{table}[h!]
 \centering\footnotesize
-\caption{Méthodes d'explicabilité, par partie du modèle. Toutes sont post hoc.}
+\caption{Les dix méthodes d'explicabilité, par partie du modèle. Toutes sont post hoc.}
 \label{tab:methodes}
 \begin{tabular}{@{}>{\raggedright}p{1.5cm}>{\raggedright}p{2.4cm}>{\raggedright\arraybackslash}p{3.5cm}@{}}
 \toprule
 Famille & Méthode & Ce qu'elle mesure \\
+\midrule
+Sélecteur & fréquence de sélection & part des sujets pour qui la zone est gardée \\
+ & gradient $\times$ poids~\cite{shrikumar2017not} & effet du poids du sélecteur sur la sortie \\
+\midrule
+Attention & brute~\cite{jain2019attention} & attention du CLS, dernière couche \\
+ & rollout~\cite{abnar2020quantifying} & flux d'attention à travers les couches \\
+ & attention $\times$ gradient~\cite{chefer2021transformer} & attention pondérée par le gradient \\
 \midrule
 Perturbation & occlusion~\cite{zeiler2013visualizing} & changement de sortie quand le vecteur d'une zone est remplacé \\
  & permutation~\cite{fisher2019all} & baisse d'AUC quand une zone est mélangée entre sujets \\
 \midrule
 Gradient & IG sur les vecteurs~\cite{sundararajan2017axiomatic} & Integrated Gradients sommés par zone \\
  & IG au voxel & IG à travers le CNN, jusqu'à l'IRM \\
- & gradient $\times$ entrée~\cite{shrikumar2017not} & au voxel, et sur les poids du sélecteur \\
-\midrule
-Attention & brute~\cite{jain2019attention} & attention du CLS, dernière couche \\
- & rollout~\cite{abnar2020quantifying} & flux d'attention à travers les couches \\
- & attention $\times$ gradient~\cite{chefer2021transformer} & attention pondérée par le gradient \\
+ & gradient $\times$ entrée au voxel~\cite{shrikumar2017not} & gradient multiplié par l'IRM \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -354,7 +357,7 @@ les cartes au voxel avec un modèle aux poids réinitialisés~\cite{adebayo2020s
 \paragraph{Propriétés ante hoc.} Deux choix d'architecture donnent une explicabilité par
 construction : le modèle ne voit que des zones anatomiques nommées, et le top-$k$ garantit que
 les zones non gardées ont une influence exactement nulle. Les méthodes post hoc estiment
-seulement l'importance des 24 zones gardées.
+seulement l'importance des $k$ zones gardées.
 
 \paragraph{Grading par zone (ante hoc).} Le CNN est entraîné avec une tête par zone qui prédit
 seule la classe du sujet ; ces prédictions font partie du modèle et servaient jusqu'ici
