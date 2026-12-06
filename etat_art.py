@@ -5,13 +5,18 @@
     python etat_art.py --methode wen_cnn3d --tache sMCI_pMCI    # ajusté depuis le modèle CN/AD du même fold
     python etat_art.py --methode wen_hippocampes --tache CN_AD  # CNN 3D sur les deux hippocampes (Wen et al. 2020)
     python etat_art.py --methode li_ordinal --tache ordinal     # classement ordinal, hippocampes (Li et al. 2017)
+    python etat_art.py --methode hope --tache ordinal           # ResNet 3D + perte ordinale (Wang et al. 2024)
+    python etat_art.py --methode axial --tache CN_AD            # coupes axiales, VGG16 + attention (Lozupone et al. 2026)
+    python etat_art.py --methode axial --tache sMCI_pMCI        # ajusté depuis le modèle CN/AD du même fold
     python eval.py --nom etat_art/wen_cnn3d_cn_ad               # évaluation sur le test, comme nos runs
 
 Écarts aux articles, faute de données ou de temps : nos IRM (alignées, recadrées, intensité
 ramenée entre 0 et 1) au lieu de leur prétraitement ; le SVM lit l'intensité (sous-échantillonnée
 par 2) au lieu des cartes de matière grise ; pas de pré-entraînement par autoencodeur (Wen) ; Li
 et al. : boîtes centrées sur l'hippocampe de l'atlas, Adam et arrêt précoce au lieu de 120 000
-itérations de SGD, translations de 2 voxels comme seule augmentation."""
+itérations de SGD, translations de 2 voxels comme seule augmentation. HOPE : entraîné directement sur
+les 4 stades (l'article fusionne sMCI et pMCI), séparation des prototypes simplifiée. AXIAL : une
+coupe sur deux parmi les 80 axiales centrales, à leur taille (160 x 200) au lieu de 224 x 224."""
 import argparse
 import json
 
@@ -19,6 +24,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+import torchvision
 from sklearn.svm import LinearSVC
 
 import config as C
@@ -127,6 +133,105 @@ class LiOrdinal(nn.Module):
         return self.fc(torch.cat([self.g(x[:, 0:1]), self.d(x[:, 1:2])], 1))
 
 
+class Bloc18(nn.Module):
+    def __init__(self, c_in, c_out, pas):
+        super().__init__()
+        self.a = nn.Sequential(nn.Conv3d(c_in, c_out, 3, pas, 1, bias=False), nn.BatchNorm3d(c_out), nn.ReLU(),
+                               nn.Conv3d(c_out, c_out, 3, 1, 1, bias=False), nn.BatchNorm3d(c_out))
+        self.r = nn.Identity() if pas == 1 and c_in == c_out else nn.Sequential(
+            nn.Conv3d(c_in, c_out, 1, pas, bias=False), nn.BatchNorm3d(c_out))
+
+    def forward(self, x):
+        return F.relu(self.a(x) + self.r(x))
+
+
+class Hope(nn.Module):
+    """ResNet-18 3D sur l'IRM en 128^3 (Wang et al. 2024). Garde le vecteur avant la couche finale
+    (self.z) et les prototypes des classes pour la perte « hybrid-granularity »."""
+
+    def __init__(self, n_classes):
+        super().__init__()
+        couches, c = [nn.Conv3d(1, 64, 7, 2, 3, bias=False), nn.BatchNorm3d(64), nn.ReLU(), nn.MaxPool3d(3, 2, 1)], 64
+        for s, pas in [(64, 1), (128, 2), (256, 2), (512, 2)]:
+            couches += [Bloc18(c, s, pas), Bloc18(s, s, 1)]
+            c = s
+        self.conv = nn.Sequential(*couches, nn.AdaptiveAvgPool3d(1), nn.Flatten())
+        self.fc = nn.Linear(512, n_classes)
+        self.register_buffer("proto", torch.zeros(n_classes, 512))
+        for m in self.modules():
+            if isinstance(m, nn.Conv3d):
+                nn.init.kaiming_normal_(m.weight, mode="fan_out", nonlinearity="relu")
+
+    def forward(self, x):
+        self.z = self.conv(x)
+        return self.fc(self.z)
+
+
+class Rang(torch.autograd.Function):
+    """Rang différentiable par « blackbox » (Vlastelica et al.), comme RankSim."""
+
+    @staticmethod
+    def forward(ctx, x, lam):
+        r = (x.argsort(-1).argsort(-1).float() + 1) / x.shape[-1]
+        ctx.lam = lam
+        ctx.save_for_backward(x, r)
+        return r
+
+    @staticmethod
+    def backward(ctx, g):
+        x, r = ctx.saved_tensors
+        r2 = (x + ctx.lam * g).argsort(-1).argsort(-1).float() / x.shape[-1] + 1 / x.shape[-1]
+        return -(r - r2) / (ctx.lam + 1e-8), None
+
+
+def perte_hope(modele, y):
+    """Classement des similarités (RankSim, poids 20), compacité vers le prototype de la classe
+    (moyenne glissante, m = 0,9) et éloignement des autres prototypes."""
+    z = F.normalize(modele.z.float(), dim=1)
+    with torch.no_grad():
+        for c in y.unique():
+            m = F.normalize(z[y == c].mean(0), dim=0)
+            modele.proto[c] = m if modele.proto[c].abs().sum() == 0 else F.normalize(0.9 * modele.proto[c] + 0.1 * m, dim=0)
+    sim = z @ z.T
+    cible_rang = Rang.apply(-(y[:, None] - y[None]).abs().float() + 1e-3 * torch.rand_like(sim), 2.0).detach()
+    rank = F.mse_loss(Rang.apply(sim, 2.0), cible_rang)
+    cos = z @ modele.proto.T
+    vraie = F.one_hot(y, cos.shape[1]).bool()
+    compact = (1 - cos[vraie]).mean()
+    separe = cos[~vraie].clamp(min=0).mean()
+    return 20 * rank + compact + separe
+
+
+class Axial(nn.Module):
+    """VGG16 ImageNet sur chaque coupe axiale (1er filtre sommé sur les canaux), vecteur de 512 par
+    coupe, attention sur les coupes, couche finale (Lozupone et al. 2026)."""
+
+    def __init__(self):
+        super().__init__()
+        vgg = torchvision.models.vgg16(weights="IMAGENET1K_V1").features
+        c0 = nn.Conv2d(1, 64, 3, padding=1)
+        c0.weight.data, c0.bias.data = vgg[0].weight.data.sum(1, keepdim=True), vgg[0].bias.data
+        self.f = nn.Sequential(c0, *list(vgg)[1:])
+        self.att, self.fc = nn.Linear(512, 1), nn.Linear(512, 2)
+        self.geler(0.5)
+
+    def geler(self, part):
+        convs = [m for m in self.f if isinstance(m, nn.Conv2d)]
+        self.n_gele = list(self.f).index(convs[int(round(part * len(convs))) - 1]) + 2   # jusqu'au ReLU inclus
+        for k, m in enumerate(self.f):
+            for q in m.parameters():
+                q.requires_grad = k >= self.n_gele
+
+    def forward(self, x):
+        b, s = x.shape[:2]
+        x = (x.reshape(b * s, 1, *x.shape[2:]) - 0.449) / 0.226
+        with torch.no_grad():
+            x = self.f[:self.n_gele](x)
+        f = F.adaptive_avg_pool2d(self.f[self.n_gele:](x), 1).reshape(b, s, 512)
+        a = torch.softmax(self.att(f), 1)
+        return self.fc((a * f).sum(1))
+
+
 def boites(taille):
     """Boîtes centrées sur les hippocampes gauche et droit de l'atlas."""
     noms, zones = charger_zones()
@@ -143,6 +248,8 @@ REGLAGES = {   # (modèle, lr, batch, époques, patience, weight decay) d'après
     "wen_cnn3d": (Wen3D, 1e-4, 12, 50, 10, 0.0),
     "wen_hippocampes": (WenROI, 1e-5, 32, 200, 10, 1e-4),
     "li_ordinal": (LiOrdinal, 1e-4, 32, 100, 15, 0.0),
+    "hope": (Hope, 2e-4, 8, 60, 15, 0.0),
+    "axial": (Axial, 1e-4, 8, 40, 15, 1e-2),
 }
 
 
@@ -154,6 +261,14 @@ def entrees(methode, volumes, idx, decalage=0):
     v = v.float() / 255
     if methode == "wen_cnn3d":
         return v[:, None]
+    if methode == "hope":
+        return F.interpolate(v[:, None], size=(128, 128, 128), mode="trilinear", align_corners=False)
+    if methode == "axial":   # 40 coupes axiales (une sur deux parmi les 80 centrales), (B, 40, 160, 200)
+        m = v.shape[3] // 2
+        x = v[..., m - 40:m + 40:2].permute(0, 3, 1, 2)
+        if decalage and np.random.rand() < 0.3:
+            x = x.flip(2)
+        return x
     taille = (50, 50, 50) if methode == "wen_hippocampes" else (29, 55, 21)
     return torch.stack([v[(slice(None),) + b] for b in boites(taille)], 1)
 
@@ -167,6 +282,8 @@ def logits(methode, modele, x):
 def probas(methode, lg, poids_cotes=None):
     if methode == "li_ordinal":
         return torch.sigmoid(lg)   # P(stade > k), k = 1..3
+    if lg.shape[-1] == 4:   # 4 stades en softmax -> P(stade > k)
+        return 1 - F.softmax(lg.float(), -1).cumsum(-1)[:, :3]
     p = F.softmax(lg.float(), -1)[..., 1]
     if methode == "wen_hippocampes":   # vote pondéré par la précision de validation de chaque côté
         w = torch.as_tensor(poids_cotes if poids_cotes is not None else [0.5, 0.5], device=p.device)
@@ -185,13 +302,22 @@ def reseau(methode, sujets, tache, pli, volumes, depart=None):
     val = p["val"][0]
     i_tr = train["index"].to_numpy()
     y_tr = torch.as_tensor(cible(train, tache), device=C.DEVICE)
-    modele = Modele().to(C.DEVICE)
+    modele = (Modele(4 if tache == "ordinal" else 2) if methode == "hope" else Modele()).to(C.DEVICE)
     with torch.no_grad():
         modele(entrees(methode, volumes, i_tr[:2])[:, :1] if methode == "wen_hippocampes"
                else entrees(methode, volumes, i_tr[:2]))   # dimensions des couches « lazy »
     if depart is not None:
         modele.load_state_dict(depart)
-    opt = torch.optim.Adam(modele.parameters(), lr=lr, weight_decay=wd)
+        if methode == "axial":   # transfert vers sMCI/pMCI : 75 % des couches gelées
+            modele.geler(0.75)
+    params = [q for q in modele.parameters() if q.requires_grad]
+    if methode == "hope":
+        opt = torch.optim.Adam(params, lr=lr, betas=(0.5, 0.999))
+    elif methode == "axial":
+        opt = torch.optim.AdamW(params, lr=lr, weight_decay=wd)
+    else:
+        opt = torch.optim.Adam(params, lr=lr, weight_decay=wd)
+    planning = torch.optim.lr_scheduler.ExponentialLR(opt, 0.95) if methode == "hope" else None
     poids = len(y_tr) / (y_tr.max().item() + 1) / torch.bincount(y_tr).float()
 
     def predire(df, poids_cotes=None, bruts=False):
@@ -203,7 +329,9 @@ def reseau(methode, sujets, tache, pli, volumes, depart=None):
         lg = torch.cat(out)
         return lg if bruts else probas(methode, lg, poids_cotes).cpu().numpy()
 
-    def perte_lot(lg, y):
+    def perte_lot(lg, y, complete=False):
+        if methode == "hope":
+            return F.cross_entropy(lg.float(), y) + (perte_hope(modele, y) if complete else 0)
         if methode == "li_ordinal":   # 3 sous-problèmes binaires « stade > k »
             cibles = (y[:, None] > torch.arange(3, device=y.device)).float()
             return F.binary_cross_entropy_with_logits(lg.float(), cibles)
@@ -224,10 +352,12 @@ def reseau(methode, sujets, tache, pli, volumes, depart=None):
         for b in np.array_split(np.random.permutation(len(i_tr)), int(np.ceil(len(i_tr) / batch))):
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 lg = logits(methode, modele, entrees(methode, volumes, i_tr[b], decalage=2))
-            perte = perte_lot(lg, y_tr[b])
+            perte = perte_lot(lg, y_tr[b], complete=True)
             opt.zero_grad()
             perte.backward()
             opt.step()
+        if planning is not None:
+            planning.step()
         lg_va = predire(val, bruts=True)
         y_va = torch.as_tensor(cible(val, tache), device=C.DEVICE)
         with torch.no_grad():
@@ -249,7 +379,7 @@ def reseau(methode, sujets, tache, pli, volumes, depart=None):
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("--methode", required=True, choices=["wen_svm", "wen_cnn3d", "wen_hippocampes", "li_ordinal"])
+    a.add_argument("--methode", required=True, choices=["wen_svm", "wen_cnn3d", "wen_hippocampes", "li_ordinal", "hope", "axial"])
     a.add_argument("--tache", default="CN_AD", choices=["CN_AD", "sMCI_pMCI", "ordinal"])
     args = a.parse_args()
     nom = f"etat_art/{args.methode}_{args.tache.lower()}"
