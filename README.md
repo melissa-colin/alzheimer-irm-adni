@@ -16,9 +16,9 @@ python -m preprocess                                     # IRM brutes -> data/ (
 python train.py --nom cn_ad_deux_temps --tache CN_AD
 # 2) modèle final : tout ajusté ensemble en partant de ce CNN -> runs/cn_ad/ (environ 15 min)
 python train.py --nom cn_ad --tache CN_AD --cnn cn_ad_deux_temps --bout-en-bout ajuste --k 16
-# pareil pour les 4 stades, avec le CNN resnet_bn
-python train.py --nom stades_deux_temps --tache ordinal --archi resnet_bn
-python train.py --nom stades --tache ordinal --cnn stades_deux_temps --archi resnet_bn --bout-en-bout ajuste
+# pareil pour les 4 stades
+python train.py --nom stades_deux_temps --tache ordinal
+python train.py --nom stades --tache ordinal --cnn stades_deux_temps --bout-en-bout ajuste
 python eval.py --nom cn_ad                                # résultats sur le test, et du CNN seul -> runs/cn_ad/resultats.md
 python eval.py --nom cn_ad --expliquer                    # + explicabilité sur tout le test et consensus
 python run.py --nom cn_ad --sujet 002_S_0295              # prédiction pour un sujet du dataset
@@ -28,7 +28,6 @@ python run.py --nom cn_ad --irm irm.nii.gz --masque masque.nii.gz --age 74 --sex
 | Commande | Option | Effet |
 |---|---|---|
 | `train.py` | `--tache CN_AD\|ordinal` | binaire, ou 4 classes ordonnées CN < sMCI < pMCI < AD |
-| `train.py` | `--archi origine\|resnet_bn` | CNN des zones (défaut `origine`) |
 | `train.py` | `--cnn nom --sans-cnn` | reprendre un CNN déjà entraîné, ne réentraîner que le reste (1 min 30) |
 | `train.py` | `--graine` | graine du CNN et des têtes |
 | `train.py` | `--k` | nombre de zones gardées par le sélecteur (défaut 24) |
@@ -52,14 +51,12 @@ Expériences du rapport (runs dans `runs/experiences/`, chaque `train.py` suivi 
 # graines (pareil pour stades) et ensemble des 5
 for g in 1 2 3 4; do python train.py --nom experiences/cn_ad_graine$g --tache CN_AD --cnn cn_ad_deux_temps --bout-en-bout ajuste --k 16 --graine $g; done
 python eval.py --nom cn_ad experiences/cn_ad_graine{1,2,3,4} --sortie cn_ad_ensemble
-# ablations en deux temps : sans transformer, toutes les zones, k, sélecteur, CNN
+# ablations en deux temps : sans transformer, toutes les zones, k, sélecteur
 python train.py --nom experiences/cn_ad_sans_transformer --tache CN_AD --cnn cn_ad_deux_temps --sans-cnn --ablation sans_transformer
 python train.py --nom experiences/cn_ad_toutes_zones --tache CN_AD --cnn cn_ad_deux_temps --sans-cnn --ablation toutes_zones
 python train.py --nom experiences/cn_ad_k8 --tache CN_AD --cnn cn_ad_deux_temps --sans-cnn --k 8          # aussi 16, 48
 python train.py --nom experiences/cn_ad_grading --tache CN_AD --cnn cn_ad_deux_temps --sans-cnn --score grading
 python train.py --nom experiences/cn_ad_libre --tache CN_AD --cnn cn_ad_deux_temps --sans-cnn --selecteur libre
-python train.py --nom experiences/cn_ad_resnet --tache CN_AD --archi resnet_bn
-python train.py --nom experiences/cn_ad_cnn2 --tache CN_AD --graine 101                                  # autre graine du CNN
 python train.py --nom experiences/cn_ad_zero --tache CN_AD --bout-en-bout zero                           # tout depuis zéro
 # test fort : zones sûres trouvées sur la validation, hasard, cartes de différence
 python eval.py --nom cn_ad --expliquer val       # -> runs/cn_ad/explicabilite_val/zones_test_fort.txt
@@ -82,10 +79,9 @@ IRM    -> 113 zones Harvard-Oxford -> CNN 3D partagé -> sélecteur (top k)  -> 
 5. `mesures.py` : par sujet et par zone, intensité, part de liquide (LCR, le liquide dans et autour du cerveau), part de cerveau.
 
 **Modèle** (`model/`) :
-- `cnn.py` : un CNN 3D partagé encode chaque zone (IRM dans la zone + probabilité de la zone)
-  en un vecteur de 128. Il est entraîné pli par pli, chaque zone prédisant seule la classe.
-  `origine` : 4 étages de 2 convolutions 3³ + BatchNorm ; `resnet_bn` : blocs résiduels,
-  contexte autour de la zone, zones droites en miroir ;
+- `cnn.py` : un CNN 3D partagé encode chaque zone (IRM dans la zone, probabilité de la zone, IRM
+  autour) en un vecteur de 128 : blocs résiduels avec BatchNorm, zones droites en miroir. Il est
+  entraîné pli par pli, chaque zone prédisant seule la classe ;
 - `selection.py` : un MLP donne à chaque zone un poids de 0 à 1 selon son score et les mesures
   du patient. Au départ le poids ne dépend que du score ; le MLP apprend à le corriger ;
 - `transformer.py` : garde les k zones de plus fort poids (16 en CN/AD, 24 en 4 stades) ; token = vecteur × poids +

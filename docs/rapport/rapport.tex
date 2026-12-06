@@ -400,42 +400,55 @@ pas dans leur choix.
 \section{Résultats}
 
 Sauf dans l'ablation, les résultats sont ceux de la tête \og avec \fg{}, utilisée à l'inférence.
+Le tableau~\ref{tab:sota} les place parmi les résultats publiés sur ADNI. Les ensembles de test
+diffèrent d'un article à l'autre : la comparaison donne un ordre de grandeur, pas un classement.
+
+\begin{table*}[t]
+\centering\small
+\caption{Comparaison aux résultats publiés sur ADNI, sur leur ensemble de test. BA : accuracy
+équilibrée ; $^\dagger$ accuracy simple, plus favorable quand les classes sont déséquilibrées ;
+-- : non rapporté. Pour nous, moyenne de cinq seeds ; sMCI/pMCI avec le modèle à quatre stades.}
+\label{tab:sota}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{CN contre AD} & \multicolumn{2}{c}{sMCI contre pMCI} & 4 stades \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-7}
+Méthode & Entrée & BA & AUC & BA & AUC & BA4 \\
+\midrule
+SVM~\cite{wen2020convolutional} & cerveau entier & 0,88 & -- & 0,75 & -- & -- \\
+CNN 3D~\cite{wen2020convolutional} & cerveau entier & 0,82 & -- & 0,69 & -- & -- \\
+CNN 3D~\cite{wen2020convolutional} & hippocampes & 0,89 & -- & 0,74 & -- & -- \\
+CNN 3D multi-patchs~\cite{wen2020convolutional} & patchs & 0,81 & -- & 0,70 & -- & -- \\
+LDMIL~\cite{liu2018landmark} & patchs & 0,91$^\dagger$ & 0,96 & 0,77$^\dagger$ & 0,78 & -- \\
+HybNet~\cite{lian2022attention} & patchs & 0,92$^\dagger$ & 0,97 & 0,83$^\dagger$ & 0,79 & -- \\
+Deep grading~\cite{nguyen2021deep} & patchs, structures & 0,87 & -- & 0,74 & -- & -- \\
+M3T~\cite{jang2022m3t} & cerveau entier & 0,93$^\dagger$ & 0,96 & -- & -- & -- \\
+Deep ordinal ranking~\cite{li2017deep} & hippocampes & -- & 0,94 & -- & -- & 0,47 \\
+\midrule
+\textbf{Notre modèle} & 113 zones & \textbf{\ACORR{0,83}} & \textbf{\ACORR{0,92}} & \textbf{0,67} & \textbf{0,72} & \textbf{0,49} \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \subsection{CN contre AD}
 
 Le modèle CN/AD
-final (bout en bout, $k = 16$ ; tableau~\ref{tab:cnad}, seed 42) obtient une BA de test de \ACORR{0,854}
+final (bout en bout, $k = 16$, seed 42) obtient une BA de test de \ACORR{0,854}
 [\ACORR{0,77} ; \ACORR{0,93}] et une AUC de \ACORR{0,912} [\ACORR{0,84} ; \ACORR{0,97}]. Sur cinq seeds, l'AUC de test vaut
-\ACORR{0,917} $\pm$ \ACORR{0,007} et la BA \ACORR{0,831} $\pm$ \ACORR{0,045} (section~\ref{sec:seeds}) : la BA varie plus que l'AUC, car elle dépend du seuil à \ACORR{0,5}.
+\ACORR{0,917} $\pm$ \ACORR{0,007} et la BA \ACORR{0,831} $\pm$ \ACORR{0,045} (section~\ref{sec:seeds}) : la BA varie plus que l'AUC, car elle dépend du seuil à 0,5.
 Le paramètre $a$ du sélecteur reste proche de 1 (\ACORR{0,95} à \ACORR{1,03}) : le choix des
 zones dépend surtout du score des données et peu du patient.
 
-\begin{table}[t]
-\centering\footnotesize
-\caption{CN contre AD, modèle final, seed 42. Validation : moyenne $\pm$ écart-type sur les 5 folds.
-Test : ensemble des 5 folds, IC à 95~\%.}
-\label{tab:cnad}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lc@{}}
-\toprule
-BA validation & \ACORR{0,796} $\pm$ \ACORR{0,063} \\
-AUC validation & \ACORR{0,923} $\pm$ \ACORR{0,027} \\
-BA test & \ACORR{0,854} [\ACORR{0,77} ; \ACORR{0,93}] \\
-AUC test & \ACORR{0,912} [\ACORR{0,84} ; \ACORR{0,97}] \\
-sensibilité / spécificité & \ACORR{0,816} / \ACORR{0,891} \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \subsection{Quatre stades ordonnés}
 
 Le tableau~\ref{tab:ordinal} compare plusieurs façons d'obtenir les quatre classes. Couper le score
 du modèle CN/AD par trois seuils (baseline) ordonne bien les classes en moyenne
-(CN 0,23 $<$ sMCI 0,43 $<$ pMCI 0,66 $<$ AD 0,79) mais ne prédit presque jamais sMCI. La tête
-ordinale sur les vecteurs du CNN CN/AD reconnaît enfin les sMCI, sans gagner en BA4.
-Entraîner le CNN lui-même sur les quatre classes améliore la validation, l'ajuster ensuite de bout
-en bout avec le reste l'améliore encore, et le CNN résiduel décrit en section~4 fait mieux encore. Le
-modèle final (bout en bout, CNN résiduel) atteint au test une BA4 de 0,479 [0,41 ; 0,55], un
+(CN \ACORR{0,23} $<$ sMCI \ACORR{0,43} $<$ pMCI \ACORR{0,66} $<$ AD \ACORR{0,79}) mais ne prédit
+presque jamais sMCI. La tête ordinale sur les vecteurs du CNN CN/AD \AFAIRE{résultat}. Entraîner le
+CNN sur les quatre classes améliore la validation, et l'ajuster de bout en bout avec le reste
+l'améliore encore. Le modèle final atteint au test une BA4 de 0,479 [0,41 ; 0,55], un
 kappa de 0,652 [0,54 ; 0,74] et 85~\% de prédictions exactes ou à un stade près ; sur cinq
 seeds, la BA4 vaut 0,487 $\pm$ 0,006 et le kappa 0,675 $\pm$ 0,012. Le score de gravité sépare
 CN et AD avec une AUC de 0,95, mais sMCI et pMCI avec seulement 0,71.
@@ -452,13 +465,10 @@ CN et AD avec une AUC de 0,95, mais sMCI et pMCI avec seulement 0,71.
 \cmidrule(lr){2-2}\cmidrule(l){3-5}
 modèle & BA4 & BA4 & kappa & AUC s/pMCI \\
 \midrule
-seuils sur P(AD) & -- & \ACORR{0,44} & \ACORR{0,55} & \ACORR{0,68} \\
-CNN CN/AD figé & \ACORR{0,447} & \ACORR{0,426} & \ACORR{0,604} & \ACORR{0,681} \\
-CNN CN/AD ajusté & \ACORR{0,440} & \ACORR{0,455} & \ACORR{0,631} & \ACORR{0,710} \\
-deux temps, CNN 4 classes & \ACORR{0,464} & \ACORR{0,440} & \ACORR{0,604} & \ACORR{0,719} \\
-deux temps, CNN résiduel & 0,494 & 0,470 & 0,637 & 0,686 \\
-bout en bout, CNN 4 classes & \ACORR{0,479} & \ACORR{0,465} & \ACORR{0,636} & \ACORR{0,714} \\
-bout en bout, CNN résiduel (final) & 0,489 & 0,479 & 0,652 & 0,712 \\
+seuils sur P(AD) du modèle CN/AD & -- & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+vecteurs du CNN CN/AD, CNN gelé & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+CNN 4 stades, gelé (deux temps) & 0,494 & 0,470 & 0,637 & 0,686 \\
+CNN 4 stades, de bout en bout (final) & 0,489 & 0,479 & 0,652 & 0,712 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -567,24 +577,13 @@ depuis le CNN entraîné seul (learning rate $3\cdot10^{-5}$), soit depuis zéro
 sélecteur choisit les zones sans le CNN, seules les 24 zones gardées passent dans le CNN, ce qui
 tient dans la mémoire du GPU (14~Go).
 
-Le CNN seul est loin derrière (AUC de validation \ACORR{0,855} contre \ACORR{0,896}, BA4 \ACORR{0,31} contre \ACORR{0,46}) : le
-sélecteur et le transformer apportent l'essentiel. Remplacer le transformer par une moyenne des
-tokens coûte peu en validation mais plus au test en 4 stades (BA4 \ACORR{0,390} contre \ACORR{0,417}). Garder les
-113 zones ne change presque rien. Sans les scores des zones, le sélecteur choisit mal et tout
-baisse (AUC \ACORR{0,836}, BA4 \ACORR{0,427}) : les cartes de différence guident bien le choix. Le nombre de zones
-compte peu entre 16 et 48 ; 16 zones donnent la meilleure validation en CN/AD (\ACORR{0,912}), 24 à 48 en
-4 stades, et 8 zones ne suffisent plus en 4 stades. Ajuster le CNN de bout en bout gagne environ
-\ACORR{0,01} de validation dans les deux tâches, plus que l'écart entre seeds ; depuis zéro, le modèle
-fait moins bien et devient instable (écart-type de \ACORR{0,023} sur l'AUC). En combinant les meilleurs choix, l'ajustement de bout en bout avec $k = 16$ en CN/AD et avec le CNN
-résiduel en quatre stades donne la meilleure validation (\ACORR{0,919} et \ACORR{0,485}) : ce sont nos
-modèles finaux. Au test, le modèle CN/AD final n'est pas le meilleur en BA (\ACORR{0,822}, contre \ACORR{0,872}
-pour $k = 8$), mais le test ne sert pas au choix.
+\AFAIRE{résultats de l'ablation avec le CNN des zones final, en cours}
 
 \begin{table*}[t]
 \centering\footnotesize
-\caption{Ablation, tête sans âge/sexe sauf mention. Toutes les lignes sauf « CNN résiduel » partent du même CNN des
-zones ; moyenne de cinq seeds (trois pour $k$, une pour $^*$). Validation : moyenne des folds ; test : ensemble des folds.
-L'écart-type entre seeds est d'environ \ACORR{0,005} en validation.}
+\caption{Ablation, tête sans âge/sexe sauf mention. Toutes les lignes partent du même CNN des
+zones ; moyenne de cinq seeds (trois pour $k$ et depuis zéro). Validation : moyenne des folds ; test :
+ensemble des folds.}
 \label{tab:ablation}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccccc@{}}
@@ -593,24 +592,22 @@ L'écart-type entre seeds est d'environ \ACORR{0,005} en validation.}
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
  & AUC val & AUC test & BA test & BA4 val & BA4 test & AUC s/pMCI \\
 \midrule
-deux temps, CNN gelé, $k=24$ (référence) & \ACORR{0,896} & \ACORR{0,885} & \ACORR{0,841} & \ACORR{0,455} & \ACORR{0,417} & \ACORR{0,710} \\
-\quad tête avec âge/sexe & \ACORR{0,906} & \ACORR{0,897} & \ACORR{0,848} & \ACORR{0,467} & \ACORR{0,447} & \ACORR{0,722} \\
+deux temps, CNN gelé, $k=24$ (référence) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+\quad tête avec âge/sexe & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
 \midrule
-CNN seul (moyenne des 113 zones) & \ACORR{0,855} & \ACORR{0,805} & \ACORR{0,686} & \ACORR{0,309} & \ACORR{0,269} & \ACORR{0,621} \\
-sans transformer (moyenne des 24 tokens) & \ACORR{0,889} & \ACORR{0,880} & \ACORR{0,830} & \ACORR{0,453} & \ACORR{0,390} & \ACORR{0,658} \\
-toutes les zones ($k=113$) & \ACORR{0,893} & \ACORR{0,909} & \ACORR{0,846} & \ACORR{0,458} & \ACORR{0,414} & \ACORR{0,673} \\
-$k=8$ & \ACORR{0,876} & \ACORR{0,910} & \ACORR{0,872} & \ACORR{0,432} & \ACORR{0,376} & \ACORR{0,718} \\
-$k=16$ & \ACORR{0,912} & \ACORR{0,900} & \ACORR{0,862} & \ACORR{0,423} & \ACORR{0,424} & \ACORR{0,686} \\
-$k=48$ & \ACORR{0,905} & \ACORR{0,894} & \ACORR{0,852} & \ACORR{0,457} & \ACORR{0,418} & \ACORR{0,710} \\
-sélecteur sans les scores des zones & \ACORR{0,836} & \ACORR{0,833} & \ACORR{0,754} & \ACORR{0,427} & \ACORR{0,330} & \ACORR{0,636} \\
-score des zones par grading & \ACORR{0,898} & \ACORR{0,883} & \ACORR{0,835} & \ACORR{0,449} & \ACORR{0,426} & \ACORR{0,652} \\
-CNN résiduel & \ACORR{0,885} & \ACORR{0,920} & \ACORR{0,846} & \ACORR{0,484} & \ACORR{0,447} & \ACORR{0,691} \\
+CNN seul (moyenne des 113 zones) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+sans transformer (moyenne des 24 tokens) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+toutes les zones ($k=113$) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+$k=8$ & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+$k=16$ & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+$k=48$ & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+sélecteur sans les scores des zones & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+score des zones par grading & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
 \midrule
-bout en bout, CNN ajusté & \ACORR{0,908} & \ACORR{0,910} & \ACORR{0,834} & \ACORR{0,468} & \ACORR{0,439} & \ACORR{0,704} \\
-bout en bout depuis zéro & \ACORR{0,893} & \ACORR{0,902} & \ACORR{0,795} & \ACORR{0,420}$^*$ & \ACORR{0,374}$^*$ & \ACORR{0,624}$^*$ \\
-bout en bout ajusté, $k=16$ / CNN résiduel (final) & \textbf{\ACORR{0,919}} & \ACORR{0,899} & \ACORR{0,822} & \textbf{\ACORR{0,485}} & \ACORR{0,481} & \ACORR{0,713} \\
+bout en bout depuis zéro & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+bout en bout, CNN ajusté (final) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & 0,485 & 0,481 & 0,713 \\
 \midrule
-âge et sexe seuls, sans image & \multicolumn{6}{c}{BA de \ACORR{0,48} à \ACORR{0,52}} \\
+âge et sexe seuls, sans image & \multicolumn{6}{c}{BA de 0,48 à 0,52} \\
 \bottomrule
 \end{tabular}
 \end{table*}

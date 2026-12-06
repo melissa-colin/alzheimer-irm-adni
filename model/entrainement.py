@@ -10,7 +10,7 @@ from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 
 import config as C
 from donnees import Zones, charger_features, charger_zones, cible, sujets_pli
-from model.cnn import ARCHIS, LR as LR_CNN, charger_encodeur, exporter, perte_cumulee
+from model.cnn import Encodeur, LR as LR_CNN, charger_encodeur, exporter, perte_cumulee
 from model.evaluation import auc
 from model.selection import SelecteurZones, entrees_selection
 from model.tetes import ModeleComplet
@@ -92,7 +92,7 @@ def entrainer_pli(args, pli, sujets, dossier, zones):
     modules, groupes, epoques, patience = [modele], [{"params": modele.parameters()}], EPOQUES, PATIENCE
     if args.bout_en_bout:
         enc = (charger_encodeur(args.cnn_depart, pli) if args.bout_en_bout == "ajuste"
-               else ARCHIS[args.archi](args.tache == "ordinal").to(C.DEVICE))
+               else Encodeur(args.tache == "ordinal").to(C.DEVICE))
         modules.append(enc)
         groupes.append({"params": enc.parameters(), "lr": LR_AJUSTE if args.bout_en_bout == "ajuste" else LR_CNN})
         epoques, patience = EPOQUES_BOUT, PATIENCE_BOUT
@@ -137,7 +137,7 @@ def entrainer_pli(args, pli, sujets, dossier, zones):
             meilleur = ((val_sans + val_avec) / 2, ep)
             torch.save(modele.state_dict(), dossier / f"modele_pli{pli}.pt")
             if args.bout_en_bout:
-                torch.save({**enc.state_dict(), "archi": args.archi}, C.FEATURES / args.cnn / f"encodeur_pli{pli}.pt")
+                torch.save(enc.state_dict(), C.FEATURES / args.cnn / f"encodeur_pli{pli}.pt")
         if args.bout_en_bout:
             print(f"[{args.tache} pli {pli}] ep {ep:3d} perte {np.mean(pertes):.3f} val {val_sans:.3f} / {val_avec:.3f}",
                   flush=True)
@@ -182,7 +182,7 @@ def entrainer(args):
         args.cnn_depart, args.cnn = args.cnn, args.nom
         (C.FEATURES / args.cnn).mkdir(parents=True, exist_ok=True)
         volumes = torch.from_numpy(np.load(C.PREPROCESSED / "volumes.npy")).to(C.DEVICE)
-        zones = Zones(volumes, ARCHIS[args.archi].contexte)
+        zones = Zones(volumes)
     (dossier / "config.json").write_text(json.dumps(vars(args), indent=1))
     for pli in C.PLIS_CV:
         entrainer_pli(args, pli, C.charger_sujets(), dossier, zones)

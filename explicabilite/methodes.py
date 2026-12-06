@@ -87,7 +87,7 @@ def par_voxel(encodeur, modele, cubes, sel, ref_cube, ages=None):
     ig = IntegratedGradients(sortie).attribute(cubes, baselines=ref_cube[None], n_steps=24, method="riemann_right",
                                                internal_batch_size=4, additional_forward_args=(poids, ages))
     gx = Saliency(sortie).attribute(cubes, abs=False, additional_forward_args=(poids, ages)) * (cubes - ref_cube)
-    irm = [0, 2] if cubes.shape[2] == 3 else [0]   # canaux qui contiennent l'IRM
+    irm = [0, 2]   # canaux qui contiennent l'IRM (dans la zone, autour)
     return {"ig": ig[0, :, irm].sum(1).detach().float(), "gradxentree": gx[0, :, irm].sum(1).detach().float()}
 
 

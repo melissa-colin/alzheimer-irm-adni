@@ -58,13 +58,13 @@ def mesures_zones(volumes):
 
 class Zones:
     """Découpe d'un lot d'IRM en cubes TAILLE³ : l'IRM dans la zone, la probabilité de la zone
-    et, si contexte, l'IRM autour."""
+    et l'IRM autour."""
 
-    def __init__(self, volumes, contexte=False):
+    def __init__(self, volumes):
         self.noms, zones = charger_zones()
         self.debuts = [d for d, _ in zones]
         self.poids = [torch.as_tensor(w, device=volumes.device) for _, w in zones]
-        self.volumes, self.contexte = volumes, contexte
+        self.volumes = volumes
 
     def cubes(self, idx, decalage=0, zones=None):
         """decalage : petite translation aléatoire (augmentation) ; zones : indices des zones (toutes par défaut)."""
@@ -75,7 +75,7 @@ class Zones:
             deb, w = self.debuts[z], self.poids[z]
             lo = np.clip(deb + d, 0, np.array(vols.shape[1:]) - w.shape)
             x = vols[(slice(None),) + boite(lo, w.shape)].float() / 255
-            canaux = [x * (w > 0), w.expand_as(x)] + ([x] if self.contexte else [])
+            canaux = [x * (w > 0), w.expand_as(x), x]
             out.append(F.interpolate(torch.stack(canaux, 1), size=(TAILLE,) * 3, mode="trilinear"))
         return torch.stack(out, 1)
 

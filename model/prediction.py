@@ -39,7 +39,7 @@ class Predicteur:
         """Zones découpées et, pour chaque pli, vecteurs du CNN, entrées du sélecteur et âge/sexe
         (0 si inconnus)."""
         T = lambda a: torch.as_tensor(np.asarray(a), device=C.DEVICE).float()  # noqa: E731
-        zones = Zones(torch.from_numpy(np.asarray(volumes)).to(C.DEVICE), self.plis[0].encodeur.contexte)
+        zones = Zones(torch.from_numpy(np.asarray(volumes)).to(C.DEVICE))
         mesures = mesures_zones(np.asarray(volumes))
         infos = pd.DataFrame({"age": ages or np.nan, "sexe": sexes or 0.5}, index=range(len(volumes)))
         par_pli = []
@@ -71,7 +71,7 @@ class Predicteur:
         chemin = C.FEATURES / self.cfg.cnn / f"references_pli{P.pli}.pt"
         if not chemin.exists():
             volumes = torch.from_numpy(np.load(C.PREPROCESSED / "volumes.npy")).to(C.DEVICE)
-            zones, idx = Zones(volumes, P.encodeur.contexte), P.train["index"].to_numpy()
+            zones, idx = Zones(volumes), P.train["index"].to_numpy()
             with torch.no_grad():
                 cube = sum(zones.cubes(idx[i:i + 8]).sum(0) for i in range(0, len(idx), 8)) / len(idx)
             feats, _ = encoder_tous(P.encodeur, zones, idx)
