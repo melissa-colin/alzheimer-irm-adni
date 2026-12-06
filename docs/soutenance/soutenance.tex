@@ -1,12 +1,14 @@
-\documentclass[10pt,aspectratio=169]{beamer}
+\documentclass[10pt,aspectratio=169,xcolor=table]{beamer}
 \usetheme{moloch}
 \usepackage[french]{babel}
 \usepackage[T1]{fontenc}
+\usepackage[sfdefault,lining]{FiraSans}
+\usepackage[scale=0.85]{FiraMono}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{amsmath}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,decorations.pathreplacing}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usepackage[style=authoryear-comp,maxcitenames=1,maxbibnames=3,backend=biber,doi=false,url=false,isbn=false,eprint=false]{biblatex}
@@ -26,13 +28,15 @@
 \definecolor{c3}{HTML}{3A9A5B}  % sortie
 \definecolor{c4}{HTML}{8E5BB5}  % attention / explicabilité
 \definecolor{c5}{HTML}{C0392B}  % a priori statistique
+\definecolor{ink}{HTML}{1F2933}   % texte
+\definecolor{muted}{HTML}{6B7280} % légendes
 \tikzset{
   >={Stealth[length=2mm]},
-  box/.style={draw=#1, fill=#1!12, rounded corners=2pt, align=center,
+  box/.style={draw=#1, fill=#1!10, rounded corners=2pt, align=center,
               font=\scriptsize, minimum height=8mm, inner sep=3pt},
   box/.default=c2,
   arr/.style={->, thick, gray!70!black},
-  lbl/.style={font=\tiny, text=gray!60!black, align=center},
+  lbl/.style={font=\tiny, text=muted, align=center},
   tok/.style={draw=c4, fill=c4!20, minimum width=3.2mm, minimum height=6mm, inner sep=0pt},
   pics/cube/.style n args={4}{code={
     \fill[#4!20, draw=#4] (0,0) rectangle (#1,#2);
@@ -41,9 +45,64 @@
   }},
 }
 \newcommand{\src}[1]{\par\vfill{\tiny\color{gray}#1}}
-\newcommand{\hi}[1]{{\color{c5}\textbf{#1}}}
+\newcommand{\hi}[1]{{\color{c1}#1}}
 
-\title{Le cerveau en 113 tokens}
+% ---------- mise en page ----------
+\newcommand{\semibold}{\fontseries{sb}\selectfont}
+\molochset{progressbar=frametitle, progressbar linewidth=0.6pt}
+\setbeamercolor{normal text}{fg=ink, bg=white}
+\setbeamercolor{frametitle}{fg=ink, bg=white}
+\setbeamercolor{progress bar}{fg=c1, bg=c1!12}
+\setbeamercolor{title separator}{fg=c1}
+\setbeamercolor{alerted text}{fg=c1}
+\setbeamercolor{footline}{fg=muted}
+\setbeamercolor{itemize item}{fg=c1}
+\setbeamercolor{itemize subitem}{fg=c1}
+\setbeamercolor{enumerate item}{fg=c1}
+\setbeamercolor{bibliography entry author}{fg=ink}
+\setbeamercolor{bibliography entry note}{fg=muted}
+\setbeamerfont{frametitle}{size=\large, series=\semibold}
+\setbeamerfont{footline}{size=\tiny}
+\setbeamertemplate{itemize item}{\raisebox{0.25ex}{\rule{0.5ex}{0.5ex}}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.3ex}{\rule{0.4ex}{0.4ex}}}
+\setbeamertemplate{enumerate item}{\semibold\insertenumlabel.}
+% un chiffre clé : grand nombre et légende courte
+\newcommand{\chiffre}[3][26]{\leavevmode{\fontsize{#1}{#1}\selectfont\color{c1}#2}\par\vspace{0.6mm}{\footnotesize\color{muted}#3\par}}
+% petit titre de colonne
+\newcommand{\tete}[1]{\leavevmode{\semibold\color{ink}#1}\par\vspace{0.6mm}}
+% point de conclusion : mot clé à gauche, phrase à droite
+\newcommand{\point}[2]{\noindent\begin{minipage}[t]{0.2\textwidth}\raggedright\leavevmode{\large\semibold\color{c1}#1}\end{minipage}\hfill\begin{minipage}[t]{0.77\textwidth}\raggedright #2\end{minipage}\par\vspace{4mm}}
+% légende de figure ou de tableau
+\newcommand{\leg}[1]{\leavevmode{\scriptsize\color{muted}#1\par}}
+% ligne du modèle retenu dans les tableaux
+\newcommand{\final}{\rowcolor{c1!10}}
+
+\setbeamertemplate{title page}{%
+  \vspace*{\fill}
+  \begin{minipage}[c]{0.66\textwidth}
+    \raggedright
+    {\fontsize{22}{26}\selectfont\semibold\color{ink}\inserttitle\par}
+    \vspace{3mm}
+    {\large\color{muted}\insertsubtitle\par}
+    \vspace{5mm}
+    {\color{c1}\rule{2.5cm}{1pt}}\par
+    \vspace{5mm}
+    {\small Mélissa Colin, Manal El Abboudi, Aïche Kane, Noé Offredo\par}
+    \vspace{1.5mm}
+    {\footnotesize\color{muted}\insertinstitute\par}
+    \vspace{1mm}
+    {\footnotesize\color{muted}\insertdate\par}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.30\textwidth}
+    \centering
+    \includegraphics[width=\linewidth, trim=450 0 225 0, clip]{cn_ad_sures.png}\par
+    \vspace{1mm}
+    \leg{zones sûres du modèle CN/AD}
+  \end{minipage}
+  \vspace*{\fill}
+}
+
+\title{Le cerveau en \texorpdfstring{\textcolor{c1}{113}}{113} tokens}
 \subtitle{Classification ordinale et explicable des stades d'Alzheimer en IRM 3D}
 \author{Mélissa Colin \and Manal El Abboudi \and Aïche Kane \and Noé Offredo}
 \institute{Projet vision par ordinateur, I3 option IA, ENSEIRB-MATMECA}
@@ -62,32 +121,35 @@
 % =====================================================================
 \begin{frame}{Le problème : 4 stades sur une IRM, et dire pourquoi}
 \centering
-\begin{tikzpicture}[node distance=4mm]
-  \node[box=c3, minimum width=19mm] (cn) {CN\\sain};
-  \node[box=c2, minimum width=19mm, right=6mm of cn] (s) {sMCI\\troubles stables};
-  \node[box=c2, minimum width=19mm, right=6mm of s] (p) {pMCI\\évolue vers AD};
-  \node[box=c5, minimum width=19mm, right=6mm of p] (ad) {AD\\Alzheimer};
-  \draw[arr] (cn) -- (s); \draw[arr] (s) -- (p); \draw[arr] (p) -- (ad);
-  \node[lbl, below=1mm of s.south east, anchor=north] {même IRM au départ, devenir différent : le cas difficile};
+\begin{tikzpicture}[x=3.3cm]
+  \draw[gray!35, line width=1.5pt, -{Stealth[length=3mm]}] (-0.3,0) -- (3.35,0);
+  \foreach \x/\n/\d/\c in {0/CN/sain/c3, 1/sMCI/troubles stables/c2, 2/pMCI/évolue vers AD/c2, 3/AD/Alzheimer/c5} {
+    \fill[\c] (\x,0) circle (1.8mm);
+    \node[anchor=base, font=\large\semibold, text=\c] at (\x,0.42) {\n};
+    \node[below=3.5mm, font=\footnotesize, text=muted] at (\x,0) {\d};
+  }
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, c2, thick] (0.85,-0.95) -- (2.15,-0.95)
+    node[midway, below=7pt, font=\footnotesize, text=ink] {même IRM au départ, devenir différent : le cas difficile};
 \end{tikzpicture}
 
-\bigskip
+\vspace{1mm}
 \begin{columns}[T]
-\begin{column}{0.48\textwidth}
+\begin{column}{0.46\textwidth}
 \small
-\textbf{Entrée} : une IRM 3D par sujet (ADNI, 1,5 T), $181\times217\times181$ à 1~mm.
+\tete{Entrée}
+une IRM 3D par sujet (ADNI, 1,5 T), $181\times217\times181$ à 1~mm
 
 \medskip
-\textbf{Ce qu'on veut}
+\tete{Ce qu'on veut}
 \begin{itemize}
   \item CN contre AD (le cas classique)
   \item les 4 stades ordonnés CN $<$ sMCI $<$ pMCI $<$ AD
   \item quelles régions du cerveau portent la décision
 \end{itemize}
 \end{column}
-\begin{column}{0.48\textwidth}
+\begin{column}{0.46\textwidth}
 \small
-\textbf{Notre parti pris}
+\tete{Notre parti pris}
 \begin{itemize}
   \item raisonner en \hi{zones anatomiques nommées}, pas en voxels : l'explication sort en mots (« hippocampe gauche »)
   \item ne croire une explication que si \hi{plusieurs méthodes} la confirment, et la tester en réentraînant
@@ -100,8 +162,9 @@
 % =====================================================================
 \begin{frame}{817 sujets, un découpage commun et un test lu une seule fois}
 \begin{columns}[T]
-\begin{column}{0.5\textwidth}
+\begin{column}{0.43\textwidth}
 \small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrr}
 \toprule
 groupe & sujets & dont test\\
@@ -117,18 +180,36 @@ total & 817 & 164\\
 \end{tabular}
 
 \medskip
-\scriptsize Images fournies déjà alignées sur une même grille, avec un masque du cerveau.
+\leg{Images fournies déjà alignées sur une même grille, avec un masque du cerveau.}
+
+\bigskip
+\tete{Métriques}
+accuracy équilibrée (BA), AUC ; en 4 classes, BA4 (hasard 0,25) et kappa quadratique
 \end{column}
-\begin{column}{0.48\textwidth}
-\small
-\textbf{Protocole}
+\begin{column}{0.53\textwidth}
+\centering
+\begin{tikzpicture}[x=0.92cm, y=1cm]
+  \foreach \i in {0,...,3}
+    \fill[c1!15] (\i*1.17+0.03,0) rectangle ++(1.11,0.7);
+  \fill[c1!45] (4*1.17+0.03,0) rectangle ++(1.11,0.7);
+  \fill[c5!15] (5.95,0) rectangle (7.6,0.7);
+  \foreach \i in {1,...,5} \node[font=\scriptsize, text=ink] at (\i*1.17-0.555,0.35) {pli \i};
+  \node[font=\scriptsize, text=c5!80!black] at (6.775,0.35) {test};
+  \node[font=\footnotesize, text=ink, above] at (2.95,0.75) {653 sujets hors test, 5 plis};
+  \node[font=\footnotesize, text=ink, above] at (6.775,0.75) {164, lu une fois};
+  \draw[decorate, decoration={brace, mirror, amplitude=4pt}, muted] (0.03,-0.1) -- (4.68,-0.1)
+    node[midway, below=5pt, font=\scriptsize, text=muted] {4 pour apprendre};
+  \draw[decorate, decoration={brace, mirror, amplitude=4pt}, muted] (4.71,-0.1) -- (5.82,-0.1)
+    node[midway, below=5pt, font=\scriptsize, text=muted] {1 pour choisir};
+\end{tikzpicture}
+
+\vspace{4mm}
+\raggedright\small
 \begin{itemize}
   \item un seul découpage, stratifié, partagé par tout le groupe
-  \item 653 sujets hors test en 5 plis : 4 pour apprendre, 1 pour choisir
   \item tout ce qui utilise les labels (cartes, scores) est recalculé \hi{sur le train de chaque pli}
   \item test : moyenne des 5 modèles, lu une fois, IC 95~\% par bootstrap
 \end{itemize}
-\textbf{Métriques} : accuracy équilibrée (BA), AUC ; en 4 classes, BA4 (hasard 0,25) et kappa quadratique.
 \end{column}
 \end{columns}
 \end{frame}
@@ -139,15 +220,21 @@ total & 817 & 164\\
 \centering
 \includegraphics[width=\textwidth]{controle_zones.png}
 
-\smallskip
+\vspace{2mm}
 \begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\small
-\textbf{Zones} : atlas probabiliste Harvard-Oxford \parencite{desikan2006automated,jenkinson2012fsl}, seuil 5~\%, gauche/droite séparées, ventricules élargis avec le LCR (le liquide du cerveau) des sujets âgés.
+\begin{column}{0.42\textwidth}
+\footnotesize
+\tete{Zones}
+atlas probabiliste Harvard-Oxford \parencite{desikan2006automated,jenkinson2012fsl}, seuil 5~\%, gauche/droite séparées, ventricules élargis avec le LCR (le liquide du cerveau) des sujets âgés
+
+\medskip
+\tete{Cartes}
+d de Cohen voxel par voxel, \hi{corrigé de l'âge}, lissé ($\sigma=2$), par pli. Chaque zone reçoit un score de pertinence de 0 à 1.
 \end{column}
-\begin{column}{0.48\textwidth}
-\small
-\textbf{Cartes} : d de Cohen voxel par voxel, \hi{corrigé de l'âge}, lissé ($\sigma=2$), par pli. Chaque zone reçoit un score de pertinence de 0 à 1.
+\begin{column}{0.54\textwidth}
+\centering
+\includegraphics[width=\linewidth, trim=108 254 38 58, clip]{cartes_difference.png}
+\leg{carte de différence CN/AD corrigée de l'âge (train + val)}
 \end{column}
 \end{columns}
 \end{frame}
@@ -156,14 +243,14 @@ total & 817 & 164\\
 % =====================================================================
 \begin{frame}{Le modèle : un CNN par zone, un sélecteur, un transformer, deux têtes}
 \centering
-\resizebox{0.97\textwidth}{!}{%
-\begin{tikzpicture}[x=1cm,y=1cm]
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm, lbl/.append style={font=\scriptsize}]
   % IRM
   \pic at (0,0.3) {cube={1.3}{1.3}{0.5}{c1}};
-  \node[lbl] at (0.9,-0.1) {IRM\\$160\times200\times168$};
+  \node[lbl] at (0.8,-0.1) {IRM\\$160\times200\times168$};
   % zones
   \foreach \k in {0,...,3} \pic at (2.4+\k*0.14,0.45+\k*0.16) {cube={0.5}{0.5}{0.2}{c1}};
-  \node[lbl] at (2.9,-0.1) {113 zones\\cubes $40^3$, 2 canaux};
+  \node[lbl] at (2.95,-0.25) {113 zones\\cubes $40^3$\\2 canaux};
   \draw[arr] (1.9,0.95) -- (2.3,0.95);
   % CNN
   \node[box=c2] (cnn) at (4.9,0.95) {CNN 3D\\partagé};
@@ -192,16 +279,16 @@ total & 817 & 164\\
   \node[lbl, above=1mm of sans] {P(AD), ou score de gravité en ordinal};
 \end{tikzpicture}}
 
-\bigskip
+\vspace{3mm}
 \begin{columns}[T]
-\begin{column}{0.48\textwidth}
+\begin{column}{0.47\textwidth}
 \small
 \begin{itemize}
-  \item 4 stades : une tête \hi{ordinale} de type CORAL \parencite{cao2020rank} : un score de gravité $s$ et 3 seuils ordonnés, $P(y>j)=\sigma(s-b_j)$
+  \item 4 stades : une tête \hi{ordinale} de type CORAL \parencite{cao2020rank}, un score de gravité $s$ et 3 seuils ordonnés, $P(y>j)=\sigma(s-b_j)$
   \item entraînement : le CNN d'abord seul (chaque zone prédit la classe), puis \hi{tout ensemble}, le CNN repartant de ses poids
 \end{itemize}
 \end{column}
-\begin{column}{0.48\textwidth}
+\begin{column}{0.47\textwidth}
 \small
 \begin{itemize}
   \item les zones non gardées (97 en CN/AD, 89 en 4 stades) ont une influence \hi{exactement nulle} : explicable par construction
@@ -217,9 +304,15 @@ total & 817 & 164\\
 % =====================================================================
 \begin{frame}{CN contre AD : AUC 0,90 et BA 0,82 sur 5 graines, un peu sous la littérature}
 \begin{columns}[T]
-\begin{column}{0.6\textwidth}
+\begin{column}{0.27\textwidth}
+\chiffre{0,899}{AUC de test, $\pm$ 0,006\\sur 5 graines}
+
+\vspace{5mm}
+\chiffre{0,822}{accuracy équilibrée, $\pm$ 0,037\\CNN 3D publiés : 0,86--0,88}
+\end{column}
+\begin{column}{0.70\textwidth}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{lcc}
 \toprule
 test, 84 sujets (image seule) & BA & AUC\\
@@ -227,7 +320,7 @@ test, 84 sujets (image seule) & BA & AUC\\
 âge + sexe seuls & 0,48--0,52 & --\\
 régression logistique voxels & 0,81 & --\\
 POC : CNN hippocampe seul & 0,88 & 0,93\\
-\textbf{cn\_ad, 5 graines} & \textbf{0,822 $\pm$ 0,037} & \textbf{0,899 $\pm$ 0,006}\\
+\final cn\_ad, 5 graines & 0,822 $\pm$ 0,037 & 0,899 $\pm$ 0,006\\
 cn\_ad + âge/sexe, 5 graines & 0,831 $\pm$ 0,045 & 0,917 $\pm$ 0,007\\
 cn\_ad, graine 42 & 0,843 & 0,896\\
 \midrule
@@ -235,10 +328,10 @@ CNN 3D publiés \parencite{wen2020convolutional} & 0,86--0,88 & --\\
 \bottomrule
 \end{tabular}
 
+\smallskip
+\leg{5 graines : moyenne $\pm$ écart-type. IC 95~\% de la graine 42 : BA [0,76 ; 0,92], AUC [0,81 ; 0,96].}
+
 \medskip
-5 graines : moyenne $\pm$ écart-type. IC 95~\% de la graine 42 : BA [0,76 ; 0,92], AUC [0,81 ; 0,96].
-\end{column}
-\begin{column}{0.37\textwidth}
 \small
 \begin{itemize}
   \item AUC de validation 0,919 $\pm$ 0,004 : le choix du modèle est stable
@@ -254,8 +347,8 @@ CNN 3D publiés \parencite{wen2020convolutional} & 0,86--0,88 & --\\
 % =====================================================================
 \begin{frame}{4 stades : la tête ordinale se trompe rarement de plus d'un stade}
 \begin{columns}[T]
-\begin{column}{0.55\textwidth}
-\scriptsize
+\begin{column}{0.58\textwidth}
+\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lccc}
 \toprule
@@ -264,56 +357,60 @@ test, 144 sujets & BA4 & kappa & AUC s/pMCI\\
 3 seuils sur P(AD) (modèle CN/AD) & 0,44 & 0,55 & 0,68\\
 ordinal, CNN CN/AD figé (o1) & 0,43 & 0,60 & 0,68\\
 deux temps, CNN resnet\_bn & 0,47 & 0,64 & 0,69\\
-\textbf{final : bout en bout (graine 42)} & \textbf{0,48} & \textbf{0,65} & \textbf{0,71}\\
+\final final : bout en bout (graine 42) & 0,48 & 0,65 & 0,71\\
 final, moyenne de 5 graines & 0,49 & 0,68 & 0,72\\
 \bottomrule
 \end{tabular}
 
-\medskip
-têtes avec âge/sexe ; final retenu sur la validation (BA4 0,485). 5 graines : BA4 0,487 $\pm$ 0,006, kappa 0,675 $\pm$ 0,012 ; image seule : 0,481 et 0,659. Hasard : 0,25.
-\medskip
-
-\small
-\begin{itemize}
-  \item 85 à 88~\% des prédictions exactes ou à un stade près
-  \item AUC CN/AD tirée de la gravité : 0,945
-  \item sMCI/pMCI reste le point faible : AUC 0,71 ; BA 0,53--0,67 en transfert, contre 0,73--0,78 \parencite{wen2020convolutional} et 0,74 \parencite{nguyen2021deep}
-\end{itemize}
+\smallskip
+\leg{têtes avec âge/sexe ; final retenu sur la validation (BA4 0,485). 5 graines : BA4 0,487 $\pm$ 0,006, kappa 0,675 $\pm$ 0,012 ; image seule : 0,481 et 0,659. Hasard : 0,25.}
 \end{column}
-\begin{column}{0.40\textwidth}
+\begin{column}{0.38\textwidth}
 \centering
-\scriptsize modèle final (graine 42), tête avec âge/sexe (lignes = vrai)
-
-\medskip
-\begin{tikzpicture}[x=0.9cm,y=0.6cm]
+\begin{tikzpicture}[x=0.95cm,y=0.55cm]
   \foreach \lab [count=\i from 0] in {CN,sMCI,pMCI,AD} {
-    \node[font=\scriptsize, anchor=east] at (-0.6,-\i) {\lab};
-    \node[font=\scriptsize] at (\i,0.8) {\lab};
+    \node[font=\scriptsize, anchor=east, text=muted] at (-0.55,-\i) {\lab};
+    \node[font=\scriptsize, text=muted] at (\i,0.8) {\lab};
   }
   \foreach \row [count=\i from 0] in {{27,10,7,2},{8,4,8,6},{3,2,14,15},{1,2,6,29}} {
     \foreach \v [count=\j from 0] in \row {
       \pgfmathsetmacro{\op}{min(\v/29,1)*70}
-      \fill[c1!\op] (\j-0.45,-\i-0.42) rectangle (\j+0.45,-\i+0.42);
+      \fill[c1!\op] (\j-0.46,-\i-0.44) rectangle (\j+0.46,-\i+0.44);
       \node[font=\scriptsize] at (\j,-\i) {\v};
     }
   }
 \end{tikzpicture}
 
-\medskip
-\scriptsize la plupart des erreurs restent entre stades voisins ; les sMCI sont le stade le plus mal reconnu (4 sur 26)
+\leg{modèle final (graine 42), tête avec âge/sexe (lignes = vrai) ; la plupart des erreurs restent entre stades voisins ; les sMCI sont le stade le plus mal reconnu (4 sur 26)}
 \end{column}
 \end{columns}
+
+\vfill
+\begin{columns}[T]
+\begin{column}{0.30\textwidth}
+\chiffre[22]{85 à 88~\%}{des prédictions exactes\\ou à un stade près}
+\end{column}
+\begin{column}{0.24\textwidth}
+\chiffre[22]{0,945}{AUC CN/AD tirée\\de la gravité}
+\end{column}
+\begin{column}{0.38\textwidth}
+\chiffre[22]{0,71}{AUC sMCI/pMCI, le point faible ; BA 0,53--0,67 en transfert, contre 0,73--0,78 \parencite{wen2020convolutional} et 0,74 \parencite{nguyen2021deep}}
+\end{column}
+\end{columns}
+\vspace{2mm}
 \end{frame}
 % NOTE (1:15, Noé) : le kappa quadratique récompense les erreurs d'un seul stade. Le bout en bout et le CNN resnet_bn font chacun gagner un peu. Les sMCI restent le cas difficile : ils partent vers CN, pMCI ou même AD.
 
 % =====================================================================
 \begin{frame}{Deux CNN des zones : égalité en CN/AD, resnet\_bn meilleur en 4 stades}
 \begin{columns}[T]
-\begin{column}{0.56\textwidth}
-\footnotesize
-\textbf{Mêmes têtes, 5 graines} (image seule ; CN/AD : 3 CNN de chaque sorte, moy. $\pm$ é.-t. entre CNN)
+\begin{column}{0.57\textwidth}
+\tete{\small Mêmes têtes, 5 graines}
+\leg{image seule ; CN/AD : 3 CNN de chaque sorte, moy. $\pm$ é.-t. entre CNN}
 
 \medskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{llcc}
 \toprule
  & & origine & resnet\_bn (PR)\\
@@ -329,15 +426,19 @@ CN/AD & val AUC & \textbf{0,898} {\scriptsize$\pm$0,004} & \textbf{0,895} {\scri
 \end{tabular}
 
 \medskip
-\scriptsize resnet\_bn : blocs résiduels, contexte autour de la zone en 3e canal, zones droites en miroir. Avec GroupNorm (resnet\_gn), nettement moins bien.
+\leg{resnet\_bn : blocs résiduels, contexte autour de la zone en 3e canal, zones droites en miroir. Avec GroupNorm (resnet\_gn), nettement moins bien.}
 \end{column}
-\begin{column}{0.4\textwidth}
+\begin{column}{0.39\textwidth}
 \small
-\begin{itemize}
-  \item CN/AD : égalité en validation ; deux CNN de même sorte diffèrent autant (jusqu'à 0,019). Le test ne sert pas au choix : \hi{on garde origine}
-  \item 4 stades : resnet\_bn meilleur en validation (BA4 0,484 contre 0,455) : \hi{retenu pour le modèle final}
-  \item merci à l'autre partie du groupe : leur CNN est intégré au dépôt (\texttt{--archi}), branché via le format \texttt{[817, 113, 128]}
-\end{itemize}
+\tete{CN/AD : on garde origine}
+égalité en validation ; deux CNN de même sorte diffèrent autant (jusqu'à 0,019). Le test ne sert pas au choix.
+
+\bigskip
+\tete{4 stades : resnet\_bn}
+meilleur en validation (BA4 0,484 contre 0,455) : \hi{retenu pour le modèle final}
+
+\bigskip
+\leg{merci à l'autre partie du groupe : leur CNN est intégré au dépôt (\texttt{-{}-archi}), branché via le format \texttt{[817, 113, 128]}}
 \end{column}
 \end{columns}
 \end{frame}
@@ -346,15 +447,14 @@ CN/AD & val AUC & \textbf{0,898} {\scriptsize$\pm$0,004} & \textbf{0,895} {\scri
 % =====================================================================
 \begin{frame}{Ablation : ce que chaque partie apporte}
 \begin{columns}[T]
-\begin{column}{0.6\textwidth}
+\begin{column}{0.60\textwidth}
+\tete{\small Même CNN, 5 graines des têtes, image seule}
 \scriptsize
-\textbf{Même CNN, 5 graines des têtes, image seule}
-
-\medskip
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcccc}
 \toprule
  & \multicolumn{2}{c}{CN/AD AUC} & \multicolumn{2}{c}{4 stades BA4}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
  & val & test & val & test\\
 \midrule
 deux temps, CNN gelé, $k=24$ (réf.) & 0,896 & 0,885 & 0,455 & 0,417\\
@@ -366,20 +466,20 @@ sélecteur sans les scores des zones & 0,836 & 0,833 & 0,427 & 0,330\\
 bout en bout, CNN ajusté & 0,908 & 0,910 & 0,468 & 0,439\\
 bout en bout depuis zéro & 0,893 & 0,902 & 0,420$^*$ & 0,374$^*$\\
 \midrule
-\textbf{final} : bout en bout ajusté$^\dagger$ & \textbf{0,919} & 0,899 & \textbf{0,485} & 0,481\\
+\final final : bout en bout ajusté$^\dagger$ & \textbf{0,919} & 0,899 & \textbf{0,485} & 0,481\\
 \midrule
 âge + sexe seuls & \multicolumn{4}{c}{BA 0,48--0,52}\\
 \bottomrule
 \end{tabular}
 
 \smallskip
-\scriptsize $^\dagger$ avec $k=16$ en CN/AD, avec le CNN resnet\_bn en 4 stades. $^*$ une seule graine. Écart-type entre graines : environ 0,005 en validation.
+\leg{$^\dagger$ avec $k=16$ en CN/AD, avec le CNN resnet\_bn en 4 stades. $^*$ une seule graine. Écart-type entre graines : environ 0,005 en validation.}
 \end{column}
 \begin{column}{0.37\textwidth}
 \footnotesize
+\leg{on retire une partie à la fois}
 \begin{itemize}
-  \item on retire une partie à la fois
-  \item sans sélecteur ni transformer (CNN seul), tout s'effondre ; sans les scores des zones, le sélecteur choisit mal
+  \item CNN seul (sans sélecteur ni transformer) : tout s'effondre ; sans les scores des zones, le sélecteur choisit mal
   \item transformer remplacé par une moyenne, ou 113 zones gardées : peu d'effet en validation
   \item bout en bout depuis le CNN entraîné seul : \hi{+0,01} en validation, plus que l'écart entre graines ; depuis zéro, moins bien et instable
   \item $k$ = 8, 16, 24, 48, 113 : meilleur $k=16$ en CN/AD, 24 à 48 en 4 stades
@@ -391,10 +491,11 @@ bout en bout depuis zéro & 0,893 & 0,902 & 0,420$^*$ & 0,374$^*$\\
 
 % =====================================================================
 \begin{frame}{Expliquer : 10 méthodes post hoc et un vote entre elles}
-\small
 \begin{columns}[T]
-\begin{column}{0.55\textwidth}
-\begin{tabular}{>{\raggedright}p{2.0cm}>{\raggedright\arraybackslash}p{5.4cm}}
+\begin{column}{0.54\textwidth}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright}p{1.9cm}>{\raggedright\arraybackslash}p{4.8cm}}
 \toprule
 famille & méthodes\\
 \midrule
@@ -405,16 +506,29 @@ lecture interne & attention brute, rollout \parencite{abnar2020quantifying}, att
 \end{tabular}
 
 \medskip
-\scriptsize Référence des perturbations : la moyenne du train. Une IRM à 0 ressemble à du LCR, donc à une perte de tissu (atrophie).
+\leg{Référence des perturbations : la moyenne du train. Une IRM à 0 ressemble à du LCR, donc à une perte de tissu (atrophie).}
 \end{column}
 \begin{column}{0.42\textwidth}
-\textbf{Les méthodes se contredisent souvent} \parencite{krishna2025disagreement}.
+\small
+\tete{Les méthodes se contredisent souvent}
+\leg{\cite{krishna2025disagreement}}
 
 \medskip
 Une zone est \hi{sûre} si au moins 75~\% des 8 méthodes de décision la placent dans la première moitié des $k$ zones gardées (top 8 en CN/AD, top 12 en 4 stades).
 
-\medskip
-\textbf{Attention seule} : pas une explication \parencite{jain2019attention}. En 4 stades, l'attention brute ne s'accorde qu'à 0,27--0,68 avec les autres méthodes (Spearman), contre 0,85--0,96 pour le rollout et l'attention $\times$ gradient.
+\bigskip
+\tete{Attention seule : pas une explication}
+\leg{\cite{jain2019attention} ; accord avec les autres méthodes en 4 stades (Spearman)}
+
+\smallskip
+\begin{columns}[T]
+\begin{column}{0.48\linewidth}
+\chiffre[18]{0,27--0,68}{attention brute}
+\end{column}
+\begin{column}{0.48\linewidth}
+\chiffre[18]{0,85--0,96}{rollout et\\attention $\times$ gradient}
+\end{column}
+\end{columns}
 \end{column}
 \end{columns}
 \end{frame}
@@ -423,21 +537,24 @@ Une zone est \hi{sûre} si au moins 75~\% des 8 méthodes de décision la placen
 % =====================================================================
 \begin{frame}{Le modèle s'appuie sur l'hippocampe, pas sur les ventricules}
 \centering
-\includegraphics[width=0.78\textwidth]{cn_ad_sures.png}
+\includegraphics[width=0.92\textwidth]{cn_ad_sures.png}
 
-\vspace{-1mm}{\scriptsize zones sûres du modèle CN/AD : 8 zones, dans le top 8 (la moitié des 16 zones gardées) d'au moins 6 méthodes sur 8}
+\vspace{-1mm}\leg{zones sûres du modèle CN/AD : 8 zones, dans le top 8 (la moitié des 16 zones gardées) d'au moins 6 méthodes sur 8}
 
+\vspace{3mm}
 \begin{columns}[T]
-\begin{column}{0.48\textwidth}
+\begin{column}{0.50\textwidth}
 \footnotesize
+\tete{\small Ce que le modèle utilise}
 \textbf{CN/AD, 8 méthodes sur 8} : hippocampes, amygdale G, parahippocampiques antérieurs (à côté de l'hippocampe), planum polare G (haut du lobe temporal) ; \textbf{6 sur 8} : fusiforme temporo-occipital D, Heschl D (audition).
 
 \smallskip
 \textbf{4 stades (10 zones)} : amygdales, hippocampes, parahippocampiques antérieurs et planum polare des deux côtés, planum temporale D, fusiforme temporo-occipital G.
 \end{column}
-\begin{column}{0.48\textwidth}
+\begin{column}{0.46\textwidth}
 \footnotesize
-\textbf{Données seules} (d de Cohen) : noyau caudé (collé aux ventricules), ventricules et putamen en tête. Le sélecteur les garde pour tous les sujets, mais les méthodes les classent bas : corrélation $-$0,2 à 0,2 (CN/AD), $-$0,5 à $-$0,1 (4 stades). Le caudé borde des ventricules qui grossissent : le modèle reçoit ces zones mais \hi{ne s'en sert presque pas} \parencite{rieke2018visualizing,bohle2019layer}.
+\tete{\small Ce que les données mettent en tête}
+\textbf{d de Cohen} : noyau caudé (collé aux ventricules), ventricules et putamen. Le sélecteur les garde pour tous les sujets, mais les méthodes les classent bas : corrélation $-$0,2 à 0,2 (CN/AD), $-$0,5 à $-$0,1 (4 stades). Le caudé borde des ventricules qui grossissent : le modèle reçoit ces zones mais \hi{ne s'en sert presque pas} \parencite{rieke2018visualizing,bohle2019layer}.
 \end{column}
 \end{columns}
 \end{frame}
@@ -449,7 +566,7 @@ Une zone est \hi{sûre} si au moins 75~\% des 8 méthodes de décision la placen
 \small
 Le CNN a une tête par zone (« grading », \cite{nguyen2021deep}) : chaque zone prédit la classe \hi{seule}. Son AUC de validation mesure ce que la zone sait, sans passer par le transformer.
 
-\medskip
+\bigskip
 \footnotesize
 \begin{tabular}{lc}
 \toprule
@@ -462,25 +579,34 @@ parahippocampique antérieur D & 0,83\\
 \bottomrule
 \end{tabular}
 \end{column}
-\begin{column}{0.5\textwidth}
-\small
-\textbf{Corrélation de Spearman entre classements de zones}
+\begin{column}{0.50\textwidth}
+\begin{columns}[T]
+\begin{column}{0.48\linewidth}
+\chiffre{0,91}{accord grading / consensus post hoc, CN/AD}
+\end{column}
+\begin{column}{0.48\linewidth}
+\chiffre{0,60}{même accord,\\4 stades}
+\end{column}
+\end{columns}
 
 \medskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcc}
 \toprule
- & CN/AD & 4 stades\\
+Spearman entre classements & CN/AD & 4 stades\\
 \midrule
-grading / consensus post hoc & \textbf{0,91} & \textbf{0,60}\\
+grading / consensus post hoc & 0,91 & 0,60\\
 grading / cartes de d (données) & 0,53 & 0,49\\
 \bottomrule
 \end{tabular}
 
 \medskip
+\small
 Deux lectures différentes, l'une dans le modèle, l'autre après coup, désignent les mêmes zones.
 
 \medskip
-\scriptsize En 4 stades, le grading vient surtout du CNN entraîné seul, d'où un accord plus faible. Des zones fortes seules (amygdale D, AUC 0,82) ne sont pas choisies par le sélecteur ; le guider par le grading n'apporte rien (AUC val 0,898 contre 0,896).
+\leg{En 4 stades, le grading vient surtout du CNN entraîné seul, d'où un accord plus faible. Des zones fortes seules (amygdale D, AUC 0,82) ne sont pas choisies par le sélecteur ; le guider par le grading n'apporte rien (AUC val 0,898 contre 0,896).}
 \end{column}
 \end{columns}
 \end{frame}
@@ -490,8 +616,9 @@ Deux lectures différentes, l'une dans le modèle, l'autre après coup, désigne
 \begin{frame}{Vérifier l'explication : réentraîner sans les zones sûres}
 \begin{columns}[T]
 \begin{column}{0.42\textwidth}
-\footnotesize
-\textbf{Test fort} (ROAR, \cite{hooker2019benchmark}) : réentraîner en interdisant les zones sûres (trouvées sur la validation), autant de zones au hasard, ou autant de zones parmi les plus différentes dans les cartes de différence.
+\small
+\tete{Test fort \normalfont\color{muted}(ROAR, \cite{hooker2019benchmark})}
+réentraîner en interdisant les zones sûres (trouvées sur la validation), autant de zones au hasard, ou autant de zones parmi les plus différentes dans les cartes de différence
 
 \medskip
 \begin{itemize}
@@ -503,26 +630,29 @@ Deux lectures différentes, l'une dans le modèle, l'autre après coup, désigne
 \smallskip
 AUC de test sans les zones sûres : \AFAIRE{}.
 
-\smallskip
-\scriptsize Contrôle aléatoire \parencite{adebayo2020sanity} : cartes IG au voxel corrélées à 0,75 (CN/AD) et 0,69 (4 stades) avec celles d'un modèle aux poids aléatoires ; on lit les zones, pas le voxel.
+\medskip
+\leg{Contrôle aléatoire \parencite{adebayo2020sanity} : cartes IG au voxel corrélées à 0,75 (CN/AD) et 0,69 (4 stades) avec celles d'un modèle aux poids aléatoires ; on lit les zones, pas le voxel.}
 \end{column}
-\begin{column}{0.56\textwidth}
+\begin{column}{0.55\textwidth}
 \centering
 \begin{tikzpicture}
-\begin{axis}[ybar, width=8.2cm, height=5.4cm, ymin=0.85, ymax=0.93,
+\begin{axis}[ybar, width=7.8cm, height=5.6cm, ymin=0.85, ymax=0.93,
+  axis lines*=left, axis line style={gray!50}, major tick length=0pt,
+  ymajorgrids, grid style={gray!18},
   symbolic x coords={complet,sans sûres,hasard 0,hasard 1,hasard 2},
-  xtick={complet,sans sûres,hasard 0,hasard 1,hasard 2}, x tick label style={font=\scriptsize},
-  ylabel={AUC de validation (CN/AD)}, ylabel style={font=\scriptsize},
-  yticklabel style={font=\scriptsize, /pgf/number format/.cd, use comma, fixed, precision=2},
-  nodes near coords, nodes near coords style={font=\tiny, /pgf/number format/.cd, use comma, fixed, precision=3},
-  bar width=14pt, enlarge x limits=0.15]
-\addplot[fill=c1!60, draw=c1, bar shift=0pt] coordinates {(complet,0.910) (hasard 0,0.920) (hasard 1,0.902) (hasard 2,0.886)};
-\addplot[fill=c5!70, draw=c5, bar shift=0pt] coordinates {(sans sûres,0.873)};
-\draw[dashed, gray] (axis cs:complet,0.910) -- (axis cs:hasard 2,0.910);
+  xtick={complet,sans sûres,hasard 0,hasard 1,hasard 2}, x tick label style={font=\scriptsize, text=ink},
+  ylabel={AUC de validation (CN/AD)}, ylabel style={font=\scriptsize, text=muted},
+  yticklabel style={font=\scriptsize, text=muted, /pgf/number format/.cd, use comma, fixed, precision=2},
+  nodes near coords, nodes near coords style={font=\scriptsize, text=ink, /pgf/number format/.cd, use comma, fixed, fixed zerofill, precision=3},
+  bar width=18pt, enlarge x limits=0.15]
+\addplot[fill=c1!70, draw=none, bar shift=0pt] coordinates {(complet,0.910)};
+\addplot[fill=gray!35, draw=none, bar shift=0pt] coordinates {(hasard 0,0.920) (hasard 1,0.902) (hasard 2,0.886)};
+\addplot[fill=c5!80, draw=none, bar shift=0pt] coordinates {(sans sûres,0.873)};
+\draw[dashed, c1!70] (axis cs:complet,0.910) -- (axis cs:hasard 2,0.910);
 \end{axis}
 \end{tikzpicture}
 
-\scriptsize autant de zones retirées que de zones sûres ; tête image seule \AFAIRE{graphique à refaire}
+\leg{autant de zones retirées que de zones sûres ; tête image seule \AFAIRE{graphique à refaire}}
 \end{column}
 \end{columns}
 \end{frame}
@@ -530,8 +660,8 @@ AUC de test sans les zones sûres : \AFAIRE{}.
 
 % =====================================================================
 \begin{frame}[fragile]{Un outil utilisable : 4 commandes et un rapport par patient}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
+\begin{columns}[c]
+\begin{column}{0.53\textwidth}
 \scriptsize
 \begin{verbatim}
 python -m preprocess
@@ -542,17 +672,18 @@ python run.py --nom cn_ad --sujet 005_S_0814 --expliquer
 python eval.py --nom cn_ad --expliquer
 \end{verbatim}
 
+\medskip
 \small
-\texttt{run.py} accepte aussi une IRM quelconque (\texttt{--irm}, \texttt{--masque}). Prédiction en quelques secondes sur CPU.
+\texttt{run.py} accepte aussi une IRM quelconque (\texttt{-{}-irm}, \texttt{-{}-masque}). Prédiction en quelques secondes sur CPU.
 
 \medskip
-Bibliothèques : PyTorch, captum, nilearn, scipy.
+\leg{Bibliothèques : PyTorch, captum, nilearn, scipy.}
 \end{column}
-\begin{column}{0.46\textwidth}
+\begin{column}{0.43\textwidth}
 \centering
-\includegraphics[height=0.72\textheight]{cn_ad_sujet-3.png}
+\includegraphics[height=0.78\textheight]{cn_ad_sujet-3.png}
 
-\scriptsize rapport de 005\_S\_0814 (AD, P(AD) = 94~\%, modèle CN/AD) : IG au voxel, zones sûres sur son IRM
+\leg{rapport de 005\_S\_0814 (AD, P(AD) = 94~\%, modèle CN/AD) : IG au voxel, zones sûres sur son IRM}
 \end{column}
 \end{columns}
 \end{frame}
@@ -563,7 +694,7 @@ Bibliothèques : PyTorch, captum, nilearn, scipy.
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
 \small
-\textbf{Limites}
+\tete{Limites}
 \begin{itemize}
   \item 84 sujets de test CN/AD : IC d'environ $\pm$0,08 sur la BA
   \item sMCI/pMCI plafonne à une AUC de 0,71
@@ -572,12 +703,13 @@ Bibliothèques : PyTorch, captum, nilearn, scipy.
   \item le sélecteur choisit presque les mêmes zones pour tous les patients
 \end{itemize}
 \end{column}
-\begin{column}{0.48\textwidth}
+\begin{column}{0.46\textwidth}
 \small
-\textbf{Leçon} : au test, d'une graine à l'autre, la BA CN/AD varie de $\pm$0,04, autant que l'écart entre variantes. On choisit sur la validation : $k=8$ fait mieux au test (BA 0,872 contre 0,822) mais n'est pas retenu.
+\tete{Leçon}
+au test, d'une graine à l'autre, la BA CN/AD varie de $\pm$0,04, autant que l'écart entre variantes. On choisit sur la validation : $k=8$ fait mieux au test (BA 0,872 contre 0,822) mais n'est pas retenu.
 
-\medskip
-\textbf{Suite}
+\bigskip
+\tete{Suite}
 \begin{itemize}
   \item ajouter les scores cognitifs du fichier clinique pour le pronostic
   \item alignement non linéaire pour que les zones collent mieux
@@ -591,16 +723,16 @@ Bibliothèques : PyTorch, captum, nilearn, scipy.
 % =====================================================================
 \begin{frame}{On classe les stades, et on vérifie ce qui fait la décision}
 \small
-\begin{itemize}
-  \item un modèle par zones anatomiques, entraîné de bout en bout : \hi{CN/AD AUC 0,899 $\pm$ 0,006}, BA 0,82 (5 graines) ; 4 stades : kappa 0,66--0,68, BA4 0,48, 85 à 88~\% à un stade près
-  \item une explication qui s'accorde entre 8 méthodes post hoc et la note de chaque zone seule : \hi{hippocampe, parahippocampique, amygdale}
-  \item une explication testée : réentraîner sans ces zones, comparé à autant de zones au hasard : \AFAIRE{résultat}
-  \item un code réutilisable : \texttt{train / eval / run}, un PDF par patient
-\end{itemize}
+\vfill
+\point{0,899}{un modèle par zones anatomiques, entraîné de bout en bout : CN/AD AUC 0,899 $\pm$ 0,006, BA 0,82 (5 graines) ; 4 stades : kappa 0,66--0,68, BA4 0,48, 85 à 88~\% à un stade près}
+\point{8 méthodes}{une explication qui s'accorde entre 8 méthodes post hoc et la note de chaque zone seule : \hi{hippocampe, parahippocampique, amygdale}}
+\point{test fort}{une explication testée : réentraîner sans ces zones, comparé à autant de zones au hasard : \AFAIRE{résultat}}
+\point{code}{un code réutilisable : \texttt{train / eval / run}, un PDF par patient}
 
 \vfill
 \centering
-\Large Merci. Questions ?
+{\Large\semibold Merci. Questions ?}
+\vspace{3mm}
 \end{frame}
 % NOTE (0:30, Manal) : finir sur l'idée centrale : on ne se contente pas d'une carte, on la vérifie.
 
@@ -610,41 +742,47 @@ Bibliothèques : PyTorch, captum, nilearn, scipy.
 \small
 \begin{enumerate}
   \item \textbf{CNN des zones seul} : chaque zone prédit seule la classe du sujet (« grading » par patch, \cite{coupe2012scoring,nguyen2021deep}). L'encodeur partagé apprend des descripteurs utiles à toutes les zones. Augmentation : décalage de $\pm2$ voxels sous l'atlas.
+  \medskip
   \item \textbf{Bout en bout} : sélecteur, transformer et têtes entraînés en même temps que le CNN, qui repart de ses poids avec un pas 10 fois plus petit ($3\cdot10^{-5}$). Seules les $k$ zones gardées passent dans le CNN : ça tient dans le GPU (14~Go). AdamW, arrêt quand la perte de validation stagne 15 époques.
 \end{enumerate}
 
-\medskip
+\bigskip
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
 \small
-\textbf{Choix du modèle} : meilleure AUC (binaire) ou BA4 (ordinal) de validation, pli par pli.
+\tete{Choix du modèle}
+meilleure AUC (binaire) ou BA4 (ordinal) de validation, pli par pli.
 
-\textbf{Prédiction} : moyenne des 5 modèles.
+\medskip
+\tete{Prédiction}
+moyenne des 5 modèles.
 \end{column}
 \begin{column}{0.48\textwidth}
 \small
-\textbf{Interface} : le CNN écrit un fichier \texttt{[817, 113, 128]} par pli. L'autre partie du groupe a branché son propre CNN sans toucher au reste.
+\tete{Interface}
+le CNN écrit un fichier \texttt{[817, 113, 128]} par pli. L'autre partie du groupe a branché son propre CNN sans toucher au reste.
 \end{column}
 \end{columns}
 \end{frame}
 
 \begin{frame}{Annexe : graines, ensembles et sélecteur guidé par le grading}
 \scriptsize
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcccc}
 \toprule
 sans / avec âge-sexe & val & test BA ou BA4 & test AUC ou $\kappa$ & AUC MCI ou s/pMCI\\
 \midrule
-cn\_ad final, 5 graines & AUC 0,919 / 0,927 & 0,822 / 0,831 & 0,899 / 0,917 & 0,671 / 0,677\\
+\final cn\_ad final, 5 graines & AUC 0,919 / 0,927 & 0,822 / 0,831 & 0,899 / 0,917 & 0,671 / 0,677\\
 cn\_ad final, ensemble des 5 & AUC 0,928 / 0,931 & 0,856 / 0,830 & 0,901 / 0,918 & 0,672 / 0,676\\
 sélecteur guidé (deux temps), 5 graines & AUC 0,898 / 0,904 & 0,835 / 0,840 & 0,883 / 0,891 & 0,642 / 0,646\\
 \midrule
-stades final, 5 graines & BA4 0,485 / 0,485 & 0,481 / 0,487 & $\kappa$ 0,659 / 0,675 & 0,713 / 0,716\\
+\final stades final, 5 graines & BA4 0,485 / 0,485 & 0,481 / 0,487 & $\kappa$ 0,659 / 0,675 & 0,713 / 0,716\\
 stades final, ensemble des 5 & BA4 0,465 / 0,464 & 0,487 / 0,473 & $\kappa$ 0,675 / 0,679 & 0,719 / 0,718\\
 sélecteur guidé (deux temps), 5 graines & BA4 0,449 / 0,457 & 0,426 / 0,428 & $\kappa$ 0,600 / 0,619 & 0,652 / 0,663\\
 \bottomrule
 \end{tabular}
 
-\medskip
+\bigskip
 \small L'ensemble ne fait pas mieux que la moyenne des graines au test : la variance vient surtout du petit nombre de sujets de test. Le sélecteur guidé n'est pas retenu : validation inchangée en CN/AD (0,898 contre 0,896 en deux temps), un peu plus basse en 4 stades (0,449 contre 0,455).
 \end{frame}
 
@@ -660,11 +798,11 @@ o3\_ft (CNN CN/AD ajusté) & 0,440 & 0,455 & 0,631 & 0,710\\
 deux temps, CNN 4 classes & 0,464 & 0,440 & 0,604 & 0,719\\
 deux temps, resnet\_bn & 0,494 & 0,470 & 0,637 & 0,686\\
 bout en bout, CNN 4 classes & 0,479 & 0,465 & 0,636 & 0,714\\
-\textbf{bout en bout, resnet\_bn (final)} & 0,489 & \textbf{0,479} & \textbf{0,652} & 0,712\\
+\final bout en bout, resnet\_bn (final) & 0,489 & 0,479 & 0,652 & 0,712\\
 \bottomrule
 \end{tabular}
 
-\medskip
+\bigskip
 Modèle final retenu sur la validation, sur 5 graines (BA4 val 0,485). o1 et o3\_ft viennent d'une première version du code. Pré-entraînement par reconstruction masquée : aucun gain.
 \end{frame}
 
