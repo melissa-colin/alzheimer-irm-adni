@@ -1,4 +1,4 @@
-\documentclass[9pt,aspectratio=169,xcolor=table]{beamer}
+\documentclass[10pt,aspectratio=169,xcolor=table]{beamer}
 \usetheme{moloch}
 \usepackage[french]{babel}
 \usepackage[T1]{fontenc}
@@ -165,9 +165,29 @@
 \end{tikzpicture}
 \vfill
 \begin{columns}[T]
-\begin{column}{0.3\textwidth}\centering\chiffre{228 / 191}{CN / AD}\end{column}
-\begin{column}{0.3\textwidth}\centering\chiffre{129 / 171}{sMCI / pMCI}\end{column}
-\begin{column}{0.3\textwidth}\centering\vspace{2mm}\tete{Métriques}\small accuracy équilibrée (BA), AUC,\\ kappa pondéré pour les 4 stades\end{column}
+\begin{column}{0.36\textwidth}
+\centering\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrr}
+\toprule
+stade & sujets & dont test\\
+\midrule
+CN & 228 & 46\\
+sMCI & 129 & 26\\
+pMCI & 171 & 34\\
+AD & 191 & 38\\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.56\textwidth}
+\small
+\begin{itemize}
+  \item un modèle par fold ; la prédiction est la \hi{moyenne des 5 modèles}
+  \item tout ce qui utilise les labels est calculé sur l'\hi{entraînement du fold}
+  \item tous les choix se font sur la validation ; le test n'est lu qu'à la fin
+  \item métriques : accuracy équilibrée (BA), AUC ; kappa pondéré pour les 4 stades
+\end{itemize}
+\end{column}
 \end{columns}
 \vfill
 \end{frame}
@@ -176,16 +196,22 @@
 % =====================================================================
 \begin{frame}{113 zones anatomiques nommées}
 \centering
-\includegraphics[width=0.92\textwidth]{controle_zones.png}
+\includegraphics[width=\textwidth]{controle_zones.png}
 \vfill
-\begin{columns}[T]
-\begin{column}{0.45\textwidth}\centering
-\tete{Atlas Harvard-Oxford}
-gauche et droite séparées
+\begin{columns}[c]
+\begin{column}{0.44\textwidth}
+\small
+\tete{113 zones}
+atlas Harvard-Oxford, gauche et droite séparées : l'explication sort en mots (« hippocampe gauche »)
+
+\medskip
+\tete{Un score par zone}
+carte de différence entre groupes, corrigée de l'âge, calculée sur l'entraînement ; le score guide le sélecteur
 \end{column}
-\begin{column}{0.45\textwidth}\centering
-\tete{Une carte de différence}
-CN contre AD, sMCI contre pMCI : un score par zone
+\begin{column}{0.52\textwidth}
+\centering
+\includegraphics[width=\linewidth, trim=108 254 38 58, clip]{cartes_difference.png}
+\leg{carte de différence CN/AD (rouge : plus de tissu chez les CN)}
 \end{column}
 \end{columns}
 \vfill
@@ -201,21 +227,21 @@ CN contre AD, sMCI contre pMCI : un score par zone
   \pic at (0,0.3) {cube={1.3}{1.3}{0.5}{c1}};
   \node[lbl] at (0.8,-0.1) {IRM 3D};
   \foreach \k in {0,...,3} \pic at (2.4+\k*0.14,0.45+\k*0.16) {cube={0.5}{0.5}{0.2}{c1}};
-  \node[lbl] at (2.95,-0.25) {113 zones\\cubes $40^3$};
+  \node[lbl] at (2.95,-0.25) {113 zones\\cubes $40^3$, 3 canaux};
   \draw[arr] (1.9,0.95) -- (2.3,0.95);
   \node[box=c2] (cnn) at (4.9,0.95) {CNN 3D\\partagé};
-  \node[lbl, below=1mm of cnn] {1 vecteur\\par zone};
+  \node[lbl, below=1mm of cnn] {1 vecteur de 128\\par zone};
   \draw[arr] (3.6,0.95) -- (cnn);
   \node[box=c5] (sel) at (4.9,2.6) {sélecteur};
   \node[lbl, left=1mm of sel] {score de la zone,\\mesures du patient};
-  \node[box=c5] (topk) at (6.9,2.0) {garde\\$k$ zones};
+  \node[box=c5] (topk) at (6.9,2.0) {garde $k$ zones\\16 ou 24};
   \draw[arr] (sel) -| (topk);
   \node[tok, fill=c4!60] (cls) at (6.6,0.95) {};
   \foreach \k in {0,...,4} \node[tok] at (7.0+\k*0.36,0.95) {};
   \node[lbl] at (7.6,0.25) {CLS + $k$ tokens};
   \draw[arr] (cnn) -- (cls);
   \draw[arr] (topk) -- (7.7,1.3);
-  \node[box=c4] (tr) at (10.3,0.95) {transformer};
+  \node[box=c4] (tr) at (10.3,0.95) {transformer\\2 couches};
   \draw[arr] (8.9,0.95) -- (tr);
   \node[box=c3] (avec) at (13.2,1.7) {tête « avec »\\image + âge, sexe};
   \node[box=c3, dashed] (sans) at (13.2,0.2) {tête « sans »\\image seule};
@@ -226,9 +252,9 @@ CN contre AD, sMCI contre pMCI : un score par zone
 \end{tikzpicture}}
 \vfill
 \begin{columns}[T]
-\begin{column}{0.3\textwidth}\centering\tete{Zones non gardées}influence nulle\end{column}
-\begin{column}{0.3\textwidth}\centering\tete{CLS}résume le patient\end{column}
-\begin{column}{0.3\textwidth}\centering\tete{Tête « sans »}oblige à lire l'image\end{column}
+\begin{column}{0.3\textwidth}\small\centering\tete{Sélecteur}garde les $k$ zones les plus utiles pour ce patient ; les autres n'ont \hi{aucune influence}\end{column}
+\begin{column}{0.3\textwidth}\small\centering\tete{Token CLS}un vecteur appris qui lit toutes les zones gardées et résume le patient\end{column}
+\begin{column}{0.3\textwidth}\small\centering\tete{Deux têtes}la tête « avec » prédit ; la tête « sans » oblige le modèle à lire l'image\end{column}
 \end{columns}
 \vfill
 \end{frame}
@@ -250,17 +276,21 @@ CN contre AD, sMCI contre pMCI : un score par zone
 \end{tikzpicture}
 
 \vspace{3mm}
-\small un score, des seuils appris :\\ 1 seuil en CN/AD, 3 pour les 4 stades
+\small un score $s$, des seuils appris $b_1 < b_2 < b_3$ :\\ $P(\text{stade} > j) = \sigma(s - b_j)$\\[1mm]
+1 seuil en CN/AD, 3 pour les 4 stades ;\\ une erreur d'un stade coûte moins que de trois
 \end{column}
 \begin{column}{0.48\textwidth}
 \centering
 \tete{Entraînement}
 \vspace{3mm}
 \begin{tikzpicture}
-  \node[box=c2, minimum width=4.2cm] (a) {1. le CNN seul,\\chaque zone prédit la classe};
-  \node[box=c4, minimum width=4.2cm, below=6mm of a] (b) {2. tout le modèle ensemble,\\le CNN repart de ses poids};
+  \node[box=c2, minimum width=4.6cm] (a) {1. le CNN seul : chaque zone\\prédit la classe (learning rate $3\cdot10^{-4}$)};
+  \node[box=c4, minimum width=4.6cm, below=6mm of a] (b) {2. tout le modèle ensemble ;\\le CNN repart de ses poids ($3\cdot10^{-5}$)};
   \draw[arr] (a) -- (b);
 \end{tikzpicture}
+
+\vspace{3mm}
+\small seules les $k$ zones gardées passent dans le CNN :\\ tout tient dans la mémoire du GPU
 \end{column}
 \end{columns}
 \vfill
@@ -293,6 +323,12 @@ Ordinal ranking \parencite{li2017deep} & -- & 0,94 & -- & 0,47 & --\\
 \vspace{4mm}
 \leg{$^\dagger$ accuracy simple. En gras : le meilleur de chaque colonne. Chiffres publiés, sur d'autres sujets d'ADNI et d'autres découpages : ordre de grandeur seulement. Nous : moyenne de 5 seeds.}
 \vfill
+\begin{columns}[T]
+\begin{column}{0.3\textwidth}\small\centering\tete{CN / AD}mieux qu'un CNN 3D sur le cerveau entier, un peu sous les meilleurs\end{column}
+\begin{column}{0.3\textwidth}\small\centering\tete{4 stades}au niveau du seul travail comparable, peu d'erreurs de plus d'un stade\end{column}
+\begin{column}{0.3\textwidth}\small\centering\tete{sMCI / pMCI}le point faible : les meilleurs sont entraînés sur les MCI\end{column}
+\end{columns}
+\vfill
 \end{frame}
 % NOTE (1:30, Noé) : en CN/AD, dans l'ordre de grandeur des CNN 3D, sous les meilleurs. En 4 stades, au niveau du seul travail comparable. sMCI/pMCI reste le point faible. Ces chiffres publiés ne sont pas sur les mêmes sujets : on les refera sur notre découpage. Transition : « Aïche va montrer ce que chaque partie apporte. »
 
@@ -324,7 +360,7 @@ CNN gelé (une seule étape) & \AFAIRE{} & \AFAIRE{}\\
 % =====================================================================
 \begin{frame}{Expliquer : 10 méthodes, un vote}
 \centering
-\begin{tikzpicture}[x=0.95cm, y=0.62cm]
+\begin{tikzpicture}[x=1.1cm, y=0.72cm]
   % bandeaux des familles
   \fill[c4!18] (0.5,0.55) rectangle (3.5,1.35); \node[font=\scriptsize\semibold, text=c4!80!black] at (2,0.95) {attention};
   \fill[c2!18] (3.5,0.55) rectangle (6.5,1.35); \node[font=\scriptsize\semibold, text=c2!80!black] at (5,0.95) {vecteurs des zones};
@@ -388,7 +424,20 @@ caudé, ventricules, putamen
 \begin{columns}[c]
 \begin{column}{0.46\textwidth}
 \tete{Chaque zone notée seule}
-{\small\color{muted}la tête par zone du CNN : AUC de validation de chaque zone}
+{\small\color{muted}la tête par zone du CNN : AUC de validation de chaque zone, sans le transformer}
+
+\vspace{4mm}
+\small
+\begin{tabular}{lc}
+\toprule
+CN/AD, zone seule & AUC val\\
+\midrule
+amygdale G & \ACORR{0,89}\\
+hippocampe G & \ACORR{0,85}\\
+parahippocampique ant. G & \ACORR{0,85}\\
+parahippocampique ant. D & \ACORR{0,83}\\
+\bottomrule
+\end{tabular}
 \end{column}
 \begin{column}{0.48\textwidth}
 \centering
@@ -410,6 +459,14 @@ caudé, ventricules, putamen
 
 \vspace{6mm}
 {\normalsize Perd-on plus qu'en retirant\\autant de zones \hi{au hasard} ?\par}
+
+\vspace{6mm}
+\small
+\begin{itemize}
+  \item zones sûres trouvées sur la \hi{validation}
+  \item hasard : 3 tirages parmi les zones utilisées
+  \item cartes : les zones les plus différentes
+\end{itemize}
 \end{column}
 \begin{column}{0.56\textwidth}
 \centering
