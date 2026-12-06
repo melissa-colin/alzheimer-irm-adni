@@ -467,27 +467,9 @@ stade (CN 0,92 ; sMCI 1,45 ; pMCI 2,01 ; AD 2,30 sur 3), mais les distributions 
 
 \paragraph{sMCI contre pMCI.}\label{sec:mci} Prédire si un patient MCI va évoluer vers la maladie est la question la plus utile en pratique, et
 la plus difficile. Nous l'évaluons sur les 60 MCI du test (26 sMCI, 34 pMCI), avec les deux
-modèles finaux (tableau~\ref{tab:mci}). Le modèle CN/AD n'a jamais vu de MCI : on prédit pMCI si
+modèles finaux (tableau~\ref{tab:mci} en annexe). Le modèle CN/AD n'a jamais vu de MCI : on prédit pMCI si
 P(AD) dépasse 0,5. Le modèle à quatre stades prédit pMCI s'il classe le patient en pMCI ou en AD.
 
-\begin{table}[h!]
-\centering\footnotesize
-\caption{sMCI contre pMCI sur les 60 MCI du test. Seed 42 avec IC à 95~\%,
-puis moyenne $\pm$ écart-type sur cinq seeds.}
-\label{tab:mci}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-modèle & AUC & BA & sens. & spéc. \\
-\midrule
-CN/AD & \ACORR{0,676} {\scriptsize[\ACORR{0,53} ; \ACORR{0,81}]} & \ACORR{0,630} {\scriptsize[\ACORR{0,51} ; \ACORR{0,75}]} & \ACORR{0,53} & \ACORR{0,73} \\
-\quad 5 seeds & \ACORR{0,677} $\pm$ \ACORR{0,010} & \ACORR{0,609} $\pm$ \ACORR{0,047} & \ACORR{0,54} & \ACORR{0,68} \\
-\midrule
-quatre stades & 0,712 {\scriptsize[0,57 ; 0,84]} & 0,657 {\scriptsize[0,54 ; 0,77]} & 0,85 & 0,46 \\
-\quad 5 seeds & 0,716 $\pm$ 0,004 & 0,672 $\pm$ 0,013 & 0,81 & 0,54 \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 Le modèle à quatre stades obtient une BA de 0,67 et une AUC de 0,72, contre 0,69 à 0,83 de BA
 dans les travaux publiés, dont les meilleurs sont entraînés ou ajustés sur les MCI. Il fait mieux
@@ -501,36 +483,13 @@ malades (spécificité 0,54) : la confusion se fait entre stades voisins
 \label{sec:seeds}
 
 Avec le même CNN de départ, nous réentraînons le modèle final avec cinq seeds
-(tableau~\ref{tab:seeds}). La variance est faible en validation (écart-type de \ACORR{0,002} sur l'AUC
+(tableau~\ref{tab:seeds} en annexe). La variance est faible en validation (écart-type de \ACORR{0,002} sur l'AUC
 CN/AD, 0,009 sur la BA4) et plus forte au test, surtout pour la BA CN/AD (\ACORR{0,045}), qui dépend du
 seuil. Nous retenons comme chiffres principaux la moyenne des seeds et l'ensemble des cinq
 seeds (moyenne de leurs probabilités). L'ensemble ne fait pas mieux que la moyenne des seeds au test (BA4 0,487 et 0,473, kappa
 0,675 et 0,679) : la variance vient surtout du petit nombre de sujets de test. Une différence de 0,01
 entre deux modèles ne veut donc rien dire sans répétitions.
 
-\begin{table}[t]
-\centering\footnotesize
-\caption{Modèle final, cinq seeds. Moyenne $\pm$ écart-type entre seeds, puis ensemble
-des cinq.}
-\label{tab:seeds}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}llcc@{}}
-\toprule
- & & 5 seeds & ensemble \\
-\midrule
-\multirow{4}{*}{CN/AD} & AUC val & \ACORR{0,927} $\pm$ \ACORR{0,002} & \ACORR{0,931} \\
- & BA test & \ACORR{0,831} $\pm$ \ACORR{0,045} & \ACORR{0,830} \\
- & AUC test & \ACORR{0,917} $\pm$ \ACORR{0,007} & \ACORR{0,918} \\
- & AUC MCI & \ACORR{0,677} $\pm$ \ACORR{0,010} & \ACORR{0,676} \\
-\midrule
-\multirow{5}{*}{4 stades} & BA4 val & 0,485 $\pm$ 0,009 & 0,464 \\
- & BA4 test & 0,487 $\pm$ 0,006 & 0,473 \\
- & kappa test & 0,675 $\pm$ 0,012 & 0,679 \\
- & AUC CN/AD & 0,945 $\pm$ 0,004 & 0,946 \\
- & AUC s/pMCI & 0,716 $\pm$ 0,004 & 0,718 \\
-\bottomrule
-\end{tabular}
-\end{table}
 \subsection{Étude d'ablation}
 \label{sec:ablation}
 
@@ -548,32 +507,13 @@ depuis le CNN entraîné seul (learning rate $3\cdot10^{-5}$), soit depuis zéro
 sélecteur choisit les zones sans le CNN, seules les 24 zones gardées passent dans le CNN, ce qui
 tient dans la mémoire du GPU (14~Go).
 
-\paragraph{Obtenir les quatre stades.} Le tableau~\ref{tab:ordinal} compare plusieurs façons
+\paragraph{Obtenir les quatre stades.} Le tableau~\ref{tab:ordinal} en annexe compare plusieurs façons
 d'obtenir les quatre classes. Couper le score du modèle CN/AD par trois seuils ordonne bien les
 classes en moyenne (CN \ACORR{0,23} $<$ sMCI \ACORR{0,43} $<$ pMCI \ACORR{0,66} $<$ AD \ACORR{0,79}) mais ne prédit
 presque jamais sMCI. La tête ordinale sur les vecteurs du CNN CN/AD \AFAIRE{résultat}. Entraîner le
 CNN sur les quatre classes améliore la validation, et l'ajuster de bout en bout avec le reste
 l'améliore encore.
 
-\begin{table}[h!]
-\centering\footnotesize
-\caption{Quatre stades, seed 42. Validation : moyenne des folds ; test :
-144 sujets.}
-\label{tab:ordinal}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
- & val & \multicolumn{3}{c}{test} \\
-\cmidrule(lr){2-2}\cmidrule(l){3-5}
-modèle & BA4 & BA4 & kappa & AUC s/pMCI \\
-\midrule
-seuils sur P(AD) du modèle CN/AD & -- & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-vecteurs du CNN CN/AD, CNN gelé & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-CNN 4 stades, gelé (deux temps) & 0,494 & 0,470 & 0,637 & 0,686 \\
-CNN 4 stades, de bout en bout (final) & 0,489 & 0,479 & 0,652 & 0,712 \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \AFAIRE{résultats de l'ablation avec le CNN des zones final, en cours}
 
@@ -680,35 +620,8 @@ validation ne change pas en CN/AD (AUC \ACORR{0,898} contre \ACORR{0,896}) et ba
 
 \subsection{Test fort : réentraîner sans les zones sûres}
 
-\begin{table}[h!]
-\centering\footnotesize
-\caption{Test fort : sélecteur, transformer et têtes réentraînés sans les zones sûres trouvées sur la
-validation, sans autant de zones tirées au hasard parmi les zones utilisées, ou sans autant de zones
-parmi les plus différentes dans les cartes de différence. Écart à la référence, moyenne de trois seeds.}
-\label{tab:testfort}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lccc@{}}
-\toprule
-CN/AD & AUC val & AUC test & AUC MCI \\
-\midrule
-référence & \ACORR{0,926} & \ACORR{0,921} & \ACORR{0,684} \\
-sans les zones sûres & \ACORR{$\mathbf{-0{,}041}$} & \ACORR{$+0{,}008$} & \ACORR{$-0{,}006$} \\
-hasard (moyenne des 3 tirages) & \ACORR{$-0{,}018$} & \ACORR{$-0{,}001$} & \ACORR{$-0{,}007$} \\
-cartes de différence & \ACORR{$-0{,}015$} & \ACORR{$-0{,}010$} & \ACORR{$+0{,}005$} \\
-cartes, hors zones sûres & \ACORR{$-0{,}009$} & \ACORR{$-0{,}002$} & \ACORR{$-0{,}006$} \\
-\midrule
-4 stades & BA4 val & kappa val & kappa test \\
-\midrule
-référence & \ACORR{0,484} & \ACORR{0,644} & \ACORR{0,672} \\
-sans les zones sûres & \ACORR{$-0{,}012$} & \ACORR{$\mathbf{-0{,}056}$} & \ACORR{$-0{,}022$} \\
-hasard (moyenne des 3 tirages) & \ACORR{$-0{,}013$} & \ACORR{$-0{,}037$} & \ACORR{$-0{,}012$} \\
-cartes de différence & \ACORR{$-0{,}010$} & \ACORR{$-0{,}028$} & \ACORR{$-0{,}019$} \\
-cartes, hors zones sûres & \ACORR{$-0{,}001$} & \ACORR{$-0{,}012$} & \ACORR{$-0{,}008$} \\
-\bottomrule
-\end{tabular}
-\end{table}
 
-Le tableau~\ref{tab:testfort} compare les trois façons de retirer des zones (section~5). Les zones
+Le tableau~\ref{tab:testfort} en annexe compare les trois façons de retirer des zones (section~5). Les zones
 les plus différentes dans les cartes de différence recoupent en partie les zones
 sûres (l'hippocampe y est 3\textsuperscript{e} en CN/AD) ; une dernière variante retire donc les
 zones les plus différentes sauf les zones sûres, surtout le noyau caudé, les ventricules et le
@@ -874,5 +787,99 @@ la maladie), part des méthodes qui mettent chaque zone dans leur top, zones sû
 nombre de sujets et la part du vrai stade ; la couleur suit cette part.}
 \label{fig:confusion}
 \end{figure}
+
+
+\subsection*{E. Tableaux détaillés}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{sMCI contre pMCI sur les 60 MCI du test. Seed 42 avec IC à 95~\%,
+puis moyenne $\pm$ écart-type sur cinq seeds.}
+\label{tab:mci}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+modèle & AUC & BA & sens. & spéc. \\
+\midrule
+CN/AD & \ACORR{0,676} {\scriptsize[\ACORR{0,53} ; \ACORR{0,81}]} & \ACORR{0,630} {\scriptsize[\ACORR{0,51} ; \ACORR{0,75}]} & \ACORR{0,53} & \ACORR{0,73} \\
+\quad 5 seeds & \ACORR{0,677} $\pm$ \ACORR{0,010} & \ACORR{0,609} $\pm$ \ACORR{0,047} & \ACORR{0,54} & \ACORR{0,68} \\
+\midrule
+quatre stades & 0,712 {\scriptsize[0,57 ; 0,84]} & 0,657 {\scriptsize[0,54 ; 0,77]} & 0,85 & 0,46 \\
+\quad 5 seeds & 0,716 $\pm$ 0,004 & 0,672 $\pm$ 0,013 & 0,81 & 0,54 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Quatre stades, seed 42. Validation : moyenne des folds ; test :
+144 sujets.}
+\label{tab:ordinal}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & val & \multicolumn{3}{c}{test} \\
+\cmidrule(lr){2-2}\cmidrule(l){3-5}
+modèle & BA4 & BA4 & kappa & AUC s/pMCI \\
+\midrule
+seuils sur P(AD) du modèle CN/AD & -- & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+vecteurs du CNN CN/AD, CNN gelé & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+CNN 4 stades, gelé (deux temps) & 0,494 & 0,470 & 0,637 & 0,686 \\
+CNN 4 stades, de bout en bout (final) & 0,489 & 0,479 & 0,652 & 0,712 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Modèle final, cinq seeds. Moyenne $\pm$ écart-type entre seeds, puis ensemble
+des cinq.}
+\label{tab:seeds}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+ & & 5 seeds & ensemble \\
+\midrule
+\multirow{4}{*}{CN/AD} & AUC val & \ACORR{0,927} $\pm$ \ACORR{0,002} & \ACORR{0,931} \\
+ & BA test & \ACORR{0,831} $\pm$ \ACORR{0,045} & \ACORR{0,830} \\
+ & AUC test & \ACORR{0,917} $\pm$ \ACORR{0,007} & \ACORR{0,918} \\
+ & AUC MCI & \ACORR{0,677} $\pm$ \ACORR{0,010} & \ACORR{0,676} \\
+\midrule
+\multirow{5}{*}{4 stades} & BA4 val & 0,485 $\pm$ 0,009 & 0,464 \\
+ & BA4 test & 0,487 $\pm$ 0,006 & 0,473 \\
+ & kappa test & 0,675 $\pm$ 0,012 & 0,679 \\
+ & AUC CN/AD & 0,945 $\pm$ 0,004 & 0,946 \\
+ & AUC s/pMCI & 0,716 $\pm$ 0,004 & 0,718 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Test fort : sélecteur, transformer et têtes réentraînés sans les zones sûres trouvées sur la
+validation, sans autant de zones tirées au hasard parmi les zones utilisées, ou sans autant de zones
+parmi les plus différentes dans les cartes de différence. Écart à la référence, moyenne de trois seeds.}
+\label{tab:testfort}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+CN/AD & AUC val & AUC test & AUC MCI \\
+\midrule
+référence & \ACORR{0,926} & \ACORR{0,921} & \ACORR{0,684} \\
+sans les zones sûres & \ACORR{$\mathbf{-0{,}041}$} & \ACORR{$+0{,}008$} & \ACORR{$-0{,}006$} \\
+hasard (moyenne des 3 tirages) & \ACORR{$-0{,}018$} & \ACORR{$-0{,}001$} & \ACORR{$-0{,}007$} \\
+cartes de différence & \ACORR{$-0{,}015$} & \ACORR{$-0{,}010$} & \ACORR{$+0{,}005$} \\
+cartes, hors zones sûres & \ACORR{$-0{,}009$} & \ACORR{$-0{,}002$} & \ACORR{$-0{,}006$} \\
+\midrule
+4 stades & BA4 val & kappa val & kappa test \\
+\midrule
+référence & \ACORR{0,484} & \ACORR{0,644} & \ACORR{0,672} \\
+sans les zones sûres & \ACORR{$-0{,}012$} & \ACORR{$\mathbf{-0{,}056}$} & \ACORR{$-0{,}022$} \\
+hasard (moyenne des 3 tirages) & \ACORR{$-0{,}013$} & \ACORR{$-0{,}037$} & \ACORR{$-0{,}012$} \\
+cartes de différence & \ACORR{$-0{,}010$} & \ACORR{$-0{,}028$} & \ACORR{$-0{,}019$} \\
+cartes, hors zones sûres & \ACORR{$-0{,}001$} & \ACORR{$-0{,}012$} & \ACORR{$-0{,}008$} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \end{document}
