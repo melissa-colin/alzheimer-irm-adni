@@ -89,9 +89,9 @@ examen par sujet, fournies déjà alignées les unes sur les autres, sur une mê
 181$\times$217$\times$181 voxels de 1~mm, avec un masque du cerveau. Le fichier clinique fourni donne l'âge, le sexe, les scores cognitifs et le
 groupe : 228 CN, 191 AD, 129 sMCI, 171 pMCI et 98 MCI dont l'évolution est inconnue.
 
-\paragraph{Découpage.} Les sujets sont répartis une fois pour toutes, avec la même proportion de
-chaque stade dans chaque partie : 164 sujets de test, mis de côté dès le début, et 653 sujets
-répartis en cinq plis pour la validation croisée. Tout ce qui utilise les étiquettes (cartes de différence,
+\paragraph{Découpage.} Le jeu de données est découpé de sorte que chaque stade soit représenté
+dans les mêmes proportions dans le test et dans les cinq plis de validation croisée. Le test
+compte 164 sujets et les plis 653 sujets au total. Tout ce qui utilise les étiquettes (cartes de différence,
 scores des zones, normalisations) est recalculé dans chaque pli, uniquement sur ses sujets
 d'entraînement. Le modèle est choisi sur la validation, et le test n'est utilisé qu'une seule
 fois, à la fin.
