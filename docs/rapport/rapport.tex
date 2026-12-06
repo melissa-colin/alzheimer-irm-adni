@@ -164,37 +164,7 @@ moins 30~\% des sujets. Ces zones couvrent alors environ deux tiers du liquide q
 contre moins de la moitié avec la version stricte de l'atlas. Nous obtenons au total 113 zones
 (figure~\ref{fig:zones} en annexe).
 
-\paragraph{Cartes de différence et scores.} Dans chaque pli, les IRM d'entraînement, légèrement
-lissées, donnent une carte du $d$ de Cohen entre CN et AD et entre sMCI et pMCI (en chaque voxel,
-la différence de moyenne entre les deux groupes divisée par l'écart-type),
-après avoir retiré l'effet normal de l'âge, mesuré voxel par voxel chez les sujets sains (ou
-sMCI). Le score
-de pertinence d'une zone est son $|d|$ moyen, ramené entre 0 et 1 en le divisant par le plus grand
-$|d|$ moyen des 113 zones. Un
-second score, fixé à la main, note les régions citées par les travaux d'explicabilité
-du projet~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}. Enfin trois
-mesures par sujet et par zone (intensité moyenne, part de LCR, part de la zone dans le cerveau)
-permettent de choisir les zones selon le patient.
-
-\section{Modèle}
-
-Comme le montre la figure~\ref{fig:archi}, le modèle se décompose en quatre étapes : (1) un CNN 3D
-partagé transforme chaque zone en un vecteur ; (2) un sélecteur donne un poids à chaque zone et
-garde les $k$ plus importantes ; (3) un transformer combine les zones gardées ; (4) deux têtes
-donnent la prédiction, l'une à partir de l'image seule, l'autre en ajoutant l'âge et le sexe.
-
-\paragraph{CNN des zones.} Chaque zone est découpée puis ramenée à un cube de 40$^3$ voxels,
-avec deux canaux : l'IRM, mise à zéro hors de la zone, et la probabilité de la zone. Un même CNN
-3D traite toutes les zones : quatre blocs de deux convolutions avec BatchNorm (de 16 à 128 canaux),
-une moyenne globale et une couche linéaire donnent un vecteur de 128 par zone
-(figure~\ref{fig:cnn}). Le CNN est d'abord
-pré-entraîné seul, dans chaque pli : chaque zone doit prédire la classe du sujet à partir de son
-vecteur, comme dans le \og grading \fg{} par patch~\cite{coupe2012scoring,nguyen2021deep}, avant
-l'entraînement de bout en bout du modèle complet. Pour les
-quatre stades, nous utilisons une variante à blocs résiduels, \texttt{resnet\_bn}
-(section~\ref{sec:resnet}).
-
-\begin{figure}[b]
+\begin{figure}[h]
 \centering
 \resizebox{\columnwidth}{!}{%
 \begin{tikzpicture}[x=1cm, y=1cm, >={Stealth[length=1.6mm]},
@@ -229,6 +199,36 @@ par deux ; une moyenne et une couche linéaire donnent le vecteur de la zone. En
 prédiction par zone utilisée pour le pré-entraînement.}
 \label{fig:cnn}
 \end{figure}
+
+\paragraph{Cartes de différence et scores.} Dans chaque pli, les IRM d'entraînement, légèrement
+lissées, donnent une carte du $d$ de Cohen entre CN et AD et entre sMCI et pMCI (en chaque voxel,
+la différence de moyenne entre les deux groupes divisée par l'écart-type),
+après avoir retiré l'effet normal de l'âge, mesuré voxel par voxel chez les sujets sains (ou
+sMCI). Le score
+de pertinence d'une zone est son $|d|$ moyen, ramené entre 0 et 1 en le divisant par le plus grand
+$|d|$ moyen des 113 zones. Un
+second score, fixé à la main, note les régions citées par les travaux d'explicabilité
+du projet~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}. Enfin trois
+mesures par sujet et par zone (intensité moyenne, part de LCR, part de la zone dans le cerveau)
+permettent de choisir les zones selon le patient.
+
+\section{Modèle}
+
+Comme le montre la figure~\ref{fig:archi}, le modèle se décompose en quatre étapes : (1) un CNN 3D
+partagé transforme chaque zone en un vecteur ; (2) un sélecteur donne un poids à chaque zone et
+garde les $k$ plus importantes ; (3) un transformer combine les zones gardées ; (4) deux têtes
+donnent la prédiction, l'une à partir de l'image seule, l'autre en ajoutant l'âge et le sexe.
+
+\paragraph{CNN des zones.} Chaque zone est découpée puis ramenée à un cube de 40$^3$ voxels,
+avec deux canaux : l'IRM, mise à zéro hors de la zone, et la probabilité de la zone. Un même CNN
+3D traite toutes les zones : quatre blocs de deux convolutions avec BatchNorm (de 16 à 128 canaux),
+une moyenne globale et une couche linéaire donnent un vecteur de 128 par zone
+(figure~\ref{fig:cnn}). Le CNN est d'abord
+pré-entraîné seul, dans chaque pli : chaque zone doit prédire la classe du sujet à partir de son
+vecteur, comme dans le \og grading \fg{} par patch~\cite{coupe2012scoring,nguyen2021deep}, avant
+l'entraînement de bout en bout du modèle complet. Pour les
+quatre stades, nous utilisons une variante à blocs résiduels, \texttt{resnet\_bn}
+(section~\ref{sec:resnet}).
 
 \paragraph{Sélecteur.} Un petit MLP partagé reçoit pour chaque couple (sujet, zone) sept
 entrées : le score des cartes de différence du pli, le score littérature, le signe moyen de
