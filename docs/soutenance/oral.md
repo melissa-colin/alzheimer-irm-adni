@@ -10,15 +10,17 @@ Les notes de chaque slide sont dans `soutenance.tex`, en commentaires `% NOTE (d
 |---|---|---|---|---|
 | Mélissa | 1 à 4 | titre, problème, données et protocole, prétraitement | 3:45 | 3:45 |
 | Noé | 5 à 7 | modèle, CN contre AD, 4 stades | 4:00 | 7:45 |
-| Aïche | 8 à 12 | comparaison des CNN (son CNN resnet_bn), ablation, 10 méthodes post hoc, zones sûres, explication ante hoc | 4:45 | 12:30 |
-| Manal | 13 à 16 | test fort, commandes et rapport patient, limites, résumé | 2:30 | 15:00 |
+| Aïche | 8 à 11 | ablation, 10 méthodes post hoc, zones sûres, explication ante hoc | 3:45 | 11:30 |
+| Manal | 12 à 15 | test fort, commandes et rapport patient, limites, résumé | 2:30 | 14:00 |
+
+Il reste 1 min de marge sur les 15 min.
 
 Détail de Manal : test fort 1:00, commandes et rapport patient 0:15, limites 0:45, résumé 0:30. La démo des commandes est réduite à 15 s (on montre la figure du rapport) pour laisser 45 s à l'ablation ; le PDF complet d'un sujet se montre aux questions.
 
 ## Transitions
 
 - **Mélissa → Noé** (après le prétraitement) : « On a donc 113 zones et un score par zone ; Noé va montrer comment le modèle s'en sert. »
-- **Noé → Aïche** (après les 4 stades) : « Le CNN des zones est une brique qu'on peut changer ; Aïche a testé une autre architecture, celle du modèle final à 4 stades. »
+- **Noé → Aïche** (après les 4 stades) : « Aïche va montrer ce que chaque partie du modèle apporte, puis comment on l'explique. »
 - **Aïche → Manal** (après l'ante hoc) : « Deux familles de méthodes désignent les mêmes zones ; Manal va montrer comment on vérifie qu'elles comptent. »
 
 ## Questions probables du jury
@@ -40,7 +42,7 @@ Détail de Manal : test fort 1:00, commandes et rapport patient 0:15, limites 0:
 4. **Vos résultats sont-ils stables ?**
    - Sur 5 seeds, l'écart-type est de 0,004 en AUC de validation CN/AD et de 0,037 en BA de test : la BA dépend du seuil à 0,5.
    - CN/AD : AUC de test 0,899 ± 0,006, BA 0,822 ± 0,037 (de 0,76 à 0,88 selon la seed). La seed 42 donne 0,843 ; c'est pour ça qu'on donne la moyenne des seeds.
-   - Variance du CNN lui-même : on a entraîné 3 CNN de chaque architecture ; deux CNN de même architecture diffèrent jusqu'à 0,019 d'AUC de validation, autant que l'écart entre architectures.
+   - Variance du CNN lui-même : deux CNN entraînés avec des seeds différentes diffèrent jusqu'à 0,019 d'AUC de validation.
 
 5. **Pourquoi choisir sur la validation alors que le test est meilleur ailleurs ?**
    - Avec 84 à 144 sujets de test, les IC font environ ±0,08.

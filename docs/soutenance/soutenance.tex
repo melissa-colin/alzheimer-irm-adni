@@ -356,7 +356,7 @@ test, 144 sujets & BA4 & kappa & AUC s/pMCI\\
 \midrule
 3 seuils sur P(AD) (modèle CN/AD) & 0,44 & 0,55 & 0,68\\
 ordinal, CNN CN/AD figé (o1) & 0,43 & 0,60 & 0,68\\
-deux temps, CNN resnet\_bn & 0,47 & 0,64 & 0,69\\
+deux temps, CNN résiduel & 0,47 & 0,64 & 0,69\\
 \final final : bout en bout (seed 42) & 0,48 & 0,65 & 0,71\\
 final, moyenne de 5 seeds & 0,49 & 0,68 & 0,72\\
 \bottomrule
@@ -399,50 +399,9 @@ final, moyenne de 5 seeds & 0,49 & 0,68 & 0,72\\
 \end{columns}
 \vspace{2mm}
 \end{frame}
-% NOTE (1:15, Noé) : le kappa quadratique récompense les erreurs d'un seul stade. Le bout en bout et le CNN resnet_bn font chacun gagner un peu. Les sMCI restent le cas difficile : ils partent vers CN, pMCI ou même AD.
+% NOTE (1:15, Noé) : le kappa quadratique récompense les erreurs d'un seul stade. Le bout en bout et le CNN résiduel font chacun gagner un peu. Les sMCI restent le cas difficile : ils partent vers CN, pMCI ou même AD.
 
 % =====================================================================
-\begin{frame}{Deux CNN des zones : égalité en CN/AD, resnet\_bn meilleur en 4 stades}
-\begin{columns}[T]
-\begin{column}{0.57\textwidth}
-\tete{\small Mêmes têtes, 5 seeds}
-\leg{image seule ; CN/AD : 3 CNN de chaque sorte, moy. $\pm$ é.-t. entre CNN}
-
-\medskip
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{llcc}
-\toprule
- & & origine & resnet\_bn (PR)\\
-\midrule
-CN/AD & val AUC & \textbf{0,898} {\scriptsize$\pm$0,004} & \textbf{0,895} {\scriptsize$\pm$0,008}\\
- & test AUC & 0,893 {\scriptsize$\pm$0,006} & 0,911 {\scriptsize$\pm$0,009}\\
- & test AUC MCI & 0,656 & 0,666\\
-\midrule
-4 stades & val BA4 & 0,455 & \textbf{0,484}\\
- & test BA4 & 0,417 & 0,447\\
- & test AUC s/pMCI & 0,710 & 0,691\\
-\bottomrule
-\end{tabular}
-
-\medskip
-\leg{resnet\_bn : blocs résiduels, contexte autour de la zone en 3e canal, zones droites en miroir. Avec GroupNorm (resnet\_gn), nettement moins bien.}
-\end{column}
-\begin{column}{0.39\textwidth}
-\small
-\tete{CN/AD : on garde origine}
-égalité en validation ; deux CNN de même sorte diffèrent autant (jusqu'à 0,019). Le test ne sert pas au choix.
-
-\bigskip
-\tete{4 stades : resnet\_bn}
-meilleur en validation (BA4 0,484 contre 0,455) : \hi{retenu pour le modèle final}
-
-\bigskip
-\leg{merci à l'autre partie du groupe : leur CNN est intégré au dépôt (\texttt{-{}-archi}), branché via le format \texttt{[817, 113, 128]}}
-\end{column}
-\end{columns}
-\end{frame}
-% NOTE (1:00, Aïche) : on a travaillé en parallèle : mon CNN se branche sur le même format de fichier. Avec les mêmes têtes et plusieurs seeds, il fait jeu égal en CN/AD et gagne en 4 stades : c'est lui qu'utilise le modèle final à 4 stades.
 
 % =====================================================================
 \begin{frame}{Ablation : ce que chaque partie apporte}
@@ -473,7 +432,7 @@ bout en bout depuis zéro & 0,893 & 0,902 & 0,420$^*$ & 0,374$^*$\\
 \end{tabular}
 
 \smallskip
-\leg{$^\dagger$ avec $k=16$ en CN/AD, avec le CNN resnet\_bn en 4 stades. $^*$ une seule seed. Écart-type entre seeds : environ 0,005 en validation.}
+\leg{$^\dagger$ avec $k=16$ en CN/AD, avec le CNN résiduel en 4 stades. $^*$ une seule seed. Écart-type entre seeds : environ 0,005 en validation.}
 \end{column}
 \begin{column}{0.37\textwidth}
 \footnotesize
@@ -793,9 +752,9 @@ tête avec âge/sexe, seed 42 & val BA4 & test BA4 & kappa & AUC sMCI/pMCI\\
 o1 (CNN CN/AD figé) & 0,447 & 0,426 & 0,604 & 0,681\\
 o3\_ft (CNN CN/AD ajusté) & 0,440 & 0,455 & 0,631 & 0,710\\
 deux temps, CNN 4 classes & 0,464 & 0,440 & 0,604 & 0,719\\
-deux temps, resnet\_bn & 0,494 & 0,470 & 0,637 & 0,686\\
+deux temps, CNN résiduel & 0,494 & 0,470 & 0,637 & 0,686\\
 bout en bout, CNN 4 classes & 0,479 & 0,465 & 0,636 & 0,714\\
-\final bout en bout, resnet\_bn (final) & 0,489 & 0,479 & 0,652 & 0,712\\
+\final bout en bout, CNN résiduel (final) & 0,489 & 0,479 & 0,652 & 0,712\\
 \bottomrule
 \end{tabular}
 
