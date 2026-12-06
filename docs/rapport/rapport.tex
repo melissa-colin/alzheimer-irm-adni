@@ -53,7 +53,7 @@ comptent dans la décision. Le cerveau est découpé en 113 zones anatomiques ; 
 chaque zone en un token, un sélecteur en garde $k$ par patient et un transformer les combine. Le
 modèle atteint une AUC de 0,91 en CN contre AD et un kappa pondéré de 0,68 sur les
 quatre stades ; séparer sMCI et pMCI reste difficile (AUC 0,72). Dix méthodes d'explicabilité
-s'accordent sur \ACORR{l'hippocampe, l'amygdale et le gyrus parahippocampique}, alors que les cartes de
+s'accordent sur l'hippocampe, l'amygdale et le gyrus parahippocampique, alors que les cartes de
 différence brutes mettent en avant le noyau caudé et les ventricules.
 Réentraîner le modèle sans ces zones coûte plus, en validation, que retirer autant de zones au
 hasard.
@@ -553,62 +553,55 @@ d'accord au voxel (IG, gradient~$\times$~entrée, $|d|$), voxels sûrs.}
 \label{fig:consensus}
 \end{figure}
 
-Pour le modèle CN/AD, huit zones sont sûres (figure~\ref{fig:consensus}). Six sont dans le top~8
-des huit méthodes : l'amygdale gauche, les deux hippocampes, les deux gyrus parahippocampiques
-antérieurs (juste à côté de l'hippocampe) et le planum polare gauche (face supérieure du lobe
-temporal). S'y ajoutent, à 6 méthodes sur 8, le cortex fusiforme temporo-occipital droit (face
-inférieure du lobe temporal) et le gyrus de Heschl droit (zone de l'audition). Le modèle à quatre
-stades a dix zones sûres, presque les mêmes : les deux amygdales et les deux hippocampes, les
-parahippocampiques, le planum polare des deux côtés, le planum temporale droit et le fusiforme
-temporo-occipital gauche. Ce sont les régions citées par les études d'explicabilité sur
-ADNI~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}.
+Pour le modèle CN/AD, sept zones sont sûres (figure~\ref{fig:consensus}). Quatre sont dans le top~8
+des huit méthodes : les deux gyrus parahippocampiques antérieurs (juste à côté de l'hippocampe),
+l'hippocampe gauche et le planum polare gauche (face supérieure du lobe temporal). S'y ajoutent, à
+7 méthodes sur 8, l'amygdale gauche, l'hippocampe droit et le planum polare droit. Le modèle à
+quatre stades a dix zones sûres, presque les mêmes : les deux amygdales et les deux hippocampes,
+les parahippocampiques antérieurs, le planum polare des deux côtés, le planum temporale droit et
+le fusiforme temporo-occipital gauche (face inférieure du lobe temporal). Ce sont les régions
+citées par les études d'explicabilité sur ADNI~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}.
 
-Les méthodes de décision s'accordent fortement entre elles sur les zones gardées : occlusion,
-IG sur les vecteurs et IG au voxel (figure~\ref{fig:accord} en annexe) ont des corrélations de Spearman de \ACORR{0,82} à \ACORR{0,98} (CN/AD) et de
-\ACORR{0,93} à \ACORR{0,97} (quatre stades). La permutation s'en éloigne un peu (\ACORR{0,64} à \ACORR{0,84}) : elle mesure une
-baisse d'AUC sur peu de sujets, donc bruitée. L'attention brute est la moins fiable ; pour le
-modèle à quatre stades elle ne corrèle qu'à \ACORR{0,27} à \ACORR{0,68} avec les autres méthodes, alors que le
-rollout et l'attention~$\times$~gradient restent à \ACORR{0,85} à \ACORR{0,96}. Se fier à l'attention seule nous
-aurait trompés, comme le montrent Jain et Wallace~\cite{jain2019attention}.
+Les méthodes de décision s'accordent fortement entre elles sur les zones gardées
+(figure~\ref{fig:accord} en annexe) : occlusion, IG sur les vecteurs, IG et gradient~$\times$~entrée au
+voxel ont des corrélations de Spearman de 0,93 à 0,99 (CN/AD) et de 0,91 à 0,97 (quatre stades).
+La permutation s'en éloigne un peu (0,64 à 0,92) : elle mesure une baisse d'AUC sur peu de sujets,
+donc bruitée. L'attention brute est la moins fiable : elle ne corrèle qu'à 0,25 à 0,68 avec les
+autres méthodes, alors que le rollout reste à 0,77 à 0,96. Se fier à l'attention seule nous aurait
+trompés, comme le montrent Jain et Wallace~\cite{jain2019attention}.
 
 Le désaccord le plus intéressant est entre le modèle et les données. Les cartes de $d$ mettent en
 tête le noyau caudé (collé aux ventricules), les ventricules et le putamen, et le sélecteur les
 garde pour tous les sujets ; pourtant les méthodes de décision les classent bas (Spearman entre
-$|d|$ et les méthodes de décision : \ACORR{$-0{,}2$} à \ACORR{$0{,}2$} en CN/AD, \ACORR{$-0{,}5$} à \ACORR{$-0{,}1$} en quatre stades,
-seule l'attention brute étant positive). Le caudé touche les ventricules, qui s'élargissent chez
-les malades : comme l'alignement fourni n'est pas parfait, sa \og différence \fg{} vient surtout du
-LCR voisin. Le modèle s'appuie au contraire sur les zones autour de l'hippocampe. Au voxel,
-28~\% (CN/AD) et 22~\% (quatre stades) du top 5~\% des IG sont aussi dans le top 5~\% du
+$|d|$ et les méthodes de décision : $-0{,}12$ à $0{,}12$ en CN/AD, $-0{,}48$ à $-0{,}04$ en quatre
+stades, seule l'attention brute étant positive). Le caudé touche les ventricules, qui s'élargissent
+chez les malades : comme l'alignement fourni n'est pas parfait, sa \og différence \fg{} vient
+surtout du liquide voisin. Le modèle s'appuie au contraire sur les zones autour de l'hippocampe. Au
+voxel, 31~\% (CN/AD) et 22~\% (quatre stades) du top 5~\% des IG sont aussi dans le top 5~\% du
 gradient~$\times$~entrée et de $|d|$, surtout dans les hippocampes.
 
 Le contrôle avec un modèle aléatoire appelle à la prudence sur les cartes au voxel : la carte IG
-d'un modèle aux poids réinitialisés corrèle à \ACORR{0,75} (CN/AD) et \ACORR{0,69} (quatre stades) avec la vraie.
-Une grande partie de la forme des cartes vient de l'IRM elle-même (le terme IRM~$-$~référence),
-pas du modèle. Nous nous fions au classement par zones plus qu'au détail au voxel.
-
-
+d'un modèle aux poids réinitialisés corrèle à 0,76 (CN/AD) et 0,70 (quatre stades) avec la vraie.
+Une grande partie de la forme des cartes vient de l'IRM elle-même, pas du modèle. Nous nous fions
+au classement par zones plus qu'au détail au voxel.
 
 \subsection{Grading par zone et sélecteur guidé}
 
 La lecture ante hoc confirme le consensus post hoc. Pour le modèle CN/AD, les zones qui prédisent
-le mieux seules sur la validation sont l'amygdale gauche (AUC \ACORR{0,889}), l'hippocampe gauche
-(\ACORR{0,850}), le gyrus parahippocampique antérieur gauche (\ACORR{0,848}) et droit (\ACORR{0,826}), l'amygdale droite
-(\ACORR{0,824}) et l'hippocampe droit (\ACORR{0,806}). Pour le modèle à quatre stades viennent en tête le
-fusiforme temporal postérieur gauche (\ACORR{0,801}), les deux amygdales (\ACORR{0,799} et \ACORR{0,793}), les gyrus
-parahippocampiques et les hippocampes (\ACORR{0,77} à \ACORR{0,79}). La corrélation de Spearman entre ce grading
-et le consensus post hoc vaut \ACORR{0,91} (CN/AD) et \ACORR{0,60} (quatre stades) sur les zones gardées ; entre
-le grading et les cartes de $d$, sur les 113 zones, elle ne vaut que \ACORR{0,53} et \ACORR{0,49}. Deux lectures
-de nature différente, l'une ante hoc, l'autre post hoc, désignent donc les mêmes régions. En
-bout en bout, les têtes par zone du CNN ne sont plus entraînées pendant l'ajustement : ce grading
-reflète surtout le CNN entraîné seul, ce qui explique l'accord plus faible en quatre stades.
+le mieux seules sur la validation sont l'hippocampe gauche (AUC 0,839), le gyrus parahippocampique
+antérieur gauche (0,807), les deux amygdales (0,802 et 0,793) et l'hippocampe droit (0,790). Pour
+le modèle à quatre stades viennent en tête le fusiforme temporal postérieur gauche (0,801), les deux
+amygdales (0,799 et 0,793) et les gyrus parahippocampiques postérieurs (0,79). La corrélation de
+Spearman entre ce grading et le consensus post hoc vaut 0,71 (CN/AD) et 0,60 (quatre stades) sur les
+zones gardées ; entre le grading et les cartes de $d$, sur les 113 zones, elle vaut 0,62 et 0,49.
+Deux lectures de nature différente, l'une ante hoc, l'autre post hoc, désignent donc les mêmes
+régions. Les têtes par zone du CNN ne sont plus entraînées pendant l'entraînement de bout en bout :
+ce grading reflète surtout le CNN entraîné seul, ce qui explique un accord imparfait.
 
 Le grading montre aussi un problème : des zones qui prédisent bien seules, comme l'amygdale droite
-en CN/AD (\ACORR{0,824}), ne sont pas retenues par le sélecteur, que les cartes de $d$ orientent vers le
-caudé et les ventricules. Nous avons donc essayé de remplacer le score des cartes de $d$ par l'AUC
-de chaque zone seule, calculée sur l'entraînement du fold (modèle en deux temps, cinq seeds). La
-validation ne change pas en CN/AD (AUC \ACORR{0,898} contre \ACORR{0,896}) et baisse un peu en quatre stades (BA4
-\ACORR{0,449} contre \ACORR{0,455}) : guider le sélecteur par le grading n'apporte rien
-(tableau~\ref{tab:ablation}).
+en CN/AD (0,793), ne sont pas sûres, et le sélecteur, guidé par les cartes de $d$, garde le caudé et
+les ventricules. Nous avons donc essayé de remplacer le score des cartes de $d$ par l'AUC de chaque
+zone seule, calculée sur l'entraînement du fold (tableau~\ref{tab:ablation}) : \AFAIRE{résultat}.
 
 \subsection{Test fort : réentraîner sans les zones sûres}
 
@@ -667,8 +660,8 @@ pré-entraînement du CNN zone par zone. Sur cinq seeds, il classe CN contre AD 
 pronostic des MCI (BA de 0,67 avec le modèle à quatre stades, contre 0,73 à 0,78 dans la
 littérature). Côté explicabilité, comparer dix méthodes au lieu d'en croire une seule change
 les conclusions : les cartes de différence brutes désignent le caudé et les ventricules, alors que
-les méthodes post hoc et le grading ante hoc par zone désignent \ACORR{l'hippocampe, l'amygdale et le
-gyrus parahippocampique}. Réentraîner le modèle sans ces zones coûte plus, en validation, que retirer
+les méthodes post hoc et le grading ante hoc par zone désignent l'hippocampe, l'amygdale et le
+gyrus parahippocampique. Réentraîner le modèle sans ces zones coûte plus, en validation, que retirer
 autant de zones au hasard ou les zones des cartes, même si d'autres zones compensent au test. Pour toute IRM, le code
 donne la prédiction et un rapport d'explication.
 
