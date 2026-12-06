@@ -1,6 +1,6 @@
 # Soutenance du 7 décembre (11h00, 15 min + questions)
 
-Les chiffres sont ceux des modèles finaux (CN/AD : `cn_ad`, 4 stades : `stades`), entraînés de bout en bout. Seul le test fort est encore marqué [à vérifier] : il est en cours de recalcul sur les modèles finaux.
+Les chiffres sont ceux des modèles finaux (CN/AD : `cn_ad`, 4 stades : `stades`), entraînés de bout en bout.
 
 Les notes de chaque slide sont dans `soutenance.tex`, en commentaires `% NOTE (durée, orateur)`.
 
@@ -65,7 +65,7 @@ Détail de Manal : test fort 1:00, commandes et rapport patient 0:15, limites 0:
 9. **Vos explications sont-elles fidèles au modèle ?**
    - Contrôle avec un modèle aux poids aléatoires : sa carte IG corrèle à 0,75 (CN/AD) et 0,69 (4 stades) avec la vraie. Le détail au voxel est donc à prendre avec prudence ; le classement par zones est plus fiable.
    - Le grading par zone (ante hoc) s'accorde avec le consensus post hoc : Spearman 0,91 (CN/AD) et 0,60 (4 stades).
-   - Test fort, zones sûres trouvées sur la validation : [à vérifier : perte sans les zones sûres, contre autant de zones au hasard], en cours de recalcul sur les modèles finaux.
+   - Test fort, zones sûres trouvées sur la validation : sans elles, on perd 0,041 d'AUC de validation en CN/AD (0,021 au hasard, 0,010 sans les zones des cartes) et 0,058 de kappa en 4 stades (0,033 au hasard, 0,029 sans les cartes). Les zones des cartes qui ne sont pas sûres ne coûtent presque rien. Au test, les écarts restent dans le bruit : le modèle réentraîné compense avec des zones voisines.
 
 10. **À quoi sert le sélecteur ?**
     - Il garde 16 zones sur 113 en CN/AD et 24 en 4 stades, et les autres ont une influence exactement nulle : c'est une garantie par construction.

@@ -53,7 +53,8 @@ modèle atteint une AUC de 0,90 en CN contre AD et un kappa pondéré de 0,66 su
 quatre stades ; séparer sMCI et pMCI reste difficile (AUC 0,71). Dix méthodes d'explicabilité
 s'accordent sur l'hippocampe, l'amygdale et le gyrus parahippocampique, alors que les cartes de
 différence brutes mettent en avant le noyau caudé et les ventricules.
-\MAJ{Réentraîner le modèle sans ces zones coûte plus que retirer autant de zones au hasard.}
+Réentraîner le modèle sans ces zones coûte plus, en validation, que retirer autant de zones au
+hasard.
 \end{abstract}
 
 \section{Introduction}
@@ -714,11 +715,11 @@ cartes, hors zones sûres & $-0{,}006$ & $+0{,}003$ & $-0{,}003$ \\
 \midrule
 4 stades & BA4 val & kappa val & kappa test \\
 \midrule
-référence & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-sans les zones sûres & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-hasard (moyenne des 3 tirages) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-cartes de différence & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-cartes, hors zones sûres & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+référence & 0,482 & 0,633 & 0,650 \\
+sans les zones sûres & $\mathbf{-0{,}021}$ & $\mathbf{-0{,}058}$ & $-0{,}007$ \\
+hasard (moyenne des 3 tirages) & $-0{,}009$ & $-0{,}033$ & $0{,}000$ \\
+cartes de différence & $-0{,}007$ & $-0{,}029$ & $-0{,}013$ \\
+cartes, hors zones sûres & $+0{,}007$ & $-0{,}004$ & $+0{,}010$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -729,7 +730,14 @@ sûres (l'hippocampe y est 3\textsuperscript{e} en CN/AD) ; une dernière varian
 zones les plus différentes sauf les zones sûres, surtout le noyau caudé, les ventricules et le
 putamen. Si les zones sûres sont bien celles dont le modèle se sert, les retirer doit coûter plus
 que le hasard et plus que retirer les zones mises en avant par les seules cartes de différence.
-\AFAIRE{résultats et conclusion}
+En validation, retirer les zones sûres coûte le plus dans les deux tâches : $-0{,}041$ d'AUC en
+CN/AD, contre $-0{,}021$ au hasard et $-0{,}010$ sans les zones des cartes ; $-0{,}058$ de kappa
+en quatre stades, contre $-0{,}033$ et $-0{,}029$. Le seul tirage au hasard qui coûte autant
+(quatre stades, $-0{,}059$) contient 7 des 11 zones sûres. Retirer les zones des cartes qui ne
+sont pas sûres ne coûte presque rien ($-0{,}006$ et $-0{,}004$) : le modèle ne s'en sert pas,
+même si elles diffèrent entre malades et sains. Au test, en revanche, les écarts restent de l'ordre
+de la variation entre seeds : en réentraînant, le modèle compense avec d'autres zones, car
+l'atrophie touche plusieurs zones voisines à la fois.
 
 \section{Discussion}
 
@@ -773,8 +781,8 @@ pré-entraînement du CNN zone par zone. Sur cinq seeds, il classe CN contre AD 
 pronostic des MCI (BA de 0,53 à 0,67 selon la seed, contre 0,73 à 0,78 dans la littérature). Côté explicabilité, comparer dix méthodes au lieu d'en croire une seule change
 les conclusions : les cartes de différence brutes désignent le caudé et les ventricules, alors que
 les méthodes post hoc et le grading ante hoc par zone désignent l'hippocampe, l'amygdale et le
-gyrus parahippocampique. \MAJ{Réentraîner le modèle sans ces zones coûte plus que retirer autant de
-zones au hasard}, même si d'autres zones compensent en partie. Pour toute IRM, le code
+gyrus parahippocampique. Réentraîner le modèle sans ces zones coûte plus, en validation, que retirer
+autant de zones au hasard ou les zones des cartes, même si d'autres zones compensent au test. Pour toute IRM, le code
 donne la prédiction et un rapport d'explication.
 
 {

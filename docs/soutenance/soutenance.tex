@@ -618,17 +618,14 @@ Deux lectures différentes, l'une dans le modèle, l'autre après coup, désigne
 \begin{column}{0.42\textwidth}
 \small
 \tete{Test fort \normalfont\color{muted}(ROAR, \cite{hooker2019benchmark})}
-réentraîner en interdisant les zones sûres (trouvées sur la validation), autant de zones au hasard, ou autant de zones parmi les plus différentes dans les cartes de différence
+réentraîner sans les zones sûres (trouvées sur la validation), sans autant de zones au hasard, ou sans les zones des cartes
 
 \medskip
 \begin{itemize}
-  \item CN/AD : AUC val \AFAIRE{} sans les zones sûres, \AFAIRE{} en moyenne au hasard
-  \item 4 stades : kappa val \AFAIRE{} contre \AFAIRE{}
-  \item sans les zones des cartes (caudé, ventricules, putamen) : \AFAIRE{écart}
+  \item retirer les zones sûres coûte le plus, dans les deux tâches
+  \item zones des cartes non sûres (caudé, ventricules) : presque rien
+  \item au test, le modèle réentraîné compense avec d'autres zones
 \end{itemize}
-
-\smallskip
-AUC de test sans les zones sûres : \AFAIRE{}.
 
 \medskip
 \leg{Contrôle aléatoire \parencite{adebayo2020sanity} : cartes IG au voxel corrélées à 0,75 (CN/AD) et 0,69 (4 stades) avec celles d'un modèle aux poids aléatoires ; on lit les zones, pas le voxel.}
@@ -636,27 +633,27 @@ AUC de test sans les zones sûres : \AFAIRE{}.
 \begin{column}{0.55\textwidth}
 \centering
 \begin{tikzpicture}
-\begin{axis}[ybar, width=7.8cm, height=5.6cm, ymin=0.85, ymax=0.93,
+\begin{axis}[ybar, width=7.8cm, height=5.6cm, ymin=-0.065, ymax=0.01, scaled y ticks=false,
   axis lines*=left, axis line style={gray!50}, major tick length=0pt,
   ymajorgrids, grid style={gray!18},
-  symbolic x coords={complet,sans sûres,hasard 0,hasard 1,hasard 2},
-  xtick={complet,sans sûres,hasard 0,hasard 1,hasard 2}, x tick label style={font=\scriptsize, text=ink},
-  ylabel={AUC de validation (CN/AD)}, ylabel style={font=\scriptsize, text=muted},
+  symbolic x coords={sûres,hasard,cartes,cartes hors sûres},
+  xtick=data, x tick label style={font=\scriptsize, text=ink, align=center, text width=1.4cm},
+  ylabel={écart en validation}, ylabel style={font=\scriptsize, text=muted},
   yticklabel style={font=\scriptsize, text=muted, /pgf/number format/.cd, use comma, fixed, precision=2},
-  nodes near coords, nodes near coords style={font=\scriptsize, text=ink, /pgf/number format/.cd, use comma, fixed, fixed zerofill, precision=3},
-  bar width=18pt, enlarge x limits=0.15]
-\addplot[fill=c1!70, draw=none, bar shift=0pt] coordinates {(complet,0.910)};
-\addplot[fill=gray!35, draw=none, bar shift=0pt] coordinates {(hasard 0,0.920) (hasard 1,0.902) (hasard 2,0.886)};
-\addplot[fill=c5!80, draw=none, bar shift=0pt] coordinates {(sans sûres,0.873)};
-\draw[dashed, c1!70] (axis cs:complet,0.910) -- (axis cs:hasard 2,0.910);
+  nodes near coords, nodes near coords style={font=\tiny, text=ink, /pgf/number format/.cd, use comma, fixed, fixed zerofill, precision=3},
+  bar width=13pt, enlarge x limits=0.18,
+  legend style={font=\scriptsize, draw=none, at={(0.5,1.03)}, anchor=south, legend columns=2}]
+\addplot[fill=c1!70, draw=none] coordinates {(sûres,-0.041) (hasard,-0.021) (cartes,-0.010) (cartes hors sûres,-0.006)};
+\addplot[fill=c5!80, draw=none] coordinates {(sûres,-0.058) (hasard,-0.033) (cartes,-0.029) (cartes hors sûres,-0.004)};
+\legend{CN/AD (AUC), 4 stades (kappa)}
 \end{axis}
 \end{tikzpicture}
 
-\leg{autant de zones retirées que de zones sûres ; tête image seule \AFAIRE{graphique à refaire}}
+\leg{autant de zones retirées que de zones sûres ; tête image seule, moyenne de 3 seeds}
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:00, Manal) : on compare la perte quand on retire les zones sûres à la perte quand on retire autant de zones au hasard ou parmi les plus différentes des cartes. Les zones sûres sont trouvées sur la validation, pour que le test n'intervienne pas dans leur choix. Conclusion à dire une fois les chiffres recalculés sur les modèles finaux.
+% NOTE (1:00, Manal) : on compare la perte quand on retire les zones sûres à la perte quand on retire autant de zones au hasard ou parmi les plus différentes des cartes. Les zones sûres sont trouvées sur la validation, pour que le test n'intervienne pas dans leur choix. En validation, retirer les zones sûres coûte le plus dans les deux tâches ; les zones des cartes qui ne sont pas sûres ne coûtent presque rien. Au test, les écarts restent dans le bruit : le modèle réentraîné compense avec des zones voisines.
 
 % =====================================================================
 \begin{frame}[fragile]{Un outil utilisable : 4 commandes et un rapport par patient}
@@ -726,7 +723,7 @@ au test, d'une seed à l'autre, la BA CN/AD varie de $\pm$0,04, autant que l'éc
 \vfill
 \point{0,899}{un modèle par zones anatomiques, entraîné de bout en bout : CN/AD AUC 0,899 $\pm$ 0,006, BA 0,82 (5 seeds) ; 4 stades : kappa 0,66--0,68, BA4 0,48, 85 à 88~\% à un stade près}
 \point{8 méthodes}{une explication qui s'accorde entre 8 méthodes post hoc et la note de chaque zone seule : \hi{hippocampe, parahippocampique, amygdale}}
-\point{test fort}{une explication testée : réentraîner sans ces zones, comparé à autant de zones au hasard : \AFAIRE{résultat}}
+\point{test fort}{une explication testée : réentraîner sans ces zones, coûte plus en validation que retirer autant de zones au hasard ou celles des cartes}
 \point{code}{un code réutilisable : \texttt{train / eval / run}, un PDF par patient}
 
 \vfill
