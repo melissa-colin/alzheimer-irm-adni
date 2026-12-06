@@ -242,12 +242,37 @@ il apprend à corriger ce choix. Les $k$ zones de plus fort poids sont gardées 
 24 en quatre stades, choisis en validation, section~\ref{sec:ablation}) ; leur poids multiplie
 leur token, ce qui laisse passer le gradient vers le sélecteur.
 
-\paragraph{Transformer et têtes.} Chaque zone gardée devient un token (vecteur projeté,
-multiplié par son poids, plus un embedding qui dit de quelle zone il s'agit). Un token CLS et
-deux couches d'encodeur pré-normalisées (4 têtes, dimension 128) combinent les zones. Deux
-têtes lisent le CLS : la tête \og sans \fg{} utilise l'image seule, la tête \og avec \fg{}
-ajoute l'âge et le sexe. Elles sont entraînées ensemble et évaluées séparément ; sur ce jeu de
-données, l'âge et le sexe seuls donnent une BA de 0,48 à 0,52, car les groupes ont en moyenne le même âge et la même part d'hommes et de femmes.
+\paragraph{Transformer et têtes.} Chaque zone gardée devient un token
+(figure~\ref{fig:token}) : son vecteur passe par une couche linéaire, est multiplié par le poids
+donné par le sélecteur, puis on lui ajoute un vecteur appris propre à la zone (un embedding de
+zone, qui joue le rôle d'un embedding de position) pour que le transformer sache de quelle zone il
+s'agit. Un token de plus, CLS, sert à résumer le patient. Après deux couches de transformer
+(4 têtes d'attention, dimension 128), deux têtes lisent le CLS : la tête \og sans \fg{} utilise
+l'image seule, la tête \og avec \fg{} ajoute l'âge et le sexe. Elles sont entraînées ensemble et
+évaluées séparément.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, >={Stealth[length=1.6mm]},
+  b/.style={draw=#1, fill=#1!12, rounded corners=2pt, align=center, font=\scriptsize,
+            minimum height=6mm, inner sep=2pt},
+  arr/.style={->, thick, gray!70!black},
+  op/.style={circle, draw=gray!70!black, inner sep=0.5pt, font=\scriptsize}]
+  \node[b=c2] (h) at (0,0) {vecteur\\de la zone};
+  \node[b=c2] (lin) at (1.55,0) {linéaire};
+  \node[op] (x) at (2.6,0) {$\times$};
+  \node[b=c5] (w) at (2.6,0.85) {poids $w$};
+  \node[op] (p) at (3.45,0) {$+$};
+  \node[b=c1] (e) at (3.45,-0.85) {embedding\\de la zone};
+  \node[b=c4] (tok) at (4.55,0) {token};
+  \draw[arr] (h) -- (lin); \draw[arr] (lin) -- (x); \draw[arr] (w) -- (x);
+  \draw[arr] (x) -- (p); \draw[arr] (e) -- (p); \draw[arr] (p) -- (tok);
+  \node[b=c4] (tr) at (6.25,0) {CLS + $k$ tokens\\$\to$ transformer};
+  \draw[arr] (tok) -- (tr);
+\end{tikzpicture}
+\caption{Construction du token d'une zone gardée.}
+\label{fig:token}
+\end{figure}
 
 \paragraph{Tête ordinale.} Pour les quatre stades, chaque tête produit un score de gravité $s$
 et trois seuils ordonnés par construction ($b_2 = b_1 + \mathrm{softplus}(\delta_2)$, etc.),
