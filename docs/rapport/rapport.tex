@@ -273,8 +273,8 @@ c'est le résumé du patient.
   \node[t, fill=c4!60] (c) at (4.0,1.35) {CLS};
   \node[lbl, above=0.5mm of c] {appris};
   \node[t] (z1) at (4.45,1.35) {$z_1$};
-  \node[font=\scriptsize] at (4.85,1.35) {$\dots$};
-  \node[t] (zk) at (5.25,1.35) {$z_k$};
+  \node[t] at (4.9,1.35) {$\cdots$};
+  \node[t] (zk) at (5.35,1.35) {$z_k$};
   \draw[arr] (p) -- (3.0,0.75) -| (z1.south);
   \node[b=c4, minimum width=20mm] (tr) at (4.65,0.15) {transformer\\(2 couches)};
   \draw[arr] (zk.south) -- (zk.south |- tr.north);
@@ -295,8 +295,7 @@ apprend trois seuils ordonnés par construction ($b_2 = b_1 + \mathrm{softplus}(
 avec $P(\text{classe} > j) = \sigma(s - b_j)$, à la manière de CORAL~\cite{cao2020rank} ; la classe
 prédite est le nombre de seuils franchis. La perte est l'entropie croisée binaire (une par seuil en
 ordinal), pondérée par l'inverse du nombre de sujets de la classe, et additionnée sur les deux
-têtes : elles sont entraînées ensemble et évaluées séparément. Le CNN peut lui aussi être entraîné
-sur les quatre classes avec la même sortie ordinale par zone.
+têtes : elles sont entraînées ensemble et évaluées séparément.
 
 \paragraph{Entraînement.} Après le CNN seul, le sélecteur, le transformer et les têtes sont
 entraînés en même temps que le CNN, qui repart de ses poids avec un taux d'apprentissage dix fois
