@@ -67,21 +67,17 @@ l'avancée de la maladie~\cite{doyle2014predicting,li2017deep}. Nous choisissons
 quatre stades comme des classes ordonnées, du sain au malade, plutôt que comme des classes
 indépendantes.
 
-Le sujet demande de détecter les stades de la maladie sur IRM 3D et d'expliquer quelles régions
-pèsent dans la décision. Ce type de travail a deux pièges classiques. Le premier est la fuite de
-données : plusieurs études ont obtenu des scores trop optimistes en mélangeant des coupes ou
-des examens d'un même sujet entre entraînement et test~\cite{wen2020convolutional}. Le second
-est d'expliquer le modèle avec une seule carte de saillance, souvent présentée comme une preuve.
-Or les méthodes se contredisent~\cite{krishna2025disagreement} et certaines cartes ne
+Classer ne suffit pas : il faut aussi savoir quelles régions du cerveau pèsent dans la décision.
+Une seule carte de saillance est souvent présentée comme une preuve, alors que les méthodes
+d'explicabilité se contredisent~\cite{krishna2025disagreement} et que certaines cartes ne
 dépendent presque pas du modèle~\cite{adebayo2020sanity}.
 
-Nos choix viennent de ces deux pièges. Nous travaillons par zones anatomiques nommées plutôt
+Nous travaillons donc par zones anatomiques nommées plutôt
 que sur le volume entier, comme les approches par patchs~\cite{coupe2012scoring,nguyen2021deep}
 et par points de repère~\cite{liu2018landmark,zhu2021dual} : une explication se lit alors
 directement en régions du cerveau.
 
-Nous proposons un protocole d'évaluation commun au groupe, découpé par sujet, et un modèle
-zones~$\to$~CNN~$\to$~sélecteur~$\to$~transformer, binaire ou ordinal. Côté explicabilité, nous
+Nous proposons un modèle zones~$\to$~CNN~$\to$~sélecteur~$\to$~transformer, binaire ou ordinal. Côté explicabilité, nous
 comparons dix méthodes, gardons les zones sur lesquelles elles s'accordent et vérifions ce choix
 en réentraînant le modèle sans ces zones. Trois commandes (\texttt{train}, \texttt{eval},
 \texttt{run}) produisent pour une IRM la prédiction et un rapport PDF
@@ -96,8 +92,7 @@ groupe : 228 CN, 191 AD, 129 sMCI, 171 pMCI et 98 MCI dont l'évolution est inco
 
 \paragraph{Découpage.} Un fichier de découpage commun au groupe répartit les sujets, stratifiés
 par groupe : 164 sujets de test, fixés une fois pour toutes, et 653 sujets répartis en cinq plis
-de validation croisée. Comme chaque sujet n'a qu'un examen, découper par sujet suffit à éviter
-la fuite. Tout calcul qui utilise les étiquettes (cartes de différence, scores des zones,
+de validation croisée. Tout calcul qui utilise les étiquettes (cartes de différence, scores des zones,
 normalisations) est refait dans chaque pli sur son seul entraînement. Le test n'est lu qu'une
 fois, par le script d'évaluation, après le choix du modèle sur la validation.
 
@@ -628,7 +623,7 @@ que le hasard et plus que retirer les zones mises en avant par les seules cartes
 
 \paragraph{Comparaison à la littérature.} Nous comparons en accuracy équilibrée. En CN/AD,
 Wen et al.~\cite{wen2020convolutional} obtiennent 0,86 à 0,88 en validation croisée sur ADNI
-avec des CNN 3D évalués sans fuite (0,88 pour un CNN sur la région de l'hippocampe) ; notre BA
+avec des CNN 3D (0,88 pour un CNN sur la région de l'hippocampe) ; notre BA
 de 0,82 $\pm$ 0,04 (0,76 à 0,88 selon la graine) est un peu en dessous, sur un test de 84 sujets
 dont l'intervalle de confiance couvre environ $\pm 0{,}08$. Notre modèle est choisi sur l'AUC de
 validation, et sa BA dépend beaucoup du seuil à 0,5. En sMCI/pMCI, Wen et al. rapportent 0,73 à 0,78 avec des
