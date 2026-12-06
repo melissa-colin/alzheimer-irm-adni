@@ -49,14 +49,14 @@ def lots(pred, partie):
     if partie == "test":
         test = sujets_pli(pred.sujets, pred.cfg.tache, 0)[2]
         volumes = charger(test)
-        zones, par_pli = pred.entrees(volumes)
+        zones, par_pli = pred.entrees(volumes, test["age"].tolist(), test["sexe"].tolist())
         for P, e in zip(pred.plis, par_pli):
             yield P, e, zones, cible(test, pred.cfg.tache), volumes
     else:
         for k, P in enumerate(pred.plis):
             val = sujets_pli(pred.sujets, pred.cfg.tache, P.pli)[1]
             volumes = charger(val)
-            zones, par_pli = pred.entrees(volumes)
+            zones, par_pli = pred.entrees(volumes, val["age"].tolist(), val["sexe"].tolist())
             yield P, par_pli[k], zones, cible(val, pred.cfg.tache), volumes
 
 
@@ -69,19 +69,19 @@ def expliquer_groupe(pred, controle=30, seuil=0.75, top_voxels=5, partie="test")
            for m in METHODES_VOXELS for s in ["", "_aleatoire"]}
     for P, e, zones, y, volumes in lots(pred, partie):
         ref_vec, ref_cube = pred.references(P)
-        for m, a in par_zone(P.modele, e.feats, e.sel, ref_vec).items():
+        for m, a in par_zone(P.modele, e.feats, e.sel, ref_vec, e.ages).items():
             res[m].append(a.cpu().numpy())
         with torch.no_grad():
             poids = P.modele.poids(e.sel)
         gardees = torch.zeros_like(poids).scatter(1, poids.topk(P.modele.transformer.k, 1).indices, 1)
         res["selection_frequence"].append(gardees.cpu().numpy())
-        res["permutation"].append(permutation(P.modele, e.feats, e.sel, y))
+        res["permutation"].append(permutation(P.modele, e.feats, e.sel, y, e.ages))
         modeles = [("", P.encodeur, P.modele, len(y))]
         if controle:
             modeles.append(("_aleatoire", aleatoire(P.encodeur, int(P.pli)), aleatoire(P.modele, int(P.pli)), controle))
         for s, enc, mod, n in modeles:
             for i in range(n):
-                for m, a in par_voxel(enc, mod, zones.cubes([i]), e.sel[i:i + 1], ref_cube).items():
+                for m, a in par_voxel(enc, mod, zones.cubes([i]), e.sel[i:i + 1], ref_cube, e.ages[i:i + 1]).items():
                     v = vox[m + s]
                     v["zones"].append(a.flatten(1).sum(1).cpu().numpy())
                     vol = vers_cerveau(a, zones) / n_plis

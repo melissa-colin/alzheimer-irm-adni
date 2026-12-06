@@ -22,9 +22,10 @@ def expliquer_sujet(pred, volume, nom, age=None, sexe=None, infos="", seuil=0.75
     cartes = {m: 0 for m in METHODES_VOXELS}
     for P, e in zip(pred.plis, par_pli):
         ref_vec, ref_cube = pred.references(P)
-        for m, a in par_zone(P.modele, e.feats, e.sel, ref_vec).items():
+        a_s = e.ages if age is not None else None   # tête « avec » si l'âge et le sexe sont connus
+        for m, a in par_zone(P.modele, e.feats, e.sel, ref_vec, a_s).items():
             zone[m] = zone[m] + a[0].cpu().numpy() / n
-        for m, a in par_voxel(P.encodeur, P.modele, zones.cubes([0]), e.sel, ref_cube).items():
+        for m, a in par_voxel(P.encodeur, P.modele, zones.cubes([0]), e.sel, ref_cube, a_s).items():
             zone[f"voxels_{m}"] = zone[f"voxels_{m}"] + a.flatten(1).sum(1).cpu().numpy() / n
             cartes[m] = cartes[m] + vers_cerveau(a, zones) / n
 

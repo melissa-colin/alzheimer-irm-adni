@@ -1,5 +1,6 @@
 """Méthodes d'explicabilité pour un pli et un lot de sujets.
-La sortie expliquée est la tête « sans » âge/sexe ; la référence des perturbations est la
+La sortie expliquée est la tête « avec » âge/sexe, celle de l'inférence (la tête « sans » si l'âge
+et le sexe sont inconnus : ages=None) ; la référence des perturbations est la
 moyenne du train (une IRM à 0 ressemblerait à du liquide, donc à une perte de tissu)."""
 import math
 
@@ -17,8 +18,14 @@ METHODES_ZONES = ["selection_gradxpoids", "attention_brute", "attention_rollout"
 METHODES_VOXELS = ["ig", "gradxentree"]
 
 
-def score(modele, feats, poids):
-    return modele.sans.score(modele.transformer(feats, poids)).squeeze(-1)
+def tete(modele, resume, ages):
+    if ages is None:
+        return modele.sans.score(resume).squeeze(-1)
+    return modele.avec.score(torch.cat([resume, ages], 1)).squeeze(-1)
+
+
+def score(modele, feats, poids, ages=None):
+    return tete(modele, modele.transformer(feats, poids), ages)
 
 
 def attentions(modele, feats, poids):
@@ -38,14 +45,14 @@ def attentions(modele, feats, poids):
     return tr.norme(x[:, 0]), garder, As
 
 
-def par_zone(modele, feats, sel, ref):
+def par_zone(modele, feats, sel, ref, ages=None):
     with torch.no_grad():
         poids = modele.poids(sel)
-    sortie = lambda f, w=poids: score(modele, f, w)  # noqa: E731
-    res = {"selection_gradxpoids": InputXGradient(lambda w: score(modele, feats, w)).attribute(poids)}
+    sortie = lambda f, w, a=None: score(modele, f, w, a)  # noqa: E731
+    res = {"selection_gradxpoids": InputXGradient(lambda w: score(modele, feats, w, ages)).attribute(poids)}
 
     resume, garder, As = attentions(modele, feats, poids)
-    modele.sans.score(resume).sum().backward()
+    tete(modele, resume, ages).sum().backward()
     T = As[0].shape[-1]
     I = torch.eye(T, device=feats.device)
     with torch.no_grad():
@@ -60,26 +67,26 @@ def par_zone(modele, feats, sel, ref):
     base = ref[None].expand_as(feats)
     zone_de = torch.arange(feats.shape[1], device=feats.device)[None, :, None].expand_as(feats[:1])
     res["occlusion"] = FeatureAblation(sortie).attribute(feats, baselines=base, feature_mask=zone_de,
-                                                         additional_forward_args=(poids,))[:, :, 0]
+                                                         additional_forward_args=(poids, ages))[:, :, 0]
     res["ig_features"] = IntegratedGradients(sortie).attribute(feats, baselines=base, n_steps=64,
                                                                method="riemann_right",
-                                                               additional_forward_args=(poids,)).sum(-1)
+                                                               additional_forward_args=(poids, ages)).sum(-1)
     return {m: v.detach() for m, v in res.items()}
 
 
-def par_voxel(encodeur, modele, cubes, sel, ref_cube):
+def par_voxel(encodeur, modele, cubes, sel, ref_cube, ages=None):
     """IG et gradient × entrée à travers le CNN, pour un sujet."""
     with torch.no_grad():
         poids = modele.poids(sel)
 
-    def sortie(x, w):
+    def sortie(x, w, a=None):
         with torch.autocast("cuda", dtype=torch.bfloat16):
             h, _ = encodeur(x)
-        return score(modele, h.float(), w)
+        return score(modele, h.float(), w, a)
 
     ig = IntegratedGradients(sortie).attribute(cubes, baselines=ref_cube[None], n_steps=24, method="riemann_right",
-                                               internal_batch_size=4, additional_forward_args=(poids,))
-    gx = Saliency(sortie).attribute(cubes, abs=False, additional_forward_args=(poids,)) * (cubes - ref_cube)
+                                               internal_batch_size=4, additional_forward_args=(poids, ages))
+    gx = Saliency(sortie).attribute(cubes, abs=False, additional_forward_args=(poids, ages)) * (cubes - ref_cube)
     irm = [0, 2] if cubes.shape[2] == 3 else [0]   # canaux qui contiennent l'IRM
     return {"ig": ig[0, :, irm].sum(1).detach().float(), "gradxentree": gx[0, :, irm].sum(1).detach().float()}
 
@@ -94,15 +101,15 @@ def vers_cerveau(attr, zones):
 
 
 @torch.no_grad()
-def permutation(modele, feats, sel, y, n=20):
+def permutation(modele, feats, sel, y, ages=None, n=20):
     """Baisse d'AUC quand le vecteur d'une zone est mélangé entre les sujets."""
     rng = np.random.default_rng(0)
     poids = modele.poids(sel)
-    perf = auc(y, score(modele, feats, poids).cpu().numpy())
+    perf = auc(y, score(modele, feats, poids, ages).cpu().numpy())
     baisse = np.zeros(feats.shape[1])
     for z in range(feats.shape[1]):
         for _ in range(n):
             f = feats.clone()
             f[:, z] = feats[torch.as_tensor(rng.permutation(len(feats)), device=feats.device), z]
-            baisse[z] += (perf - auc(y, score(modele, f, poids).cpu().numpy())) / n
+            baisse[z] += (perf - auc(y, score(modele, f, poids, ages).cpu().numpy())) / n
     return baisse
