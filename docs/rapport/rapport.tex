@@ -469,38 +469,38 @@ stade (CN 0,92 ; sMCI 1,45 ; pMCI 2,01 ; AD 2,30 sur 3), mais les distributions 
 \begin{table*}[b]
 \centering\small
 \renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{8pt}
-\begin{tabular}{@{}lcccc@{}}
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
- & \multicolumn{2}{c}{CN/AD : AUC} & \multicolumn{2}{c}{4 stades : BA4} \\
-\cmidrule(lr){2-3}\cmidrule(l){4-5}
- & validation & test & validation & test \\
-\rowcolor{gray!12}\textbf{modèle final} (bout en bout, CNN ajusté ; $k=16$ / $24$) & \textbf{0,914} & 0,911 & 0,485 & \textbf{0,487} \\
+ & \multicolumn{2}{c}{CN contre AD} & \multicolumn{2}{c}{sMCI contre pMCI} & \multicolumn{2}{c}{4 stades} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+ & BA & AUC & BA & AUC & BA4 & kappa \\
+\rowcolor{gray!12}\textbf{modèle final} (bout en bout, CNN ajusté ; $k=16$ / $24$) & 0,860 & 0,911 & \textbf{0,672} & \textbf{0,716} & \textbf{0,487} & 0,675 \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{Entraînement}} \\
-\quad CNN gelé après son entraînement seul (deux temps) & 0,896 & 0,924 & 0,478 & 0,459 \\
-\quad tout depuis zéro, sans pré-entraîner le CNN & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-\quad bout en bout, sans transformer & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+\multicolumn{7}{@{}l}{\emph{Entraînement}} \\
+\quad CNN gelé après son entraînement seul (deux temps) & 0,853 & 0,924 & 0,658 & 0,692 & 0,459 & 0,640 \\
+\quad tout depuis zéro, sans pré-entraîner le CNN & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+\quad bout en bout, sans transformer & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{Avec le CNN gelé ($k=24$), on change une partie}} \\
-\quad référence & 0,896 & 0,924 & 0,478 & 0,459 \\
-\quad CNN seul : ni sélecteur ni transformer & 0,841 & 0,831 & 0,335 & 0,278 \\
-\quad sans transformer : moyenne des zones gardées & 0,901 & 0,912 & \textbf{0,510} & 0,452 \\
-\quad sélecteur sans les scores des zones & 0,823 & 0,871 & 0,453 & 0,375 \\
-\quad scores des zones tirés du grading & 0,889 & 0,893 & 0,482 & 0,467 \\
-\quad une seule tête (sans la tête « sans ») & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+\multicolumn{7}{@{}l}{\emph{Avec le CNN gelé ($k=24$), on change une partie}} \\
+\quad référence & 0,853 & 0,924 & 0,658 & 0,692 & 0,459 & 0,640 \\
+\quad CNN seul : ni sélecteur ni transformer & 0,757 & 0,831 & 0,548 & 0,629 & 0,278 & 0,330 \\
+\quad sans transformer : moyenne des zones gardées & 0,852 & 0,912 & 0,614 & 0,692 & 0,452 & 0,640 \\
+\quad sélecteur sans les scores des zones & 0,796 & 0,871 & 0,578 & 0,662 & 0,375 & 0,533 \\
+\quad scores des zones tirés du grading & 0,842 & 0,893 & 0,619 & 0,678 & 0,467 & 0,653 \\
+\quad une seule tête (sans la tête « sans ») & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{Nombre de zones gardées $k$ (CNN gelé)}} \\
-\quad $k=8$ & 0,894 & \textbf{0,928} & 0,468 & 0,474 \\
-\quad $k=16$ & 0,900 & 0,913 & 0,471 & 0,464 \\
-\quad $k=24$ & 0,896 & 0,924 & 0,478 & 0,459 \\
-\quad $k=48$ & 0,874 & 0,878 & 0,477 & 0,449 \\
-\quad $k=113$ : toutes les zones, sans sélection & 0,871 & 0,888 & 0,461 & 0,455 \\
+\multicolumn{7}{@{}l}{\emph{Nombre de zones gardées $k$ (CNN gelé)}} \\
+\quad $k=8$ & 0,856 & \textbf{0,928} & 0,658 & 0,684 & 0,474 & 0,660 \\
+\quad $k=16$ & \textbf{0,870} & 0,913 & 0,658 & 0,708 & 0,464 & \textbf{0,676} \\
+\quad $k=24$ & 0,853 & 0,924 & 0,658 & 0,692 & 0,459 & 0,640 \\
+\quad $k=48$ & 0,837 & 0,878 & 0,653 & 0,701 & 0,449 & 0,635 \\
+\quad $k=113$ : toutes les zones, sans sélection & 0,838 & 0,888 & 0,647 & 0,708 & 0,455 & 0,655 \\
 \bottomrule
 \end{tabular}
-\caption{Ablation, tête « avec », moyenne de cinq seeds (trois pour $k$, depuis zéro et sans transformer de
-bout en bout). Les blocs 2 et 3 partent du même CNN, gelé après son entraînement seul, avec $k=24$. En gras, le
-meilleur de chaque colonne.}
+\caption{Ablation au test, tête « avec », moyenne de cinq seeds (trois pour $k$, depuis zéro et sans transformer de
+bout en bout). Les blocs 2 et 3 partent du même CNN, gelé après son entraînement seul, avec $k=24$. sMCI/pMCI : modèle à
+quatre stades. En gras, le meilleur de chaque colonne.}
 \label{tab:ablation}
 \end{table*}
 

@@ -338,27 +338,27 @@ Ordinal ranking \parencite{li2017deep} & -- & 0,94 & -- & 0,47 & --\\
 \begin{columns}[T]
 \begin{column}{0.49\textwidth}\centering
 \begin{tikzpicture}
-\begin{axis}[xbar, width=5.6cm, height=6.2cm, xmin=0.8, xmax=0.93, y dir=reverse,
+\begin{axis}[xbar, width=5.6cm, height=6.2cm, xmin=0.8, xmax=0.94, y dir=reverse,
   axis lines*=left, axis line style={gray!50}, major tick length=0pt, xmajorgrids, grid style={gray!18},
   ytick={0,...,7}, yticklabels={\textbf{modèle complet},CNN gelé (une étape),sans transformer,toutes les zones,une seule tête \AFAIRE{},sélecteur sans scores,depuis zéro \AFAIRE{},CNN seul}, y tick label style={font=\scriptsize, text=ink},
-  xlabel={CN/AD : AUC de validation}, xlabel style={font=\scriptsize, text=muted},
+  xlabel={CN/AD : AUC de test}, xlabel style={font=\scriptsize, text=muted},
   xticklabel style={font=\tiny, text=muted, /pgf/number format/.cd, use comma, fixed, precision=2},
   point meta=explicit symbolic, nodes near coords, nodes near coords style={font=\tiny, text=ink},
   bar width=7pt, enlarge y limits=0.08]
-\addplot[fill=c1!70, draw=none] coordinates {(0.914,0) [0,914] (0.896,1) [0,896] (0.901,2) [0,901] (0.871,3) [0,871] (0.823,5) [0,823] (0.841,7) [0,841]};
+\addplot[fill=c1!70, draw=none] coordinates {(0.911,0) [0,911] (0.924,1) [0,924] (0.912,2) [0,912] (0.888,3) [0,888] (0.871,5) [0,871] (0.831,7) [0,831]};
 \end{axis}
 \end{tikzpicture}
 \end{column}
 \begin{column}{0.49\textwidth}\centering
 \begin{tikzpicture}
-\begin{axis}[xbar, width=5.6cm, height=6.2cm, xmin=0.3, xmax=0.53, y dir=reverse,
+\begin{axis}[xbar, width=5.6cm, height=6.2cm, xmin=0.25, xmax=0.51, y dir=reverse,
   axis lines*=left, axis line style={gray!50}, major tick length=0pt, xmajorgrids, grid style={gray!18},
   ytick={0,...,7}, yticklabels={\textbf{modèle complet},CNN gelé (une étape),sans transformer,toutes les zones,une seule tête \AFAIRE{},sélecteur sans scores,depuis zéro \AFAIRE{},CNN seul}, y tick label style={font=\scriptsize, text=ink},
-  xlabel={4 stades : BA4 de validation}, xlabel style={font=\scriptsize, text=muted},
+  xlabel={4 stades : BA4 de test}, xlabel style={font=\scriptsize, text=muted},
   xticklabel style={font=\tiny, text=muted, /pgf/number format/.cd, use comma, fixed, precision=2},
   point meta=explicit symbolic, nodes near coords, nodes near coords style={font=\tiny, text=ink},
   bar width=7pt, enlarge y limits=0.08]
-\addplot[fill=c1!70, draw=none] coordinates {(0.485,0) [0,485] (0.478,1) [0,478] (0.51,2) [0,510] (0.461,3) [0,461] (0.453,5) [0,453] (0.335,7) [0,335]};
+\addplot[fill=c1!70, draw=none] coordinates {(0.487,0) [0,487] (0.459,1) [0,459] (0.452,2) [0,452] (0.455,3) [0,455] (0.375,5) [0,375] (0.278,7) [0,278]};
 \end{axis}
 \end{tikzpicture}
 \end{column}
