@@ -45,7 +45,7 @@ Nous classons des IRM 3D de la base ADNI selon le stade de la maladie d'Alzheime
 (sujet sain CN, troubles légers de la mémoire stables sMCI ou qui évoluent vers la maladie pMCI, malade AD) et nous
 cherchons quelles régions du cerveau comptent dans la décision. Le cerveau est découpé en 113 zones
 anatomiques de l'atlas Harvard-Oxford ; un CNN 3D partagé encode chaque zone en un token, un sélecteur en
-garde 16 à 24 par patient et un transformer les combine. Le CNN est d'abord entraîné seul, puis tout
+garde $k$ par patient et un transformer les combine. Le CNN est d'abord entraîné seul, puis tout
 le modèle est ajusté ensemble. Sur cinq graines, le modèle atteint en CN contre AD une AUC de 0,899
 $\pm$ 0,006 et une accuracy équilibrée de 0,82 $\pm$ 0,04. Une tête ordinale à seuils ordonnés
 classe les quatre stades avec une accuracy équilibrée de 0,48 (hasard 0,25) et un kappa pondéré
@@ -663,7 +663,7 @@ le nombre et la liste des zones changeraient alors d'un patient à l'autre.
 
 \section{Conclusion}
 
-Nous avons construit un modèle qui découpe le cerveau en 113 zones anatomiques, en garde 16 à 24
+Nous avons construit un modèle qui découpe le cerveau en 113 zones anatomiques, en garde $k$
 par patient et les combine par un transformer, le tout entraîné de bout en bout après un
 pré-entraînement du CNN zone par zone. Sur cinq graines, il classe CN contre AD avec une AUC de
 0,899 (BA 0,82) et les quatre stades avec un kappa de 0,66 (BA4 0,48). Le point faible reste le
