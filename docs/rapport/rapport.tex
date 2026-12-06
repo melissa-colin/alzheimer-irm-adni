@@ -400,37 +400,8 @@ pas dans leur choix.
 \section{Résultats}
 
 Sauf dans l'ablation, les résultats sont ceux de la tête \og avec \fg{}, utilisée à l'inférence.
-Le tableau~\ref{tab:sota} les place parmi les résultats publiés sur ADNI. Les ensembles de test
-diffèrent d'un article à l'autre : la comparaison donne un ordre de grandeur, pas un classement.
 
-\begin{table*}[t]
-\centering\small
-\caption{Comparaison aux résultats publiés sur ADNI, sur leur ensemble de test. BA : accuracy
-équilibrée ; $^\dagger$ accuracy simple, plus favorable quand les classes sont déséquilibrées ;
--- : non rapporté ; en gras, le meilleur de chaque colonne. Pour nous, moyenne de cinq seeds ; sMCI/pMCI avec le modèle à quatre stades.
-\MAJ{En orange : chiffres publiés, sur d'autres sujets d'ADNI et d'autres découpages ; à refaire sur notre découpage.}}
-\label{tab:sota}
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{@{}llccccc@{}}
-\toprule
- & & \multicolumn{2}{c}{CN contre AD} & \multicolumn{2}{c}{sMCI contre pMCI} & 4 stades \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-7}
-Méthode & Entrée & BA & AUC & BA & AUC & BA4 \\
-\midrule
-\MAJ{SVM~\cite{wen2020convolutional}} & \MAJ{cerveau entier} & \MAJ{0,88} & \MAJ{--} & \MAJ{0,75} & \MAJ{--} & \MAJ{--} \\
-\MAJ{CNN 3D~\cite{wen2020convolutional}} & \MAJ{cerveau entier} & \MAJ{0,82} & \MAJ{--} & \MAJ{0,69} & \MAJ{--} & \MAJ{--} \\
-\MAJ{CNN 3D~\cite{wen2020convolutional}} & \MAJ{hippocampes} & \MAJ{0,89} & \MAJ{--} & \MAJ{0,74} & \MAJ{--} & \MAJ{--} \\
-\MAJ{CNN 3D multi-patchs~\cite{wen2020convolutional}} & \MAJ{patchs} & \MAJ{0,81} & \MAJ{--} & \MAJ{0,70} & \MAJ{--} & \MAJ{--} \\
-\MAJ{LDMIL~\cite{liu2018landmark}} & \MAJ{patchs} & \MAJ{0,91$^\dagger$} & \MAJ{0,96} & \MAJ{0,77$^\dagger$} & \MAJ{0,78} & \MAJ{--} \\
-\MAJ{HybNet~\cite{lian2022attention}} & \MAJ{patchs} & \MAJ{0,92$^\dagger$} & \MAJ{\textbf{0,97}} & \MAJ{\textbf{0,83}$^\dagger$} & \MAJ{\textbf{0,79}} & \MAJ{--} \\
-\MAJ{Deep grading~\cite{nguyen2021deep}} & \MAJ{patchs, structures} & \MAJ{0,87} & \MAJ{--} & \MAJ{0,74} & \MAJ{--} & \MAJ{--} \\
-\MAJ{M3T~\cite{jang2022m3t}} & \MAJ{cerveau entier} & \MAJ{\textbf{0,93}$^\dagger$} & \MAJ{0,96} & \MAJ{--} & \MAJ{--} & \MAJ{--} \\
-\MAJ{Deep ordinal ranking~\cite{li2017deep}} & \MAJ{hippocampes} & \MAJ{--} & \MAJ{0,94} & \MAJ{--} & \MAJ{--} & \MAJ{0,47} \\
-\midrule
-Notre modèle & 113 zones & \ACORR{0,83} & \ACORR{0,92} & 0,67 & 0,72 & \textbf{0,49} \\
-\bottomrule
-\end{tabular}
-\end{table*}
+
 
 \subsection{CN contre AD}
 
@@ -657,6 +628,35 @@ d'un modèle aux poids réinitialisés corrèle à \ACORR{0,75} (CN/AD) et \ACOR
 Une grande partie de la forme des cartes vient de l'IRM elle-même (le terme IRM~$-$~référence),
 pas du modèle. Nous nous fions au classement par zones plus qu'au détail au voxel.
 
+\begin{table*}[t]
+\centering\small
+\caption{Comparaison aux résultats publiés sur ADNI, sur leur ensemble de test. BA : accuracy
+équilibrée ; $^\dagger$ accuracy simple, plus favorable quand les classes sont déséquilibrées ;
+-- : non rapporté ; en gras, le meilleur de chaque colonne. Pour nous, moyenne de cinq seeds ; sMCI/pMCI avec le modèle à quatre stades.
+\MAJ{En orange : chiffres publiés, sur d'autres sujets d'ADNI et d'autres découpages ; à refaire sur notre découpage.}}
+\label{tab:sota}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{CN contre AD} & \multicolumn{2}{c}{sMCI contre pMCI} & 4 stades \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-7}
+Méthode & Entrée & BA & AUC & BA & AUC & BA4 \\
+\midrule
+\MAJ{SVM~\cite{wen2020convolutional}} & \MAJ{cerveau entier} & \MAJ{0,88} & \MAJ{--} & \MAJ{0,75} & \MAJ{--} & \MAJ{--} \\
+\MAJ{CNN 3D~\cite{wen2020convolutional}} & \MAJ{cerveau entier} & \MAJ{0,82} & \MAJ{--} & \MAJ{0,69} & \MAJ{--} & \MAJ{--} \\
+\MAJ{CNN 3D~\cite{wen2020convolutional}} & \MAJ{hippocampes} & \MAJ{0,89} & \MAJ{--} & \MAJ{0,74} & \MAJ{--} & \MAJ{--} \\
+\MAJ{CNN 3D multi-patchs~\cite{wen2020convolutional}} & \MAJ{patchs} & \MAJ{0,81} & \MAJ{--} & \MAJ{0,70} & \MAJ{--} & \MAJ{--} \\
+\MAJ{LDMIL~\cite{liu2018landmark}} & \MAJ{patchs} & \MAJ{0,91$^\dagger$} & \MAJ{0,96} & \MAJ{0,77$^\dagger$} & \MAJ{0,78} & \MAJ{--} \\
+\MAJ{HybNet~\cite{lian2022attention}} & \MAJ{patchs} & \MAJ{0,92$^\dagger$} & \MAJ{\textbf{0,97}} & \MAJ{\textbf{0,83}$^\dagger$} & \MAJ{\textbf{0,79}} & \MAJ{--} \\
+\MAJ{Deep grading~\cite{nguyen2021deep}} & \MAJ{patchs, structures} & \MAJ{0,87} & \MAJ{--} & \MAJ{0,74} & \MAJ{--} & \MAJ{--} \\
+\MAJ{M3T~\cite{jang2022m3t}} & \MAJ{cerveau entier} & \MAJ{\textbf{0,93}$^\dagger$} & \MAJ{0,96} & \MAJ{--} & \MAJ{--} & \MAJ{--} \\
+\MAJ{Deep ordinal ranking~\cite{li2017deep}} & \MAJ{hippocampes} & \MAJ{--} & \MAJ{0,94} & \MAJ{--} & \MAJ{--} & \MAJ{0,47} \\
+\midrule
+Notre modèle & 113 zones & \ACORR{0,83} & \ACORR{0,92} & 0,67 & 0,72 & \textbf{0,49} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \subsection{Grading par zone et sélecteur guidé}
 
 La lecture ante hoc confirme le consensus post hoc. Pour le modèle CN/AD, les zones qui prédisent
@@ -725,9 +725,13 @@ malades et sains. Au test, en revanche, les écarts restent de l'ordre
 de la variation entre seeds : en réentraînant, le modèle compense avec d'autres zones, car
 l'atrophie touche plusieurs zones voisines à la fois.
 
+
+
 \section{Discussion}
 
-\paragraph{Comparaison à la littérature.} Nous comparons en accuracy équilibrée. En CN/AD,
+\paragraph{Comparaison à la littérature.} Le tableau~\ref{tab:sota} place nos résultats parmi ceux
+publiés sur ADNI. Les ensembles de test diffèrent d'un article à l'autre : la comparaison donne un
+ordre de grandeur, pas un classement. Nous comparons en accuracy équilibrée. En CN/AD,
 Wen et al.~\cite{wen2020convolutional} obtiennent 0,86 à 0,88 en validation croisée sur ADNI
 avec des CNN 3D (0,88 pour un CNN sur la région de l'hippocampe) ; notre BA
 de \ACORR{0,83 $\pm$ 0,05 (0,76 à 0,88} selon la seed) est un peu en dessous, sur un test de 84 sujets
