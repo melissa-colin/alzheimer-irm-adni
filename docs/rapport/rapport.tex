@@ -186,12 +186,49 @@ donnent la prédiction, l'une à partir de l'image seule, l'autre en ajoutant l'
 \paragraph{CNN des zones.} Chaque zone est découpée puis ramenée à un cube de 40$^3$ voxels,
 avec deux canaux : l'IRM, mise à zéro hors de la zone, et la probabilité de la zone. Un même CNN
 3D traite toutes les zones : quatre blocs de deux convolutions avec BatchNorm (de 16 à 128 canaux),
-une moyenne globale et une couche linéaire donnent un vecteur de 128 par zone. Le CNN est d'abord
+une moyenne globale et une couche linéaire donnent un vecteur de 128 par zone
+(figure~\ref{fig:cnn}). Le CNN est d'abord
 pré-entraîné seul, dans chaque pli : chaque zone doit prédire la classe du sujet à partir de son
 vecteur, comme dans le \og grading \fg{} par patch~\cite{coupe2012scoring,nguyen2021deep}, avant
 l'entraînement de bout en bout du modèle complet. Pour les
 quatre stades, nous utilisons une variante à blocs résiduels, \texttt{resnet\_bn}
 (section~\ref{sec:resnet}).
+
+\begin{figure}[b]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1cm, y=1cm, >={Stealth[length=1.6mm]},
+  arr/.style={->, thick, gray!70!black},
+  lbl/.style={font=\scriptsize, text=gray!60!black, align=center},
+  pics/cube/.style n args={4}{code={
+    \fill[#4!20, draw=#4] (0,0) rectangle (#1,#2);
+    \fill[#4!35, draw=#4] (0,#2) -- ++(#3,#3) -- ++(#1,0) -- ++(-#3,-#3) -- cycle;
+    \fill[#4!50, draw=#4] (#1,0) -- ++(#3,#3) -- ++(0,#2) -- ++(-#3,-#3) -- cycle;}}]
+  \pic at (0,0) {cube={1.4}{1.4}{0.35}{c1}};
+  \node[lbl] at (0.85,-0.35) {zone\\$2\times40^3$};
+  \draw[arr] (1.85,0.7) -- (2.25,0.7);
+  \pic at (2.3,0.05) {cube={0.35}{1.3}{0.3}{c2}};
+  \node[lbl] at (2.6,-0.35) {16\\$40^3$};
+  \draw[arr] (3.0,0.7) -- (3.35,0.7);
+  \pic at (3.4,0.25) {cube={0.5}{0.9}{0.22}{c2}};
+  \node[lbl] at (3.75,-0.35) {32\\$20^3$};
+  \draw[arr] (4.15,0.7) -- (4.5,0.7);
+  \pic at (4.55,0.42) {cube={0.7}{0.55}{0.15}{c2}};
+  \node[lbl] at (5.0,-0.35) {64\\$10^3$};
+  \draw[arr] (5.45,0.7) -- (5.8,0.7);
+  \pic at (5.85,0.55) {cube={0.95}{0.3}{0.08}{c2}};
+  \node[lbl] at (6.4,-0.35) {128\\$5^3$};
+  \draw[arr] (6.95,0.7) -- (7.35,0.7);
+  \foreach \k in {0,...,5} \fill[c4!40, draw=c4] (7.4,0.1+\k*0.2) rectangle (7.6,0.3+\k*0.2);
+  \node[lbl] at (7.5,-0.35) {vecteur\\128};
+  \draw[arr, dashed] (7.7,0.7) -- (8.2,0.7);
+  \node[lbl] at (8.75,0.7) {classe\\de la zone};
+\end{tikzpicture}}
+\caption{CNN des zones. Chaque bloc (deux convolutions $3^3$ et BatchNorm) double le nombre de canaux et divise la taille du cube
+par deux ; une moyenne et une couche linéaire donnent le vecteur de la zone. En pointillé, la
+prédiction par zone utilisée pour le pré-entraînement.}
+\label{fig:cnn}
+\end{figure}
 
 \paragraph{Sélecteur.} Un petit MLP partagé reçoit pour chaque couple (sujet, zone) sept
 entrées : le score des cartes de différence du pli, le score littérature, le signe moyen de
@@ -220,9 +257,8 @@ sur les quatre classes avec la même sortie ordinale par zone.
 entraînés en même temps que le CNN, qui repart de ses poids avec un taux d'apprentissage dix fois
 plus petit ($3\cdot10^{-5}$ contre $3\cdot10^{-4}$). C'est possible parce que le sélecteur choisit
 les zones sans le CNN : seules les $k$ zones gardées passent dans le CNN, ce qui tient dans la
-mémoire du GPU (14~Go). AdamW, lots de 32, petite translation des cubes, au plus 60 époques, arrêt
-quand la perte de validation ne baisse plus depuis 15 époques, et choix du modèle sur l'AUC
-(binaire) ou la BA4 (ordinal) de validation. La section~\ref{sec:ablation} compare cette version à
+mémoire du GPU (14~Go). Le modèle est choisi sur l'AUC (binaire) ou la BA4 (ordinal) de
+validation. La section~\ref{sec:ablation} compare cette version à
 l'entraînement en deux temps, où le CNN reste gelé.
 
 \section{Explicabilité}
@@ -305,9 +341,7 @@ final (bout en bout, $k = 16$ ; tableau~\ref{tab:cnad}, graine 42) obtient une B
 vaut 0,899 $\pm$ 0,006 (0,917 $\pm$ 0,007 avec l'âge et le sexe) et la BA 0,822 $\pm$ 0,037
 (section~\ref{sec:graines}) : la BA varie plus que l'AUC, car elle dépend du seuil à 0,5.
 Appliqué tel quel aux MCI du test, sans jamais avoir vu de MCI, le modèle sépare sMCI et pMCI avec
-une AUC de 0,67. Le pré-entraînement auto-supervisé du CNN par reconstruction de blocs masqués
-(50~\% de blocs 8$^3$) n'a rien apporté : AUC de validation du CNN identique (0,856), test BA
-0,828 et 0,850. Le paramètre $a$ du sélecteur reste proche de 1 (0,95 à 1,03) : le choix des
+une AUC de 0,67. Le paramètre $a$ du sélecteur reste proche de 1 (0,95 à 1,03) : le choix des
 zones dépend surtout du score des données et peu du patient.
 
 \begin{table}[t]
