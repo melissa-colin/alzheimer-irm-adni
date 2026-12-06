@@ -193,9 +193,9 @@ accuracy équilibrée (BA), AUC ; en 4 classes, BA4 (hasard 0,25) et kappa quadr
     \fill[c1!15] (\i*1.17+0.03,0) rectangle ++(1.11,0.7);
   \fill[c1!45] (4*1.17+0.03,0) rectangle ++(1.11,0.7);
   \fill[c5!15] (5.95,0) rectangle (7.6,0.7);
-  \foreach \i in {1,...,5} \node[font=\scriptsize, text=ink] at (\i*1.17-0.555,0.35) {pli \i};
+  \foreach \i in {1,...,5} \node[font=\scriptsize, text=ink] at (\i*1.17-0.555,0.35) {fold \i};
   \node[font=\scriptsize, text=c5!80!black] at (6.775,0.35) {test};
-  \node[font=\footnotesize, text=ink, above] at (2.95,0.75) {653 sujets hors test, 5 plis};
+  \node[font=\footnotesize, text=ink, above] at (2.95,0.75) {653 sujets hors test, 5 folds};
   \node[font=\footnotesize, text=ink, above] at (6.775,0.75) {164, lu une fois};
   \draw[decorate, decoration={brace, mirror, amplitude=4pt}, muted] (0.03,-0.1) -- (4.68,-0.1)
     node[midway, below=5pt, font=\scriptsize, text=muted] {4 pour apprendre};
@@ -207,7 +207,7 @@ accuracy équilibrée (BA), AUC ; en 4 classes, BA4 (hasard 0,25) et kappa quadr
 \raggedright\small
 \begin{itemize}
   \item un seul découpage, stratifié, partagé par tout le groupe
-  \item tout ce qui utilise les labels (cartes, scores) est recalculé \hi{sur le train de chaque pli}
+  \item tout ce qui utilise les labels (cartes, scores) est recalculé \hi{sur le train de chaque fold}
   \item test : moyenne des 5 modèles, lu une fois, IC 95~\% par bootstrap
 \end{itemize}
 \end{column}
@@ -229,7 +229,7 @@ atlas probabiliste Harvard-Oxford \parencite{desikan2006automated,jenkinson2012f
 
 \medskip
 \tete{Cartes}
-d de Cohen voxel par voxel, \hi{corrigé de l'âge}, lissé ($\sigma=2$), par pli. Chaque zone reçoit un score de pertinence de 0 à 1.
+d de Cohen voxel par voxel, \hi{corrigé de l'âge}, lissé ($\sigma=2$), par fold. Chaque zone reçoit un score de pertinence de 0 à 1.
 \end{column}
 \begin{column}{0.54\textwidth}
 \centering
@@ -297,15 +297,15 @@ d de Cohen voxel par voxel, \hi{corrigé de l'âge}, lissé ($\sigma=2$), par pl
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:30, Noé) : suivre le schéma de gauche à droite. Le sélecteur part des cartes (au départ il garde les zones les mieux notées) puis apprend à corriger selon le patient. Deux têtes : l'écart mesure l'apport de l'âge et du sexe. Entraînement : le CNN apprend d'abord seul, puis tout le modèle est entraîné ensemble (bout en bout), le CNN repartant de ses poids avec un pas 10 fois plus petit ; c'est possible car seules les k zones gardées passent dans le CNN.
+% NOTE (1:30, Noé) : suivre le schéma de gauche à droite. Le sélecteur part des cartes (au départ il garde les zones les mieux notées) puis apprend à corriger selon le patient. Deux têtes : l'écart mesure l'apport de l'âge et du sexe. Entraînement : le CNN apprend d'abord seul, puis tout le modèle est entraîné ensemble (bout en bout), le CNN repartant de ses poids avec un learning rate 10 fois plus petit ; c'est possible car seules les k zones gardées passent dans le CNN.
 
 % =====================================================================
 
 % =====================================================================
-\begin{frame}{CN contre AD : AUC 0,90 et BA 0,82 sur 5 graines, un peu sous la littérature}
+\begin{frame}{CN contre AD : AUC 0,90 et BA 0,82 sur 5 seeds, un peu sous la littérature}
 \begin{columns}[T]
 \begin{column}{0.27\textwidth}
-\chiffre{0,899}{AUC de test, $\pm$ 0,006\\sur 5 graines}
+\chiffre{0,899}{AUC de test, $\pm$ 0,006\\sur 5 seeds}
 
 \vspace{5mm}
 \chiffre{0,822}{accuracy équilibrée, $\pm$ 0,037\\CNN 3D publiés : 0,86--0,88}
@@ -320,29 +320,29 @@ test, 84 sujets (image seule) & BA & AUC\\
 âge + sexe seuls & 0,48--0,52 & --\\
 régression logistique voxels & 0,81 & --\\
 POC : CNN hippocampe seul & 0,88 & 0,93\\
-\final cn\_ad, 5 graines & 0,822 $\pm$ 0,037 & 0,899 $\pm$ 0,006\\
-cn\_ad + âge/sexe, 5 graines & 0,831 $\pm$ 0,045 & 0,917 $\pm$ 0,007\\
-cn\_ad, graine 42 & 0,843 & 0,896\\
+\final cn\_ad, 5 seeds & 0,822 $\pm$ 0,037 & 0,899 $\pm$ 0,006\\
+cn\_ad + âge/sexe, 5 seeds & 0,831 $\pm$ 0,045 & 0,917 $\pm$ 0,007\\
+cn\_ad, seed 42 & 0,843 & 0,896\\
 \midrule
 CNN 3D publiés \parencite{wen2020convolutional} & 0,86--0,88 & --\\
 \bottomrule
 \end{tabular}
 
 \smallskip
-\leg{5 graines : moyenne $\pm$ écart-type. IC 95~\% de la graine 42 : BA [0,76 ; 0,92], AUC [0,81 ; 0,96].}
+\leg{5 seeds : moyenne $\pm$ écart-type. IC 95~\% de la seed 42 : BA [0,76 ; 0,92], AUC [0,81 ; 0,96].}
 
 \medskip
 \small
 \begin{itemize}
   \item AUC de validation 0,919 $\pm$ 0,004 : le choix du modèle est stable
-  \item la BA bouge plus (0,76 à 0,88 selon la graine) : elle dépend du seuil à 0,5
+  \item la BA bouge plus (0,76 à 0,88 selon la seed) : elle dépend du seuil à 0,5
   \item l'âge et le sexe ajoutent un peu (AUC +0,02), mais seuls ils ne font pas mieux que le hasard
   \item le POC hippocampe seul fait aussi bien : l'intérêt du modèle complet est l'ordinal et l'explication sur 113 zones
 \end{itemize}
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:15, Noé) : annoncer la moyenne sur 5 graines plutôt qu'un seul run. En AUC le modèle est stable ; en BA on est un peu sous Wen et al. 2020 (0,86-0,88), mais l'IC de notre test couvre environ ±0,08.
+% NOTE (1:15, Noé) : annoncer la moyenne sur 5 seeds plutôt qu'un seul run. En AUC le modèle est stable ; en BA on est un peu sous Wen et al. 2020 (0,86-0,88), mais l'IC de notre test couvre environ ±0,08.
 
 % =====================================================================
 \begin{frame}{4 stades : la tête ordinale se trompe rarement de plus d'un stade}
@@ -357,13 +357,13 @@ test, 144 sujets & BA4 & kappa & AUC s/pMCI\\
 3 seuils sur P(AD) (modèle CN/AD) & 0,44 & 0,55 & 0,68\\
 ordinal, CNN CN/AD figé (o1) & 0,43 & 0,60 & 0,68\\
 deux temps, CNN resnet\_bn & 0,47 & 0,64 & 0,69\\
-\final final : bout en bout (graine 42) & 0,48 & 0,65 & 0,71\\
-final, moyenne de 5 graines & 0,49 & 0,68 & 0,72\\
+\final final : bout en bout (seed 42) & 0,48 & 0,65 & 0,71\\
+final, moyenne de 5 seeds & 0,49 & 0,68 & 0,72\\
 \bottomrule
 \end{tabular}
 
 \smallskip
-\leg{têtes avec âge/sexe ; final retenu sur la validation (BA4 0,485). 5 graines : BA4 0,487 $\pm$ 0,006, kappa 0,675 $\pm$ 0,012 ; image seule : 0,481 et 0,659. Hasard : 0,25.}
+\leg{têtes avec âge/sexe ; final retenu sur la validation (BA4 0,485). 5 seeds : BA4 0,487 $\pm$ 0,006, kappa 0,675 $\pm$ 0,012 ; image seule : 0,481 et 0,659. Hasard : 0,25.}
 \end{column}
 \begin{column}{0.38\textwidth}
 \centering
@@ -381,7 +381,7 @@ final, moyenne de 5 graines & 0,49 & 0,68 & 0,72\\
   }
 \end{tikzpicture}
 
-\leg{modèle final (graine 42), tête avec âge/sexe (lignes = vrai) ; la plupart des erreurs restent entre stades voisins ; les sMCI sont le stade le plus mal reconnu (4 sur 26)}
+\leg{modèle final (seed 42), tête avec âge/sexe (lignes = vrai) ; la plupart des erreurs restent entre stades voisins ; les sMCI sont le stade le plus mal reconnu (4 sur 26)}
 \end{column}
 \end{columns}
 
@@ -405,7 +405,7 @@ final, moyenne de 5 graines & 0,49 & 0,68 & 0,72\\
 \begin{frame}{Deux CNN des zones : égalité en CN/AD, resnet\_bn meilleur en 4 stades}
 \begin{columns}[T]
 \begin{column}{0.57\textwidth}
-\tete{\small Mêmes têtes, 5 graines}
+\tete{\small Mêmes têtes, 5 seeds}
 \leg{image seule ; CN/AD : 3 CNN de chaque sorte, moy. $\pm$ é.-t. entre CNN}
 
 \medskip
@@ -442,13 +442,13 @@ meilleur en validation (BA4 0,484 contre 0,455) : \hi{retenu pour le modèle fin
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:00, Aïche) : on a travaillé en parallèle : mon CNN se branche sur le même format de fichier. Avec les mêmes têtes et plusieurs graines, il fait jeu égal en CN/AD et gagne en 4 stades : c'est lui qu'utilise le modèle final à 4 stades.
+% NOTE (1:00, Aïche) : on a travaillé en parallèle : mon CNN se branche sur le même format de fichier. Avec les mêmes têtes et plusieurs seeds, il fait jeu égal en CN/AD et gagne en 4 stades : c'est lui qu'utilise le modèle final à 4 stades.
 
 % =====================================================================
 \begin{frame}{Ablation : ce que chaque partie apporte}
 \begin{columns}[T]
 \begin{column}{0.60\textwidth}
-\tete{\small Même CNN, 5 graines des têtes, image seule}
+\tete{\small Même CNN, 5 seeds des têtes, image seule}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcccc}
@@ -473,7 +473,7 @@ bout en bout depuis zéro & 0,893 & 0,902 & 0,420$^*$ & 0,374$^*$\\
 \end{tabular}
 
 \smallskip
-\leg{$^\dagger$ avec $k=16$ en CN/AD, avec le CNN resnet\_bn en 4 stades. $^*$ une seule graine. Écart-type entre graines : environ 0,005 en validation.}
+\leg{$^\dagger$ avec $k=16$ en CN/AD, avec le CNN resnet\_bn en 4 stades. $^*$ une seule seed. Écart-type entre seeds : environ 0,005 en validation.}
 \end{column}
 \begin{column}{0.37\textwidth}
 \footnotesize
@@ -481,7 +481,7 @@ bout en bout depuis zéro & 0,893 & 0,902 & 0,420$^*$ & 0,374$^*$\\
 \begin{itemize}
   \item CNN seul (sans sélecteur ni transformer) : tout s'effondre ; sans les scores des zones, le sélecteur choisit mal
   \item transformer remplacé par une moyenne, ou 113 zones gardées : peu d'effet en validation
-  \item bout en bout depuis le CNN entraîné seul : \hi{+0,01} en validation, plus que l'écart entre graines ; depuis zéro, moins bien et instable
+  \item bout en bout depuis le CNN entraîné seul : \hi{+0,01} en validation, plus que l'écart entre seeds ; depuis zéro, moins bien et instable
   \item $k$ = 8, 16, 24, 48, 113 : meilleur $k=16$ en CN/AD, 24 à 48 en 4 stades
 \end{itemize}
 \end{column}
@@ -706,7 +706,7 @@ python eval.py --nom cn_ad --expliquer
 \begin{column}{0.46\textwidth}
 \small
 \tete{Leçon}
-au test, d'une graine à l'autre, la BA CN/AD varie de $\pm$0,04, autant que l'écart entre variantes. On choisit sur la validation : $k=8$ fait mieux au test (BA 0,872 contre 0,822) mais n'est pas retenu.
+au test, d'une seed à l'autre, la BA CN/AD varie de $\pm$0,04, autant que l'écart entre variantes. On choisit sur la validation : $k=8$ fait mieux au test (BA 0,872 contre 0,822) mais n'est pas retenu.
 
 \bigskip
 \tete{Suite}
@@ -724,7 +724,7 @@ au test, d'une graine à l'autre, la BA CN/AD varie de $\pm$0,04, autant que l'�
 \begin{frame}{On classe les stades, et on vérifie ce qui fait la décision}
 \small
 \vfill
-\point{0,899}{un modèle par zones anatomiques, entraîné de bout en bout : CN/AD AUC 0,899 $\pm$ 0,006, BA 0,82 (5 graines) ; 4 stades : kappa 0,66--0,68, BA4 0,48, 85 à 88~\% à un stade près}
+\point{0,899}{un modèle par zones anatomiques, entraîné de bout en bout : CN/AD AUC 0,899 $\pm$ 0,006, BA 0,82 (5 seeds) ; 4 stades : kappa 0,66--0,68, BA4 0,48, 85 à 88~\% à un stade près}
 \point{8 méthodes}{une explication qui s'accorde entre 8 méthodes post hoc et la note de chaque zone seule : \hi{hippocampe, parahippocampique, amygdale}}
 \point{test fort}{une explication testée : réentraîner sans ces zones, comparé à autant de zones au hasard : \AFAIRE{résultat}}
 \point{code}{un code réutilisable : \texttt{train / eval / run}, un PDF par patient}
@@ -743,7 +743,7 @@ au test, d'une graine à l'autre, la BA CN/AD varie de $\pm$0,04, autant que l'�
 \begin{enumerate}
   \item \textbf{CNN des zones seul} : chaque zone prédit seule la classe du sujet (« grading » par patch, \cite{coupe2012scoring,nguyen2021deep}). L'encodeur partagé apprend des descripteurs utiles à toutes les zones. Augmentation : décalage de $\pm2$ voxels sous l'atlas.
   \medskip
-  \item \textbf{Bout en bout} : sélecteur, transformer et têtes entraînés en même temps que le CNN, qui repart de ses poids avec un pas 10 fois plus petit ($3\cdot10^{-5}$). Seules les $k$ zones gardées passent dans le CNN : ça tient dans le GPU (14~Go). AdamW, arrêt quand la perte de validation stagne 15 époques.
+  \item \textbf{Bout en bout} : sélecteur, transformer et têtes entraînés en même temps que le CNN, qui repart de ses poids avec un learning rate 10 fois plus petit ($3\cdot10^{-5}$). Seules les $k$ zones gardées passent dans le CNN : ça tient dans le GPU (14~Go). AdamW, arrêt quand la loss de validation stagne 15 epochs.
 \end{enumerate}
 
 \bigskip
@@ -751,7 +751,7 @@ au test, d'une graine à l'autre, la BA CN/AD varie de $\pm$0,04, autant que l'�
 \begin{column}{0.48\textwidth}
 \small
 \tete{Choix du modèle}
-meilleure AUC (binaire) ou BA4 (ordinal) de validation, pli par pli.
+meilleure AUC (binaire) ou BA4 (ordinal) de validation, fold par fold.
 
 \medskip
 \tete{Prédiction}
@@ -760,37 +760,37 @@ moyenne des 5 modèles.
 \begin{column}{0.48\textwidth}
 \small
 \tete{Interface}
-le CNN écrit un fichier \texttt{[817, 113, 128]} par pli. L'autre partie du groupe a branché son propre CNN sans toucher au reste.
+le CNN écrit un fichier \texttt{[817, 113, 128]} par fold. L'autre partie du groupe a branché son propre CNN sans toucher au reste.
 \end{column}
 \end{columns}
 \end{frame}
 
-\begin{frame}{Annexe : graines, ensembles et sélecteur guidé par le grading}
+\begin{frame}{Annexe : seeds, ensembles et sélecteur guidé par le grading}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcccc}
 \toprule
 sans / avec âge-sexe & val & test BA ou BA4 & test AUC ou $\kappa$ & AUC MCI ou s/pMCI\\
 \midrule
-\final cn\_ad final, 5 graines & AUC 0,919 / 0,927 & 0,822 / 0,831 & 0,899 / 0,917 & 0,671 / 0,677\\
+\final cn\_ad final, 5 seeds & AUC 0,919 / 0,927 & 0,822 / 0,831 & 0,899 / 0,917 & 0,671 / 0,677\\
 cn\_ad final, ensemble des 5 & AUC 0,928 / 0,931 & 0,856 / 0,830 & 0,901 / 0,918 & 0,672 / 0,676\\
-sélecteur guidé (deux temps), 5 graines & AUC 0,898 / 0,904 & 0,835 / 0,840 & 0,883 / 0,891 & 0,642 / 0,646\\
+sélecteur guidé (deux temps), 5 seeds & AUC 0,898 / 0,904 & 0,835 / 0,840 & 0,883 / 0,891 & 0,642 / 0,646\\
 \midrule
-\final stades final, 5 graines & BA4 0,485 / 0,485 & 0,481 / 0,487 & $\kappa$ 0,659 / 0,675 & 0,713 / 0,716\\
+\final stades final, 5 seeds & BA4 0,485 / 0,485 & 0,481 / 0,487 & $\kappa$ 0,659 / 0,675 & 0,713 / 0,716\\
 stades final, ensemble des 5 & BA4 0,465 / 0,464 & 0,487 / 0,473 & $\kappa$ 0,675 / 0,679 & 0,719 / 0,718\\
-sélecteur guidé (deux temps), 5 graines & BA4 0,449 / 0,457 & 0,426 / 0,428 & $\kappa$ 0,600 / 0,619 & 0,652 / 0,663\\
+sélecteur guidé (deux temps), 5 seeds & BA4 0,449 / 0,457 & 0,426 / 0,428 & $\kappa$ 0,600 / 0,619 & 0,652 / 0,663\\
 \bottomrule
 \end{tabular}
 
 \bigskip
-\small L'ensemble ne fait pas mieux que la moyenne des graines au test : la variance vient surtout du petit nombre de sujets de test. Le sélecteur guidé n'est pas retenu : validation inchangée en CN/AD (0,898 contre 0,896 en deux temps), un peu plus basse en 4 stades (0,449 contre 0,455).
+\small L'ensemble ne fait pas mieux que la moyenne des seeds au test : la variance vient surtout du petit nombre de sujets de test. Le sélecteur guidé n'est pas retenu : validation inchangée en CN/AD (0,898 contre 0,896 en deux temps), un peu plus basse en 4 stades (0,449 contre 0,455).
 \end{frame}
 
 \begin{frame}{Annexe : résultats 4 stades complets}
 \small
 \begin{tabular}{lcccc}
 \toprule
-tête avec âge/sexe, graine 42 & val BA4 & test BA4 & kappa & AUC sMCI/pMCI\\
+tête avec âge/sexe, seed 42 & val BA4 & test BA4 & kappa & AUC sMCI/pMCI\\
 \midrule
 3 seuils sur P(AD) du modèle CN/AD & -- & 0,44 & 0,55 & 0,68\\
 o1 (CNN CN/AD figé) & 0,447 & 0,426 & 0,604 & 0,681\\
@@ -803,7 +803,7 @@ bout en bout, CNN 4 classes & 0,479 & 0,465 & 0,636 & 0,714\\
 \end{tabular}
 
 \bigskip
-Modèle final retenu sur la validation, sur 5 graines (BA4 val 0,485). o1 et o3\_ft viennent d'une première version du code. Pré-entraînement par reconstruction masquée : aucun gain.
+Modèle final retenu sur la validation, sur 5 seeds (BA4 val 0,485). o1 et o3\_ft viennent d'une première version du code. Pré-entraînement par reconstruction masquée : aucun gain.
 \end{frame}
 
 \begin{frame}{Annexe : accord entre méthodes (CN/AD, 17 zones gardées)}

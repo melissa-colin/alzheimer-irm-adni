@@ -25,7 +25,7 @@ Détail de Manal : test fort 1:00, commandes et rapport patient 0:15, limites 0:
 
 1. **Comment évitez-vous la fuite de données ?**
    - Le découpage se fait par sujet, un examen par sujet, et il est commun à tout le groupe.
-   - Tout ce qui utilise les labels est calculé sur le train de chaque pli : cartes de différence, scores des zones, normalisations.
+   - Tout ce qui utilise les labels est calculé sur le train de chaque fold : cartes de différence, scores des zones, normalisations.
    - Le test n'est lu qu'à l'évaluation finale.
 
 2. **Pourquoi l'accuracy équilibrée et pas l'accuracy ?**
@@ -35,11 +35,11 @@ Détail de Manal : test fort 1:00, commandes et rapport patient 0:15, limites 0:
 3. **Pourquoi une tête ordinale ?**
    - Les stades sont ordonnés (CN < sMCI < pMCI < AD).
    - Un score de gravité et 3 seuils ordonnés (style CORAL) punissent moins une erreur d'un stade qu'une erreur de trois.
-   - Résultat (5 graines) : kappa quadratique 0,675 ± 0,012 (0,659 sans âge/sexe), BA4 0,487, et 85 à 88 % des prédictions exactes ou à un stade près.
+   - Résultat (5 seeds) : kappa quadratique 0,675 ± 0,012 (0,659 sans âge/sexe), BA4 0,487, et 85 à 88 % des prédictions exactes ou à un stade près.
 
 4. **Vos résultats sont-ils stables ?**
-   - Sur 5 graines, l'écart-type est de 0,004 en AUC de validation CN/AD et de 0,037 en BA de test : la BA dépend du seuil à 0,5.
-   - CN/AD : AUC de test 0,899 ± 0,006, BA 0,822 ± 0,037 (de 0,76 à 0,88 selon la graine). La graine 42 donne 0,843 ; c'est pour ça qu'on donne la moyenne des graines.
+   - Sur 5 seeds, l'écart-type est de 0,004 en AUC de validation CN/AD et de 0,037 en BA de test : la BA dépend du seuil à 0,5.
+   - CN/AD : AUC de test 0,899 ± 0,006, BA 0,822 ± 0,037 (de 0,76 à 0,88 selon la seed). La seed 42 donne 0,843 ; c'est pour ça qu'on donne la moyenne des seeds.
    - Variance du CNN lui-même : on a entraîné 3 CNN de chaque architecture ; deux CNN de même architecture diffèrent jusqu'à 0,019 d'AUC de validation, autant que l'écart entre architectures.
 
 5. **Pourquoi choisir sur la validation alors que le test est meilleur ailleurs ?**
@@ -74,6 +74,6 @@ Détail de Manal : test fort 1:00, commandes et rapport patient 0:15, limites 0:
 
 11. **Pourquoi le bout en bout et pas seulement deux temps ?**
     - En deux temps, le CNN est gelé après son entraînement seul ; il n'apprend pas ce qui sert au transformer.
-    - Dans l'ablation, ajuster le CNN avec le reste, en partant de ses poids, gagne environ 0,01 en validation dans les deux tâches (AUC 0,908 contre 0,896, BA4 0,468 contre 0,455), plus que l'écart entre graines (environ 0,005).
+    - Dans l'ablation, ajuster le CNN avec le reste, en partant de ses poids, gagne environ 0,01 en validation dans les deux tâches (AUC 0,908 contre 0,896, BA4 0,468 contre 0,455), plus que l'écart entre seeds (environ 0,005).
     - Le CNN seul reste nécessaire comme point de départ : de bout en bout depuis zéro, le modèle fait moins bien et devient instable (écart-type de 0,023 sur l'AUC).
     - C'est faisable parce que le sélecteur choisit les zones sans le CNN : seules les k zones gardées passent dans le CNN, ce qui tient dans le GPU.
