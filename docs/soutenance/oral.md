@@ -10,16 +10,16 @@ Les notes de chaque slide sont dans `soutenance.tex`, en commentaires `% NOTE (d
 |---|---|---|---|---|
 | Mélissa | 1 à 4 | titre, problème, données, zones | 3:00 | 3:00 |
 | Noé | 5 à 7 | modèle, deux choix (tête ordinale, entraînement), résultats et littérature | 4:00 | 7:00 |
-| Aïche | 8 à 10 | ablation, 10 méthodes et vote, zones sûres | 3:45 | 10:45 |
-| Manal | 11 à 13 | test fort, à retenir, questions | 2:15 | 13:00 |
+| Aïche | 8 à 11 | ablation, 10 méthodes et vote, zones sûres, grading | 4:15 | 11:15 |
+| Manal | 12 à 14 | test fort, à retenir, questions | 2:15 | 13:30 |
 
-Il reste environ 2 min de marge sur les 15 min.
+Il reste environ 1 min 30 de marge sur les 15 min.
 
 ## Transitions
 
 - **Mélissa → Noé** (après les zones) : « On a donc 113 zones et un score par zone ; Noé va montrer comment le modèle s'en sert. »
 - **Noé → Aïche** (après les résultats) : « Aïche va montrer ce que chaque partie du modèle apporte, puis comment on l'explique. »
-- **Aïche → Manal** (après les zones sûres) : « Manal va montrer comment on vérifie que ces zones comptent vraiment. »
+- **Aïche → Manal** (après le grading) : « Manal va montrer comment on vérifie que ces zones comptent vraiment. »
 
 ## Questions probables du jury
 

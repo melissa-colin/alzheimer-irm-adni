@@ -135,14 +135,9 @@
 \end{tikzpicture}
 \vfill
 \begin{columns}[T]
-\begin{column}{0.45\textwidth}
-\centering\tete{Classer}
-CN contre AD, et les \hi{4 stades ordonnés}
-\end{column}
-\begin{column}{0.45\textwidth}
-\centering\tete{Expliquer}
-sur quelles \hi{régions du cerveau} repose la décision
-\end{column}
+\begin{column}{0.30\textwidth}\centering\chiffre[22]{1 IRM 3D}{par sujet}\end{column}
+\begin{column}{0.30\textwidth}\centering\chiffre[22]{113 zones}{nommées, pas des voxels}\end{column}
+\begin{column}{0.30\textwidth}\centering\chiffre[22]{vérifier}{l'explication en réentraînant}\end{column}
 \end{columns}
 \vfill
 \end{frame}
@@ -165,6 +160,8 @@ sur quelles \hi{régions du cerveau} repose la décision
     node[midway, below=5pt, font=\footnotesize, text=muted] {entraînement};
   \draw[decorate, decoration={brace, mirror, amplitude=4pt}, muted] (4.71,-0.1) -- (5.82,-0.1)
     node[midway, below=5pt, font=\footnotesize, text=muted] {validation};
+  \draw[decorate, decoration={brace, mirror, amplitude=4pt}, muted] (5.95,-0.1) -- (7.6,-0.1)
+    node[midway, below=5pt, font=\footnotesize, text=muted] {lu une fois, à la fin};
 \end{tikzpicture}
 \vfill
 \begin{columns}[T]
@@ -354,39 +351,55 @@ CNN gelé (une seule étape) & \AFAIRE{} & \AFAIRE{}\\
 % NOTE (1:15, Aïche) : les méthodes d'explicabilité se contredisent souvent : on ne retient une zone que si plusieurs méthodes indépendantes la désignent. Les deux méthodes du sélecteur disent où le modèle regarde, pas ce qui fait sa décision : elles servent de comparaison.
 
 % =====================================================================
-\begin{frame}{Les zones sûres}
-\begin{columns}[c]
-\begin{column}{0.48\textwidth}
+\begin{frame}{Le modèle s'appuie sur l'hippocampe, pas sur les ventricules}
 \centering
-\includegraphics[width=\linewidth]{cn_ad_sures.png}
-\leg{\ACORR{zones sûres, modèle CN/AD (à refaire avec le modèle final)}}
+\includegraphics[width=0.92\textwidth]{cn_ad_sures.png}
+\leg{\ACORR{zones sûres du modèle CN/AD, à refaire avec le modèle final}}
+\vfill
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\centering
+\tete{\color{c1}utilisées par le modèle}
+\ACORR{hippocampes, amygdale, parahippocampiques}
 \end{column}
-\begin{column}{0.48\textwidth}
+\begin{column}{0.46\textwidth}
 \centering
-\tete{Le modèle}
-\ACORR{hippocampes, amygdale, gyrus parahippocampique}
-
-\bigskip
-\tete{Les cartes de différence}
-caudé et ventricules
-
-\bigskip
-\leg{les cartes montrent ce qui diffère ; le modèle ne s'en sert pas forcément}
+\tete{\color{muted}en tête des cartes, mais peu utilisées}
+caudé, ventricules, putamen
 \end{column}
 \end{columns}
+\vfill
 \end{frame}
-% NOTE (1:30, Aïche) : les zones sûres du modèle sont celles connues dans la littérature. Les cartes de différence mettent en avant le caudé et les ventricules, que le modèle utilise peu. La note de chaque zone seule (grading, ante hoc) confirme le vote. Transition : « Manal va montrer comment on vérifie que ces zones comptent vraiment. »
+% NOTE (1:15, Aïche) : les zones sûres du modèle sont celles connues dans la littérature. Les cartes de différence mettent en avant le caudé et les ventricules, que le modèle utilise peu.
+
+% =====================================================================
+\begin{frame}{Une explication ante hoc confirme le vote}
+\vfill
+\begin{columns}[c]
+\begin{column}{0.46\textwidth}
+\tete{Chaque zone notée seule}
+{\small\color{muted}la tête par zone du CNN : AUC de validation de chaque zone}
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\chiffre[36]{\ACORR{0,91}}{accord avec le vote des méthodes, CN/AD\\(\ACORR{0,60} en 4 stades)}
+\vspace{6mm}
+{\large mêmes zones, vues de deux façons\par}
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+% NOTE (0:45, Aïche) : réponse à « vos méthodes sont toutes post hoc » : la tête par zone fait partie du modèle ; son AUC de validation dit ce que la zone sait seule. L'accord (corrélation de Spearman) avec le vote des méthodes est fort en CN/AD. Transition : « Manal va montrer comment on vérifie que ces zones comptent vraiment. »
 
 % =====================================================================
 \begin{frame}{Vérifier : réentraîner sans les zones sûres}
 \begin{columns}[c]
 \begin{column}{0.4\textwidth}
 \small
-\tete{Test fort}
-réentraîner sans les zones sûres, puis sans autant de zones au hasard ou des cartes
+{\large On interdit les zones sûres\\et on réentraîne.\par}
 
-\bigskip
-si les zones sûres comptent, les retirer coûte \hi{plus}
+\vspace{6mm}
+{\large Perd-on plus qu'en retirant\\autant de zones \hi{au hasard} ?\par}
 \end{column}
 \begin{column}{0.56\textwidth}
 \centering
