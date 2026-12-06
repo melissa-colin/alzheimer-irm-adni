@@ -282,18 +282,18 @@ CN contre AD, sMCI contre pMCI : un score par zone
 \cmidrule(lr){2-3}\cmidrule(lr){4-4}\cmidrule(l){5-5}
  & BA & AUC & BA & BA4\\
 \midrule
-\MAJ{CNN 3D, cerveau entier \parencite{wen2020convolutional}} & \MAJ{0,82} & -- & \MAJ{0,69} & --\\
-\MAJ{CNN 3D, hippocampes \parencite{wen2020convolutional}} & \MAJ{0,89} & -- & \MAJ{0,74} & --\\
-\MAJ{Deep grading \parencite{nguyen2021deep}} & \MAJ{0,87} & -- & \MAJ{0,74} & --\\
-\MAJ{HybNet \parencite{lian2022attention}} & \MAJ{0,92$^\dagger$} & \MAJ{0,97} & \MAJ{0,83$^\dagger$} & --\\
-\MAJ{Ordinal ranking \parencite{li2017deep}} & -- & \MAJ{0,94} & -- & \MAJ{0,47}\\
+CNN 3D, cerveau entier \parencite{wen2020convolutional} & 0,82 & -- & 0,69 & --\\
+CNN 3D, hippocampes \parencite{wen2020convolutional} & 0,89 & -- & 0,74 & --\\
+Deep grading \parencite{nguyen2021deep} & 0,87 & -- & 0,74 & --\\
+HybNet \parencite{lian2022attention} & \textbf{0,92}$^\dagger$ & \textbf{0,97} & \textbf{0,83}$^\dagger$ & --\\
+Ordinal ranking \parencite{li2017deep} & -- & 0,94 & -- & 0,47\\
 \midrule
 \final \semibold nous & 0,86 & 0,91 & 0,67 & \semibold 0,49\\
 \bottomrule
 \end{tabular}
 
 \vfill
-\leg{$^\dagger$ accuracy simple. \MAJ{En orange : chiffres publiés, sur d'autres sujets d'ADNI : ordre de grandeur, à refaire sur notre découpage.} Nous : moyenne de 5 seeds.}
+\leg{$^\dagger$ accuracy simple. En gras : le meilleur de chaque colonne. Chiffres publiés, sur d'autres sujets d'ADNI et d'autres découpages : ordre de grandeur seulement. Nous : moyenne de 5 seeds.}
 \vfill
 \begin{columns}[T]
 \begin{column}{0.3\textwidth}\centering\chiffre[22]{0,91}{AUC CN/AD}\end{column}

@@ -385,25 +385,25 @@ votent.
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
 Méthode & Entrée & BA & AUC & BA & AUC & BA4 & kappa \\
 \midrule
-\MAJ{Wen \etal~\cite{wen2020convolutional}, SVM} & \MAJ{cerveau entier} & \MAJ{0,88} & -- & \MAJ{0,75} & -- & -- & -- \\
-\MAJ{Wen \etal~\cite{wen2020convolutional}, CNN 3D} & \MAJ{cerveau entier} & \MAJ{0,82} & -- & \MAJ{0,69} & -- & -- & -- \\
-\MAJ{Wen \etal~\cite{wen2020convolutional}, CNN 3D} & \MAJ{hippocampes} & \MAJ{0,89} & -- & \MAJ{0,74} & -- & -- & -- \\
-\MAJ{Wen \etal~\cite{wen2020convolutional}, multi-patchs} & \MAJ{patchs} & \MAJ{0,81} & -- & \MAJ{0,70} & -- & -- & -- \\
+Wen \etal~\cite{wen2020convolutional}, SVM & cerveau entier & 0,88 & -- & 0,75 & -- & -- & -- \\
+Wen \etal~\cite{wen2020convolutional}, CNN 3D & cerveau entier & 0,82 & -- & 0,69 & -- & -- & -- \\
+Wen \etal~\cite{wen2020convolutional}, CNN 3D & hippocampes & 0,89 & -- & 0,74 & -- & -- & -- \\
+Wen \etal~\cite{wen2020convolutional}, multi-patchs & patchs & 0,81 & -- & 0,70 & -- & -- & -- \\
 \addlinespace
-\MAJ{LDMIL~\cite{liu2018landmark}} & \MAJ{patchs} & \MAJ{0,91$^\dagger$} & \MAJ{0,96} & \MAJ{0,77$^\dagger$} & \MAJ{0,78} & -- & -- \\
-\MAJ{HybNet~\cite{lian2022attention}} & \MAJ{patchs} & \MAJ{0,92$^\dagger$} & \MAJ{\textbf{0,97}} & \MAJ{\textbf{0,83}$^\dagger$} & \MAJ{\textbf{0,79}} & -- & -- \\
-\MAJ{Deep grading~\cite{nguyen2021deep}} & \MAJ{patchs, structures} & \MAJ{0,87} & -- & \MAJ{0,74} & -- & -- & -- \\
-\MAJ{M3T~\cite{jang2022m3t}} & \MAJ{cerveau entier} & \MAJ{\textbf{0,93}$^\dagger$} & \MAJ{0,96} & -- & -- & -- & -- \\
+LDMIL~\cite{liu2018landmark} & patchs & 0,91$^\dagger$ & 0,96 & 0,77$^\dagger$ & 0,78 & -- & -- \\
+HybNet~\cite{lian2022attention} & patchs & 0,92$^\dagger$ & \textbf{0,97} & \textbf{0,83}$^\dagger$ & \textbf{0,79} & -- & -- \\
+Deep grading~\cite{nguyen2021deep} & patchs, structures & 0,87 & -- & 0,74 & -- & -- & -- \\
+M3T~\cite{jang2022m3t} & cerveau entier & \textbf{0,93}$^\dagger$ & 0,96 & -- & -- & -- & -- \\
 \addlinespace
-\MAJ{Deep ordinal ranking~\cite{li2017deep}} & \MAJ{hippocampes} & -- & \MAJ{0,94} & -- & -- & \MAJ{0,47} & -- \\
+Deep ordinal ranking~\cite{li2017deep} & hippocampes & -- & 0,94 & -- & -- & 0,47 & -- \\
 \midrule
 \rowcolor{gray!12}\textbf{Notre modèle} (5 seeds) & 113 zones & 0,86 & 0,91 & 0,67 & 0,72 & \textbf{0,49} & \textbf{0,68} \\
 \bottomrule
 \end{tabular}
 \caption{Nos résultats au test et ceux publiés sur ADNI. BA : accuracy équilibrée ; kappa : kappa de Cohen à pondération quadratique ; $^\dagger$ accuracy
 simple ; -- : non rapporté ; en gras, le meilleur de chaque colonne. sMCI/pMCI : notre modèle à quatre
-stades. \MAJ{En orange, chiffres publiés sur d'autres sujets d'ADNI et d'autres découpages, à refaire sur
-notre découpage.}}
+stades. Les chiffres publiés viennent d'autres sujets d'ADNI et d'autres découpages : ordre de grandeur
+seulement.}
 \label{tab:sota}
 \end{table*}
 
