@@ -36,6 +36,7 @@
 \usepackage{flafter}
 \usepackage{stfloats}   % figures pleine largeur possibles en bas de page   % une figure ou un tableau ne passe jamais avant sa section
 \begin{document}
+\raggedbottom   % pas de blancs étirés entre les paragraphes
 \maketitle
 % NOTE-COULEURS-DEBUT
 \noindent{\small\textcolor{red}{Version de travail : en rouge, à compléter ;} \MAJ{en orange, chiffres et noms qui peuvent changer avec le réentraînement du 6 décembre.}}\par
@@ -227,8 +228,10 @@ une moyenne globale et une couche linéaire donnent un vecteur de 128 par zone. 
 pré-entraîné seul, dans chaque pli : chaque zone doit prédire la classe du sujet à partir de son
 vecteur, comme dans le \og grading \fg{} par patch~\cite{coupe2012scoring,nguyen2021deep}, avant
 l'entraînement de bout en bout du modèle complet. Pour les
-quatre stades, nous utilisons une variante à blocs résiduels, \texttt{resnet\_bn}
-(section~\ref{sec:resnet}).
+quatre stades, nous utilisons une autre version du CNN, \texttt{resnet\_bn}, meilleure sur cette
+tâche (section~\ref{sec:resnet}) : chaque bloc ajoute son entrée à sa sortie (bloc résiduel), un
+troisième canal donne l'IRM autour de la zone, et les zones droites sont retournées en miroir pour
+ressembler aux zones gauches.
 
 \paragraph{Sélecteur.} Un petit MLP partagé reçoit pour chaque couple (sujet, zone) sept
 entrées : le score des cartes de différence du pli, le score littérature, le signe moyen de
