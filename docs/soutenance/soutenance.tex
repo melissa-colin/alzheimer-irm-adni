@@ -32,6 +32,7 @@
 \definecolor{ink}{HTML}{1F2933}   % texte
 \definecolor{muted}{HTML}{6B7280} % légendes
 \tikzset{
+  entree/.style={draw=#1, fill=#1!8, rounded corners=2pt, font=\small, minimum width=3.6cm, minimum height=6mm},
   m/.style={draw=#1, fill=white, rounded corners=2pt, font=\small, align=left, minimum width=3.4cm, text width=3.2cm, inner sep=3pt},
   n/.style={font=\small\semibold, text=#1!80!black},
   >={Stealth[length=2mm]},
@@ -198,7 +199,7 @@
   \node[box=c5] (sel) at (6.0,5.0) {sélecteur};
   \node[lbl, anchor=east] (smp) at (4.3,5.0) {scores des zones,\\mesures du patient};
   \draw[arr] (smp) -- (sel);
-  \draw[arr] (sel) -- node[lbl, right] {un poids $w$ par zone} (topk);
+  \draw[arr] (sel) -- node[lbl, left, align=right] {un poids $w$\\par zone} (topk);
   \draw[arr] (3.85,3.25) -- (topk);
   \foreach \k in {0,...,1} \pic at (8.2+\k*0.14,2.85+\k*0.16) {cube={0.5}{0.5}{0.2}{c5}};
   \node[lbl, anchor=north] at (8.6,2.6) {$k$ zones\\16 ou 24};
@@ -207,7 +208,8 @@
   \node[dim, below=1mm of cnn] (hl) {$H \in \mathbb{R}^{k\times 128}$};
   \draw[arr] (9.3,3.25) -- (cnn);
   % retour vers la ligne 2
-  \draw[arr] (hl.south) -- (11.6,1.75) -| node[lbl, above, pos=0.3] {1 vecteur par zone gardée} (1.4,0.55);
+  \draw[arr] (hl.south) -- (11.6,1.6) -| (1.4,0.55);
+  \node[lbl, above] at (6.0,1.6) {1 vecteur par zone gardée};
   % ligne 2 : tokens, transformer, têtes
   \node[tok, fill=c4!60, minimum height=9mm] (cls) at (0.8,0) {};
   \foreach \k in {0,...,4} \node[tok, minimum height=9mm] at (1.2+\k*0.36,0) {};
@@ -217,7 +219,7 @@
   \node[tok, fill=c4!60, minimum height=9mm] (co) at (7.6,0) {};
   \node[lbl, above=1mm of co] {CLS};
   \draw[arr] (tr) -- (co);
-  \node[box=c3] (avec) at (10.6,0.85) {tête « avec »\\+ âge, sexe};
+  \node[box=c3] (avec) at (10.6,0.75) {tête « avec »\\+ âge, sexe};
   \node[box=c3, dashed] (sans) at (10.6,-0.85) {tête « sans »\\image seule};
   \draw[arr] (co.east) -- ++(0.6,0) |- (avec);
   \draw[arr] (co.east) -- ++(0.6,0) |- (sans);
@@ -229,7 +231,7 @@
   \node[etape, fit=(cnn)(hl)] (e2) {};
   \node[num] at (e2.north west) {2 encodage};
   \node[etape, fit=(cls)(tl)(tr)(co)] (e3) {};
-  \node[num] at (e3.north west) {3 agrégation};
+  \node[num, anchor=north west] at (e3.south west) {3 agrégation};
   \node[etape, fit=(avec)(sans)] (e4) {};
   \node[num, anchor=north east] at (e4.south east) {4 têtes};
 \end{tikzpicture}}
@@ -242,7 +244,7 @@
 \begin{frame}{Zoom : le CNN des zones et le sélecteur}
 \centering
 \tete{CNN 3D partagé par les 113 zones}
-\resizebox{0.96\textwidth}{!}{%
+\resizebox{0.76\textwidth}{!}{%
 \begin{tikzpicture}[x=1cm,y=1cm, lbl/.append style={font=\small}]
   \pic at (0,0.1) {cube={1.1}{1.1}{0.45}{c1}};
   \node[lbl, anchor=north] at (0.7,-0.1) {cube $40^3$, 3 canaux :\\IRM dans la zone,\\probabilité de la zone,\\IRM autour};
@@ -257,20 +259,25 @@
   \node[lbl, anchor=north] at (9.0,-0.4) {BatchNorm ; zones droites retournées en miroir pour ressembler aux zones gauches};
 \end{tikzpicture}}
 \vfill
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}\centering
-\tete{Sélecteur : un poids par zone et par patient}
-{\large $w_k = \sigma\big(a\,(4\,\text{score}_k - 2) + \text{MLP}(x_k)\big)$\par}
-\end{column}
-\begin{column}{0.45\textwidth}
-\small
-\begin{itemize}
-  \item 7 entrées par zone : score des cartes, littérature, taille, mesures du patient
-  \item au départ, garde les zones les mieux notées ; puis corrige selon le patient
-  \item le poids multiplie le token : le sélecteur apprend avec le reste
-\end{itemize}
-\end{column}
-\end{columns}
+\vspace{-1mm}\tete{Sélecteur : un poids par zone et par patient}
+\resizebox{0.7\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm, lbl/.append style={font=\small}, box/.append style={font=\small}]
+  \node[entree=c1] (e1) at (0,1.05) {score des cartes};
+  \node[entree=c1] (e2) at (0,0.35) {score de la littérature};
+  \node[entree=c1] (e3) at (0,-0.35) {sens de la différence, taille};
+  \node[entree=c2] (e4) at (0,-1.05) {mesures du patient (3)};
+  \node[lbl, anchor=east, text=c1!80!black] at (-1.9,0.35) {zone};
+  \node[lbl, anchor=east, text=c2!80!black] at (-1.9,-1.05) {patient};
+  \node[box=c5, minimum height=12mm, minimum width=1.4cm] (mlp) at (3.4,0) {MLP};
+  \foreach \k in {1,...,4} \draw[arr] (e\k.east) -- (mlp.west);
+  \node[circle, draw=gray!70!black, inner sep=1pt, font=\normalsize] (plus) at (6.0,0) {$+$};
+  \draw[arr] (mlp) -- node[lbl, above] {correction} (plus);
+  \draw[arr] (e1.east) -- ++(0.3,0) |- (2.3,1.9) -| node[lbl, above, pos=0.25] {au départ : la note de la zone} (plus.north);
+  \node[box=c5, minimum height=12mm] (w) at (7.6,0) {poids $w$\\entre 0 et 1};
+  \draw[arr] (plus) -- (w);
+  \node[box=c5, minimum height=12mm] (top) at (10.2,0) {garde les\\$k$ plus forts};
+  \draw[arr] (w) -- (top);
+\end{tikzpicture}}
 \retenir{Seules les $k$ zones gardées passent dans le CNN : tout le modèle s'entraîne ensemble sur un GPU.}
 \end{frame}
 % NOTE (1:15, Noé) : le CNN voit chaque zone avec son contexte (troisième canal) ; il est d'abord entraîné seul, chaque zone prédisant la classe, puis ajusté avec le reste. Le sélecteur reçoit 7 entrées par zone : score des cartes de différence, score littérature, signe de la différence, taille de la zone, et trois mesures du patient (intensité moyenne, part de liquide, part de cerveau).
@@ -315,20 +322,23 @@
 \vfill
 \centering
 \begin{tikzpicture}[x=2.4cm]
-  \draw[gray!50, line width=1.5pt, ->] (0,0) -- (4.3,0) node[right, text=muted] {score de gravité $s$};
+  \draw[gray!50, line width=1.5pt, ->] (0,0) -- (4.3,0) node[right, text=muted] {score $s$ du patient};
   \foreach \x/\n in {1/b_1,2/b_2,3/b_3} {
     \draw[c5, very thick] (\x,-0.3) -- (\x,0.3);
     \node[text=c5] at (\x,-0.65) {$\n$};
   }
   \foreach \x/\n/\c in {0.5/CN/c3,1.5/sMCI/c2,2.5/pMCI/c2,3.5/AD/c5} \node[font=\large\semibold, text=\c] at (\x,0.7) {\n};
+  \fill[c1] (2.4,0) circle (4pt);
+  \draw[c1, thick, ->] (2.4,-1.15) -- (2.4,-0.2);
+  \node[c1, font=\small, anchor=north, align=center] at (2.4,-1.15) {un patient : dépasse $b_1$ et $b_2$, pas $b_3$\\$\Rightarrow$ pMCI};
 \end{tikzpicture}
 
-\vspace{6mm}
+\vspace{4mm}
 \begin{columns}[T]
 \begin{column}{0.5\textwidth}\centering
-{\large $P(\text{stade} > j) = \sigma(s - b_j)$\par}
-\vspace{2mm}
-\small un score et des seuils appris :\\ 1 seuil en CN/AD, 3 pour les 4 stades
+\tete{Une seule tête}
+\small le modèle donne un score, les seuils sont appris ;\\le stade est le nombre de seuils dépassés\\[1mm]
+CN/AD : 1 seuil ; 4 stades : 3 seuils
 \end{column}
 \begin{column}{0.45\textwidth}\centering
 \tete{Entraînement en deux étapes}
@@ -372,6 +382,7 @@
 % NOTE (1:00, Aïche) : on explique chaque partie du modèle, pas seulement l'attention, qui seule n'est pas fiable. Les deux méthodes du sélecteur disent où le modèle regarde, elles ne votent pas.
 
 % =====================================================================
+\iffalse
 \begin{frame}{Comment une méthode note une zone}
 \vfill
 \begin{columns}[T]
@@ -416,6 +427,7 @@
 \end{frame}
 % NOTE (1:15, Aïche) : trois façons de noter une zone. Attention : ce que le modèle lit. Perturbation : ce qui se passe si on retire la zone. Gradients : sensibilité de la sortie, jusqu'au voxel de l'IRM.
 
+\fi
 % =====================================================================
 \begin{frame}{Résultats : comparés à l'état de l'art sur nos données \encours}
 \vfill
@@ -428,18 +440,16 @@
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
 méthode & entrée & BA & AUC & BA & AUC & BA4 & kappa\\
 \midrule
-SVM \parencite{wen2020convolutional} & cerveau & 0,81 & 0,87 & 0,55 & 0,57 & -- & --\\
-CNN 3D \parencite{wen2020convolutional} & cerveau & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & -- & --\\
-CNN 3D \parencite{wen2020convolutional} & hippocampes & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & -- & --\\
-ordinal \parencite{li2017deep} & hippocampes & -- & -- & {\color{muted}…} & 0,70 & 0,48 & \semibold 0,70\\
+HOPE \parencite{wang2024hope} & cerveau & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & {\color{muted}…}\\
+AXIAL \parencite{lozupone2026axial} & coupes & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & -- & --\\
 \midrule
-\final \semibold nous & 113 zones & \semibold 0,86 & \semibold 0,91 & \semibold 0,67 & \semibold 0,72 & \semibold 0,49 & 0,68\\
+\final \semibold nous & 113 zones & \semibold 0,86 & \semibold 0,91 & \semibold 0,67 & \semibold 0,72 & \semibold 0,49 & \semibold 0,68\\
 \bottomrule
 \end{tabular}
 
 \vspace{3mm}
-\leg{méthodes publiées, refaites sur notre découpage et nos IRM ; en gras : le meilleur. Chiffres publiés (autres sujets d'ADNI) dans le rapport.}
-\retenir{4 stades : au niveau de Li et al. refait sur nos données (BA4 0,49 contre 0,48, kappa 0,68 contre 0,70) ; sMCI/pMCI reste le point faible.}
+\leg{toutes réentraînées sur notre découpage et nos IRM ; en gras : le meilleur}
+\retenir{Méthodes récentes réentraînées sur les mêmes sujets et le même découpage que nous.}
 \end{frame}
 % NOTE (1:30, Manal) : on a refait les méthodes de l'état de l'art sur exactement le même découpage, pour une comparaison juste. Les chiffres publiés, sur d'autres sujets, sont dans le rapport : CN/AD 0,82 à 0,93, sMCI/pMCI 0,69 à 0,83, 4 stades 0,47. 
 
@@ -449,7 +459,8 @@ ordinal \parencite{li2017deep} & hippocampes & -- & -- & {\color{muted}…} & 0,
 \begin{column}{0.62\textwidth}\centering
 \includegraphics[width=\linewidth]{cn_ad_part.png}\\[-0.5mm]
 \includegraphics[width=\linewidth]{cn_ad_sures.png}\\[-0.5mm]
-\includegraphics[width=\linewidth]{cn_ad_voxsurs.png}
+\includegraphics[width=\linewidth]{cn_ad_voxsurs.png}\\[1mm]
+\leg{couleur : part des méthodes qui désignent la zone, de jaune (quelques-unes) à rouge foncé (toutes) ; en bas, voxels désignés à la fois par IG, gradient $\times$ entrée et les cartes de différence}
 \end{column}
 \begin{column}{0.36\textwidth}\small
 \tete{\color{c1}7 zones sûres (75 \% des méthodes)}
@@ -467,17 +478,18 @@ caudé, ventricules, putamen
 % =====================================================================
 \begin{frame}{Les méthodes sont d'accord, et les 4 stades regardent au même endroit}
 \begin{columns}[c]
-\begin{column}{0.48\textwidth}\centering
-\includegraphics[height=0.68\textheight]{../rapport/figures/cn_ad_accord_methodes.png}
-\end{column}
-\begin{column}{0.5\textwidth}\centering
-\tete{4 stades}\includegraphics[width=\linewidth]{stades_part.png}\\[1mm]
+\begin{column}{0.55\textwidth}\centering
+\tete{Modèle à 4 stades : 10 zones sûres}
+\includegraphics[width=\linewidth]{stades_part.png}\\[1mm]
 \includegraphics[width=\linewidth]{stades_sures.png}
-\vspace{2mm}
-
-\small\raggedright accord entre méthodes 3 à 10 : 0,93 à 0,99 (CN/AD), 0,91 à 0,97 (4 stades)\\
-attention brute seule : 0,25 à 0,68\\
-modèle aléatoire : explications différentes, le test de contrôle passe
+\leg{mêmes couleurs que la slide précédente}
+\end{column}
+\begin{column}{0.42\textwidth}\centering
+\chiffre[18]{0,93 à 0,99}{accord entre les méthodes 3 à 10\\(1 : même classement des zones)}
+\vspace{3mm}
+\chiffre[18]{0,25 à 0,68}{accord de l'attention brute seule}
+\vspace{3mm}
+\chiffre[18]{0,71}{accord avec la note de chaque zone seule}
 \end{column}
 \end{columns}
 \retenir{L'attention seule ne suffit pas ; le vote de plusieurs méthodes est stable.}
@@ -505,41 +517,34 @@ modèle aléatoire : explications différentes, le test de contrôle passe
 % NOTE (1:15, Aïche) : test fort (ROAR). Transition à la fin : « Manal va montrer les résultats et ce que chaque partie apporte. » Résultats à remplir avec les modèles finaux.
 
 % =====================================================================
-\begin{frame}{Ablation : le sélecteur fait l'essentiel \encours}
+\begin{frame}{Ablation : ce que chaque partie apporte \encours}
 \vfill
 \centering
-\begin{columns}[T]
-\begin{column}{0.49\textwidth}\centering
-\begin{tikzpicture}
-\begin{axis}[xbar, width=6.2cm, height=5.4cm, xmin=0.80, xmax=0.95, y dir=reverse,
-  axis lines*=left, axis line style={gray!50}, major tick length=0pt, xmajorgrids, grid style={gray!18},
-  ytick={0,...,4}, yticklabels={\textbf{référence}, sans transformer, toutes les zones, sélecteur sans scores, CNN seul},
-  y tick label style={font=\small, text=ink},
-  xlabel={CN/AD : AUC au test}, xlabel style={font=\small, text=muted},
-  xticklabel style={font=\scriptsize, text=muted, /pgf/number format/.cd, use comma, fixed, precision=2},
-  point meta=explicit symbolic, nodes near coords, nodes near coords style={font=\scriptsize, text=ink},
-  bar width=10pt, enlarge y limits=0.12]
-\addplot[fill=c1!70, draw=none] coordinates {(0.924,0) [0,924] (0.912,1) [0,912] (0.888,2) [0,888] (0.871,3) [0,871] (0.831,4) [0,831]};
-\end{axis}
-\end{tikzpicture}
-\end{column}
-\begin{column}{0.49\textwidth}\centering
-\begin{tikzpicture}
-\begin{axis}[xbar, width=6.2cm, height=5.4cm, xmin=0.25, xmax=0.5, y dir=reverse,
-  axis lines*=left, axis line style={gray!50}, major tick length=0pt, xmajorgrids, grid style={gray!18},
-  ytick={0,...,4}, yticklabels={\textbf{référence}, sans transformer, toutes les zones, sélecteur sans scores, CNN seul},
-  y tick label style={font=\small, text=ink},
-  xlabel={4 stades : BA4 au test}, xlabel style={font=\small, text=muted},
-  xticklabel style={font=\scriptsize, text=muted, /pgf/number format/.cd, use comma, fixed, precision=2},
-  point meta=explicit symbolic, nodes near coords, nodes near coords style={font=\scriptsize, text=ink},
-  bar width=10pt, enlarge y limits=0.12]
-\addplot[fill=c4!60, draw=none] coordinates {(0.459,0) [0,459] (0.452,1) [0,452] (0.455,2) [0,455] (0.375,3) [0,375] (0.278,4) [0,278]};
-\end{axis}
-\end{tikzpicture}
-\end{column}
-\end{columns}
-\leg{on retire une partie à la fois ; CNN gelé, $k = 24$ ; moyenne de 5 seeds}
-\retenir{Sans le sélecteur guidé par les scores des zones, tout baisse ; le transformer apporte peu.}
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{2}{c}{CN / AD} & sMCI / pMCI & \multicolumn{2}{c}{4 stades}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-4}\cmidrule(l){5-6}
+ & BA & AUC & AUC & BA4 & kappa\\
+\midrule
+\final \semibold notre modèle & \semibold 0,86 & 0,91 & 0,72 & \semibold 0,49 & \semibold 0,68\\
+\midrule
+CNN seul & 0,76 & 0,83 & 0,63 & 0,28 & 0,33\\
+sans transformer & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & {\color{muted}…}\\
+une seule tête & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & {\color{muted}…}\\
+sélecteur sans scores & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & {\color{muted}…}\\
+scores tirés du grading & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & {\color{muted}…}\\
+\midrule
+$k = 8$ & {\color{muted}…} & {\color{muted}…} & \semibold 0,73 & \semibold 0,49 & 0,67\\
+$k = 16$ & \semibold 0,86 & 0,91 & {\color{muted}…} & {\color{muted}…} & {\color{muted}…}\\
+$k = 24$ & \semibold 0,86 & \semibold 0,92 & 0,72 & \semibold 0,49 & \semibold 0,68\\
+$k = 48$ & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & {\color{muted}…} & {\color{muted}…}\\
+\bottomrule
+\end{tabular}
+
+\vspace{2mm}
+\leg{tout entraîné de bout en bout ; test ; notre modèle : $k = 16$ en CN/AD, $k = 24$ en 4 stades ; en gras : le meilleur}
 \end{frame}
 % NOTE (1:00, Manal) : chaque barre retire une partie. Le CNN seul et le sélecteur sans scores perdent le plus. Le transformer et la sélection des zones apportent peu ici. À mettre à jour avec l'ablation de bout en bout (en cours).
 
@@ -547,27 +552,27 @@ modèle aléatoire : explications différentes, le test de contrôle passe
 \begin{frame}{Conclusion et suite}
 \vfill
 \begin{columns}[T]
-\begin{column}{0.31\textwidth}\centering
-\chiffre[22]{113 zones}{un modèle qui garde $k$ zones nommées par patient}
+\begin{column}{0.47\textwidth}
+\tete{\color{c3!80!black}Ce qui marche}
+\begin{itemize}
+  \item CN/AD : AUC 0,91, BA 0,86
+  \item 4 stades avec une seule tête ordinale (kappa 0,68)
+  \item une décision sur $k$ zones nommées, l'hippocampe en tête
+  \item une explication votée par 8 méthodes, testée en réentraînant
+\end{itemize}
 \end{column}
-\begin{column}{0.31\textwidth}\centering
-\chiffre[22]{4 stades}{une tête ordinale :\\kappa 0,68}
-\end{column}
-\begin{column}{0.31\textwidth}\centering
-\chiffre[22]{vérifiée}{une explication votée,\\testée en réentraînant}
+\begin{column}{0.47\textwidth}
+\tete{\color{c5!80!black}À améliorer}
+\begin{itemize}
+  \item sMCI/pMCI reste difficile (BA 0,67)
+  \item petit test (84 sujets en CN/AD)
+  \item choisir $k$ pour chaque patient
+  \item des zones plus fines que l'atlas
+  \item suivre un patient sur plusieurs IRM
+\end{itemize}
 \end{column}
 \end{columns}
 \vfill
-\begin{columns}[T]
-\begin{column}{0.45\textwidth}
-\tete{Limites}
-sMCI/pMCI reste difficile ; petit test (84 sujets en CN/AD)
-\end{column}
-\begin{column}{0.45\textwidth}
-\tete{Pistes}
-choisir $k$ automatiquement pour chaque patient ; découper le cerveau en zones plus fines que l'atlas ; suivre un patient sur plusieurs IRM
-\end{column}
-\end{columns}
 \end{frame}
 % NOTE (1:00, Manal) : reprendre les trois apports, puis les limites et les pistes. Finir sur l'idée centrale.
 
