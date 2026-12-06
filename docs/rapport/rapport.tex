@@ -14,6 +14,7 @@
 \usepackage{microtype}
 \usepackage{array}
 \usepackage{multirow}
+\usepackage{colortbl}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
 \setlist{nosep,leftmargin=*}
@@ -369,6 +370,39 @@ le test : chaque méthode donne l'importance moyenne de chaque zone sur les suje
 méthodes votent avec la même règle. La permutation (7) peut alors voter aussi : huit méthodes
 votent.
 
+% tableau de la section Résultats : source placée ici pour qu'il tombe en bas de la page 4
+\begin{table*}[b]
+\centering\small
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{CN contre AD} & \multicolumn{2}{c}{sMCI contre pMCI} & \multicolumn{2}{c}{4 stades} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Méthode & Entrée & BA & AUC & BA & AUC & BA4 & kappa \\
+\midrule
+\MAJ{Wen \etal~\cite{wen2020convolutional}, SVM} & \MAJ{cerveau entier} & \MAJ{0,88} & -- & \MAJ{0,75} & -- & -- & -- \\
+\MAJ{Wen \etal~\cite{wen2020convolutional}, CNN 3D} & \MAJ{cerveau entier} & \MAJ{0,82} & -- & \MAJ{0,69} & -- & -- & -- \\
+\MAJ{Wen \etal~\cite{wen2020convolutional}, CNN 3D} & \MAJ{hippocampes} & \MAJ{0,89} & -- & \MAJ{0,74} & -- & -- & -- \\
+\MAJ{Wen \etal~\cite{wen2020convolutional}, multi-patchs} & \MAJ{patchs} & \MAJ{0,81} & -- & \MAJ{0,70} & -- & -- & -- \\
+\addlinespace
+\MAJ{LDMIL~\cite{liu2018landmark}} & \MAJ{patchs} & \MAJ{0,91$^\dagger$} & \MAJ{0,96} & \MAJ{0,77$^\dagger$} & \MAJ{0,78} & -- & -- \\
+\MAJ{HybNet~\cite{lian2022attention}} & \MAJ{patchs} & \MAJ{0,92$^\dagger$} & \MAJ{\textbf{0,97}} & \MAJ{\textbf{0,83}$^\dagger$} & \MAJ{\textbf{0,79}} & -- & -- \\
+\MAJ{Deep grading~\cite{nguyen2021deep}} & \MAJ{patchs, structures} & \MAJ{0,87} & -- & \MAJ{0,74} & -- & -- & -- \\
+\MAJ{M3T~\cite{jang2022m3t}} & \MAJ{cerveau entier} & \MAJ{\textbf{0,93}$^\dagger$} & \MAJ{0,96} & -- & -- & -- & -- \\
+\addlinespace
+\MAJ{Deep ordinal ranking~\cite{li2017deep}} & \MAJ{hippocampes} & -- & \MAJ{0,94} & -- & -- & \MAJ{0,47} & -- \\
+\midrule
+\rowcolor{gray!12}\textbf{Notre modèle} (5 seeds) & 113 zones & \ACORR{0,83} & \ACORR{0,92} & 0,67 & 0,72 & \textbf{0,49} & \textbf{0,68} \\
+\bottomrule
+\end{tabular}
+\caption{Nos résultats au test et ceux publiés sur ADNI. BA : accuracy équilibrée ; kappa : kappa de Cohen à pondération quadratique ; $^\dagger$ accuracy
+simple ; -- : non rapporté ; en gras, le meilleur de chaque colonne. sMCI/pMCI : notre modèle à quatre
+stades. \MAJ{En orange, chiffres publiés sur d'autres sujets d'ADNI et d'autres découpages, à refaire sur
+notre découpage.}}
+\label{tab:sota}
+\end{table*}
+
 \paragraph{Comparaisons.} Les zones sûres sont forcément parmi les zones gardées. Parmi
 celles-ci, nous regardons si les zones qui comptent le plus pour la décision sont aussi celles que
 le sélecteur garde le plus souvent ou avec le plus de poids (méthodes 1 et 2), et celles qui
@@ -410,34 +444,7 @@ Le tableau~\ref{tab:sota} donne nos résultats sur les trois tâches, à côté 
 ADNI. Ces derniers viennent d'autres sujets et d'autres découpages : la comparaison donne un ordre
 de grandeur, pas un classement.
 
-\begin{table*}[t]
-\centering\small
-\caption{Comparaison aux résultats publiés sur ADNI, sur leur ensemble de test. BA : accuracy
-équilibrée ; $^\dagger$ accuracy simple, plus favorable quand les classes sont déséquilibrées ;
--- : non rapporté ; en gras, le meilleur de chaque colonne. Pour nous, moyenne de cinq seeds ; sMCI/pMCI avec le modèle à quatre stades.
-\MAJ{En orange : chiffres publiés, sur d'autres sujets d'ADNI et d'autres découpages ; à refaire sur notre découpage.}}
-\label{tab:sota}
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{@{}llccccc@{}}
-\toprule
- & & \multicolumn{2}{c}{CN contre AD} & \multicolumn{2}{c}{sMCI contre pMCI} & 4 stades \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-7}
-Méthode & Entrée & BA & AUC & BA & AUC & BA4 \\
-\midrule
-\MAJ{SVM~\cite{wen2020convolutional}} & \MAJ{cerveau entier} & \MAJ{0,88} & \MAJ{--} & \MAJ{0,75} & \MAJ{--} & \MAJ{--} \\
-\MAJ{CNN 3D~\cite{wen2020convolutional}} & \MAJ{cerveau entier} & \MAJ{0,82} & \MAJ{--} & \MAJ{0,69} & \MAJ{--} & \MAJ{--} \\
-\MAJ{CNN 3D~\cite{wen2020convolutional}} & \MAJ{hippocampes} & \MAJ{0,89} & \MAJ{--} & \MAJ{0,74} & \MAJ{--} & \MAJ{--} \\
-\MAJ{CNN 3D multi-patchs~\cite{wen2020convolutional}} & \MAJ{patchs} & \MAJ{0,81} & \MAJ{--} & \MAJ{0,70} & \MAJ{--} & \MAJ{--} \\
-\MAJ{LDMIL~\cite{liu2018landmark}} & \MAJ{patchs} & \MAJ{0,91$^\dagger$} & \MAJ{0,96} & \MAJ{0,77$^\dagger$} & \MAJ{0,78} & \MAJ{--} \\
-\MAJ{HybNet~\cite{lian2022attention}} & \MAJ{patchs} & \MAJ{0,92$^\dagger$} & \MAJ{\textbf{0,97}} & \MAJ{\textbf{0,83}$^\dagger$} & \MAJ{\textbf{0,79}} & \MAJ{--} \\
-\MAJ{Deep grading~\cite{nguyen2021deep}} & \MAJ{patchs, structures} & \MAJ{0,87} & \MAJ{--} & \MAJ{0,74} & \MAJ{--} & \MAJ{--} \\
-\MAJ{M3T~\cite{jang2022m3t}} & \MAJ{cerveau entier} & \MAJ{\textbf{0,93}$^\dagger$} & \MAJ{0,96} & \MAJ{--} & \MAJ{--} & \MAJ{--} \\
-\MAJ{Deep ordinal ranking~\cite{li2017deep}} & \MAJ{hippocampes} & \MAJ{--} & \MAJ{0,94} & \MAJ{--} & \MAJ{--} & \MAJ{0,47} \\
-\midrule
-Notre modèle & 113 zones & \ACORR{0,83} & \ACORR{0,92} & 0,67 & 0,72 & \textbf{0,49} \\
-\bottomrule
-\end{tabular}
-\end{table*}
+
 
 \paragraph{CN contre AD.} Sur cinq seeds, le modèle CN/AD final obtient une AUC de test de
 \ACORR{0,917} $\pm$ \ACORR{0,007} et une BA de \ACORR{0,831} $\pm$ \ACORR{0,045} ; la BA varie plus que l'AUC,
