@@ -405,8 +405,7 @@ final (bout en bout, $k = 16$ ; tableau~\ref{tab:cnad}, seed 42) obtient une BA 
 [0,76 ; 0,92] et une AUC de 0,896 (0,912 avec l'âge et le sexe). Sur cinq seeds, l'AUC de test
 vaut 0,899 $\pm$ 0,006 (0,917 $\pm$ 0,007 avec l'âge et le sexe) et la BA 0,822 $\pm$ 0,037
 (section~\ref{sec:seeds}) : la BA varie plus que l'AUC, car elle dépend du seuil à 0,5.
-Appliqué tel quel aux MCI du test, sans jamais avoir vu de MCI, le modèle sépare sMCI et pMCI avec
-une AUC de 0,67. Le paramètre $a$ du sélecteur reste proche de 1 (0,95 à 1,03) : le choix des
+Le paramètre $a$ du sélecteur reste proche de 1 (0,95 à 1,03) : le choix des
 zones dépend surtout du score des données et peu du patient.
 
 \begin{table}[t]
@@ -424,7 +423,6 @@ AUC validation & 0,917 $\pm$ 0,026 & 0,923 $\pm$ 0,027 \\
 BA test & 0,843 [0,76 ; 0,92] & 0,854 [0,77 ; 0,93] \\
 AUC test & 0,896 [0,81 ; 0,96] & 0,912 [0,84 ; 0,97] \\
 sens. / spéc. & 0,816 / 0,870 & 0,816 / 0,891 \\
-AUC s/pMCI (MCI du test) & 0,669 [0,52 ; 0,81] & 0,676 [0,53 ; 0,81] \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -485,6 +483,39 @@ AD (38) & 1 & 2 & 6 & \textbf{29} \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection{sMCI contre pMCI}
+\label{sec:mci}
+
+Prédire si un patient MCI va évoluer vers la maladie est la question la plus utile en pratique, et
+la plus difficile. Nous l'évaluons sur les 60 MCI du test (26 sMCI, 34 pMCI), avec les deux
+modèles finaux (tableau~\ref{tab:mci}). Le modèle CN/AD n'a jamais vu de MCI : on prédit pMCI si
+P(AD) dépasse 0,5. Le modèle à quatre stades prédit pMCI s'il classe le patient en pMCI ou en AD.
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{sMCI contre pMCI sur les 60 MCI du test, tête sans âge/sexe. Seed 42 avec IC à 95~\%,
+puis moyenne $\pm$ écart-type sur cinq seeds.}
+\label{tab:mci}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+modèle & AUC & BA & sens. & spéc. \\
+\midrule
+CN/AD & 0,67 {\scriptsize[0,52 ; 0,81]} & 0,65 {\scriptsize[0,52 ; 0,76]} & 0,56 & 0,73 \\
+\quad 5 seeds & 0,67 $\pm$ 0,01 & 0,61 $\pm$ 0,04 & 0,54 & 0,69 \\
+\midrule
+quatre stades & 0,71 {\scriptsize[0,57 ; 0,83]} & 0,66 {\scriptsize[0,54 ; 0,76]} & 0,85 & 0,46 \\
+\quad 5 seeds & 0,71 $\pm$ 0,01 & 0,66 $\pm$ 0,01 & 0,79 & 0,52 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le modèle à quatre stades fait un peu mieux et surtout de façon plus stable : sa BA varie de 0,64
+à 0,67 selon la seed, contre 0,55 à 0,66 pour le modèle CN/AD, dont le seuil à 0,5 n'est pas
+fait pour les MCI. Il reconnaît bien les pMCI (sensibilité 0,79) mais classe trop de sMCI comme
+malades (spécificité 0,52) : la confusion se fait entre stades voisins
+(tableau~\ref{tab:confusion}). Les intervalles de confiance restent larges avec 60 sujets.
 
 \subsection{Autres CNN des zones}
 \label{sec:resnet}
@@ -746,11 +777,10 @@ avec des CNN 3D (0,88 pour un CNN sur la région de l'hippocampe) ; notre BA
 de 0,82 $\pm$ 0,04 (0,76 à 0,88 selon la seed) est un peu en dessous, sur un test de 84 sujets
 dont l'intervalle de confiance couvre environ $\pm 0{,}08$. Notre modèle est choisi sur l'AUC de
 validation, et sa BA dépend beaucoup du seuil à 0,5. En sMCI/pMCI, Wen et al. rapportent 0,73 à 0,78 avec des
-modèles ajustés sur les MCI ; Nguyen et al.~\cite{nguyen2021deep}, entraînés sur les AD/CN d'ADNI1
-comme nous, obtiennent 0,74 sur ADNI1, et 0,69 à 0,75 pour les autres méthodes de leur tableau.
-Notre modèle CN/AD transféré aux MCI atteint 0,53 à 0,67 de BA selon la seed (AUC 0,66 à
-0,69), et le score de gravité du modèle à quatre stades une AUC de 0,71 : c'est notre point
-faible.
+modèles ajustés sur les MCI ; Nguyen et al.~\cite{nguyen2021deep}, entraînés sur les AD/CN d'ADNI
+comme notre modèle CN/AD, obtiennent 0,74, et 0,69 à 0,75 pour les autres méthodes de leur tableau.
+Notre meilleur résultat est 0,66 de BA avec le modèle à quatre stades (0,61 pour le modèle CN/AD
+transféré, section~\ref{sec:mci}) : c'est notre point faible.
 
 \paragraph{Limites.} Les IRM sont à 1,5~T et l'alignement fourni n'est pas parfait : une zone de
 l'atlas ne tombe pas exactement au même endroit chez chaque sujet, ce qui explique le rôle trompeur
@@ -777,7 +807,8 @@ Nous avons construit un modèle qui découpe le cerveau en 113 zones anatomiques
 par patient et les combine par un transformer, le tout entraîné de bout en bout après un
 pré-entraînement du CNN zone par zone. Sur cinq seeds, il classe CN contre AD avec une AUC de
 0,899 (BA 0,82) et les quatre stades avec un kappa de 0,66 (BA4 0,48). Le point faible reste le
-pronostic des MCI (BA de 0,53 à 0,67 selon la seed, contre 0,73 à 0,78 dans la littérature). Côté explicabilité, comparer dix méthodes au lieu d'en croire une seule change
+pronostic des MCI (BA de 0,66 avec le modèle à quatre stades, contre 0,73 à 0,78 dans la
+littérature). Côté explicabilité, comparer dix méthodes au lieu d'en croire une seule change
 les conclusions : les cartes de différence brutes désignent le caudé et les ventricules, alors que
 les méthodes post hoc et le grading ante hoc par zone désignent l'hippocampe, l'amygdale et le
 gyrus parahippocampique. Réentraîner le modèle sans ces zones coûte plus, en validation, que retirer
