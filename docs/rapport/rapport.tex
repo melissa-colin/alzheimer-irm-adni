@@ -54,18 +54,16 @@ différence brutes mettent en avant le noyau caudé et les ventricules.
 
 \section{Introduction}
 
-La maladie d'Alzheimer touche d'abord la partie interne du lobe temporal, autour de l'hippocampe
-et de l'amygdale, puis le reste du cerveau. Sur une IRM, cette atrophie (perte de tissu) se voit
-comme un élargissement des espaces de LCR (le liquide dans et autour du cerveau), en particulier
-des ventricules (les cavités pleines de ce liquide au centre du cerveau). Le stade intermédiaire,
-les troubles légers de la mémoire (MCI), regroupe des cas différents : certains
-patients restent stables (sMCI), d'autres évoluent vers la maladie dans les trois ans (pMCI).
-Prédire cette évolution à partir d'une seule IRM est à la fois le plus utile pour les médecins
-et le plus difficile.
+On distingue quatre stades de la maladie d'Alzheimer : les sujets sains (CN), les patients avec
+des troubles légers qui restent stables (sMCI) ou qui évoluent vers la maladie dans les trois ans
+(pMCI), et les malades (AD). Sur une IRM, la maladie se voit surtout comme une perte de tissu : le
+liquide du cerveau (LCR) prend plus de place, en particulier dans les ventricules, les cavités au
+centre du cerveau. Prédire à partir d'une seule IRM si un patient va évoluer serait le plus utile,
+et c'est le plus difficile.
 La plupart des travaux traitent ces stades par paires, en tâches binaires : sur 32 études à base
 de CNN passées en revue par Wen \etal~\cite{wen2020convolutional}, 25 séparent AD et CN, 9 MCI et CN, et
 seulement 7 sMCI et pMCI. Peu de travaux tiennent compte de l'ordre des stades, qui suit pourtant
-l'avancée de l'atrophie~\cite{doyle2014predicting,li2017deep} : c'est ce que fait notre tête ordinale.
+l'avancée de la maladie~\cite{doyle2014predicting,li2017deep} : c'est ce que fait notre tête ordinale.
 
 Le sujet demande de détecter les stades de la maladie sur IRM 3D et d'expliquer quelles régions
 pèsent dans la décision. Ce type de travail a deux pièges classiques. Le premier est la fuite de
