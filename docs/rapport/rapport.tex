@@ -361,15 +361,13 @@ quatre stades), \emph{discutée} si au moins une l'y place.
 
 \subsection{Expliquer les prédictions d'un groupe}
 
-\paragraph{Consensus.} Sur l'ensemble du test, nous moyennons les importances des sujets, puis nous
-appliquons la même règle de vote, avec en plus la permutation, qui n'a de sens que sur un groupe
-(huit méthodes). Deux références sont comparées sans voter : les données seules (score des cartes
-de $d$) et la fréquence de sélection (où le modèle regarde). L'accord entre méthodes est mesuré par
-la corrélation de Spearman sur les zones que le sélecteur garde pour au moins la moitié des sujets
-(17 en CN/AD, 23 en quatre stades) : les zones jamais gardées valent zéro partout et gonfleraient
-artificiellement l'accord. Au voxel, nous croisons les deux cartes du modèle avec $|d|$ et nous
-exportons des masques NIfTI des zones et des voxels sûrs. Un contrôle refait les cartes au voxel
-avec un modèle aux poids réinitialisés~\cite{adebayo2020sanity}.
+\paragraph{Consensus.} Sur tout le test, nous moyennons l'importance de chaque zone sur les
+sujets, puis nous appliquons la même règle de vote avec une méthode de plus, la permutation (huit
+méthodes). Nous comparons ces zones sûres aux zones qui diffèrent le plus dans les cartes de
+différence et à celles que le sélecteur garde le plus souvent. L'accord entre deux méthodes est
+mesuré par la corrélation de Spearman entre leurs classements des zones, seulement sur les zones
+souvent gardées. Enfin, nous recalculons les cartes au voxel avec un modèle aux poids
+aléatoires : si elles ne changent pas, elles ne disent rien du modèle~\cite{adebayo2020sanity}.
 
 \paragraph{Grading par zone.} Le CNN est entraîné avec une tête par zone qui prédit seule la
 classe du sujet. L'AUC de chaque zone seule, mesurée sur la validation du fold, donne une carte de
