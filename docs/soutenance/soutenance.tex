@@ -269,34 +269,30 @@ CN contre AD, sMCI contre pMCI : un score par zone
 
 % =====================================================================
 \begin{frame}{Résultats et littérature}
+\vfill
 \centering
-\small
 \setlength{\tabcolsep}{6pt}
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{lcccc}
+\begin{tabular}{lccccc}
 \toprule
- & \multicolumn{2}{c}{CN / AD} & sMCI / pMCI & 4 stades\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-4}\cmidrule(l){5-5}
- & BA & AUC & BA & BA4\\
+ & \multicolumn{2}{c}{CN / AD} & sMCI / pMCI & \multicolumn{2}{c}{4 stades}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-4}\cmidrule(l){5-6}
+ & BA & AUC & BA & BA4 & kappa\\
 \midrule
-CNN 3D, cerveau entier \parencite{wen2020convolutional} & 0,82 & -- & 0,69 & --\\
-CNN 3D, hippocampes \parencite{wen2020convolutional} & 0,89 & -- & 0,74 & --\\
-Deep grading \parencite{nguyen2021deep} & 0,87 & -- & 0,74 & --\\
-HybNet \parencite{lian2022attention} & \textbf{0,92}$^\dagger$ & \textbf{0,97} & \textbf{0,83}$^\dagger$ & --\\
-Ordinal ranking \parencite{li2017deep} & -- & 0,94 & -- & 0,47\\
+CNN 3D, cerveau entier \parencite{wen2020convolutional} & 0,82 & -- & 0,69 & -- & --\\
+CNN 3D, hippocampes \parencite{wen2020convolutional} & 0,89 & -- & 0,74 & -- & --\\
+Deep grading \parencite{nguyen2021deep} & 0,87 & -- & 0,74 & -- & --\\
+HybNet \parencite{lian2022attention} & \textbf{0,92}$^\dagger$ & \textbf{0,97} & \textbf{0,83}$^\dagger$ & -- & --\\
+Ordinal ranking \parencite{li2017deep} & -- & 0,94 & -- & 0,47 & --\\
 \midrule
-\final \semibold nous & 0,86 & 0,91 & 0,67 & \semibold 0,49\\
+\final \semibold nous & 0,86 & 0,91 & 0,67 & \semibold 0,49 & \semibold 0,68\\
 \bottomrule
 \end{tabular}
 
 \vfill
+\vspace{4mm}
 \leg{$^\dagger$ accuracy simple. En gras : le meilleur de chaque colonne. Chiffres publiés, sur d'autres sujets d'ADNI et d'autres découpages : ordre de grandeur seulement. Nous : moyenne de 5 seeds.}
 \vfill
-\begin{columns}[T]
-\begin{column}{0.3\textwidth}\centering\chiffre[22]{0,91}{AUC CN/AD}\end{column}
-\begin{column}{0.3\textwidth}\centering\chiffre[22]{0,68}{kappa, 4 stades}\end{column}
-\begin{column}{0.3\textwidth}\centering\chiffre[22]{0,67}{BA sMCI/pMCI :\\le point faible}\end{column}
-\end{columns}
 \end{frame}
 % NOTE (1:30, Noé) : en CN/AD, dans l'ordre de grandeur des CNN 3D, sous les meilleurs. En 4 stades, au niveau du seul travail comparable. sMCI/pMCI reste le point faible. Ces chiffres publiés ne sont pas sur les mêmes sujets : on les refera sur notre découpage. Transition : « Aïche va montrer ce que chaque partie apporte. »
 
