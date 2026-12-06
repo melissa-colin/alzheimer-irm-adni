@@ -304,8 +304,7 @@ tête par zone (learning rate $3\cdot10^{-4}$, batch size 4). On entraîne ensui
 modèle complet, CNN compris (learning rate $3\cdot10^{-4}$, et $3\cdot10^{-5}$ pour le CNN qui
 repart de ses poids ; batch size 32). Seules les $k$ zones gardées passent dans le CNN, ce qui tient
 dans la mémoire du GPU. À chaque étape, on garde l'epoch de meilleure validation (pour le modèle
-complet : AUC en CN/AD, BA4 en quatre stades). La section~\ref{sec:ablation} compare à un entraînement où le CNN reste
-gelé.
+complet : AUC en CN/AD, BA4 en quatre stades).
 
 \section{Explicabilité}
 \label{sec:expl}
