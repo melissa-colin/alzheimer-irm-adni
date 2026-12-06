@@ -1,25 +1,25 @@
 # Soutenance du 7 décembre (11h00, 15 min + questions)
 
-Les chiffres sont ceux des modèles finaux (CN/AD : `cn_ad`, 4 stades : `stades`), entraînés de bout en bout.
+Les chiffres sont ceux des modèles finaux (tête « avec », utilisée à l'inférence). Ceux en rouge dans les slides seront mis à jour avec les résultats de la nuit du 6 au 7 décembre.
 
-Les notes de chaque slide sont dans `soutenance.tex`, en commentaires `% NOTE (durée, orateur)`.
+Les notes de chaque slide sont dans `soutenance.tex`, en commentaires `% NOTE (durée, orateur)`. Une idée par slide : on ne lit pas les slides, on suit le schéma ou le tableau.
 
 ## Répartition
 
 | Orateur | Slides | Contenu | Durée | Fin à |
 |---|---|---|---|---|
-| Mélissa | 1 à 4 | titre, problème, données et protocole, prétraitement | 3:45 | 3:45 |
-| Noé | 5 à 8 | modèle, CN contre AD, 4 stades, état de l'art | 4:45 | 8:30 |
-| Aïche | 9 à 12 | ablation, 10 méthodes post hoc, zones sûres, explication ante hoc | 3:45 | 12:15 |
-| Manal | 13 à 16 | test fort, commandes et rapport patient, limites, résumé | 2:30 | 14:45 |
+| Mélissa | 1 à 4 | titre, problème, données, zones | 3:00 | 3:00 |
+| Noé | 5 à 7 | modèle, deux choix (tête ordinale, entraînement), résultats et littérature | 4:00 | 7:00 |
+| Aïche | 8 à 10 | ablation, 10 méthodes et vote, zones sûres | 3:45 | 10:45 |
+| Manal | 11 à 13 | test fort, à retenir, questions | 2:15 | 13:00 |
 
-Détail de Manal : test fort 1:00, commandes et rapport patient 0:15, limites 0:45, résumé 0:30. La démo des commandes est réduite à 15 s (on montre la figure du rapport) pour laisser 45 s à l'ablation ; le PDF complet d'un sujet se montre aux questions.
+Il reste environ 2 min de marge sur les 15 min.
 
 ## Transitions
 
-- **Mélissa → Noé** (après le prétraitement) : « On a donc 113 zones et un score par zone ; Noé va montrer comment le modèle s'en sert. »
-- **Noé → Aïche** (après l'état de l'art) : « Aïche va montrer ce que chaque partie du modèle apporte, puis comment on l'explique. »
-- **Aïche → Manal** (après l'ante hoc) : « Deux familles de méthodes désignent les mêmes zones ; Manal va montrer comment on vérifie qu'elles comptent. »
+- **Mélissa → Noé** (après les zones) : « On a donc 113 zones et un score par zone ; Noé va montrer comment le modèle s'en sert. »
+- **Noé → Aïche** (après les résultats) : « Aïche va montrer ce que chaque partie du modèle apporte, puis comment on l'explique. »
+- **Aïche → Manal** (après les zones sûres) : « Manal va montrer comment on vérifie que ces zones comptent vraiment. »
 
 ## Questions probables du jury
 

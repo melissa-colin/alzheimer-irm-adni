@@ -21,6 +21,7 @@
 % chiffres encore attendus (expériences en cours)
 \newcommand{\AFAIRE}[1]{{\color{red}\textbf{[#1]}}}
 \newcommand{\MAJ}[1]{\textcolor{orange}{#1}}
+\newcommand{\ACORR}[1]{\textcolor{red}{#1}}   % valeur à recalculer
 
 % ---------- styles des schémas (mêmes conventions que pistes_archi_melissa) ----------
 \definecolor{c1}{HTML}{2E6DB4}  % données
@@ -116,10 +117,11 @@
 
 % =====================================================================
 \maketitle
-% NOTE (0:15, Mélissa) : on se présente, sujet 2.6. On classe les stades, on explique la décision, puis on vérifie l'explication.
+% NOTE (0:15, Mélissa) : on se présente. Sujet : classer les stades d'Alzheimer sur une IRM et dire sur quelles régions le modèle s'appuie.
 
 % =====================================================================
-\begin{frame}{Le problème : 4 stades sur une IRM, et dire pourquoi}
+\begin{frame}{Le problème : 4 stades, et dire pourquoi}
+\vfill
 \centering
 \begin{tikzpicture}[x=3.3cm]
   \draw[gray!35, line width=1.5pt, -{Stealth[length=3mm]}] (-0.3,0) -- (3.35,0);
@@ -129,597 +131,304 @@
     \node[below=3.5mm, font=\footnotesize, text=muted] at (\x,0) {\d};
   }
   \draw[decorate, decoration={brace, mirror, amplitude=5pt}, c2, thick] (0.85,-0.95) -- (2.15,-0.95)
-    node[midway, below=7pt, font=\footnotesize, text=ink] {même IRM au départ, devenir différent : le cas difficile};
+    node[midway, below=7pt, font=\footnotesize, text=ink] {même IRM au départ, devenir différent};
 \end{tikzpicture}
-
-\vspace{1mm}
+\vfill
 \begin{columns}[T]
-\begin{column}{0.46\textwidth}
-\small
-\tete{Entrée}
-une IRM 3D par sujet (ADNI, 1,5 T), $181\times217\times181$ à 1~mm
-
-\medskip
-\tete{Ce qu'on veut}
-\begin{itemize}
-  \item CN contre AD (le cas classique)
-  \item les 4 stades ordonnés CN $<$ sMCI $<$ pMCI $<$ AD
-  \item quelles régions du cerveau portent la décision
-\end{itemize}
+\begin{column}{0.45\textwidth}
+\centering\tete{Classer}
+CN contre AD, et les \hi{4 stades ordonnés}
 \end{column}
-\begin{column}{0.46\textwidth}
-\small
-\tete{Notre parti pris}
-\begin{itemize}
-  \item raisonner en \hi{zones anatomiques nommées}, pas en voxels : l'explication sort en mots (« hippocampe gauche »)
-  \item ne croire une explication que si \hi{plusieurs méthodes} la confirment, et la tester en réentraînant
-\end{itemize}
+\begin{column}{0.45\textwidth}
+\centering\tete{Expliquer}
+sur quelles \hi{régions du cerveau} repose la décision
 \end{column}
 \end{columns}
+\vfill
 \end{frame}
-% NOTE (1:00, Mélissa) : insister sur sMCI/pMCI : à l'IRM de départ, deux patients MCI se ressemblent ; c'est là que la littérature plafonne.
+% NOTE (0:45, Mélissa) : les 4 stades sont ordonnés : se tromper d'un stade est moins grave que de trois. Le cas difficile : sMCI et pMCI ont la même IRM au départ.
 
 % =====================================================================
-\begin{frame}{817 sujets, un découpage commun et un test lu une seule fois}
-\begin{columns}[T]
-\begin{column}{0.43\textwidth}
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrr}
-\toprule
-groupe & sujets & dont test\\
-\midrule
-CN & 228 & 46\\
-sMCI & 129 & 26\\
-pMCI & 171 & 34\\
-AD & 191 & 38\\
-MCI, devenir inconnu & 98 & 20\\
-\midrule
-total & 817 & 164\\
-\bottomrule
-\end{tabular}
-
-\medskip
-\leg{Images fournies déjà alignées sur une même grille, avec un masque du cerveau.}
-
-\bigskip
-\tete{Métriques}
-accuracy équilibrée (BA), AUC ; en 4 classes, BA4 (hasard 0,25) et kappa quadratique
-\end{column}
-\begin{column}{0.53\textwidth}
+\begin{frame}{Données : 817 IRM de la base ADNI}
+\vfill
 \centering
-\begin{tikzpicture}[x=0.92cm, y=1cm]
+\begin{tikzpicture}[x=1.05cm, y=1cm]
   \foreach \i in {0,...,3}
-    \fill[c1!15] (\i*1.17+0.03,0) rectangle ++(1.11,0.7);
-  \fill[c1!45] (4*1.17+0.03,0) rectangle ++(1.11,0.7);
-  \fill[c5!15] (5.95,0) rectangle (7.6,0.7);
-  \foreach \i in {1,...,5} \node[font=\scriptsize, text=ink] at (\i*1.17-0.555,0.35) {fold \i};
-  \node[font=\scriptsize, text=c5!80!black] at (6.775,0.35) {test};
-  \node[font=\footnotesize, text=ink, above] at (2.95,0.75) {653 sujets hors test, 5 folds};
-  \node[font=\footnotesize, text=ink, above] at (6.775,0.75) {164, lu une fois};
+    \fill[c1!15] (\i*1.17+0.03,0) rectangle ++(1.11,0.8);
+  \fill[c1!45] (4*1.17+0.03,0) rectangle ++(1.11,0.8);
+  \fill[c5!15] (5.95,0) rectangle (7.6,0.8);
+  \foreach \i in {1,...,5} \node[font=\small, text=ink] at (\i*1.17-0.555,0.4) {fold \i};
+  \node[font=\small, text=c5!80!black] at (6.775,0.4) {test};
+  \node[font=\small, text=ink, above] at (2.95,0.85) {653 sujets, validation croisée};
+  \node[font=\small, text=ink, above] at (6.775,0.85) {164 sujets};
   \draw[decorate, decoration={brace, mirror, amplitude=4pt}, muted] (0.03,-0.1) -- (4.68,-0.1)
-    node[midway, below=5pt, font=\scriptsize, text=muted] {4 pour apprendre};
+    node[midway, below=5pt, font=\footnotesize, text=muted] {entraînement};
   \draw[decorate, decoration={brace, mirror, amplitude=4pt}, muted] (4.71,-0.1) -- (5.82,-0.1)
-    node[midway, below=5pt, font=\scriptsize, text=muted] {1 pour choisir};
+    node[midway, below=5pt, font=\footnotesize, text=muted] {validation};
 \end{tikzpicture}
-
-\vspace{4mm}
-\raggedright\small
-\begin{itemize}
-  \item un seul découpage, stratifié, partagé par tout le groupe
-  \item tout ce qui utilise les labels (cartes, scores) est recalculé \hi{sur le train de chaque fold}
-  \item test : moyenne des 5 modèles, lu une fois, IC 95~\% par bootstrap
-\end{itemize}
-\end{column}
-\end{columns}
-\end{frame}
-% NOTE (1:15, Mélissa) : les 98 MCI sans devenir connu ne servent ni à l'entraînement supervisé ni au test. Le test ne sert qu'à la fin : tous les choix sont faits sur la validation.
-
-% =====================================================================
-\begin{frame}{Prétraitement : 113 zones de l'atlas et une carte de ce qui change}
-\centering
-\includegraphics[width=\textwidth]{controle_zones.png}
-
-\vspace{2mm}
+\vfill
 \begin{columns}[T]
-\begin{column}{0.42\textwidth}
-\footnotesize
-\tete{Zones}
-atlas probabiliste Harvard-Oxford \parencite{desikan2006automated,jenkinson2012fsl}, seuil 5~\%, gauche/droite séparées, ventricules élargis avec le LCR (le liquide du cerveau) des sujets âgés
-
-\medskip
-\tete{Cartes}
-d de Cohen voxel par voxel, \hi{corrigé de l'âge}, lissé ($\sigma=2$), par fold. Chaque zone reçoit un score de pertinence de 0 à 1.
-\end{column}
-\begin{column}{0.54\textwidth}
-\centering
-\includegraphics[width=\linewidth, trim=108 254 38 58, clip]{cartes_difference.png}
-\leg{carte de différence CN/AD corrigée de l'âge (train + val)}
-\end{column}
+\begin{column}{0.3\textwidth}\centering\chiffre{228 / 191}{CN / AD}\end{column}
+\begin{column}{0.3\textwidth}\centering\chiffre{129 / 171}{sMCI / pMCI}\end{column}
+\begin{column}{0.3\textwidth}\centering\vspace{2mm}\tete{Métriques}\small accuracy équilibrée (BA), AUC,\\ kappa pondéré pour les 4 stades\end{column}
 \end{columns}
+\vfill
 \end{frame}
-% NOTE (1:15, Mélissa) : l'atlas « max-prob 25 % » donnait des zones trop petites (ventricules couverts à 45 %) ; la version probabiliste + extension LCR couvre 65-68 %. Les cartes servent d'a priori au sélecteur.
+% NOTE (1:00, Mélissa) : un modèle par fold, la prédiction est la moyenne des 5. Le test n'est lu qu'à la fin : tous les choix sont faits sur la validation.
 
 % =====================================================================
-\begin{frame}{Le modèle : un CNN par zone, un sélecteur, un transformer, deux têtes}
+\begin{frame}{113 zones anatomiques nommées}
+\centering
+\includegraphics[width=0.92\textwidth]{controle_zones.png}
+\vfill
+\begin{columns}[T]
+\begin{column}{0.45\textwidth}\centering
+\tete{Atlas Harvard-Oxford}
+gauche et droite séparées
+\end{column}
+\begin{column}{0.45\textwidth}\centering
+\tete{Une carte de différence}
+CN contre AD, sMCI contre pMCI : un score par zone
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+% NOTE (1:00, Mélissa) : on raisonne en zones plutôt qu'en voxels : l'explication sort en mots (« hippocampe gauche »). Les cartes de différence, calculées sur l'entraînement de chaque fold, donnent à chaque zone un score de 0 à 1 qui guide le sélecteur. Transition : « Noé va montrer comment le modèle s'en sert. »
+
+% =====================================================================
+\begin{frame}{Le modèle}
+\vfill
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[x=1cm,y=1cm, lbl/.append style={font=\scriptsize}]
-  % IRM
   \pic at (0,0.3) {cube={1.3}{1.3}{0.5}{c1}};
-  \node[lbl] at (0.8,-0.1) {IRM\\$160\times200\times168$};
-  % zones
+  \node[lbl] at (0.8,-0.1) {IRM 3D};
   \foreach \k in {0,...,3} \pic at (2.4+\k*0.14,0.45+\k*0.16) {cube={0.5}{0.5}{0.2}{c1}};
-  \node[lbl] at (2.95,-0.25) {113 zones\\cubes $40^3$\\2 canaux};
+  \node[lbl] at (2.95,-0.25) {113 zones\\cubes $40^3$};
   \draw[arr] (1.9,0.95) -- (2.3,0.95);
-  % CNN
   \node[box=c2] (cnn) at (4.9,0.95) {CNN 3D\\partagé};
-  \node[lbl, below=1mm of cnn] {1 vecteur de 128\\par zone};
+  \node[lbl, below=1mm of cnn] {1 vecteur\\par zone};
   \draw[arr] (3.6,0.95) -- (cnn);
-  % sélecteur
-  \node[box=c5] (sel) at (4.9,2.6) {sélecteur\\MLP};
-  \node[lbl, left=1mm of sel] {score des cartes,\\littérature,\\mesures du sujet};
-  % topk
-  \node[box=c5] (topk) at (6.9,2.0) {top-$k$\\$k=16$ ou 24};
+  \node[box=c5] (sel) at (4.9,2.6) {sélecteur};
+  \node[lbl, left=1mm of sel] {score de la zone,\\mesures du patient};
+  \node[box=c5] (topk) at (6.9,2.0) {garde\\$k$ zones};
   \draw[arr] (sel) -| (topk);
-  % tokens
   \node[tok, fill=c4!60] (cls) at (6.6,0.95) {};
   \foreach \k in {0,...,4} \node[tok] at (7.0+\k*0.36,0.95) {};
-  \node[lbl] at (7.6,0.25) {CLS + $k$ tokens\\vecteur$\times$poids + zone};
+  \node[lbl] at (7.6,0.25) {CLS + $k$ tokens};
   \draw[arr] (cnn) -- (cls);
   \draw[arr] (topk) -- (7.7,1.3);
-  % transformer
-  \node[box=c4] (tr) at (10.3,0.95) {transformer\\2 couches, 4 têtes};
+  \node[box=c4] (tr) at (10.3,0.95) {transformer};
   \draw[arr] (8.9,0.95) -- (tr);
-  % têtes
-  \node[box=c3] (sans) at (13.2,1.7) {tête « image seule »};
-  \node[box=c3] (avec) at (13.2,0.2) {tête « + âge, sexe »};
-  \draw[arr] (tr.east) -- ++(0.3,0) |- (sans);
+  \node[box=c3] (avec) at (13.2,1.7) {tête « avec »\\image + âge, sexe};
+  \node[box=c3, dashed] (sans) at (13.2,0.2) {tête « sans »\\image seule};
   \draw[arr] (tr.east) -- ++(0.3,0) |- (avec);
-  \node[lbl, above=1mm of sans] {P(AD), ou score de gravité en ordinal};
+  \draw[arr] (tr.east) -- ++(0.3,0) |- (sans);
+  \node[lbl, above=1mm of avec] {prédiction};
+  \node[lbl, below=1mm of sans] {aide à l'entraînement};
 \end{tikzpicture}}
-
-\vspace{3mm}
-\begin{columns}[T]
-\begin{column}{0.47\textwidth}
-\small
-\begin{itemize}
-  \item 4 stades : une tête \hi{ordinale} de type CORAL \parencite{cao2020rank}, un score de gravité $s$ et 3 seuils ordonnés, $P(y>j)=\sigma(s-b_j)$
-  \item entraînement : le CNN d'abord seul (chaque zone prédit la classe), puis \hi{tout ensemble}, le CNN repartant de ses poids
-\end{itemize}
-\end{column}
-\begin{column}{0.47\textwidth}
-\small
-\begin{itemize}
-  \item les zones non gardées (97 en CN/AD, 89 en 4 stades) ont une influence \hi{exactement nulle} : explicable par construction
-  \item $k=16$ en CN/AD, 24 en 4 stades : choisis sur la validation
-\end{itemize}
-\end{column}
-\end{columns}
-\end{frame}
-% NOTE (1:30, Noé) : suivre le schéma de gauche à droite. Le sélecteur part des cartes (au départ il garde les zones les mieux notées) puis apprend à corriger selon le patient. Deux têtes : l'écart mesure l'apport de l'âge et du sexe. Entraînement : le CNN apprend d'abord seul, puis tout le modèle est entraîné ensemble (bout en bout), le CNN repartant de ses poids avec un learning rate 10 fois plus petit ; c'est possible car seules les k zones gardées passent dans le CNN.
-
-% =====================================================================
-
-% =====================================================================
-\begin{frame}{CN contre AD : AUC 0,90 et BA 0,82 sur 5 seeds, un peu sous la littérature}
-\begin{columns}[T]
-\begin{column}{0.27\textwidth}
-\chiffre{0,899}{AUC de test, $\pm$ 0,006\\sur 5 seeds}
-
-\vspace{5mm}
-\chiffre{0,822}{accuracy équilibrée, $\pm$ 0,037\\CNN 3D publiés : 0,86--0,88}
-\end{column}
-\begin{column}{0.70\textwidth}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lcc}
-\toprule
-test, 84 sujets (image seule) & BA & AUC\\
-\midrule
-âge + sexe seuls & 0,48--0,52 & --\\
-régression logistique voxels & 0,81 & --\\
-POC : CNN hippocampe seul & 0,88 & 0,93\\
-\final cn\_ad, 5 seeds & 0,822 $\pm$ 0,037 & 0,899 $\pm$ 0,006\\
-cn\_ad + âge/sexe, 5 seeds & 0,831 $\pm$ 0,045 & 0,917 $\pm$ 0,007\\
-cn\_ad, seed 42 & 0,843 & 0,896\\
-\midrule
-CNN 3D publiés \parencite{wen2020convolutional} & 0,86--0,88 & --\\
-\bottomrule
-\end{tabular}
-
-\smallskip
-\leg{5 seeds : moyenne $\pm$ écart-type. IC 95~\% de la seed 42 : BA [0,76 ; 0,92], AUC [0,81 ; 0,96].}
-
-\medskip
-\small
-\begin{itemize}
-  \item AUC de validation 0,919 $\pm$ 0,004 : le choix du modèle est stable
-  \item la BA bouge plus (0,76 à 0,88 selon la seed) : elle dépend du seuil à 0,5
-  \item l'âge et le sexe ajoutent un peu (AUC +0,02), mais seuls ils ne font pas mieux que le hasard
-  \item le POC hippocampe seul fait aussi bien : l'intérêt du modèle complet est l'ordinal et l'explication sur 113 zones
-\end{itemize}
-\end{column}
-\end{columns}
-\end{frame}
-% NOTE (1:15, Noé) : annoncer la moyenne sur 5 seeds plutôt qu'un seul run. En AUC le modèle est stable ; en BA on est un peu sous Wen et al. 2020 (0,86-0,88), mais l'IC de notre test couvre environ ±0,08.
-
-% =====================================================================
-\begin{frame}{4 stades : la tête ordinale se trompe rarement de plus d'un stade}
-\begin{columns}[T]
-\begin{column}{0.58\textwidth}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lccc}
-\toprule
-test, 144 sujets & BA4 & kappa & AUC s/pMCI\\
-\midrule
-3 seuils sur P(AD) (modèle CN/AD) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{}\\
-vecteurs du CNN CN/AD, gelé & \AFAIRE{} & \AFAIRE{} & \AFAIRE{}\\
-CNN 4 stades, gelé (deux temps) & 0,47 & 0,64 & 0,69\\
-\final final : bout en bout (seed 42) & 0,48 & 0,65 & 0,71\\
-final, moyenne de 5 seeds & 0,49 & 0,68 & 0,72\\
-\bottomrule
-\end{tabular}
-
-\smallskip
-\leg{têtes avec âge/sexe ; final retenu sur la validation (BA4 0,485). 5 seeds : BA4 0,487 $\pm$ 0,006, kappa 0,675 $\pm$ 0,012 ; image seule : 0,481 et 0,659. Hasard : 0,25.}
-\end{column}
-\begin{column}{0.38\textwidth}
-\centering
-\begin{tikzpicture}[x=0.95cm,y=0.55cm]
-  \foreach \lab [count=\i from 0] in {CN,sMCI,pMCI,AD} {
-    \node[font=\scriptsize, anchor=east, text=muted] at (-0.55,-\i) {\lab};
-    \node[font=\scriptsize, text=muted] at (\i,0.8) {\lab};
-  }
-  \foreach \row [count=\i from 0] in {{27,10,7,2},{8,4,8,6},{3,2,14,15},{1,2,6,29}} {
-    \foreach \v [count=\j from 0] in \row {
-      \pgfmathsetmacro{\op}{min(\v/29,1)*70}
-      \fill[c1!\op] (\j-0.46,-\i-0.44) rectangle (\j+0.46,-\i+0.44);
-      \node[font=\scriptsize] at (\j,-\i) {\v};
-    }
-  }
-\end{tikzpicture}
-
-\leg{modèle final (seed 42), tête avec âge/sexe (lignes = vrai) ; la plupart des erreurs restent entre stades voisins ; les sMCI sont le stade le plus mal reconnu (4 sur 26)}
-\end{column}
-\end{columns}
-
 \vfill
 \begin{columns}[T]
-\begin{column}{0.30\textwidth}
-\chiffre[22]{85 à 88~\%}{des prédictions exactes\\ou à un stade près}
-\end{column}
-\begin{column}{0.24\textwidth}
-\chiffre[22]{0,945}{AUC CN/AD tirée\\de la gravité}
-\end{column}
-\begin{column}{0.38\textwidth}
-\chiffre[22]{0,72}{AUC sMCI/pMCI, le point faible : BA 0,67, contre 0,73--0,78 \parencite{wen2020convolutional} et 0,74 \parencite{nguyen2021deep}}
-\end{column}
+\begin{column}{0.3\textwidth}\centering\tete{Zones non gardées}influence nulle\end{column}
+\begin{column}{0.3\textwidth}\centering\tete{CLS}résume le patient\end{column}
+\begin{column}{0.3\textwidth}\centering\tete{Tête « sans »}oblige à lire l'image\end{column}
 \end{columns}
-\vspace{2mm}
+\vfill
 \end{frame}
-% NOTE (1:15, Noé) : le kappa quadratique récompense les erreurs d'un seul stade. Entraîner le CNN sur les 4 stades puis tout ajuster de bout en bout fait gagner un peu. Les sMCI restent le cas difficile : ils partent vers CN, pMCI ou même AD.
+% NOTE (1:30, Noé) : suivre le schéma de gauche à droite. Un même CNN encode chaque zone. Le sélecteur choisit les k zones à garder pour ce patient (16 en CN/AD, 24 en 4 stades, choisis sur la validation) ; les autres n'ont aucune influence. Le transformer combine les zones gardées ; seul le token CLS va aux têtes. Seule la tête « avec » sert à prédire ; la tête « sans » empêche le modèle de se reposer sur l'âge.
 
 % =====================================================================
-\begin{frame}{Par rapport aux résultats publiés}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
+\begin{frame}{Deux choix : une tête ordinale, un entraînement en deux étapes}
+\vfill
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
 \centering
-\begin{tabular}{llccccc}
+\tete{Une seule tête pour 2 ou 4 classes}
+\vspace{3mm}
+\begin{tikzpicture}[x=1.3cm]
+  \draw[gray!50, line width=1.2pt, ->] (0,0) -- (4.2,0) node[right, font=\scriptsize, text=muted] {gravité $s$};
+  \foreach \x in {1,2,3} \draw[c5, thick] (\x,-0.25) -- (\x,0.25);
+  \foreach \x/\n in {0.5/CN,1.5/sMCI,2.5/pMCI,3.5/AD} \node[font=\small\semibold] at (\x,0.55) {\n};
+  \foreach \x/\n in {1/b_1,2/b_2,3/b_3} \node[font=\scriptsize, text=c5] at (\x,-0.5) {$\n$};
+\end{tikzpicture}
+
+\vspace{3mm}
+\small un score, des seuils appris :\\ 1 seuil en CN/AD, 3 pour les 4 stades
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\tete{Entraînement}
+\vspace{3mm}
+\begin{tikzpicture}
+  \node[box=c2, minimum width=4.2cm] (a) {1. le CNN seul,\\chaque zone prédit la classe};
+  \node[box=c4, minimum width=4.2cm, below=6mm of a] (b) {2. tout le modèle ensemble,\\le CNN repart de ses poids};
+  \draw[arr] (a) -- (b);
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+% NOTE (1:00, Noé) : la tête ordinale (type CORAL) : la classe prédite est le nombre de seuils dépassés ; une erreur d'un stade coûte moins qu'une erreur de trois. Entraînement en deux étapes : on pré-entraîne le CNN seul, puis on entraîne tout ensemble ; c'est possible parce que seules les k zones gardées passent dans le CNN.
+
+% =====================================================================
+\begin{frame}{Résultats et littérature}
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lcccc}
 \toprule
- & & \multicolumn{2}{c}{CN / AD} & \multicolumn{2}{c}{sMCI / pMCI} & 4 stades\\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-7}
-méthode & entrée & BA & AUC & BA & AUC & BA4\\
+ & \multicolumn{2}{c}{CN / AD} & sMCI / pMCI & 4 stades\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-4}\cmidrule(l){5-5}
+ & BA & AUC & BA & BA4\\
 \midrule
-SVM \parencite{wen2020convolutional} & cerveau entier & 0,88 & -- & 0,75 & -- & --\\
-CNN 3D \parencite{wen2020convolutional} & cerveau entier & 0,82 & -- & 0,69 & -- & --\\
-CNN 3D \parencite{wen2020convolutional} & hippocampes & 0,89 & -- & 0,74 & -- & --\\
-LDMIL \parencite{liu2018landmark} & patchs & 0,91$^\dagger$ & 0,96 & 0,77$^\dagger$ & 0,78 & --\\
-HybNet \parencite{lian2022attention} & patchs & 0,92$^\dagger$ & \textbf{0,97} & \textbf{0,83}$^\dagger$ & \textbf{0,79} & --\\
-Deep grading \parencite{nguyen2021deep} & patchs, structures & 0,87 & -- & 0,74 & -- & --\\
-M3T \parencite{jang2022m3t} & cerveau entier & \textbf{0,93}$^\dagger$ & 0,96 & -- & -- & --\\
-Ordinal ranking \parencite{li2017deep} & hippocampes & -- & 0,94 & -- & -- & 0,47\\
+\MAJ{CNN 3D, cerveau entier \parencite{wen2020convolutional}} & \MAJ{0,82} & -- & \MAJ{0,69} & --\\
+\MAJ{CNN 3D, hippocampes \parencite{wen2020convolutional}} & \MAJ{0,89} & -- & \MAJ{0,74} & --\\
+\MAJ{Deep grading \parencite{nguyen2021deep}} & \MAJ{0,87} & -- & \MAJ{0,74} & --\\
+\MAJ{HybNet \parencite{lian2022attention}} & \MAJ{0,92$^\dagger$} & \MAJ{0,97} & \MAJ{0,83$^\dagger$} & --\\
+\MAJ{Ordinal ranking \parencite{li2017deep}} & -- & \MAJ{0,94} & -- & \MAJ{0,47}\\
 \midrule
-\final nous (5 seeds) & 113 zones & \AFAIRE{0,83} & \AFAIRE{0,92} & 0,67 & 0,72 & \textbf{0,49}\\
+\final \semibold nous & \ACORR{0,83} & \ACORR{0,92} & 0,67 & \semibold 0,49\\
 \bottomrule
 \end{tabular}
 
-\medskip
-\leg{$^\dagger$ accuracy simple. \hi{Attention : chiffres publiés, sur d'autres sujets d'ADNI et d'autres découpages} ; ordre de grandeur seulement, à refaire sur notre découpage.}
+\vfill
+\leg{$^\dagger$ accuracy simple. \MAJ{En orange : chiffres publiés, sur d'autres sujets d'ADNI : ordre de grandeur, à refaire sur notre découpage.} Nous : moyenne de 5 seeds.}
+\vfill
+\begin{columns}[T]
+\begin{column}{0.3\textwidth}\centering\chiffre[22]{\ACORR{0,92}}{AUC CN/AD}\end{column}
+\begin{column}{0.3\textwidth}\centering\chiffre[22]{0,68}{kappa, 4 stades}\end{column}
+\begin{column}{0.3\textwidth}\centering\chiffre[22]{0,67}{BA sMCI/pMCI :\\le point faible}\end{column}
+\end{columns}
 \end{frame}
-% NOTE (0:45, Noé) : on est dans l'ordre de grandeur de la littérature en CN/AD, un peu en dessous des meilleurs ; en 4 stades, au niveau du seul travail comparable (0,49 contre 0,47). Mais ces chiffres ne sont pas sur les mêmes sujets ni le même test : on les refera sur notre découpage.
-
-% =====================================================================
+% NOTE (1:30, Noé) : en CN/AD, dans l'ordre de grandeur des CNN 3D, sous les meilleurs. En 4 stades, au niveau du seul travail comparable. sMCI/pMCI reste le point faible. Ces chiffres publiés ne sont pas sur les mêmes sujets : on les refera sur notre découpage. Transition : « Aïche va montrer ce que chaque partie apporte. »
 
 % =====================================================================
 \begin{frame}{Ablation : ce que chaque partie apporte}
-\begin{columns}[T]
-\begin{column}{0.60\textwidth}
-\tete{\small Même CNN, 5 seeds des têtes, image seule}
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lcccc}
-\toprule
- & \multicolumn{2}{c}{CN/AD AUC} & \multicolumn{2}{c}{4 stades BA4}\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
- & val & test & val & test\\
-\midrule
-deux temps, CNN gelé, $k=24$ (réf.) & 0,896 & 0,885 & 0,455 & 0,417\\
-\quad + âge/sexe & 0,906 & 0,897 & 0,467 & 0,447\\
-CNN seul (moyenne des zones) & 0,855 & 0,805 & 0,309 & 0,269\\
-sans transformer & 0,889 & 0,880 & 0,453 & 0,390\\
-toutes les zones (pas de top-$k$) & 0,893 & 0,909 & 0,458 & 0,414\\
-sélecteur sans les scores des zones & 0,836 & 0,833 & 0,427 & 0,330\\
-bout en bout, CNN ajusté & 0,908 & 0,910 & 0,468 & 0,439\\
-bout en bout depuis zéro & 0,893 & 0,902 & 0,420$^*$ & 0,374$^*$\\
-\midrule
-\final final : bout en bout ajusté$^\dagger$ & \textbf{0,919} & 0,899 & \textbf{0,485} & 0,481\\
-\midrule
-âge + sexe seuls & \multicolumn{4}{c}{BA 0,48--0,52}\\
-\bottomrule
-\end{tabular}
-
-\smallskip
-\leg{$^\dagger$ avec $k=16$ en CN/AD, avec le CNN résiduel en 4 stades. $^*$ une seule seed. Écart-type entre seeds : environ 0,005 en validation.}
-\end{column}
-\begin{column}{0.37\textwidth}
-\footnotesize
-\leg{on retire une partie à la fois}
-\begin{itemize}
-  \item CNN seul (sans sélecteur ni transformer) : tout s'effondre ; sans les scores des zones, le sélecteur choisit mal
-  \item transformer remplacé par une moyenne, ou 113 zones gardées : peu d'effet en validation
-  \item bout en bout depuis le CNN entraîné seul : \hi{+0,01} en validation, plus que l'écart entre seeds ; depuis zéro, moins bien et instable
-  \item $k$ = 8, 16, 24, 48, 113 : meilleur $k=16$ en CN/AD, 24 à 48 en 4 stades
-\end{itemize}
-\end{column}
-\end{columns}
-\end{frame}
-% NOTE (0:45, Aïche) : chaque partie a été testée en la retirant ; on dit honnêtement celles qui n'apportent presque rien (moyenne au lieu du transformer, toutes les zones). Le modèle final combine les meilleurs choix sur la validation ; au test il n'est pas toujours premier, mais le test ne sert pas au choix.
-
-% =====================================================================
-\begin{frame}{Expliquer : 10 méthodes post hoc et un vote entre elles}
-\begin{columns}[T]
-\begin{column}{0.54\textwidth}
-\small
-\renewcommand{\arraystretch}{1.25}
-\begin{tabular}{>{\raggedright}p{1.9cm}>{\raggedright\arraybackslash}p{4.8cm}}
-\toprule
-famille & méthodes\\
-\midrule
-perturbation & occlusion d'une zone \parencite{zeiler2013visualizing}, permutation \parencite{fisher2019all}\\
-gradient & Integrated Gradients \parencite{sundararajan2017axiomatic} sur les vecteurs et au voxel, gradient $\times$ entrée \parencite{shrikumar2017not}\\
-lecture interne & attention brute, rollout \parencite{abnar2020quantifying}, attention $\times$ gradient \parencite{chefer2021transformer}, sélecteur\\
-\bottomrule
-\end{tabular}
-
-\medskip
-\leg{Référence des perturbations : la moyenne du train. Une IRM à 0 ressemble à du LCR, donc à une perte de tissu (atrophie).}
-\end{column}
-\begin{column}{0.42\textwidth}
-\small
-\tete{Les méthodes se contredisent souvent}
-\leg{\cite{krishna2025disagreement}}
-
-\medskip
-Une zone est \hi{sûre} si au moins 75~\% des 8 méthodes de décision la placent dans la première moitié des $k$ zones gardées (top 8 en CN/AD, top 12 en 4 stades).
-
-\bigskip
-\tete{Attention seule : pas une explication}
-\leg{\cite{jain2019attention} ; accord avec les autres méthodes en 4 stades (Spearman)}
-
-\smallskip
-\begin{columns}[T]
-\begin{column}{0.48\linewidth}
-\chiffre[18]{0,27--0,68}{attention brute}
-\end{column}
-\begin{column}{0.48\linewidth}
-\chiffre[18]{0,85--0,96}{rollout et\\attention $\times$ gradient}
-\end{column}
-\end{columns}
-\end{column}
-\end{columns}
-\end{frame}
-% NOTE (1:00, Aïche) : toutes post hoc ; les seules garanties par construction sont les zones nommées et le top-k. Occlusion, IG sur les vecteurs et IG au voxel s'accordent à 0,82-0,98 (CN/AD) et 0,93-0,97 (4 stades). Le seuil suit k : avec un top 15 fixe et 16 zones gardées, presque toutes seraient sûres.
-
-% =====================================================================
-\begin{frame}{Le modèle s'appuie sur l'hippocampe, pas sur les ventricules}
 \centering
-\includegraphics[width=0.92\textwidth]{cn_ad_sures.png}
-
-\vspace{-1mm}\leg{zones sûres du modèle CN/AD : 8 zones, dans le top 8 (la moitié des 16 zones gardées) d'au moins 6 méthodes sur 8}
-
-\vspace{3mm}
-\begin{columns}[T]
-\begin{column}{0.50\textwidth}
-\footnotesize
-\tete{\small Ce que le modèle utilise}
-\textbf{CN/AD, 8 méthodes sur 8} : hippocampes, amygdale G, parahippocampiques antérieurs (à côté de l'hippocampe), planum polare G (haut du lobe temporal) ; \textbf{6 sur 8} : fusiforme temporo-occipital D, Heschl D (audition).
-
-\smallskip
-\textbf{4 stades (10 zones)} : amygdales, hippocampes, parahippocampiques antérieurs et planum polare des deux côtés, planum temporale D, fusiforme temporo-occipital G.
-\end{column}
-\begin{column}{0.46\textwidth}
-\footnotesize
-\tete{\small Ce que les données mettent en tête}
-\textbf{d de Cohen} : noyau caudé (collé aux ventricules), ventricules et putamen. Le sélecteur les garde pour tous les sujets, mais les méthodes les classent bas : corrélation $-$0,2 à 0,2 (CN/AD), $-$0,5 à $-$0,1 (4 stades). Le caudé borde des ventricules qui grossissent : le modèle reçoit ces zones mais \hi{ne s'en sert presque pas} \parencite{rieke2018visualizing,bohle2019layer}.
-\end{column}
-\end{columns}
-\end{frame}
-% NOTE (1:00, Aïche) : on a donné au modèle un a priori qui met le caudé en tête. Il le garde, mais la décision ne s'appuie pas dessus : elle va chercher l'hippocampe et ses voisins.
-
-\begin{frame}{Une explication ante hoc confirme le vote : chaque zone notée seule}
-\begin{columns}[T]
-\begin{column}{0.46\textwidth}
 \small
-Le CNN a une tête par zone (« grading », \cite{nguyen2021deep}) : chaque zone prédit la classe \hi{seule}. Son AUC de validation mesure ce que la zone sait, sans passer par le transformer.
-
-\bigskip
-\footnotesize
-\begin{tabular}{lc}
-\toprule
-CN/AD, zone seule & AUC val\\
-\midrule
-amygdale G & 0,89\\
-hippocampe G & 0,85\\
-parahippocampique antérieur G & 0,85\\
-parahippocampique antérieur D & 0,83\\
-\bottomrule
-\end{tabular}
-\end{column}
-\begin{column}{0.50\textwidth}
-\begin{columns}[T]
-\begin{column}{0.48\linewidth}
-\chiffre{0,91}{accord grading / consensus post hoc, CN/AD}
-\end{column}
-\begin{column}{0.48\linewidth}
-\chiffre{0,60}{même accord,\\4 stades}
-\end{column}
-\end{columns}
-
-\medskip
-\footnotesize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{lcc}
 \toprule
-Spearman entre classements & CN/AD & 4 stades\\
+ & CN/AD, AUC val & 4 stades, BA4 val\\
 \midrule
-grading / consensus post hoc & 0,91 & 0,60\\
-grading / cartes de d (données) & 0,53 & 0,49\\
+modèle complet & \AFAIRE{} & 0,485\\
+\midrule
+CNN seul, sans sélecteur ni transformer & \AFAIRE{} & \AFAIRE{}\\
+sans transformer (moyenne des zones) & \AFAIRE{} & \AFAIRE{}\\
+toutes les zones, sans sélection & \AFAIRE{} & \AFAIRE{}\\
+sélecteur sans les scores des zones & \AFAIRE{} & \AFAIRE{}\\
+une seule tête (sans la tête « sans ») & \AFAIRE{} & \AFAIRE{}\\
+CNN gelé (une seule étape) & \AFAIRE{} & \AFAIRE{}\\
 \bottomrule
 \end{tabular}
+\vfill
+\leg{moyenne de 5 seeds ; tête « avec »}
+\end{frame}
+% NOTE (1:00, Aïche) : on retire une partie à la fois. À compléter avec les résultats : quelle partie compte le plus.
 
-\medskip
-\small
-Deux lectures différentes, l'une dans le modèle, l'autre après coup, désignent les mêmes zones.
+% =====================================================================
+\begin{frame}{Expliquer : 10 méthodes, un vote}
+\vfill
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \node[box=c5, minimum width=2.8cm] (s) at (0,0) {sélecteur\\\scriptsize 1--2};
+  \node[box=c4, minimum width=2.8cm] (t) at (3.4,0) {transformer\\\scriptsize 3--5 : attention};
+  \node[box=c2, minimum width=2.8cm] (v) at (6.8,0) {vecteurs\\\scriptsize 6--8 : occlusion, IG};
+  \node[box=c1, minimum width=2.8cm] (x) at (10.2,0) {voxels\\\scriptsize 9--10 : gradients};
+  \node[draw=c3, fill=c3!12, rounded corners=2pt, font=\small, minimum width=6.5cm, minimum height=9mm] (vote) at (6.8,-1.9) {vote des méthodes 3 à 10};
+  \foreach \n in {t,v,x} \draw[arr] (\n.south) -- (\n.south |- vote.north);
+  \node[font=\scriptsize, text=muted, align=center] at (0,-1.9) {où le modèle regarde :\\comparaison, pas de vote};
+  \draw[arr, dashed] (s.south) -- (0,-1.45);
+\end{tikzpicture}
+\vfill
+\begin{columns}[T]
+\begin{column}{0.45\textwidth}\centering\tete{Zone sûre}au moins 75~\% des méthodes la mettent dans la première moitié des $k$ zones
+\end{column}
+\begin{column}{0.45\textwidth}\centering\tete{Pour un patient ou pour tout le test}même règle
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+% NOTE (1:15, Aïche) : les méthodes d'explicabilité se contredisent souvent : on ne retient une zone que si plusieurs méthodes indépendantes la désignent. Les deux méthodes du sélecteur disent où le modèle regarde, pas ce qui fait sa décision : elles servent de comparaison.
 
-\medskip
-\leg{En 4 stades, le grading vient surtout du CNN entraîné seul, d'où un accord plus faible. Des zones fortes seules (amygdale D, AUC 0,82) ne sont pas choisies par le sélecteur ; le guider par le grading n'apporte rien (AUC val 0,898 contre 0,896).}
+% =====================================================================
+\begin{frame}{Les zones sûres}
+\begin{columns}[c]
+\begin{column}{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{cn_ad_sures.png}
+\leg{\ACORR{zones sûres, modèle CN/AD (à refaire avec le modèle final)}}
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\tete{Le modèle}
+\ACORR{hippocampes, amygdale, gyrus parahippocampique}
+
+\bigskip
+\tete{Les cartes de différence}
+caudé et ventricules
+
+\bigskip
+\leg{les cartes montrent ce qui diffère ; le modèle ne s'en sert pas forcément}
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:00, Aïche) : réponse à « vos méthodes sont toutes post hoc » : la tête par zone fait partie du modèle et confirme le vote.
+% NOTE (1:30, Aïche) : les zones sûres du modèle sont celles connues dans la littérature. Les cartes de différence mettent en avant le caudé et les ventricules, que le modèle utilise peu. La note de chaque zone seule (grading, ante hoc) confirme le vote. Transition : « Manal va montrer comment on vérifie que ces zones comptent vraiment. »
 
 % =====================================================================
-\begin{frame}{Vérifier l'explication : réentraîner sans les zones sûres}
-\begin{columns}[T]
-\begin{column}{0.42\textwidth}
+\begin{frame}{Vérifier : réentraîner sans les zones sûres}
+\begin{columns}[c]
+\begin{column}{0.4\textwidth}
 \small
-\tete{Test fort \normalfont\color{muted}(ROAR, \cite{hooker2019benchmark})}
-réentraîner sans les zones sûres (trouvées sur la validation), sans autant de zones au hasard, ou sans les zones des cartes
+\tete{Test fort}
+réentraîner sans les zones sûres, puis sans autant de zones au hasard ou des cartes
 
-\medskip
-\begin{itemize}
-  \item retirer les zones sûres coûte le plus, dans les deux tâches
-  \item zones des cartes non sûres (caudé, ventricules) : presque rien
-  \item au test, le modèle réentraîné compense avec d'autres zones
-\end{itemize}
-
-\medskip
-\leg{Contrôle aléatoire \parencite{adebayo2020sanity} : cartes IG au voxel corrélées à 0,75 (CN/AD) et 0,69 (4 stades) avec celles d'un modèle aux poids aléatoires ; on lit les zones, pas le voxel.}
+\bigskip
+si les zones sûres comptent, les retirer coûte \hi{plus}
 \end{column}
-\begin{column}{0.55\textwidth}
+\begin{column}{0.56\textwidth}
 \centering
 \begin{tikzpicture}
-\begin{axis}[ybar, width=7.8cm, height=5.6cm, ymin=-0.065, ymax=0.01, scaled y ticks=false,
+\begin{axis}[ybar, width=7.6cm, height=5.4cm, ymin=-0.065, ymax=0.01, scaled y ticks=false,
   axis lines*=left, axis line style={gray!50}, major tick length=0pt,
   ymajorgrids, grid style={gray!18},
-  symbolic x coords={sûres,hasard,cartes,cartes hors sûres},
-  xtick=data, x tick label style={font=\scriptsize, text=ink, align=center, text width=1.4cm},
+  symbolic x coords={sûres,hasard,cartes},
+  xtick=data, x tick label style={font=\scriptsize, text=ink},
   ylabel={écart en validation}, ylabel style={font=\scriptsize, text=muted},
   yticklabel style={font=\scriptsize, text=muted, /pgf/number format/.cd, use comma, fixed, precision=2},
-  nodes near coords, nodes near coords style={font=\tiny, text=ink, /pgf/number format/.cd, use comma, fixed, fixed zerofill, precision=3},
-  bar width=13pt, enlarge x limits=0.18,
+  nodes near coords, nodes near coords style={font=\tiny, text=red, /pgf/number format/.cd, use comma, fixed, fixed zerofill, precision=3},
+  bar width=14pt, enlarge x limits=0.25,
   legend style={font=\scriptsize, draw=none, at={(0.5,1.03)}, anchor=south, legend columns=2}]
-\addplot[fill=c1!70, draw=none] coordinates {(sûres,-0.041) (hasard,-0.021) (cartes,-0.010) (cartes hors sûres,-0.006)};
-\addplot[fill=c5!80, draw=none] coordinates {(sûres,-0.058) (hasard,-0.033) (cartes,-0.029) (cartes hors sûres,-0.004)};
+\addplot[fill=c1!70, draw=none] coordinates {(sûres,-0.041) (hasard,-0.018) (cartes,-0.015)};
+\addplot[fill=c5!80, draw=none] coordinates {(sûres,-0.056) (hasard,-0.037) (cartes,-0.028)};
 \legend{CN/AD (AUC), 4 stades (kappa)}
 \end{axis}
 \end{tikzpicture}
-
-\leg{autant de zones retirées que de zones sûres ; tête image seule, moyenne de 3 seeds}
+\leg{\ACORR{valeurs à refaire avec les modèles finaux}}
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:00, Manal) : on compare la perte quand on retire les zones sûres à la perte quand on retire autant de zones au hasard ou parmi les plus différentes des cartes. Les zones sûres sont trouvées sur la validation, pour que le test n'intervienne pas dans leur choix. En validation, retirer les zones sûres coûte le plus dans les deux tâches ; les zones des cartes qui ne sont pas sûres ne coûtent presque rien. Au test, les écarts restent dans le bruit : le modèle réentraîné compense avec des zones voisines.
+% NOTE (1:15, Manal) : les zones sûres sont choisies sur la validation. En validation, les retirer coûte le plus dans les deux tâches. Au test, le modèle réentraîné compense avec des zones voisines.
 
 % =====================================================================
-\begin{frame}[fragile]{Un outil utilisable : 4 commandes et un rapport par patient}
-\begin{columns}[c]
-\begin{column}{0.53\textwidth}
-\scriptsize
-\begin{verbatim}
-python -m preprocess
-python train.py --nom stades --tache ordinal
-python eval.py  --nom stades
-python run.py   --nom stades --sujet 005_S_0814
-python run.py --nom cn_ad --sujet 005_S_0814 --expliquer
-python eval.py --nom cn_ad --expliquer
-\end{verbatim}
-
-\medskip
-\small
-\texttt{run.py} accepte aussi une IRM quelconque (\texttt{-{}-irm}, \texttt{-{}-masque}). Prédiction en quelques secondes sur CPU.
-
-\medskip
-\leg{Bibliothèques : PyTorch, captum, nilearn, scipy.}
-\end{column}
-\begin{column}{0.43\textwidth}
-\centering
-\includegraphics[height=0.78\textheight]{cn_ad_sujet-3.png}
-
-\leg{rapport de 005\_S\_0814 (AD, P(AD) = 94~\%, modèle CN/AD) : IG au voxel, zones sûres sur son IRM}
-\end{column}
-\end{columns}
-\end{frame}
-% NOTE (0:15, Manal) : montrer la figure, pas les commandes ; le PDF complet d'un sujet aux questions. Pour ce patient AD, les zones sûres sont celles du groupe : amygdale gauche, parahippocampiques antérieurs, hippocampes, toutes vers la maladie.
-
-% =====================================================================
-\begin{frame}{Limites : petit test, une seule base, sMCI/pMCI à 0,71}
-\begin{columns}[T]
-\begin{column}{0.48\textwidth}
-\small
-\tete{Limites}
-\begin{itemize}
-  \item 84 sujets de test CN/AD : IC d'environ $\pm$0,08 sur la BA
-  \item sMCI/pMCI plafonne à une AUC de 0,71
-  \item une seule base (ADNI), 1,5 T : pas de validation externe
-  \item cartes au voxel en partie dues à l'image (contrôle aléatoire)
-  \item le sélecteur choisit presque les mêmes zones pour tous les patients
-\end{itemize}
-\end{column}
-\begin{column}{0.46\textwidth}
-\small
-\tete{Leçon}
-au test, d'une seed à l'autre, la BA CN/AD varie de $\pm$0,04, autant que l'écart entre variantes. On choisit sur la validation : $k=8$ fait mieux au test (BA 0,872 contre 0,822) mais n'est pas retenu.
-
-\bigskip
-\tete{Suite}
-\begin{itemize}
-  \item ajouter les scores cognitifs du fichier clinique pour le pronostic
-  \item alignement non linéaire pour que les zones collent mieux
-  \item test fort zone par zone
-\end{itemize}
-\end{column}
-\end{columns}
-\end{frame}
-% NOTE (0:45, Manal) : ne pas s'excuser ; présenter les limites comme des choses mesurées.
-
-% =====================================================================
-\begin{frame}{On classe les stades, et on vérifie ce qui fait la décision}
-\small
+\begin{frame}{À retenir}
 \vfill
-\point{0,899}{un modèle par zones anatomiques, entraîné de bout en bout : CN/AD AUC 0,899 $\pm$ 0,006, BA 0,82 (5 seeds) ; 4 stades : kappa 0,66--0,68, BA4 0,48, 85 à 88~\% à un stade près}
-\point{8 méthodes}{une explication qui s'accorde entre 8 méthodes post hoc et la note de chaque zone seule : \hi{hippocampe, parahippocampique, amygdale}}
-\point{test fort}{une explication testée : réentraîner sans ces zones, coûte plus en validation que retirer autant de zones au hasard ou celles des cartes}
-\point{code}{un code réutilisable : \texttt{train / eval / run}, un PDF par patient}
+\point{113 zones}{un modèle qui garde $k$ zones par patient et les combine par un transformer}
+\point{4 stades}{une tête ordinale : kappa 0,68, BA4 0,49 ; sMCI/pMCI reste difficile}
+\point{explication}{un vote entre 8 méthodes, \hi{vérifié en réentraînant}}
+\point{limites}{petit test, chiffres publiés sur d'autres sujets, $k$ fixé à la main}
+\vfill
+\end{frame}
+% NOTE (1:00, Manal) : finir sur l'idée centrale : on ne se contente pas d'une carte, on la vérifie.
 
+% =====================================================================
+\begin{frame}[plain]
 \vfill
 \centering
 {\Large\semibold Merci. Questions ?}
-\vspace{3mm}
+\vfill
 \end{frame}
-% NOTE (0:30, Manal) : finir sur l'idée centrale : on ne se contente pas d'une carte, on la vérifie.
 
-% =====================================================================
 \end{document}
