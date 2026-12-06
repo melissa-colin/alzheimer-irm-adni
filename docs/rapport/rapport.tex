@@ -466,6 +466,41 @@ seulement, les autres partant vers CN, pMCI ou même AD. Le score de gravité mo
 stade (CN 0,92 ; sMCI 1,45 ; pMCI 2,01 ; AD 2,30 sur 3), mais les distributions se recouvrent.
 
 
+% tableau de l'ablation : source placée ici pour qu'il tombe en bas de la page 5
+\begin{table*}[b]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{CN/AD} & \multicolumn{3}{c}{4 stades} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+ & AUC val & AUC test & BA test & BA4 val & BA4 test & AUC s/pMCI \\
+\midrule
+deux temps, CNN gelé, $k=24$ (référence) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+une seule tête (sans la tête \og sans \fg{}) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+\midrule
+CNN seul (moyenne des 113 zones) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+sans transformer (moyenne des 24 tokens) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+toutes les zones ($k=113$) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+$k=8$ & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+$k=16$ & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+$k=48$ & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+sélecteur sans les scores des zones & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+score des zones par grading & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+\midrule
+bout en bout depuis zéro & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+bout en bout, CNN ajusté (final) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & 0,485 & 0,487 & 0,716 \\
+\midrule
+âge et sexe seuls, sans image & \multicolumn{6}{c}{BA de 0,48 à 0,52} \\
+\bottomrule
+\end{tabular}
+\caption{Ablation. Toutes les lignes partent du même CNN des
+zones ; moyenne de cinq seeds (trois pour $k$ et depuis zéro). Validation : moyenne des folds ; test :
+ensemble des folds.}
+\label{tab:ablation}
+\end{table*}
+
 \paragraph{sMCI contre pMCI.}\label{sec:mci} Prédire si un patient MCI va évoluer vers la maladie est la question la plus utile en pratique, et
 la plus difficile. Nous l'évaluons sur les 60 MCI du test (26 sMCI, 34 pMCI), avec les deux
 modèles finaux (tableau~\ref{tab:mci} en annexe). Le modèle CN/AD n'a jamais vu de MCI : on prédit pMCI si
@@ -507,38 +542,7 @@ l'améliore encore.
 
 \AFAIRE{résultats de l'ablation avec le CNN des zones final, en cours}
 
-\begin{table*}[t]
-\centering\footnotesize
-\caption{Ablation. Toutes les lignes partent du même CNN des
-zones ; moyenne de cinq seeds (trois pour $k$ et depuis zéro). Validation : moyenne des folds ; test :
-ensemble des folds.}
-\label{tab:ablation}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lcccccc@{}}
-\toprule
- & \multicolumn{3}{c}{CN/AD} & \multicolumn{3}{c}{4 stades} \\
-\cmidrule(lr){2-4}\cmidrule(l){5-7}
- & AUC val & AUC test & BA test & BA4 val & BA4 test & AUC s/pMCI \\
-\midrule
-deux temps, CNN gelé, $k=24$ (référence) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-une seule tête (sans la tête \og sans \fg{}) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-\midrule
-CNN seul (moyenne des 113 zones) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-sans transformer (moyenne des 24 tokens) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-toutes les zones ($k=113$) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-$k=8$ & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-$k=16$ & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-$k=48$ & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-sélecteur sans les scores des zones & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-score des zones par grading & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-\midrule
-bout en bout depuis zéro & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-bout en bout, CNN ajusté (final) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & 0,485 & 0,487 & 0,716 \\
-\midrule
-âge et sexe seuls, sans image & \multicolumn{6}{c}{BA de 0,48 à 0,52} \\
-\bottomrule
-\end{tabular}
-\end{table*}
+
 
 \subsection{Zones qui portent la décision}
 
