@@ -490,8 +490,6 @@ score des zones par grading & 0,889 & 0,893 & 0,842 & 0,482 & 0,467 & 0,678 \\
 \midrule
 bout en bout depuis zéro ($k=24$) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
 bout en bout, CNN ajusté (final, $k=16$ / $k=24$) & \textbf{0,914} & 0,911 & 0,860 & 0,485 & \textbf{0,487} & \textbf{0,716} \\
-\midrule
-âge et sexe seuls, sans image & \multicolumn{6}{c}{BA de 0,48 à 0,52} \\
 \bottomrule
 \end{tabular}
 \caption{Ablation. Toutes les lignes partent du même CNN des
@@ -521,8 +519,7 @@ restant le même (tableau~\ref{tab:ablation}). Le \emph{CNN seul} moyenne les pr
 113 têtes par zone, sans sélecteur ni transformer. \emph{Sans transformer}, les 24 tokens gardés
 sont moyennés au lieu d'être combinés par l'attention. \emph{Toutes les zones} supprime le top-$k$ :
 le transformer reçoit les 113 zones, pondérées par le sélecteur. \emph{Une seule tête} n'entraîne que la tête
-\og avec \fg{}, sans la tête \og sans \fg{}, pour voir si celle-ci aide ; l'âge et le sexe seuls ne font pas
-mieux que le hasard.
+\og avec \fg{}, sans la tête \og sans \fg{}, pour voir si celle-ci aide .
 Chaque ligne est la moyenne de cinq seeds des têtes. Nous faisons aussi varier le nombre de
 zones gardées, $k \in \{8, 16, 24, 48, 113\}$, sur trois seeds. Enfin, nous testons l'entraînement
 en deux temps lui-même : en \emph{bout en bout}, le CNN est entraîné avec le reste, soit ajusté
