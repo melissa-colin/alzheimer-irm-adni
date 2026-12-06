@@ -187,8 +187,9 @@ donnent la prédiction, l'une à partir de l'image seule, l'autre en ajoutant l'
 avec deux canaux : l'IRM, mise à zéro hors de la zone, et la probabilité de la zone. Un même CNN
 3D traite toutes les zones : quatre blocs de deux convolutions avec BatchNorm (de 16 à 128 canaux),
 une moyenne globale et une couche linéaire donnent un vecteur de 128 par zone. Le CNN est d'abord
-entraîné seul, dans chaque pli : chaque zone doit prédire la classe du sujet à partir de son
-vecteur, comme dans le \og grading \fg{} par patch~\cite{coupe2012scoring,nguyen2021deep}. Pour les
+pré-entraîné seul, dans chaque pli : chaque zone doit prédire la classe du sujet à partir de son
+vecteur, comme dans le \og grading \fg{} par patch~\cite{coupe2012scoring,nguyen2021deep}, avant
+l'entraînement de bout en bout du modèle complet. Pour les
 quatre stades, nous utilisons une variante à blocs résiduels, \texttt{resnet\_bn}
 (section~\ref{sec:resnet}).
 
