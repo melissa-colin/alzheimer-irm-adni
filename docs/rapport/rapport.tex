@@ -63,7 +63,9 @@ et c'est le plus difficile.
 La plupart des travaux traitent ces stades par paires, en tâches binaires : sur 32 études à base
 de CNN passées en revue par Wen \etal~\cite{wen2020convolutional}, 25 séparent AD et CN, 9 MCI et CN, et
 seulement 7 sMCI et pMCI. Peu de travaux tiennent compte de l'ordre des stades, qui suit pourtant
-l'avancée de la maladie~\cite{doyle2014predicting,li2017deep} : c'est ce que fait notre tête ordinale.
+l'avancée de la maladie~\cite{doyle2014predicting,li2017deep}. Nous choisissons donc de traiter les
+quatre stades comme des classes ordonnées, du sain au malade, plutôt que comme des classes
+indépendantes.
 
 Le sujet demande de détecter les stades de la maladie sur IRM 3D et d'expliquer quelles régions
 pèsent dans la décision. Ce type de travail a deux pièges classiques. Le premier est la fuite de
