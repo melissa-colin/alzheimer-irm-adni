@@ -303,8 +303,8 @@ arrêtées après 15 époques sans progrès en validation. On entraîne d'abord 
 tête par zone (taux d'apprentissage $3\cdot10^{-4}$, lots de 4 sujets). On entraîne ensuite le
 modèle complet, CNN compris (taux $3\cdot10^{-4}$, et $3\cdot10^{-5}$ pour le CNN qui repart de
 ses poids ; lots de 32 sujets). Seules les $k$ zones gardées passent dans le CNN, ce qui tient
-dans la mémoire du GPU. À chaque étape, on garde l'époque de meilleure validation : AUC en CN/AD,
-BA4 en quatre stades. La section~\ref{sec:ablation} compare à un entraînement où le CNN reste
+dans la mémoire du GPU. À chaque étape, on garde l'époque de meilleure validation (pour le modèle
+complet : AUC en CN/AD, BA4 en quatre stades). La section~\ref{sec:ablation} compare à un entraînement où le CNN reste
 gelé.
 
 \section{Explicabilité}
