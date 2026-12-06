@@ -1,4 +1,4 @@
-\documentclass[10pt,aspectratio=169,xcolor=table]{beamer}
+\documentclass[9pt,aspectratio=169,xcolor=table]{beamer}
 \usetheme{moloch}
 \usepackage[french]{babel}
 \usepackage[T1]{fontenc}
@@ -68,7 +68,7 @@
 \setbeamertemplate{itemize subitem}{\raisebox{0.3ex}{\rule{0.4ex}{0.4ex}}}
 \setbeamertemplate{enumerate item}{\semibold\insertenumlabel.}
 % un chiffre clé : grand nombre et légende courte
-\newcommand{\chiffre}[3][26]{\leavevmode{\fontsize{#1}{#1}\selectfont\color{c1}#2}\par\vspace{0.6mm}{\footnotesize\color{muted}#3\par}}
+\newcommand{\chiffre}[3][20]{\leavevmode{\fontsize{#1}{#1}\selectfont\color{c1}#2}\par\vspace{0.6mm}{\footnotesize\color{muted}#3\par}}
 % petit titre de colonne
 \newcommand{\tete}[1]{\leavevmode{\semibold\color{ink}#1}\par\vspace{0.6mm}}
 % point de conclusion : mot clé à gauche, phrase à droite
@@ -135,9 +135,9 @@
 \end{tikzpicture}
 \vfill
 \begin{columns}[T]
-\begin{column}{0.30\textwidth}\centering\chiffre[22]{1 IRM 3D}{par sujet}\end{column}
-\begin{column}{0.30\textwidth}\centering\chiffre[22]{113 zones}{nommées, pas des voxels}\end{column}
-\begin{column}{0.30\textwidth}\centering\chiffre[22]{vérifier}{l'explication en réentraînant}\end{column}
+\begin{column}{0.30\textwidth}\centering\chiffre[17]{1 IRM 3D}{par sujet}\end{column}
+\begin{column}{0.30\textwidth}\centering\chiffre[17]{113 zones}{nommées, pas des voxels}\end{column}
+\begin{column}{0.30\textwidth}\centering\chiffre[17]{vérifier}{l'explication en réentraînant}\end{column}
 \end{columns}
 \vfill
 \end{frame}
@@ -353,9 +353,9 @@ CNN gelé (une seule étape) & \AFAIRE{} & \AFAIRE{}\\
 
 \vfill
 \begin{columns}[T]
-\begin{column}{0.30\textwidth}\centering\chiffre[22]{75~\%}{des méthodes au moins :\\la zone est sûre}\end{column}
-\begin{column}{0.30\textwidth}\centering\chiffre[22]{1 patient}{ou tout le test :\\même règle}\end{column}
-\begin{column}{0.30\textwidth}\centering\chiffre[22]{1--2}{le sélecteur : où le modèle\\regarde, sans voter}\end{column}
+\begin{column}{0.30\textwidth}\centering\chiffre[17]{75~\%}{des méthodes au moins :\\la zone est sûre}\end{column}
+\begin{column}{0.30\textwidth}\centering\chiffre[17]{1 patient}{ou tout le test :\\même règle}\end{column}
+\begin{column}{0.30\textwidth}\centering\chiffre[17]{1--2}{le sélecteur : où le modèle\\regarde, sans voter}\end{column}
 \end{columns}
 \end{frame}
 % NOTE (1:15, Aïche) : les méthodes d'explicabilité se contredisent souvent : on ne retient une zone que si plusieurs méthodes indépendantes la désignent. Les deux méthodes du sélecteur disent où le modèle regarde, pas ce qui fait sa décision : elles servent de comparaison.
@@ -392,9 +392,9 @@ caudé, ventricules, putamen
 \end{column}
 \begin{column}{0.48\textwidth}
 \centering
-\chiffre[36]{\ACORR{0,91}}{accord avec le vote des méthodes, CN/AD\\(\ACORR{0,60} en 4 stades)}
+\chiffre[28]{\ACORR{0,91}}{accord avec le vote des méthodes, CN/AD\\(\ACORR{0,60} en 4 stades)}
 \vspace{6mm}
-{\large mêmes zones, vues de deux façons\par}
+{\normalsize mêmes zones, vues de deux façons\par}
 \end{column}
 \end{columns}
 \vfill
@@ -406,10 +406,10 @@ caudé, ventricules, putamen
 \begin{columns}[c]
 \begin{column}{0.4\textwidth}
 \small
-{\large On interdit les zones sûres\\et on réentraîne.\par}
+{\normalsize On interdit les zones sûres\\et on réentraîne.\par}
 
 \vspace{6mm}
-{\large Perd-on plus qu'en retirant\\autant de zones \hi{au hasard} ?\par}
+{\normalsize Perd-on plus qu'en retirant\\autant de zones \hi{au hasard} ?\par}
 \end{column}
 \begin{column}{0.56\textwidth}
 \centering
@@ -436,21 +436,46 @@ caudé, ventricules, putamen
 % NOTE (1:15, Manal) : les zones sûres sont choisies sur la validation. En validation, les retirer coûte le plus dans les deux tâches. Au test, le modèle réentraîné compense avec des zones voisines.
 
 % =====================================================================
-\begin{frame}{À retenir}
+\begin{frame}{Conclusion}
 \vfill
-\point{113 zones}{un modèle qui garde $k$ zones par patient et les combine par un transformer}
-\point{4 stades}{une tête ordinale : kappa 0,68, BA4 0,49 ; sMCI/pMCI reste difficile}
-\point{explication}{un vote entre 8 méthodes, \hi{vérifié en réentraînant}}
-\point{limites}{petit test, chiffres publiés sur d'autres sujets, $k$ fixé à la main}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\tete{Ce que nous avons fait}
+\begin{itemize}
+  \item un modèle par \hi{zones anatomiques} : un CNN 3D par zone, $k$ zones gardées par patient, un transformer pour les combiner
+  \item les \hi{4 stades ordonnés} avec une seule tête à seuils : kappa 0,68, BA4 0,49, au niveau du seul travail comparable
+  \item CN/AD : AUC 0,91, BA 0,86
+  \item une explication \hi{votée} par 8 méthodes, confirmée par la note de chaque zone et \hi{testée en réentraînant}
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\tete{Limites}
+\begin{itemize}
+  \item sMCI/pMCI reste difficile (BA 0,67)
+  \item petit test ; chiffres publiés sur d'autres sujets
+\end{itemize}
+\medskip
+\tete{Pistes}
+\begin{itemize}
+  \item choisir $k$ automatiquement
+  \item choisir les zones selon le patient
+  \item refaire l'état de l'art sur notre découpage
+\end{itemize}
+\end{column}
+\end{columns}
+\vfill
+\centering{\color{c1}\semibold On ne se contente pas d'une carte d'explication : on la vérifie.}
 \vfill
 \end{frame}
-% NOTE (1:00, Manal) : finir sur l'idée centrale : on ne se contente pas d'une carte, on la vérifie.
+% NOTE (1:00, Manal) : reprendre les trois apports (zones, 4 stades ordonnés, explication vérifiée), puis les limites et les pistes. Finir sur l'idée centrale.
 
 % =====================================================================
 \begin{frame}[plain]
 \vfill
 \centering
-{\Large\semibold Merci. Questions ?}
+{\Large\semibold Merci de votre attention.\par}
+\vspace{4mm}
+{\large Avez-vous des questions ?\par}
 \vfill
 \end{frame}
 
