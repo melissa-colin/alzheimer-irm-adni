@@ -111,7 +111,8 @@ sont obtenus en retirant 2\,000 fois au hasard, avec remise, les sujets du test.
 d'imagerie cérébrale FSL~\cite{desikan2006automated,jenkinson2012fsl}. Pour chaque
 zone, l'atlas donne en chaque voxel la probabilité que ce voxel appartienne à la zone. Nous
 gardons les voxels où cette probabilité dépasse 5~\%, et elle sert de poids : un voxel au bord de
-la zone compte moins qu'un voxel au centre. Si une zone est en plusieurs morceaux, seul le plus
+la zone compte moins qu'un voxel au centre. Le seuil est bas, car c'est le poids qui compte et
+l'alignement des sujets n'est pas parfait. Si une zone est en plusieurs morceaux, seul le plus
 gros est gardé, et chaque zone est coupée en une partie gauche et une partie droite. Deux zones trop étendues sont écartées :
 toute la matière blanche et tout le cortex (la couche externe du cerveau). L'atlas vient d'adultes jeunes alors que nos sujets ont 75 ans en
 moyenne : nous étendons les ventricules latéraux aux voxels voisins qui sont du LCR chez au moins
