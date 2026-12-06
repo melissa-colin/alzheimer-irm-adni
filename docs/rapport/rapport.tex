@@ -660,7 +660,7 @@ Nous avons construit un modèle qui découpe le cerveau en 113 zones anatomiques
 par patient et les combine par un transformer, le tout entraîné de bout en bout après un
 pré-entraînement du CNN zone par zone. Sur cinq graines, il classe CN contre AD avec une AUC de
 0,899 (BA 0,82) et les quatre stades avec un kappa de 0,66 (BA4 0,48). Le point faible reste le
-pronostic des MCI (AUC 0,66 à 0,71, contre une BA de 0,73 à 0,78 dans la littérature). Côté explicabilité, comparer dix méthodes au lieu d'en croire une seule change
+pronostic des MCI (BA de 0,53 à 0,67 selon la graine, contre 0,73 à 0,78 dans la littérature). Côté explicabilité, comparer dix méthodes au lieu d'en croire une seule change
 les conclusions : les cartes de différence brutes désignent le caudé et les ventricules, alors que
 les méthodes post hoc et le grading ante hoc par zone désignent \MAJ{l'hippocampe, l'amygdale et le
 gyrus parahippocampique}. \MAJ{Réentraîner le modèle sans ces zones coûte plus que retirer autant de
