@@ -398,7 +398,7 @@ Méthode & Entrée & BA & AUC & BA & AUC & BA4 & kappa \\
 \quad CNN 3D~\cite{wen2020convolutional} & hippocampes & \textbf{0,87} & 0,93 & 0,66 & \textbf{0,74} & -- & -- \\
 \quad Deep ordinal ranking~\cite{li2017deep} & hippocampes & -- & -- & 0,64 & 0,70 & 0,47 & \textbf{0,69} \\
 \quad HOPE~\cite{wang2024hope} & cerveau entier & 0,76 & 0,85 & 0,59 & 0,63 & 0,39 & 0,58 \\
-\quad AXIAL~\cite{lozupone2026axial} & coupes axiales & 0,84 & \textbf{0,95} & \AFAIRE{} & \AFAIRE{} & -- & -- \\
+\quad AXIAL~\cite{lozupone2026axial} & coupes axiales & 0,84 & \textbf{0,95} & 0,65 & 0,68 & -- & -- \\
 \rowcolor{gray!12}\quad \textbf{Notre modèle} & 113 zones & 0,86 & 0,91 & \textbf{0,67} & 0,72 & \textbf{0,49} & 0,68 \\
 \midrule
 \multicolumn{8}{@{}l}{\emph{Publiés, sur d'autres sujets d'ADNI et d'autres découpages}} \\
@@ -533,7 +533,7 @@ P(AD) dépasse 0,5. Le modèle à quatre stades prédit pMCI s'il classe le pati
 
 Le modèle à quatre stades obtient une BA de 0,67 et une AUC de 0,72. Sur notre découpage, le CNN
 de Wen \etal sur les hippocampes, ajusté sur les MCI, a une BA proche (0,66) et une meilleure AUC
-(0,74) ; HOPE reste en dessous (BA 0,59, AUC 0,63). Il fait mieux
+(0,74) ; AXIAL (BA 0,65, AUC 0,68) et HOPE (BA 0,59, AUC 0,63) restent en dessous. Il fait mieux
 que le modèle CN/AD, qui n'a jamais vu de MCI : BA de 0,66 à 0,69 selon la seed, contre 0,61 à
 0,64. Il reconnaît bien les pMCI (sensibilité 0,81) mais classe trop de sMCI comme
 malades (spécificité 0,54) : la confusion se fait entre stades voisins
