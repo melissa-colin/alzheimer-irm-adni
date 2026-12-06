@@ -51,7 +51,7 @@ Nous classons des IRM 3D de la base ADNI en quatre stades de la maladie d'Alzhei
 troubles légers stables sMCI ou évolutifs pMCI, malade AD) et cherchons quelles régions du cerveau
 comptent dans la décision. Le cerveau est découpé en 113 zones anatomiques ; un CNN 3D encode
 chaque zone en un token, un sélecteur en garde $k$ par patient et un transformer les combine. Le
-modèle atteint une AUC de \ACORR{0,92} en CN contre AD et un kappa pondéré de 0,68 sur les
+modèle atteint une AUC de 0,91 en CN contre AD et un kappa pondéré de 0,68 sur les
 quatre stades ; séparer sMCI et pMCI reste difficile (AUC 0,72). Dix méthodes d'explicabilité
 s'accordent sur \ACORR{l'hippocampe, l'amygdale et le gyrus parahippocampique}, alors que les cartes de
 différence brutes mettent en avant le noyau caudé et les ventricules.
@@ -243,7 +243,7 @@ entrées : le score des cartes de différence du fold, le score littérature, le
 $d$, la taille de la zone et les trois mesures du patient (section~\ref{sec:pretraitement}). Il donne un poids
 $w_k = \sigma\big(a\,(4\,\text{score}_k - 2) + \mathrm{MLP}(x_k)\big)$, avec la sortie du MLP
 initialisée à zéro : au départ le modèle garde les zones les mieux notées par les données, puis
-il apprend à corriger ce choix. Les $k$ zones de plus fort poids sont gardées (\ACORR{$k = 16$} en CN/AD,
+il apprend à corriger ce choix. Les $k$ zones de plus fort poids sont gardées ($k = 16$ en CN/AD,
 24 en quatre stades, choisis en validation, section~\ref{sec:ablation}) ; leur poids multiplie
 leur token, ce qui laisse passer le gradient vers le sélecteur.
 
@@ -361,7 +361,7 @@ sans peser sur la prédiction. Elles ne votent donc pas et servent de comparaiso
 (section~\ref{sec:groupe}). Pour un patient, sept méthodes votent : toutes celles de décision sauf
 la permutation (7), qui n'a de sens que sur un groupe. Ces méthodes se contredisent souvent~\cite{krishna2025disagreement} ; nous ne retenons
 donc une zone que si plusieurs la désignent. Une zone est \emph{sûre} si au moins 75~\% des
-méthodes la placent dans la première moitié des $k$ zones gardées (\ACORR{top~8} en CN/AD, top~12 en
+méthodes la placent dans la première moitié des $k$ zones gardées (top~8 en CN/AD, top~12 en
 quatre stades), \emph{discutée} si au moins une l'y place. L'annexe~C montre l'explication
 obtenue pour un patient.
 
@@ -397,7 +397,7 @@ Méthode & Entrée & BA & AUC & BA & AUC & BA4 & kappa \\
 \addlinespace
 \MAJ{Deep ordinal ranking~\cite{li2017deep}} & \MAJ{hippocampes} & -- & \MAJ{0,94} & -- & -- & \MAJ{0,47} & -- \\
 \midrule
-\rowcolor{gray!12}\textbf{Notre modèle} (5 seeds) & 113 zones & \ACORR{0,83} & \ACORR{0,92} & 0,67 & 0,72 & \textbf{0,49} & \textbf{0,68} \\
+\rowcolor{gray!12}\textbf{Notre modèle} (5 seeds) & 113 zones & 0,86 & 0,91 & 0,67 & 0,72 & \textbf{0,49} & \textbf{0,68} \\
 \bottomrule
 \end{tabular}
 \caption{Nos résultats au test et ceux publiés sur ADNI. BA : accuracy équilibrée ; kappa : kappa de Cohen à pondération quadratique ; $^\dagger$ accuracy
@@ -451,10 +451,9 @@ de grandeur, pas un classement.
 
 
 \paragraph{CN contre AD.} Sur cinq seeds, le modèle CN/AD final obtient une AUC de test de
-\ACORR{0,917} $\pm$ \ACORR{0,007} et une BA de \ACORR{0,831} $\pm$ \ACORR{0,045} ; la BA varie plus que l'AUC,
-car elle dépend du seuil à 0,5. C'est l'ordre de grandeur des CNN 3D sur le cerveau entier
-(0,82), un peu en dessous des meilleures méthodes publiées (0,87 à 0,93), dont plusieurs donnent
-une accuracy simple.
+0,911 $\pm$ 0,010 et une BA de 0,860 $\pm$ 0,020 (sensibilité 0,89, spécificité 0,83). C'est
+mieux qu'un CNN 3D sur le cerveau entier (0,82) et proche des méthodes par patchs ou par structures
+(0,87 à 0,89), un peu en dessous des meilleures (0,92 et 0,93), qui donnent une accuracy simple.
 
 \paragraph{Quatre stades.} Sur cinq seeds, le modèle à quatre stades obtient au test une BA4 de
 0,487 $\pm$ 0,006 et un kappa de 0,675 $\pm$ 0,012, avec 85~\% de prédictions exactes ou à un stade
@@ -490,7 +489,7 @@ sélecteur sans les scores des zones & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAI
 score des zones par grading & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
 \midrule
 bout en bout depuis zéro & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-bout en bout, CNN ajusté (final) & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & 0,485 & 0,487 & 0,716 \\
+bout en bout, CNN ajusté (final) & 0,914 & 0,911 & 0,860 & 0,485 & 0,487 & 0,716 \\
 \midrule
 âge et sexe seuls, sans image & \multicolumn{6}{c}{BA de 0,48 à 0,52} \\
 \bottomrule
@@ -509,9 +508,8 @@ P(AD) dépasse 0,5. Le modèle à quatre stades prédit pMCI s'il classe le pati
 
 Le modèle à quatre stades obtient une BA de 0,67 et une AUC de 0,72, contre 0,69 à 0,83 de BA
 dans les travaux publiés, dont les meilleurs sont entraînés ou ajustés sur les MCI. Il fait mieux
-que le modèle CN/AD et surtout de façon plus stable : sa BA varie de 0,66
-à 0,69 selon la seed, contre \ACORR{0,53} à \ACORR{0,67} pour le modèle CN/AD, dont le seuil à 0,5 n'est pas
-fait pour les MCI. Il reconnaît bien les pMCI (sensibilité 0,81) mais classe trop de sMCI comme
+que le modèle CN/AD, qui n'a jamais vu de MCI : BA de 0,66 à 0,69 selon la seed, contre 0,61 à
+0,64. Il reconnaît bien les pMCI (sensibilité 0,81) mais classe trop de sMCI comme
 malades (spécificité 0,54) : la confusion se fait entre stades voisins
 (figure~\ref{fig:confusion}). Les intervalles de confiance restent larges avec 60 sujets.
 
@@ -665,7 +663,7 @@ le nombre et la liste des zones changeraient alors d'un patient à l'autre.
 Nous avons construit un modèle qui découpe le cerveau en 113 zones anatomiques, en garde $k$
 par patient et les combine par un transformer, le tout entraîné de bout en bout après un
 pré-entraînement du CNN zone par zone. Sur cinq seeds, il classe CN contre AD avec une AUC de
-\ACORR{0,917 (BA 0,83)} et les quatre stades avec un kappa de 0,68 (BA4 0,49). Le point faible reste le
+0,911 (BA 0,86) et les quatre stades avec un kappa de 0,68 (BA4 0,49). Le point faible reste le
 pronostic des MCI (BA de 0,67 avec le modèle à quatre stades, contre 0,73 à 0,78 dans la
 littérature). Côté explicabilité, comparer dix méthodes au lieu d'en croire une seule change
 les conclusions : les cartes de différence brutes désignent le caudé et les ventricules, alors que
@@ -795,8 +793,8 @@ puis moyenne $\pm$ écart-type sur cinq seeds.}
 \toprule
 modèle & AUC & BA & sens. & spéc. \\
 \midrule
-CN/AD & \ACORR{0,676} {\scriptsize[\ACORR{0,53} ; \ACORR{0,81}]} & \ACORR{0,630} {\scriptsize[\ACORR{0,51} ; \ACORR{0,75}]} & \ACORR{0,53} & \ACORR{0,73} \\
-\quad 5 seeds & \ACORR{0,677} $\pm$ \ACORR{0,010} & \ACORR{0,609} $\pm$ \ACORR{0,047} & \ACORR{0,54} & \ACORR{0,68} \\
+CN/AD & 0,637 {\scriptsize[0,48 ; 0,78]} & 0,607 {\scriptsize[0,49 ; 0,73]} & 0,68 & 0,54 \\
+\quad 5 seeds & 0,630 $\pm$ 0,015 & 0,624 $\pm$ 0,014 & 0,72 & 0,53 \\
 \midrule
 quatre stades & 0,712 {\scriptsize[0,57 ; 0,84]} & 0,657 {\scriptsize[0,54 ; 0,77]} & 0,85 & 0,46 \\
 \quad 5 seeds & 0,716 $\pm$ 0,004 & 0,672 $\pm$ 0,013 & 0,81 & 0,54 \\

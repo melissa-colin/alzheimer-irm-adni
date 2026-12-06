@@ -288,7 +288,7 @@ CN contre AD, sMCI contre pMCI : un score par zone
 \MAJ{HybNet \parencite{lian2022attention}} & \MAJ{0,92$^\dagger$} & \MAJ{0,97} & \MAJ{0,83$^\dagger$} & --\\
 \MAJ{Ordinal ranking \parencite{li2017deep}} & -- & \MAJ{0,94} & -- & \MAJ{0,47}\\
 \midrule
-\final \semibold nous & \ACORR{0,83} & \ACORR{0,92} & 0,67 & \semibold 0,49\\
+\final \semibold nous & 0,86 & 0,91 & 0,67 & \semibold 0,49\\
 \bottomrule
 \end{tabular}
 
@@ -296,7 +296,7 @@ CN contre AD, sMCI contre pMCI : un score par zone
 \leg{$^\dagger$ accuracy simple. \MAJ{En orange : chiffres publiés, sur d'autres sujets d'ADNI : ordre de grandeur, à refaire sur notre découpage.} Nous : moyenne de 5 seeds.}
 \vfill
 \begin{columns}[T]
-\begin{column}{0.3\textwidth}\centering\chiffre[22]{\ACORR{0,92}}{AUC CN/AD}\end{column}
+\begin{column}{0.3\textwidth}\centering\chiffre[22]{0,91}{AUC CN/AD}\end{column}
 \begin{column}{0.3\textwidth}\centering\chiffre[22]{0,68}{kappa, 4 stades}\end{column}
 \begin{column}{0.3\textwidth}\centering\chiffre[22]{0,67}{BA sMCI/pMCI :\\le point faible}\end{column}
 \end{columns}
@@ -313,7 +313,7 @@ CN contre AD, sMCI contre pMCI : un score par zone
 \toprule
  & CN/AD, AUC val & 4 stades, BA4 val\\
 \midrule
-modèle complet & \AFAIRE{} & 0,485\\
+modèle complet & 0,914 & 0,485\\
 \midrule
 CNN seul, sans sélecteur ni transformer & \AFAIRE{} & \AFAIRE{}\\
 sans transformer (moyenne des zones) & \AFAIRE{} & \AFAIRE{}\\
