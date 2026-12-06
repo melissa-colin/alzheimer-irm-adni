@@ -33,7 +33,8 @@
 \author{Mélissa Colin, Manal El Abboudi, Aïche Kane, Noé Offredo}
 
 \usepackage{float}
-\usepackage{flafter}   % une figure ou un tableau ne passe jamais avant sa section
+\usepackage{flafter}
+\usepackage{stfloats}   % figures pleine largeur possibles en bas de page   % une figure ou un tableau ne passe jamais avant sa section
 \begin{document}
 \maketitle
 % NOTE-COULEURS-DEBUT
@@ -131,7 +132,7 @@ permettent de choisir les zones selon le patient.
 
 \section{Modèle}
 
-\begin{figure*}[t]
+\begin{figure*}[b]
 \centering
 \begin{tikzpicture}[
   >={Stealth[length=2mm]}, node distance=4mm and 5mm,
