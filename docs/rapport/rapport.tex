@@ -51,7 +51,7 @@ $\pm$ 0,006 et une accuracy équilibrée de 0,82 $\pm$ 0,04. Une tête ordinale 
 classe les quatre stades avec une accuracy équilibrée de 0,48 (hasard 0,25) et un kappa pondéré
 de 0,66 ; séparer sMCI et pMCI reste difficile (AUC 0,71, accuracy équilibrée de 0,53 à 0,67 pour
 le modèle CN/AD appliqué aux MCI, contre 0,73 à 0,78 dans la littérature). Dix méthodes d'explicabilité post hoc et une lecture ante hoc des
-prédictions par zone s'accordent sur \MAJ{l'hippocampe, l'amygdale et le gyrus parahippocampique (le pli juste à côté de l'hippocampe)},
+prédictions par zone s'accordent sur l'hippocampe, l'amygdale et le gyrus parahippocampique (le pli juste à côté de l'hippocampe),
 alors que les cartes de différence brutes mettent en avant le noyau caudé (collé aux ventricules) et les ventricules.
 \MAJ{Réentraîner le modèle sans ces zones coûte plus que retirer autant de zones au hasard.}
 \end{abstract}
@@ -483,7 +483,10 @@ baisse (AUC 0,836, BA4 0,427) : les cartes de différence guident bien le choix.
 compte peu entre 16 et 48 ; 16 zones donnent la meilleure validation en CN/AD (0,912), 24 à 48 en
 4 stades, et 8 zones ne suffisent plus en 4 stades. Ajuster le CNN de bout en bout gagne environ
 0,01 de validation dans les deux tâches, plus que l'écart entre graines ; depuis zéro, le modèle
-fait moins bien et devient instable (écart-type de 0,023 sur l'AUC). \AFAIRE{combinaisons ajusté + $k=16$ et ajusté + \texttt{resnet\_bn}}
+fait moins bien et devient instable (écart-type de 0,023 sur l'AUC). En combinant les meilleurs choix, l'ajustement de bout en bout avec $k = 16$ en CN/AD et avec le CNN
+\texttt{resnet\_bn} en quatre stades donne la meilleure validation (0,919 et 0,485) : ce sont nos
+modèles finaux. Au test, le modèle CN/AD final n'est pas le meilleur en BA (0,822, contre 0,872
+pour $k = 8$), mais le test ne sert pas au choix.
 
 \begin{table*}[t]
 \centering\footnotesize
@@ -513,7 +516,7 @@ CNN \texttt{resnet\_bn} & 0,885 & 0,920 & 0,846 & 0,484 & 0,447 & 0,691 \\
 \midrule
 bout en bout, CNN ajusté & 0,908 & 0,910 & 0,834 & 0,468 & 0,439 & 0,704 \\
 bout en bout depuis zéro & 0,893 & 0,902 & 0,795 & 0,420$^*$ & 0,374$^*$ & 0,624$^*$ \\
-bout en bout ajusté, $k=16$ / \texttt{resnet\_bn} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+bout en bout ajusté, $k=16$ / \texttt{resnet\_bn} (final) & \textbf{0,919} & 0,899 & 0,822 & \textbf{0,485} & 0,481 & 0,713 \\
 \midrule
 âge et sexe seuls, sans image & \multicolumn{6}{c}{BA de 0,48 à 0,52} \\
 \bottomrule
@@ -619,7 +622,7 @@ cartes, hors zones sûres & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
 
 Le tableau~\ref{tab:testfort} compare les trois façons de retirer des zones (section~5). Les zones
 les plus différentes dans les cartes de différence recoupent en partie les zones
-sûres (l'hippocampe y est \MAJ{3\textsuperscript{e}} en CN/AD) ; une dernière variante retire donc les
+sûres (l'hippocampe y est 3\textsuperscript{e} en CN/AD) ; une dernière variante retire donc les
 zones les plus différentes sauf les zones sûres, surtout le noyau caudé, les ventricules et le
 putamen. Si les zones sûres sont bien celles dont le modèle se sert, les retirer doit coûter plus
 que le hasard et plus que retirer les zones mises en avant par les seules cartes de différence.
@@ -666,8 +669,8 @@ pré-entraînement du CNN zone par zone. Sur cinq graines, il classe CN contre A
 0,899 (BA 0,82) et les quatre stades avec un kappa de 0,66 (BA4 0,48). Le point faible reste le
 pronostic des MCI (BA de 0,53 à 0,67 selon la graine, contre 0,73 à 0,78 dans la littérature). Côté explicabilité, comparer dix méthodes au lieu d'en croire une seule change
 les conclusions : les cartes de différence brutes désignent le caudé et les ventricules, alors que
-les méthodes post hoc et le grading ante hoc par zone désignent \MAJ{l'hippocampe, l'amygdale et le
-gyrus parahippocampique}. \MAJ{Réentraîner le modèle sans ces zones coûte plus que retirer autant de
+les méthodes post hoc et le grading ante hoc par zone désignent l'hippocampe, l'amygdale et le
+gyrus parahippocampique. \MAJ{Réentraîner le modèle sans ces zones coûte plus que retirer autant de
 zones au hasard}, même si d'autres zones compensent en partie. Pour toute IRM, le code
 donne la prédiction et un rapport d'explication.
 
@@ -732,22 +735,22 @@ pour le modèle à quatre stades (part des méthodes, zones sûres, accord au vo
 \subsection*{C. Rapport d'explication d'un sujet}
 \label{ann:sujet}
 
-Extraits du rapport produit par \texttt{run.py --nom cn\_ad --sujet 005\_S\_0814 --expliquer} pour un sujet AD
-du test (P(AD) = \MAJ{94~\%}). La première page du rapport, non reproduite, donne la prédiction et la
+Extraits du rapport produit par \texttt{run.py --nom cn\_ad --sujet 005\_S\_0814 --expliquer} (modèle
+CN/AD final) pour un sujet AD du test (P(AD) = 94~\%). La première page du rapport, non reproduite, donne la prédiction et la
 liste des zones sûres.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.72\textwidth,page=2,trim=20 25 20 0,clip]{figures/005_S_0814.pdf}
 \caption{Rang de chaque zone dans chaque méthode (1 = la plus importante ; + : pousse vers la
-maladie ; pourcentage : part des méthodes qui la mettent dans leur top 15). \MAJ{(figure à régénérer)}}
+maladie ; pourcentage : part des méthodes qui la mettent dans leur top 8).}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.42\textwidth,page=3,trim=60 70 60 70,clip]{figures/005_S_0814.pdf}
 \caption{Sur l'IRM du sujet : Integrated Gradients et gradient~$\times$~entrée au voxel (rouge : vers
-la maladie), part des méthodes qui mettent chaque zone dans leur top, zones sûres. \MAJ{(figure à régénérer)}}
+la maladie), part des méthodes qui mettent chaque zone dans leur top, zones sûres.}
 \end{figure}
 
 \end{document}
