@@ -477,42 +477,80 @@ caudé, ventricules, putamen
 % NOTE (1:15) : consensus du modèle CN/AD sur tout le test. Les cartes de différence mettent en avant le caudé et les ventricules, que le modèle utilise peu. Le grading (AUC de chaque zone seule) est une explication ante hoc qui confirme le vote.
 
 % =====================================================================
-\begin{frame}{Les méthodes sont d'accord, et les 4 stades regardent au même endroit}
+\begin{frame}{Les méthodes sont-elles d'accord entre elles ?}
 \vfill
 \begin{columns}[c]
-\begin{column}{0.46\textwidth}\centering
-\tete{Modèle à 4 stades : 10 zones sûres}
-\includegraphics[width=\linewidth]{stades_part.png}\\[1mm]
-\includegraphics[width=\linewidth]{stades_sures.png}
-\leg{mêmes couleurs que la slide précédente}
-\end{column}
-\begin{column}{0.52\textwidth}\centering
-\tete{Même ordre des zones ?}
-{\scriptsize\color{muted}numéros de la slide 7 ; chaque méthode range les zones\\par importance, on compare deux rangements\par}\vspace{2mm}
-\begin{tikzpicture}[x=3.6cm, y=1cm]
-  \fill[c3!20] (0,2.6) rectangle (1,2.92);
-  \fill[c3] (0.93,2.6) rectangle (0.99,2.92);
-  \node[font=\small, anchor=south west, inner sep=1pt] at (0,2.96) {méthodes \textbf{6, 8, 9, 10} entre elles};
-  \node[font=\small\semibold, text=c3!80!black, anchor=west] at (1.02,2.76) {0,93 à 0,99};
-  \fill[c1!20] (0,1.5) rectangle (1,1.82);
-  \fill[c1] (0.71,1.66) circle (4pt);
-  \node[font=\small, anchor=south west, inner sep=1pt] at (0,1.8599999999999999) {vote des méthodes \textbf{3 à 10} / grading};
-  \node[font=\small\semibold, text=c1!80!black, anchor=west] at (1.02,1.66) {0,71};
-  \fill[c5!20] (0,0.4) rectangle (1,0.72);
-  \fill[c5] (0.25,0.4) rectangle (0.68,0.72);
-  \node[font=\small, anchor=south west, inner sep=1pt] at (0,0.76) {méthode \textbf{3} / chacune des autres};
-  \node[font=\small\semibold, text=c5!80!black, anchor=west] at (1.02,0.56) {0,25 à 0,68};
-  \draw[gray!60] (0,0) -- (1,0);
-  \draw[gray!60] (0,0) -- (0,0.1) (0.5,0) -- (0.5,0.1) (1,0) -- (1,0.1);
-  \node[font=\scriptsize, text=muted, below] at (0,0) {0 : aucun lien};
-  \node[font=\scriptsize, text=muted, below] at (0.5,0) {0,5};
-  \node[font=\scriptsize, text=muted, below] at (1,0) {1 : même ordre};
+\begin{column}{0.66\textwidth}\centering
+\begin{tikzpicture}[x=5.2cm, y=1cm]
+  \draw[gray!60] (0,-5.14) -- (1,-5.14);
+  \draw[gray!35, dashed] (0.231,-5.14) -- (0.231,0.3);
+  \node[font=\scriptsize, text=muted, below] at (0.231,-5.14) {0};
+  \draw[gray!35, dashed] (0.615,-5.14) -- (0.615,0.3);
+  \node[font=\scriptsize, text=muted, below] at (0.615,-5.14) {0,50};
+  \draw[gray!35, dashed] (1.000,-5.14) -- (1.000,0.3);
+  \node[font=\scriptsize, text=muted, below] at (1.000,-5.14) {1};
+  \node[anchor=east, font=\small] at (-0.03,0.00) {1 fréquence};
+  \fill[gray!30] (0.018,-0.09) rectangle (0.715,0.09);
+  \fill[gray] (0.175,0.00) circle (3pt);
+  \node[anchor=west, font=\small\semibold, text=gray!80!black] at (1.03,0.00) {-0,07};
+  \node[anchor=east, font=\small] at (-0.03,-0.42) {2 gradient $\times$ poids};
+  \fill[gray!30] (0.623,-0.51) rectangle (0.902,-0.33);
+  \fill[gray] (0.812,-0.42) circle (3pt);
+  \node[anchor=west, font=\small\semibold, text=gray!80!black] at (1.03,-0.42) {0,76};
+  \node[anchor=east, font=\small] at (-0.03,-0.84) {3 attention brute};
+  \fill[c5!30] (0.476,-0.93) rectangle (0.666,-0.75);
+  \fill[c5] (0.555,-0.84) circle (3pt);
+  \node[anchor=west, font=\small\semibold, text=c5!80!black] at (1.03,-0.84) {0,42};
+  \node[anchor=east, font=\small] at (-0.03,-1.26) {4 rollout};
+  \fill[c4!30] (0.619,-1.35) rectangle (0.970,-1.17);
+  \fill[c4] (0.902,-1.26) circle (3pt);
+  \node[anchor=west, font=\small\semibold, text=c4!80!black] at (1.03,-1.26) {0,87};
+  \node[anchor=east, font=\small] at (-0.03,-1.68) {5 attention $\times$ grad.};
+  \fill[c4!30] (0.552,-1.77) rectangle (0.966,-1.59);
+  \fill[c4] (0.880,-1.68) circle (3pt);
+  \node[anchor=west, font=\small\semibold, text=c4!80!black] at (1.03,-1.68) {0,84};
+  \node[anchor=east, font=\small] at (-0.03,-2.10) {6 occlusion};
+  \fill[c2!30] (0.536,-2.19) rectangle (0.988,-2.01);
+  \fill[c2] (0.901,-2.10) circle (3pt);
+  \node[anchor=west, font=\small\semibold, text=c2!80!black] at (1.03,-2.10) {0,87};
+  \node[anchor=east, font=\small] at (-0.03,-2.52) {7 permutation};
+  \fill[c2!30] (0.504,-2.61) rectangle (0.936,-2.43);
+  \fill[c2] (0.853,-2.52) circle (3pt);
+  \node[anchor=west, font=\small\semibold, text=c2!80!black] at (1.03,-2.52) {0,81};
+  \node[anchor=east, font=\small] at (-0.03,-2.94) {8 IG (vecteurs)};
+  \fill[c2!30] (0.532,-3.03) rectangle (0.975,-2.85);
+  \fill[c2] (0.889,-2.94) circle (3pt);
+  \node[anchor=west, font=\small\semibold, text=c2!80!black] at (1.03,-2.94) {0,86};
+  \node[anchor=east, font=\small] at (-0.03,-3.36) {9 IG (voxels)};
+  \fill[c1!30] (0.666,-3.45) rectangle (0.970,-3.27);
+  \fill[c1] (0.910,-3.36) circle (3pt);
+  \node[anchor=west, font=\small\semibold, text=c1!80!black] at (1.03,-3.36) {0,88};
+  \node[anchor=east, font=\small] at (-0.03,-3.78) {10 gradient $\times$ entrée};
+  \fill[c1!30] (0.476,-3.87) rectangle (0.988,-3.69);
+  \fill[c1] (0.886,-3.78) circle (3pt);
+  \node[anchor=west, font=\small\semibold, text=c1!80!black] at (1.03,-3.78) {0,85};
+  \node[anchor=east, font=\small] at (-0.03,-4.45) {grading};
+  \fill[c3!30] (0.540,-4.54) rectangle (0.836,-4.36);
+  \fill[c3] (0.742,-4.45) circle (3pt);
+  \node[anchor=west, font=\small\semibold, text=c3!80!black] at (1.03,-4.45) {0,66};
+  \node[anchor=east, font=\small] at (-0.03,-4.87) {cartes de différence};
+  \fill[gray!30] (0.138,-4.96) rectangle (0.819,-4.78);
+  \fill[gray] (0.297,-4.87) circle (3pt);
+  \node[anchor=west, font=\small\semibold, text=gray!80!black] at (1.03,-4.87) {0,09};
 \end{tikzpicture}
-\leg{corrélation de Spearman, modèle CN/AD}
+\leg{point : accord moyen avec les méthodes 3 à 10 ; barre : de la moins à la plus d'accord\\1 = même ordre des zones, 0 = aucun lien (Spearman) ; modèle CN/AD}
+\end{column}
+\begin{column}{0.32\textwidth}\small
+Chaque méthode range les zones par importance. Pour chaque méthode, on compare son rangement à celui de chacune des méthodes 3 à 10.
+
+\vspace{2mm}
+\textbf{4 à 10} : d'accord entre elles\\
+\textbf{3}, l'attention brute : à part\\
+\textbf{1} et les \textbf{cartes} : disent où le modèle regarde, pas ce qui décide
 \end{column}
 \end{columns}
 \vfill
-\retenir{L'attention seule tromperait ; les autres méthodes désignent les mêmes zones.}
+\retenir{L'attention seule tromperait ; le vote des méthodes 3 à 10 est stable.}
 \end{frame}
 % NOTE (1:00) : à gauche, corrélation de Spearman entre les classements de zones (1 = même ordre). Les cartes de différence et la fréquence de sélection ne disent pas la même chose que les méthodes de décision.
 

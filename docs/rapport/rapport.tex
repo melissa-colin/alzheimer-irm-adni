@@ -579,9 +579,10 @@ citées par les études d'explicabilité sur ADNI~\cite{rieke2018visualizing,boh
 Les méthodes de décision s'accordent fortement entre elles sur les zones gardées
 (figure~\ref{fig:accord} en annexe) : occlusion, IG sur les vecteurs, IG et gradient~$\times$~entrée au
 voxel ont des corrélations de Spearman de 0,93 à 0,99 (CN/AD) et de 0,91 à 0,97 (quatre stades).
-La permutation s'en éloigne un peu (0,64 à 0,92) : elle mesure une baisse d'AUC sur peu de sujets,
-donc bruitée. L'attention brute est la moins fiable : elle ne corrèle qu'à 0,25 à 0,68 avec les
-autres méthodes, alors que le rollout reste à 0,77 à 0,96. Se fier à l'attention seule nous aurait
+En moyenne, chaque méthode de 4 à 10 a un accord de 0,81 à 0,88 avec les autres en CN/AD. La
+permutation est la plus en retrait (0,81 en CN/AD, 0,68 en quatre stades) : elle mesure une baisse
+d'AUC sur peu de sujets, donc bruitée. L'attention brute est la moins fiable : son accord moyen
+avec les autres méthodes n'est que de 0,42 en CN/AD et 0,53 en quatre stades. Se fier à l'attention seule nous aurait
 trompés, comme le montrent Jain et Wallace~\cite{jain2019attention}.
 
 Le désaccord le plus intéressant est entre le modèle et les données. Les cartes de $d$ mettent en
