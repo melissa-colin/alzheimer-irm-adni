@@ -109,9 +109,9 @@ en réentraînant le modèle sans ces zones.
 \draw[->] (sans.east) -- (sortie.west |- sans.east);
 \draw[->] (avec.east) -- (sortie.west |- avec.east);
 \end{tikzpicture}
-\caption{Architecture. Le CNN est d'abord entraîné seul, chaque zone prédisant la classe ; le
-sélecteur, le transformer et les deux têtes sont ensuite entraînés en même temps que le CNN, qui
-repart de ces poids. Les zones non gardées par le sélecteur n'influencent pas la décision.}
+\caption{Architecture du modèle. Chaque zone est encodée par un CNN 3D partagé ; le sélecteur
+garde $k$ zones par patient, le transformer les combine et deux têtes donnent la prédiction, sans
+et avec l'âge et le sexe. Les zones non gardées n'influencent pas la décision.}
 \label{fig:archi}
 \end{figure*}
 
