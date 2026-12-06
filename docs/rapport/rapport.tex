@@ -222,17 +222,19 @@ partagé transforme chaque zone en un vecteur ; (2) un sélecteur donne un poids
 garde les $k$ plus importantes ; (3) un transformer combine les zones gardées ; (4) deux têtes
 donnent la prédiction, l'une à partir de l'image seule, l'autre en ajoutant l'âge et le sexe.
 
-\paragraph{CNN des zones.} Chaque zone est découpée puis ramenée à un cube de 40$^3$ voxels,
-avec deux canaux : l'IRM, mise à zéro hors de la zone, et la probabilité de la zone. Un même CNN
-3D traite toutes les zones : quatre blocs de deux convolutions avec BatchNorm (de 16 à 128 canaux),
-une moyenne globale et une couche linéaire donnent un vecteur de 128 par zone. Le CNN est d'abord
+\paragraph{CNN des zones.} Chaque zone est découpée puis ramenée à un cube de 40$^3$ voxels. Un
+même CNN 3D traite toutes les zones et donne un vecteur de 128 par zone. Il est d'abord
 pré-entraîné seul, dans chaque pli : chaque zone doit prédire la classe du sujet à partir de son
 vecteur, comme dans le \og grading \fg{} par patch~\cite{coupe2012scoring,nguyen2021deep}, avant
-l'entraînement de bout en bout du modèle complet. Pour les
-quatre stades, nous utilisons une autre version du CNN, \texttt{resnet\_bn}, meilleure sur cette
-tâche (section~\ref{sec:resnet}) : chaque bloc ajoute son entrée à sa sortie (bloc résiduel), un
-troisième canal donne l'IRM autour de la zone, et les zones droites sont retournées en miroir pour
-ressembler aux zones gauches.
+l'entraînement de bout en bout du modèle complet. Le CNN diffère selon la tâche.
+
+\paragraph{CNN pour CN contre AD.} Deux canaux entrent dans le CNN : l'IRM, mise à zéro hors de la
+zone, et la probabilité de la zone. Quatre blocs de deux convolutions avec BatchNorm (de 16 à 128
+canaux), une moyenne globale et une couche linéaire donnent le vecteur de la zone.
+
+\paragraph{CNN pour les quatre stades.} Le CNN reprend la même structure avec trois changements :
+chaque bloc ajoute son entrée à sa sortie (bloc résiduel), un troisième canal donne l'IRM autour
+de la zone, et les zones droites sont retournées en miroir pour ressembler aux zones gauches.
 
 \paragraph{Sélecteur.} Un petit MLP partagé reçoit pour chaque couple (sujet, zone) sept
 entrées : le score des cartes de différence du pli, le score littérature, le signe moyen de
