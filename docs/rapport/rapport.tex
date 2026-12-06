@@ -12,6 +12,9 @@
 \setlength{\parindent}{0pt}\setlength{\parskip}{0.5ex plus 0.3ex}   % aucun alinéa, un petit espace entre paragraphes
 \setlength{\intextsep}{6pt plus 2pt minus 2pt}   % moins de blanc autour des figures [h]
 \usepackage{microtype}
+\makeatletter   % titres de sous-section : la police du template n'a pas les accents en gras (è -> Ł)
+\def\cvprsubsection{\@startsection{subsection}{2}{\z@}{-8pt plus -2pt minus -2pt}{5pt}{\fontsize{11}{13}\selectfont\bfseries}}
+\makeatother
 \usepackage{array}
 \usepackage{multirow}
 \usepackage{colortbl}
@@ -456,26 +459,11 @@ une accuracy simple.
 0,487 $\pm$ 0,006 et un kappa de 0,675 $\pm$ 0,012, avec 85~\% de prédictions exactes ou à un stade
 près ; le seul travail comparable sur les mêmes quatre stades atteint 0,47~\cite{li2017deep}. Le
 score de gravité sépare CN et AD avec une AUC de 0,95.
-La matrice de confusion du modèle final (tableau~\ref{tab:confusion}) montre que la plupart des
+La matrice de confusion du modèle final (figure~\ref{fig:confusion} en annexe) montre que la plupart des
 erreurs restent entre stades voisins. Les sMCI sont le stade le plus mal reconnu : 4 sur 26
 seulement, les autres partant vers CN, pMCI ou même AD. Le score de gravité moyen croît avec le
 stade (CN 0,92 ; sMCI 1,45 ; pMCI 2,01 ; AD 2,30 sur 3), mais les distributions se recouvrent.
 
-\begin{table}[t]
-\centering\footnotesize
-\caption{Matrice de confusion du modèle final à quatre stades au test (lignes : vrai stade).}
-\label{tab:confusion}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
- & CN & sMCI & pMCI & AD \\
-\midrule
-CN (46) & \textbf{27} & 10 & 7 & 2 \\
-sMCI (26) & 8 & \textbf{4} & 8 & 6 \\
-pMCI (34) & 3 & 2 & \textbf{14} & 15 \\
-AD (38) & 1 & 2 & 6 & \textbf{29} \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \paragraph{sMCI contre pMCI.}\label{sec:mci} Prédire si un patient MCI va évoluer vers la maladie est la question la plus utile en pratique, et
 la plus difficile. Nous l'évaluons sur les 60 MCI du test (26 sMCI, 34 pMCI), avec les deux
@@ -507,7 +495,7 @@ que le modèle CN/AD et surtout de façon plus stable : sa BA varie de 0,66
 à 0,69 selon la seed, contre \ACORR{0,53} à \ACORR{0,67} pour le modèle CN/AD, dont le seuil à 0,5 n'est pas
 fait pour les MCI. Il reconnaît bien les pMCI (sensibilité 0,81) mais classe trop de sMCI comme
 malades (spécificité 0,54) : la confusion se fait entre stades voisins
-(tableau~\ref{tab:confusion}). Les intervalles de confiance restent larges avec 60 sujets.
+(figure~\ref{fig:confusion}). Les intervalles de confiance restent larges avec 60 sujets.
 
 \subsection{Variance d'un réentraînement}
 \label{sec:seeds}
@@ -856,6 +844,35 @@ maladie ; pourcentage : part des méthodes qui la mettent dans leur top 8).}
 \includegraphics[width=0.42\textwidth,page=3,trim=60 70 60 70,clip]{figures/005_S_0814.pdf}
 \caption{Sur l'IRM du sujet : Integrated Gradients et gradient~$\times$~entrée au voxel (rouge : vers
 la maladie), part des méthodes qui mettent chaque zone dans leur top, zones sûres.}
+\end{figure}
+
+
+\subsection*{D. Matrice de confusion du modèle à quatre stades}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.5cm, y=1.0cm]
+  \foreach \lab [count=\i from 0] in {CN (46),sMCI (26),pMCI (34),AD (38)}
+    \node[anchor=east, font=\small] at (-0.6,-\i) {\lab};
+  \foreach \lab [count=\j from 0] in {CN,sMCI,pMCI,AD}
+    \node[font=\small] at (\j,0.75) {\lab};
+  \node[font=\small\bfseries] at (1.5,1.35) {stade prédit};
+  \node[font=\small\bfseries, rotate=90] at (-2.0,-1.5) {vrai stade};
+  \foreach \row/\n [count=\i from 0] in {{27,10,7,2}/46,{8,4,8,6}/26,{3,2,14,15}/34,{1,2,6,29}/38} {
+    \foreach \v [count=\j from 0] in \row {
+      \pgfmathsetmacro{\pc}{100*\v/\n}
+      \pgfmathsetmacro{\op}{min(\pc*1.3,100)}
+      \fill[c1!\op] (\j-0.48,-\i-0.46) rectangle (\j+0.48,-\i+0.46);
+      \pgfmathparse{\pc>45 ? "white" : "black"}\edef\coul{\pgfmathresult}
+      \node[font=\small, text=\coul] at (\j,-\i+0.12) {\v};
+      \node[font=\scriptsize, text=\coul] at (\j,-\i-0.2) {\pgfmathprintnumber[fixed, precision=0]{\pc}~\%};
+    }
+  }
+  \draw[gray!60] (-0.48,-3.46) rectangle (3.48,0.46);
+\end{tikzpicture}
+\caption{Matrice de confusion du modèle final à quatre stades au test (seed 42). Chaque case donne le
+nombre de sujets et la part du vrai stade ; la couleur suit cette part.}
+\label{fig:confusion}
 \end{figure}
 
 \end{document}
