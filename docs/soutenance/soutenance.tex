@@ -50,7 +50,7 @@
 
 % ---------- mise en page ----------
 \newcommand{\semibold}{\fontseries{sb}\selectfont}
-\molochset{progressbar=frametitle, progressbar linewidth=0.6pt}
+\molochset{progressbar=frametitle, progressbar linewidth=0.6pt, numbering=fraction}
 \setbeamercolor{normal text}{fg=ink, bg=white}
 \setbeamercolor{frametitle}{fg=ink, bg=white}
 \setbeamercolor{progress bar}{fg=c1, bg=c1!12}
@@ -64,6 +64,10 @@
 \setbeamercolor{bibliography entry note}{fg=muted}
 \setbeamerfont{frametitle}{size=\large, series=\semibold}
 \setbeamerfont{footline}{size=\tiny}
+\setbeamerfont{page number in head/foot}{size=\small, series=\semibold}
+\setbeamercolor{page number in head/foot}{fg=c1}
+\setbeamerfont{frame footer}{size=\tiny, series=\mdseries}
+\setbeamercolor{frame footer}{fg=muted}
 \setbeamertemplate{itemize item}{\raisebox{0.25ex}{\rule{0.5ex}{0.5ex}}}
 \setbeamertemplate{itemize subitem}{\raisebox{0.3ex}{\rule{0.4ex}{0.4ex}}}
 \setbeamertemplate{enumerate item}{\semibold\insertenumlabel.}
@@ -149,7 +153,7 @@
 \begin{frame}{Prétraitement : 113 zones et une carte de ce qui change}
 \begin{columns}[T]
 \begin{column}{0.5\textwidth}\centering
-\includegraphics[width=\linewidth, trim=0 0 1165 0, clip]{controle_zones.png}
+\includegraphics[width=0.92\linewidth]{atlas_3coupes.png}
 \leg{atlas Harvard-Oxford : une couleur par zone}
 \vspace{2mm}
 \begin{itemize}\small
