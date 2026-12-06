@@ -173,12 +173,12 @@ total & 817 & 164\\
   \node[box=c5] (sel) at (4.9,2.6) {sélecteur\\MLP};
   \node[lbl, left=1mm of sel] {score des cartes,\\littérature,\\mesures du sujet};
   % topk
-  \node[box=c5] (topk) at (6.9,2.0) {top-$k$\\$k=24$};
+  \node[box=c5] (topk) at (6.9,2.0) {top-$k$\\$k=16$ ou 24};
   \draw[arr] (sel) -| (topk);
   % tokens
   \node[tok, fill=c4!60] (cls) at (6.6,0.95) {};
   \foreach \k in {0,...,4} \node[tok] at (7.0+\k*0.36,0.95) {};
-  \node[lbl] at (7.6,0.25) {CLS + 24 tokens\\vecteur$\times$poids + zone};
+  \node[lbl] at (7.6,0.25) {CLS + $k$ tokens\\vecteur$\times$poids + zone};
   \draw[arr] (cnn) -- (cls);
   \draw[arr] (topk) -- (7.7,1.3);
   % transformer
@@ -198,25 +198,28 @@ total & 817 & 164\\
 \small
 \begin{itemize}
   \item 4 stades : une tête \hi{ordinale} de type CORAL \parencite{cao2020rank} : un score de gravité $s$ et 3 seuils ordonnés, $P(y>j)=\sigma(s-b_j)$
+  \item entraînement : le CNN d'abord seul (chaque zone prédit la classe), puis \hi{tout ensemble}, le CNN repartant de ses poids
 \end{itemize}
 \end{column}
 \begin{column}{0.48\textwidth}
 \small
 \begin{itemize}
-  \item les 89 zones non gardées ont une influence \hi{exactement nulle} : explicable par construction
+  \item les zones non gardées (97 en CN/AD, 89 en 4 stades) ont une influence \hi{exactement nulle} : explicable par construction
+  \item $k=16$ en CN/AD, 24 en 4 stades : choisis sur la validation
 \end{itemize}
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:30, Noé) : suivre le schéma de gauche à droite. Le sélecteur part des cartes (au départ il garde les zones les mieux notées) puis apprend à corriger selon le patient. Deux têtes : l'écart mesure l'apport de l'âge et du sexe.
+% NOTE (1:30, Noé) : suivre le schéma de gauche à droite. Le sélecteur part des cartes (au départ il garde les zones les mieux notées) puis apprend à corriger selon le patient. Deux têtes : l'écart mesure l'apport de l'âge et du sexe. Entraînement : le CNN apprend d'abord seul, puis tout le modèle est entraîné ensemble (bout en bout), le CNN repartant de ses poids avec un pas 10 fois plus petit ; c'est possible car seules les k zones gardées passent dans le CNN.
 
 % =====================================================================
 
 % =====================================================================
-\begin{frame}{CN contre AD : BA \MAJ{0,84 $\pm$ 0,01} sur 5 graines, \MAJ{au niveau de la littérature}}
+\begin{frame}{CN contre AD : AUC 0,90 et BA 0,82 sur 5 graines, un peu sous la littérature}
 \begin{columns}[T]
 \begin{column}{0.6\textwidth}
 \footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcc}
 \toprule
 test, 84 sujets (image seule) & BA & AUC\\
@@ -224,60 +227,62 @@ test, 84 sujets (image seule) & BA & AUC\\
 âge + sexe seuls & 0,48--0,52 & --\\
 régression logistique voxels & 0,81 & --\\
 POC : CNN hippocampe seul & 0,88 & 0,93\\
-\textbf{cn\_ad, 5 graines (moy. $\pm$ é.-t.)} & \MAJ{\textbf{0,844 $\pm$ 0,014}} & \MAJ{\textbf{0,884 $\pm$ 0,007}}\\
-\textbf{cn\_ad, ensemble des 5 graines} & \MAJ{\textbf{0,850}} & \MAJ{\textbf{0,887}}\\
-cn\_ad, + âge/sexe, ensemble & \MAJ{0,860} & \MAJ{0,898}\\
+\textbf{cn\_ad, 5 graines} & \textbf{0,822 $\pm$ 0,037} & \textbf{0,899 $\pm$ 0,006}\\
+cn\_ad + âge/sexe, 5 graines & 0,831 $\pm$ 0,045 & 0,917 $\pm$ 0,007\\
+cn\_ad, graine 42 & 0,843 & 0,896\\
 \midrule
 CNN 3D publiés \parencite{wen2020convolutional} & 0,86--0,88 & --\\
 \bottomrule
 \end{tabular}
 
 \medskip
-IC 95~\% d'un modèle : \MAJ{$\pm$0,07} sur la BA (84 sujets).
+5 graines : moyenne $\pm$ écart-type. IC 95~\% de la graine 42 : BA [0,76 ; 0,92], AUC [0,81 ; 0,96].
 \end{column}
 \begin{column}{0.37\textwidth}
 \small
 \begin{itemize}
-  \item d'une graine à l'autre, l'AUC de validation varie de \MAJ{$\pm$0,004} : \MAJ{les résultats sont stables}
-  \item \MAJ{la graine présentée au départ (BA 0,865) était favorable} : on rapporte la moyenne
-  \item \MAJ{l'âge et le sexe n'apportent presque rien} (groupes appariés)
-  \item \MAJ{le POC hippocampe seul fait aussi bien} : l'intérêt du modèle complet est l'ordinal et l'explication sur 113 zones
+  \item AUC de validation 0,919 $\pm$ 0,004 : le choix du modèle est stable
+  \item la BA bouge plus (0,76 à 0,88 selon la graine) : elle dépend du seuil à 0,5
+  \item l'âge et le sexe ajoutent un peu (AUC +0,02), mais seuls ils ne font pas mieux que le hasard
+  \item le POC hippocampe seul fait aussi bien : l'intérêt du modèle complet est l'ordinal et l'explication sur 113 zones
 \end{itemize}
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:15, Noé) : annoncer la moyenne sur 5 graines plutôt qu'un seul run ; on est dans la fourchette de Wen et al. 2020, référence reproductible sur ADNI.
+% NOTE (1:15, Noé) : annoncer la moyenne sur 5 graines plutôt qu'un seul run. En AUC le modèle est stable ; en BA on est un peu sous Wen et al. 2020 (0,86-0,88), mais l'IC de notre test couvre environ ±0,08.
 
 % =====================================================================
-\begin{frame}{4 stades : la tête ordinale \MAJ{se trompe rarement de plus d'une classe}}
+\begin{frame}{4 stades : la tête ordinale se trompe rarement de plus d'un stade}
 \begin{columns}[T]
 \begin{column}{0.55\textwidth}
-\footnotesize
+\scriptsize
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lccc}
 \toprule
 test, 144 sujets & BA4 & kappa & AUC s/pMCI\\
 \midrule
-3 seuils sur P(AD) du modèle CN/AD & 0,44 & 0,55 & 0,68\\
-ordinal, CNN CN/AD (o1) & 0,43 & 0,60 & 0,68\\
-ordinal, CNN 4 classes (stades) & \MAJ{0,43} & \MAJ{0,61} & \MAJ{0,69}\\
-\textbf{stades, ensemble de 5 graines} & \MAJ{\textbf{0,45}} & \MAJ{\textbf{0,62}} & \MAJ{\textbf{0,69}}\\
+3 seuils sur P(AD) (modèle CN/AD) & 0,44 & 0,55 & 0,68\\
+ordinal, CNN CN/AD figé (o1) & 0,43 & 0,60 & 0,68\\
+deux temps, CNN resnet\_bn & 0,47 & 0,64 & 0,69\\
+\textbf{final : bout en bout (graine 42)} & \textbf{0,48} & \textbf{0,65} & \textbf{0,71}\\
+final, moyenne de 5 graines & 0,49 & 0,68 & 0,72\\
 \bottomrule
 \end{tabular}
 
 \medskip
-\scriptsize têtes avec âge/sexe ; stades \MAJ{retenu sur la validation (BA4 0,47)}. 5 graines : BA4 \MAJ{0,430 $\pm$ 0,010}. Hasard : 0,25.
+têtes avec âge/sexe ; final retenu sur la validation (BA4 0,485). 5 graines : BA4 0,487 $\pm$ 0,006, kappa 0,675 $\pm$ 0,012 ; image seule : 0,481 et 0,659. Hasard : 0,25.
 \medskip
 
 \small
 \begin{itemize}
-  \item \MAJ{87~\%} des prédictions exactes ou à une classe près
-  \item AUC CN/AD tirée de la gravité : \MAJ{0,92}
-  \item sMCI/pMCI reste le point faible : BA \MAJ{0,63--0,66} en transfert, contre 0,73--0,78 \parencite{wen2020convolutional} et 0,74 \parencite{nguyen2021deep}
+  \item 85 à 88~\% des prédictions exactes ou à un stade près
+  \item AUC CN/AD tirée de la gravité : 0,945
+  \item sMCI/pMCI reste le point faible : AUC 0,71 ; BA 0,53--0,67 en transfert, contre 0,73--0,78 \parencite{wen2020convolutional} et 0,74 \parencite{nguyen2021deep}
 \end{itemize}
 \end{column}
 \begin{column}{0.40\textwidth}
 \centering
-\scriptsize stades, tête avec âge/sexe (lignes = vrai)
+\scriptsize modèle final (graine 42), tête avec âge/sexe (lignes = vrai)
 
 \medskip
 \begin{tikzpicture}[x=0.9cm,y=0.6cm]
@@ -285,94 +290,104 @@ ordinal, CNN 4 classes (stades) & \MAJ{0,43} & \MAJ{0,61} & \MAJ{0,69}\\
     \node[font=\scriptsize, anchor=east] at (-0.6,-\i) {\lab};
     \node[font=\scriptsize] at (\i,0.8) {\lab};
   }
-  \foreach \row [count=\i from 0] in {{21,15,8,2},{9,7,7,3},{3,7,15,9},{0,3,14,21}} {
+  \foreach \row [count=\i from 0] in {{27,10,7,2},{8,4,8,6},{3,2,14,15},{1,2,6,29}} {
     \foreach \v [count=\j from 0] in \row {
-      \pgfmathsetmacro{\op}{min(\v/22,1)*70}
+      \pgfmathsetmacro{\op}{min(\v/29,1)*70}
       \fill[c1!\op] (\j-0.45,-\i-0.42) rectangle (\j+0.45,-\i+0.42);
-      \node[font=\scriptsize] at (\j,-\i) {\MAJ{\v}};
+      \node[font=\scriptsize] at (\j,-\i) {\v};
     }
   }
 \end{tikzpicture}
 
 \medskip
-\scriptsize \MAJ{la diagonale et ses voisines concentrent l'essentiel}
+\scriptsize la plupart des erreurs restent entre stades voisins ; les sMCI sont le stade le plus mal reconnu (4 sur 26)
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:15, Noé) : la BA4 n'augmente pas mais la nature des erreurs change : les sMCI sont enfin prédits, au prix de CN classés sMCI. Le kappa quadratique récompense les erreurs d'une seule classe.
+% NOTE (1:15, Noé) : le kappa quadratique récompense les erreurs d'un seul stade. Le bout en bout et le CNN resnet_bn font chacun gagner un peu. Les sMCI restent le cas difficile : ils partent vers CN, pMCI ou même AD.
 
 % =====================================================================
-\begin{frame}{À têtes et graines égales, \MAJ{les deux CNN des zones se valent}}
+\begin{frame}{Deux CNN des zones : égalité en CN/AD, resnet\_bn meilleur en 4 stades}
 \begin{columns}[T]
 \begin{column}{0.56\textwidth}
 \footnotesize
-\textbf{CN/AD, mêmes têtes que cn\_ad, 5 graines} (sans / avec âge-sexe)
+\textbf{Mêmes têtes, 5 graines} (image seule ; CN/AD : 3 CNN de chaque sorte, moy. $\pm$ é.-t. entre CNN)
 
 \medskip
-\begin{tabular}{lcc}
+\begin{tabular}{llcc}
 \toprule
- & origine (cn\_ad) & resnet\_bn (PR)\\
+ & & origine & resnet\_bn (PR)\\
 \midrule
-val AUC & \MAJ{\textbf{0,906} / \textbf{0,917}} & \MAJ{0,897 / 0,907}\\
- & \MAJ{$\pm$0,004 / $\pm$0,003} & \MAJ{$\pm$0,003 / $\pm$0,007}\\
-test AUC & \MAJ{0,884 / 0,899} & \MAJ{0,886 / 0,892}\\
- & \MAJ{$\pm$0,007 / $\pm$0,007} & \MAJ{$\pm$0,012 / $\pm$0,013}\\
-test BA & \MAJ{0,844 / 0,844} & \MAJ{0,837 / 0,839}\\
-test AUC MCI & \MAJ{0,663 / 0,668} & \MAJ{0,669 / 0,670}\\
+CN/AD & val AUC & \textbf{0,898} {\scriptsize$\pm$0,004} & \textbf{0,895} {\scriptsize$\pm$0,008}\\
+ & test AUC & 0,893 {\scriptsize$\pm$0,006} & 0,911 {\scriptsize$\pm$0,009}\\
+ & test AUC MCI & 0,656 & 0,666\\
+\midrule
+4 stades & val BA4 & 0,455 & \textbf{0,484}\\
+ & test BA4 & 0,417 & 0,447\\
+ & test AUC s/pMCI & 0,710 & 0,691\\
 \bottomrule
 \end{tabular}
 
 \medskip
-\scriptsize resnet\_bn : blocs résiduels, contexte autour de la zone en 3e canal, zones droites en miroir. En ordinal : \AFAIRE{stades\_resnet}.
+\scriptsize resnet\_bn : blocs résiduels, contexte autour de la zone en 3e canal, zones droites en miroir. Avec GroupNorm (resnet\_gn), nettement moins bien.
 \end{column}
 \begin{column}{0.4\textwidth}
 \small
 \begin{itemize}
-  \item \MAJ{au test, les écarts sont plus petits que la variance entre graines}
-  \item \MAJ{origine est un peu meilleur en validation} : \hi{on garde origine}
+  \item CN/AD : égalité en validation ; deux CNN de même sorte diffèrent autant (jusqu'à 0,019). Le test ne sert pas au choix : \hi{on garde origine}
+  \item 4 stades : resnet\_bn meilleur en validation (BA4 0,484 contre 0,455) : \hi{retenu pour le modèle final}
   \item merci à l'autre partie du groupe : leur CNN est intégré au dépôt (\texttt{--archi}), branché via le format \texttt{[817, 113, 128]}
 \end{itemize}
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:00, Aïche) : on a travaillé en parallèle : mon CNN se branche sur le même format de fichier. Avec les mêmes têtes, il fait jeu égal au test.
+% NOTE (1:00, Aïche) : on a travaillé en parallèle : mon CNN se branche sur le même format de fichier. Avec les mêmes têtes et plusieurs graines, il fait jeu égal en CN/AD et gagne en 4 stades : c'est lui qu'utilise le modèle final à 4 stades.
 
 % =====================================================================
 \begin{frame}{Ablation : ce que chaque partie apporte}
 \begin{columns}[T]
 \begin{column}{0.6\textwidth}
-\footnotesize
-\textbf{Même CNN, 5 graines des têtes, test}
+\scriptsize
+\textbf{Même CNN, 5 graines des têtes, image seule}
 
 \medskip
-\begin{tabular}{lcc}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
 \toprule
- & CN/AD AUC & 4 stades BA4\\
+ & \multicolumn{2}{c}{CN/AD AUC} & \multicolumn{2}{c}{4 stades BA4}\\
+ & val & test & val & test\\
 \midrule
-modèle complet & \AFAIRE{} & \AFAIRE{}\\
-\quad + âge/sexe & \AFAIRE{} & \AFAIRE{}\\
-CNN seul (moyenne des zones) & \AFAIRE{} & \AFAIRE{}\\
-sans transformer & \AFAIRE{} & \AFAIRE{}\\
-toutes les zones (pas de top-$k$) & \AFAIRE{} & \AFAIRE{}\\
-sélecteur sans a priori & \AFAIRE{} & \AFAIRE{}\\
-bout en bout, CNN ajusté & \AFAIRE{} & \AFAIRE{}\\
-bout en bout depuis zéro & \AFAIRE{} & \AFAIRE{}\\
-âge + sexe seuls & \multicolumn{2}{c}{BA 0,48--0,52}\\
+deux temps, CNN gelé, $k=24$ (réf.) & 0,896 & 0,885 & 0,455 & 0,417\\
+\quad + âge/sexe & 0,906 & 0,897 & 0,467 & 0,447\\
+CNN seul (moyenne des zones) & 0,855 & 0,805 & 0,309 & 0,269\\
+sans transformer & 0,889 & 0,880 & 0,453 & 0,390\\
+toutes les zones (pas de top-$k$) & 0,893 & 0,909 & 0,458 & 0,414\\
+sélecteur sans les scores des zones & 0,836 & 0,833 & 0,427 & 0,330\\
+bout en bout, CNN ajusté & 0,908 & 0,910 & 0,468 & 0,439\\
+bout en bout depuis zéro & 0,893 & 0,902 & 0,420$^*$ & 0,374$^*$\\
+\midrule
+\textbf{final} : bout en bout ajusté$^\dagger$ & \textbf{0,919} & 0,899 & \textbf{0,485} & 0,481\\
+\midrule
+âge + sexe seuls & \multicolumn{4}{c}{BA 0,48--0,52}\\
 \bottomrule
 \end{tabular}
+
+\smallskip
+\scriptsize $^\dagger$ avec $k=16$ en CN/AD, avec le CNN resnet\_bn en 4 stades. $^*$ une seule graine. Écart-type entre graines : environ 0,005 en validation.
 \end{column}
-\begin{column}{0.36\textwidth}
-\small
+\begin{column}{0.37\textwidth}
+\footnotesize
 \begin{itemize}
   \item on retire une partie à la fois
-  \item \AFAIRE{ce que coûte le retrait du sélecteur et du transformer}
-  \item \AFAIRE{l'écart dépasse-t-il la variance entre graines ?}
-  \item nombre de zones gardées $k$ = 8, 16, 24, 48, 113 : \AFAIRE{meilleur $k$}
+  \item sans sélecteur ni transformer (CNN seul), tout s'effondre ; sans les scores des zones, le sélecteur choisit mal
+  \item transformer remplacé par une moyenne, ou 113 zones gardées : peu d'effet en validation
+  \item bout en bout depuis le CNN entraîné seul : \hi{+0,01} en validation, plus que l'écart entre graines ; depuis zéro, moins bien et instable
+  \item $k$ = 8, 16, 24, 48, 113 : meilleur $k=16$ en CN/AD, 24 à 48 en 4 stades
 \end{itemize}
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (0:45, Aïche) : à compléter avec les chiffres. Message : chaque partie a été testée en la retirant ; on dit honnêtement celles qui n'apportent rien.
+% NOTE (0:45, Aïche) : chaque partie a été testée en la retirant ; on dit honnêtement celles qui n'apportent presque rien (moyenne au lieu du transformer, toutes les zones). Le modèle final combine les meilleurs choix sur la validation ; au test il n'est pas toujours premier, mais le test ne sert pas au choix.
 
 % =====================================================================
 \begin{frame}{Expliquer : 10 méthodes post hoc et un vote entre elles}
@@ -396,39 +411,39 @@ lecture interne & attention brute, rollout \parencite{abnar2020quantifying}, att
 \textbf{Les méthodes se contredisent souvent} \parencite{krishna2025disagreement}.
 
 \medskip
-Une zone est \hi{sûre} si elle est dans le top 15 d'au moins 75~\% des 8 méthodes de décision.
+Une zone est \hi{sûre} si au moins 75~\% des 8 méthodes de décision la placent dans la première moitié des $k$ zones gardées (top 8 en CN/AD, top 12 en 4 stades).
 
 \medskip
-\textbf{Attention seule} : pas une explication \parencite{jain2019attention}. \MAJ{En ordinal, elle s'accorde mal avec les autres méthodes (Spearman 0,14--0,21).}
+\textbf{Attention seule} : pas une explication \parencite{jain2019attention}. En 4 stades, l'attention brute ne s'accorde qu'à 0,27--0,68 avec les autres méthodes (Spearman), contre 0,85--0,96 pour le rollout et l'attention $\times$ gradient.
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:00, Aïche) : toutes post hoc ; les seules garanties par construction sont les zones nommées et le top-k. Occlusion, IG et gradient x entrée s'accordent à 0,93-0,99.
+% NOTE (1:00, Aïche) : toutes post hoc ; les seules garanties par construction sont les zones nommées et le top-k. Occlusion, IG sur les vecteurs et IG au voxel s'accordent à 0,82-0,98 (CN/AD) et 0,93-0,97 (4 stades). Le seuil suit k : avec un top 15 fixe et 16 zones gardées, presque toutes seraient sûres.
 
 % =====================================================================
-\begin{frame}{Le modèle \MAJ{s'appuie sur l'hippocampe, pas sur les ventricules}}
+\begin{frame}{Le modèle s'appuie sur l'hippocampe, pas sur les ventricules}
 \centering
-\includegraphics[width=0.78\textwidth]{v1_sures.png}
+\includegraphics[width=0.78\textwidth]{cn_ad_sures.png}
 
-\vspace{-1mm}{\scriptsize zones sûres de cn\_ad (CN/AD) : \MAJ{12} zones, dans le top 15 d'au moins 6 méthodes sur 8 \MAJ{(figure à régénérer)}}
+\vspace{-1mm}{\scriptsize zones sûres du modèle CN/AD : 8 zones, dans le top 8 (la moitié des 16 zones gardées) d'au moins 6 méthodes sur 8}
 
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
-\small
-\textbf{cn\_ad, 8 méthodes sur 8} : \MAJ{hippocampes, parahippocampiques antérieurs (à côté de l'hippocampe), amygdales, planum polare}.
+\footnotesize
+\textbf{CN/AD, 8 méthodes sur 8} : hippocampes, amygdale G, parahippocampiques antérieurs (à côté de l'hippocampe), planum polare G (haut du lobe temporal) ; \textbf{6 sur 8} : fusiforme temporo-occipital D, Heschl D (audition).
 
 \smallskip
-\textbf{stades (4 stades)} : \MAJ{les mêmes, plus fusiforme temporo-occipital, planum temporale, accumbens}.
+\textbf{4 stades (10 zones)} : amygdales, hippocampes, parahippocampiques antérieurs et planum polare des deux côtés, planum temporale D, fusiforme temporo-occipital G.
 \end{column}
 \begin{column}{0.48\textwidth}
-\small
-\textbf{Données seules} (d de Cohen) : noyau caudé (collé aux ventricules) et ventricules en tête. Corrélation avec le modèle : \MAJ{0,0 à 0,2} (cn\_ad), \MAJ{$-$0,3 à $-$0,4} (stades). Le caudé borde des ventricules qui grossissent : \MAJ{le modèle ne tombe pas dans ce piège} \parencite{rieke2018visualizing,bohle2019layer}.
+\footnotesize
+\textbf{Données seules} (d de Cohen) : noyau caudé (collé aux ventricules), ventricules et putamen en tête. Le sélecteur les garde pour tous les sujets, mais les méthodes les classent bas : corrélation $-$0,2 à 0,2 (CN/AD), $-$0,5 à $-$0,1 (4 stades). Le caudé borde des ventricules qui grossissent : le modèle reçoit ces zones mais \hi{ne s'en sert presque pas} \parencite{rieke2018visualizing,bohle2019layer}.
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:00, Aïche) : on a donné au modèle un a priori qui met le caudé en tête. Il ne le recopie pas : il va chercher l'hippocampe.
+% NOTE (1:00, Aïche) : on a donné au modèle un a priori qui met le caudé en tête. Il le garde, mais la décision ne s'appuie pas dessus : elle va chercher l'hippocampe et ses voisins.
 
-\begin{frame}{Une explication ante hoc \MAJ{confirme le vote} : chaque zone notée seule}
+\begin{frame}{Une explication ante hoc confirme le vote : chaque zone notée seule}
 \begin{columns}[T]
 \begin{column}{0.46\textwidth}
 \small
@@ -438,58 +453,58 @@ Le CNN a une tête par zone (« grading », \cite{nguyen2021deep}) : chaque zone
 \footnotesize
 \begin{tabular}{lc}
 \toprule
-cn\_ad, zone seule & AUC val\\
+CN/AD, zone seule & AUC val\\
 \midrule
-\MAJ{amygdale G} & \MAJ{0,87}\\
-\MAJ{hippocampe G} & \MAJ{0,85}\\
-\MAJ{parahippocampique G} & \MAJ{0,85}\\
-\MAJ{pôle temporal D} & \MAJ{0,84}\\
+amygdale G & 0,89\\
+hippocampe G & 0,85\\
+parahippocampique antérieur G & 0,85\\
+parahippocampique antérieur D & 0,83\\
 \bottomrule
 \end{tabular}
 \end{column}
 \begin{column}{0.5\textwidth}
 \small
-\textbf{Accord avec le consensus post hoc} (Spearman sur les zones)
+\textbf{Corrélation de Spearman entre classements de zones}
 
 \medskip
 \begin{tabular}{lcc}
 \toprule
- & cn\_ad & stades\\
+ & CN/AD & 4 stades\\
 \midrule
-grading par zone & \MAJ{\textbf{0,82}} & \MAJ{\textbf{0,78}}\\
-cartes de d (données) & \MAJ{0,44} & \MAJ{0,18}\\
+grading / consensus post hoc & \textbf{0,91} & \textbf{0,60}\\
+grading / cartes de d (données) & 0,53 & 0,49\\
 \bottomrule
 \end{tabular}
 
 \medskip
-\MAJ{Deux familles indépendantes, l'une dans le modèle, l'autre après coup, désignent les mêmes zones.}
+Deux lectures différentes, l'une dans le modèle, l'autre après coup, désignent les mêmes zones.
 
 \medskip
-\scriptsize \MAJ{Des zones fortes seules (gyrus temporal moyen, pôle temporal) ne sont pas choisies par le sélecteur} : piste d'amélioration.
+\scriptsize En 4 stades, le grading vient surtout du CNN entraîné seul, d'où un accord plus faible. Des zones fortes seules (amygdale D, AUC 0,82) ne sont pas choisies par le sélecteur ; le guider par le grading n'apporte rien (AUC val 0,898 contre 0,896).
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:00, Aïche) : réponse à « vos méthodes sont toutes post hoc » : la tête par zone est intrinsèque et confirme le vote.
+% NOTE (1:00, Aïche) : réponse à « vos méthodes sont toutes post hoc » : la tête par zone fait partie du modèle et confirme le vote.
 
 % =====================================================================
-\begin{frame}{Vérifier l'explication : réentraîner sans les zones sûres \MAJ{coûte plus qu'au hasard}}
+\begin{frame}{Vérifier l'explication : réentraîner sans les zones sûres}
 \begin{columns}[T]
 \begin{column}{0.42\textwidth}
 \footnotesize
-\textbf{Test fort} (ROAR, \cite{hooker2019benchmark}) : réentraîner en interdisant les zones sûres, autant de zones au hasard, ou autant de zones parmi les plus différentes dans les cartes de différence.
+\textbf{Test fort} (ROAR, \cite{hooker2019benchmark}) : réentraîner en interdisant les zones sûres (trouvées sur la validation), autant de zones au hasard, ou autant de zones parmi les plus différentes dans les cartes de différence.
 
 \medskip
 \begin{itemize}
-  \item cn\_ad : AUC val \hi{\MAJ{$-$0,037}} sans les zones sûres, \MAJ{$-$0,007} en moyenne au hasard
-  \item stades : kappa val \hi{\MAJ{$-$0,034}} contre \MAJ{+0,025} ; AUC CN/AD test \MAJ{$-$0,038} contre \MAJ{$-$0,003}
+  \item CN/AD : AUC val \AFAIRE{} sans les zones sûres, \AFAIRE{} en moyenne au hasard
+  \item 4 stades : kappa val \AFAIRE{} contre \AFAIRE{}
   \item sans les zones des cartes (caudé, ventricules, putamen) : \AFAIRE{écart}
 \end{itemize}
 
 \smallskip
-Le modèle reste bon sans elles (AUC \MAJ{0,87}) : l'information est redondante dans le lobe temporal.
+AUC de test sans les zones sûres : \AFAIRE{}.
 
 \smallskip
-\scriptsize Contrôle aléatoire \parencite{adebayo2020sanity} : cartes IG au voxel corrélées à \MAJ{0,63} (cn\_ad) avec celles d'un modèle aux poids aléatoires ; on lit les zones, pas le voxel.
+\scriptsize Contrôle aléatoire \parencite{adebayo2020sanity} : cartes IG au voxel corrélées à 0,75 (CN/AD) et 0,69 (4 stades) avec celles d'un modèle aux poids aléatoires ; on lit les zones, pas le voxel.
 \end{column}
 \begin{column}{0.56\textwidth}
 \centering
@@ -497,7 +512,7 @@ Le modèle reste bon sans elles (AUC \MAJ{0,87}) : l'information est redondante 
 \begin{axis}[ybar, width=8.2cm, height=5.4cm, ymin=0.85, ymax=0.93,
   symbolic x coords={complet,sans sûres,hasard 0,hasard 1,hasard 2},
   xtick={complet,sans sûres,hasard 0,hasard 1,hasard 2}, x tick label style={font=\scriptsize},
-  ylabel={AUC de validation (cn\_ad)}, ylabel style={font=\scriptsize},
+  ylabel={AUC de validation (CN/AD)}, ylabel style={font=\scriptsize},
   yticklabel style={font=\scriptsize, /pgf/number format/.cd, use comma, fixed, precision=2},
   nodes near coords, nodes near coords style={font=\tiny, /pgf/number format/.cd, use comma, fixed, precision=3},
   bar width=14pt, enlarge x limits=0.15]
@@ -507,11 +522,11 @@ Le modèle reste bon sans elles (AUC \MAJ{0,87}) : l'information est redondante 
 \end{axis}
 \end{tikzpicture}
 
-\scriptsize \MAJ{12} zones retirées à chaque fois ; tête image seule \MAJ{(graphique à mettre à jour)}
+\scriptsize autant de zones retirées que de zones sûres ; tête image seule \AFAIRE{graphique à refaire}
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (1:15, Manal) : les zones sûres comptent plus qu'autant de zones au hasard, mais la décision ne dépend pas d'une seule région. Choix sur la validation : les zones sûres viennent d'explications sur le test.
+% NOTE (1:00, Manal) : on compare la perte quand on retire les zones sûres à la perte quand on retire autant de zones au hasard ou parmi les plus différentes des cartes. Les zones sûres sont trouvées sur la validation, pour que le test n'intervienne pas dans leur choix. Conclusion à dire une fois les chiffres recalculés sur les modèles finaux.
 
 % =====================================================================
 \begin{frame}[fragile]{Un outil utilisable : 4 commandes et un rapport par patient}
@@ -535,30 +550,31 @@ Bibliothèques : PyTorch, captum, nilearn, scipy.
 \end{column}
 \begin{column}{0.46\textwidth}
 \centering
-\includegraphics[height=0.72\textheight]{sujet_ad-3.png}
+\includegraphics[height=0.72\textheight]{cn_ad_sujet-3.png}
 
-\scriptsize rapport de 005\_S\_0814 (AD, P(AD) = \MAJ{94~\%}) : IG au voxel, zones sûres sur son IRM \MAJ{(figure à régénérer)}
+\scriptsize rapport de 005\_S\_0814 (AD, P(AD) = 94~\%, modèle CN/AD) : IG au voxel, zones sûres sur son IRM
 \end{column}
 \end{columns}
 \end{frame}
-% NOTE (0:45, Manal) : si le temps le permet, montrer le PDF d'un sujet. Pour ce patient AD, les zones sûres sont celles du groupe : parahippocampiques, hippocampes, amygdale.
+% NOTE (0:15, Manal) : montrer la figure, pas les commandes ; le PDF complet d'un sujet aux questions. Pour ce patient AD, les zones sûres sont celles du groupe : amygdale gauche, parahippocampiques antérieurs, hippocampes, toutes vers la maladie.
 
 % =====================================================================
-\begin{frame}{Limites : petit test, une seule base, sMCI/pMCI à \MAJ{0,69}}
+\begin{frame}{Limites : petit test, une seule base, sMCI/pMCI à 0,71}
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
 \small
 \textbf{Limites}
 \begin{itemize}
-  \item 84 sujets de test CN/AD : IC de \MAJ{$\pm$0,07} sur la BA
-  \item sMCI/pMCI plafonne à une AUC de \MAJ{0,69}
+  \item 84 sujets de test CN/AD : IC d'environ $\pm$0,08 sur la BA
+  \item sMCI/pMCI plafonne à une AUC de 0,71
   \item une seule base (ADNI), 1,5 T : pas de validation externe
   \item cartes au voxel en partie dues à l'image (contrôle aléatoire)
+  \item le sélecteur choisit presque les mêmes zones pour tous les patients
 \end{itemize}
 \end{column}
 \begin{column}{0.48\textwidth}
 \small
-\textbf{Leçon} : un sélecteur guidé par le grading gagne \MAJ{+0,02} BA4 en validation mais perd \MAJ{0,04} au test. On garde les modèles déclarés avant (cn\_ad, stades) : sur un petit test, ne pas changer de modèle après coup.
+\textbf{Leçon} : au test, d'une graine à l'autre, la BA CN/AD varie de $\pm$0,04, autant que l'écart entre variantes. On choisit sur la validation : $k=8$ fait mieux au test (BA 0,872 contre 0,822) mais n'est pas retenu.
 
 \medskip
 \textbf{Suite}
@@ -576,9 +592,9 @@ Bibliothèques : PyTorch, captum, nilearn, scipy.
 \begin{frame}{On classe les stades, et on vérifie ce qui fait la décision}
 \small
 \begin{itemize}
-  \item un modèle par zones anatomiques : \hi{CN/AD BA \MAJ{0,84 $\pm$ 0,01}} (5 graines) ; 4 stades : kappa \MAJ{0,60--0,62}, \MAJ{87~\%} à une classe près
-  \item une explication qui s'accorde entre 8 méthodes post hoc et la note de chaque zone seule : \hi{\MAJ{hippocampe, parahippocampique, amygdale}}
-  \item une explication testée : \MAJ{retirer ces zones et réentraîner coûte plus que retirer des zones au hasard}
+  \item un modèle par zones anatomiques, entraîné de bout en bout : \hi{CN/AD AUC 0,899 $\pm$ 0,006}, BA 0,82 (5 graines) ; 4 stades : kappa 0,66--0,68, BA4 0,48, 85 à 88~\% à un stade près
+  \item une explication qui s'accorde entre 8 méthodes post hoc et la note de chaque zone seule : \hi{hippocampe, parahippocampique, amygdale}
+  \item une explication testée : réentraîner sans ces zones, comparé à autant de zones au hasard : \AFAIRE{résultat}
   \item un code réutilisable : \texttt{train / eval / run}, un PDF par patient
 \end{itemize}
 
@@ -590,11 +606,11 @@ Bibliothèques : PyTorch, captum, nilearn, scipy.
 
 % =====================================================================
 \appendix
-\begin{frame}{Annexe : l'entraînement en deux temps}
+\begin{frame}{Annexe : l'entraînement, d'abord le CNN seul, puis de bout en bout}
 \small
 \begin{enumerate}
-  \item \textbf{CNN des zones} : chaque zone prédit seule la classe du sujet (« grading » par patch, \cite{coupe2012scoring,nguyen2021deep}). L'encodeur partagé apprend des descripteurs utiles à toutes les zones. Augmentation : décalage de $\pm2$ voxels sous l'atlas.
-  \item \textbf{Sélecteur + transformer + têtes} sur les vecteurs figés du CNN : AdamW, bruit sur les vecteurs, arrêt quand la perte de validation stagne 40 époques.
+  \item \textbf{CNN des zones seul} : chaque zone prédit seule la classe du sujet (« grading » par patch, \cite{coupe2012scoring,nguyen2021deep}). L'encodeur partagé apprend des descripteurs utiles à toutes les zones. Augmentation : décalage de $\pm2$ voxels sous l'atlas.
+  \item \textbf{Bout en bout} : sélecteur, transformer et têtes entraînés en même temps que le CNN, qui repart de ses poids avec un pas 10 fois plus petit ($3\cdot10^{-5}$). Seules les $k$ zones gardées passent dans le CNN : ça tient dans le GPU (14~Go). AdamW, arrêt quand la perte de validation stagne 15 époques.
 \end{enumerate}
 
 \medskip
@@ -616,51 +632,52 @@ Bibliothèques : PyTorch, captum, nilearn, scipy.
 \scriptsize
 \begin{tabular}{lcccc}
 \toprule
- & val & test BA ou BA4 & test AUC ou $\kappa$ & AUC MCI ou s/pMCI\\
+sans / avec âge-sexe & val & test BA ou BA4 & test AUC ou $\kappa$ & AUC MCI ou s/pMCI\\
 \midrule
-cn\_ad, 5 graines (sans) & \MAJ{AUC 0,906 $\pm$ 0,004} & \MAJ{0,844 $\pm$ 0,014} & \MAJ{0,884 $\pm$ 0,007} & \MAJ{0,663 $\pm$ 0,010}\\
-cn\_ad, ensemble (sans / avec) & \MAJ{AUC 0,917 / 0,925} & \MAJ{0,850 / 0,860} & \MAJ{0,887 / 0,898} & \MAJ{0,662 / 0,667}\\
-cn\_ad + sélecteur guidé, ensemble & \MAJ{AUC 0,909 / 0,913} & \MAJ{0,836 / 0,847} & \MAJ{0,907 / 0,920} & \MAJ{0,632 / 0,633}\\
+cn\_ad final, 5 graines & AUC 0,919 / 0,927 & 0,822 / 0,831 & 0,899 / 0,917 & 0,671 / 0,677\\
+cn\_ad final, ensemble des 5 & AUC 0,928 / 0,931 & 0,856 / 0,830 & 0,901 / 0,918 & 0,672 / 0,676\\
+sélecteur guidé (deux temps), 5 graines & AUC 0,898 / 0,904 & 0,835 / 0,840 & 0,883 / 0,891 & 0,642 / 0,646\\
 \midrule
-stades, 5 graines (sans / avec) & \MAJ{BA4 0,459 / 0,467} & \MAJ{0,411 / 0,430} & \MAJ{$\kappa$ 0,575 / 0,604} & \MAJ{0,682 / 0,695}\\
-stades, ensemble (sans / avec) & \MAJ{BA4 0,445 / 0,465} & \MAJ{0,420 / 0,453} & \MAJ{$\kappa$ 0,599 / 0,622} & \MAJ{0,676 / 0,692}\\
-stades + sélecteur guidé, ensemble & \MAJ{BA4 0,469 / 0,471} & \MAJ{0,395 / 0,391} & \MAJ{$\kappa$ 0,596 / 0,611} & \MAJ{0,663 / 0,671}\\
+stades final, 5 graines & BA4 0,485 / 0,485 & 0,481 / 0,487 & $\kappa$ 0,659 / 0,675 & 0,713 / 0,716\\
+stades final, ensemble des 5 & BA4 0,465 / 0,464 & 0,487 / 0,473 & $\kappa$ 0,675 / 0,679 & 0,719 / 0,718\\
+sélecteur guidé (deux temps), 5 graines & BA4 0,449 / 0,457 & 0,426 / 0,428 & $\kappa$ 0,600 / 0,619 & 0,652 / 0,663\\
 \bottomrule
 \end{tabular}
 
 \medskip
-\small Le sélecteur guidé n'est pas retenu : \MAJ{aucun gain CN/AD en validation, +0,02 BA4 en ordinal en validation mais $-$0,04 au test}.
+\small L'ensemble ne fait pas mieux que la moyenne des graines au test : la variance vient surtout du petit nombre de sujets de test. Le sélecteur guidé n'est pas retenu : validation inchangée en CN/AD (0,898 contre 0,896 en deux temps), un peu plus basse en 4 stades (0,449 contre 0,455).
 \end{frame}
 
-\begin{frame}{Annexe : résultats 4 classes complets}
+\begin{frame}{Annexe : résultats 4 stades complets}
 \small
 \begin{tabular}{lcccc}
 \toprule
-test, image seule / avec âge-sexe & BA4 & kappa & AUC CN/AD & AUC sMCI/pMCI\\
+tête avec âge/sexe, graine 42 & val BA4 & test BA4 & kappa & AUC sMCI/pMCI\\
 \midrule
-3 seuils sur P(AD) du modèle CN/AD & 0,41 / 0,44 & 0,56 / 0,55 & -- & 0,68\\
-o1 (CNN CN/AD figé) & 0,40 / 0,43 & 0,57 / 0,60 & 0,90 / 0,92 & 0,66 / 0,68\\
-o3 (CNN ajusté) & 0,43 / 0,46 & 0,60 / 0,63 & 0,90 / 0,92 & 0,70 / 0,71\\
-stades (CNN 4 classes) & \MAJ{0,37 / 0,43} & \MAJ{0,56 / 0,61} & \MAJ{0,90 / 0,92} & \MAJ{0,68 / 0,69}\\
-stades, graine 1 & \MAJ{0,41 / 0,41} & \MAJ{0,56 / 0,59} & \MAJ{0,89 / 0,90} & \MAJ{0,67 / 0,68}\\
-stades, graine 2 & \MAJ{0,41 / 0,43} & \MAJ{0,58 / 0,61} & \MAJ{0,89 / 0,91} & \MAJ{0,69 / 0,70}\\
+3 seuils sur P(AD) du modèle CN/AD & -- & 0,44 & 0,55 & 0,68\\
+o1 (CNN CN/AD figé) & 0,447 & 0,426 & 0,604 & 0,681\\
+o3\_ft (CNN CN/AD ajusté) & 0,440 & 0,455 & 0,631 & 0,710\\
+deux temps, CNN 4 classes & 0,464 & 0,440 & 0,604 & 0,719\\
+deux temps, resnet\_bn & 0,494 & 0,470 & 0,637 & 0,686\\
+bout en bout, CNN 4 classes & 0,479 & 0,465 & 0,636 & 0,714\\
+\textbf{bout en bout, resnet\_bn (final)} & 0,489 & \textbf{0,479} & \textbf{0,652} & 0,712\\
 \bottomrule
 \end{tabular}
 
 \medskip
-stades retenu sur la validation (BA4 \MAJ{0,46 / 0,47}) ; \MAJ{o3 est meilleur au test}, mais le retenir pour cela serait choisir sur le test. Pré-entraînement par reconstruction masquée : aucun gain.
+Modèle final retenu sur la validation, sur 5 graines (BA4 val 0,485). o1 et o3\_ft viennent d'une première version du code. Pré-entraînement par reconstruction masquée : aucun gain.
 \end{frame}
 
-\begin{frame}{Annexe : accord entre méthodes (cn\_ad, 24 zones gardées) \MAJ{(figure à régénérer)}}
+\begin{frame}{Annexe : accord entre méthodes (CN/AD, 17 zones gardées)}
 \centering
-\includegraphics[height=0.8\textheight]{v1_accord_methodes.png}
+\includegraphics[height=0.8\textheight]{cn_ad_accord_methodes.png}
 \end{frame}
 
-\begin{frame}{Annexe : zones et voxels sûrs, 4 stades (stades) \MAJ{(figures à régénérer)}}
+\begin{frame}{Annexe : zones et voxels sûrs, modèle 4 stades}
 \centering
-\includegraphics[width=0.85\textwidth]{o4_zero_sures.png}
+\includegraphics[width=0.85\textwidth]{stades_sures.png}
 
-\includegraphics[width=0.85\textwidth]{o4_zero_voxsurs.png}
+\includegraphics[width=0.85\textwidth]{stades_voxsurs.png}
 \end{frame}
 
 \begin{frame}{Annexe : cartes de différence CN/AD et sMCI/pMCI (train + val)}
