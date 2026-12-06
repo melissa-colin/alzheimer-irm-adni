@@ -351,20 +351,23 @@ tableau~\ref{tab:methodes}, une ou plusieurs par partie du modèle. Elles expliq
 
 \subsection{Expliquer la prédiction d'un patient}
 
-Pour un patient, sept méthodes donnent l'importance de chaque zone dans sa prédiction : les trois
-méthodes d'attention, l'occlusion, les IG sur les vecteurs, et les deux méthodes au voxel, sommées
-par zone. Ces méthodes se contredisent souvent~\cite{krishna2025disagreement} ; nous ne retenons
+Les méthodes 3 à 10 du tableau~\ref{tab:methodes} expliquent la décision. Les deux méthodes du
+sélecteur (1 et 2) disent seulement quelles zones le modèle regarde : une zone peut être gardée
+sans peser sur la prédiction. Elles ne votent donc pas et servent de comparaison
+(section~\ref{sec:groupe}). Pour un patient, sept méthodes votent : toutes celles de décision sauf
+la permutation (7), qui n'a de sens que sur un groupe. Ces méthodes se contredisent souvent~\cite{krishna2025disagreement} ; nous ne retenons
 donc une zone que si plusieurs la désignent. Une zone est \emph{sûre} si au moins 75~\% des
 méthodes la placent dans la première moitié des $k$ zones gardées (top~8 en CN/AD, top~12 en
 quatre stades), \emph{discutée} si au moins une l'y place.
 
 
 \subsection{Expliquer les prédictions d'un groupe}
+\label{sec:groupe}
 
 \paragraph{Consensus.} Sur tout le test, nous moyennons l'importance de chaque zone sur les
-sujets, puis nous appliquons la même règle de vote avec une méthode de plus, la permutation (huit
-méthodes). Nous comparons ces zones sûres aux zones qui diffèrent le plus dans les cartes de
-différence et à celles que le sélecteur garde le plus souvent. L'accord entre deux méthodes est
+sujets, puis nous appliquons la même règle de vote avec en plus la permutation : les huit méthodes 3 à 10
+votent. Nous comparons ces zones sûres aux deux méthodes du sélecteur et aux zones qui diffèrent
+le plus dans les cartes de différence. L'accord entre deux méthodes est
 mesuré par la corrélation de Spearman entre leurs classements des zones, seulement sur les zones
 souvent gardées. Enfin, nous recalculons les cartes au voxel avec un modèle aux poids
 aléatoires : si elles ne changent pas, elles ne disent rien du modèle~\cite{adebayo2020sanity}.
