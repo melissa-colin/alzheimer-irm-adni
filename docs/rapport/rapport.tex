@@ -107,10 +107,6 @@ sont obtenus en retirant 2\,000 fois au hasard, avec remise, les sujets du test.
 
 \section{Prétraitement : zones et scores}
 
-\paragraph{Volumes.} Chaque IRM est multipliée par son masque (crâne retiré), recadrée à une
-boîte fixe de 160$\times$200$\times$168 voxels qui contient le cerveau des 817 sujets, centrée
-réduite dans le cerveau, tronquée à $\pm 3{,}5$ et stockée sur 8 bits (4,4~Go en tout).
-
 \paragraph{Zones.} Nous prenons l'atlas probabiliste Harvard-Oxford distribué avec
 FSL~\cite{desikan2006automated,jenkinson2012fsl}. Chaque voxel de probabilité $\geq 5$~\% garde
 cette probabilité comme poids, la zone a donc des bords doux ; on garde la plus grande
