@@ -327,26 +327,40 @@ CNN gelé (une seule étape) & \AFAIRE{} & \AFAIRE{}\\
 
 % =====================================================================
 \begin{frame}{Expliquer : 10 méthodes, un vote}
-\vfill
 \centering
-\begin{tikzpicture}[x=1cm, y=1cm]
-  \node[box=c5, minimum width=2.8cm] (s) at (0,0) {sélecteur\\\scriptsize 1--2};
-  \node[box=c4, minimum width=2.8cm] (t) at (3.4,0) {transformer\\\scriptsize 3--5 : attention};
-  \node[box=c2, minimum width=2.8cm] (v) at (6.8,0) {vecteurs\\\scriptsize 6--8 : occlusion, IG};
-  \node[box=c1, minimum width=2.8cm] (x) at (10.2,0) {voxels\\\scriptsize 9--10 : gradients};
-  \node[draw=c3, fill=c3!12, rounded corners=2pt, font=\small, minimum width=6.5cm, minimum height=9mm] (vote) at (6.8,-1.9) {vote des méthodes 3 à 10};
-  \foreach \n in {t,v,x} \draw[arr] (\n.south) -- (\n.south |- vote.north);
-  \node[font=\scriptsize, text=muted, align=center] at (0,-1.9) {où le modèle regarde :\\comparaison, pas de vote};
-  \draw[arr, dashed] (s.south) -- (0,-1.45);
+\begin{tikzpicture}[x=0.95cm, y=0.62cm]
+  % bandeaux des familles
+  \fill[c4!18] (0.5,0.55) rectangle (3.5,1.35); \node[font=\scriptsize\semibold, text=c4!80!black] at (2,0.95) {attention};
+  \fill[c2!18] (3.5,0.55) rectangle (6.5,1.35); \node[font=\scriptsize\semibold, text=c2!80!black] at (5,0.95) {vecteurs des zones};
+  \fill[c1!18] (6.5,0.55) rectangle (8.5,1.35); \node[font=\scriptsize\semibold, text=c1!80!black] at (7.5,0.95) {voxels};
+  \foreach \m [count=\c from 1] in {3,...,10} \node[font=\scriptsize, text=muted] at (\c,0.2) {\m};
+  % lignes : zones (exemple)
+  \foreach \nom/\v/\res/\col [count=\r from 1] in {
+      zone A/{1,1,1,1,1,1,1,1}/8 sur 8 : sûre/c3,
+      zone B/{1,1,1,1,1,0,1,1}/7 sur 8 : sûre/c3,
+      zone C/{1,0,1,0,1,0,0,0}/3 sur 8 : discutée/c2,
+      zone D/{0,0,0,0,0,0,0,0}/0 sur 8 : écartée/muted} {
+    \node[anchor=east, font=\small] at (0.35,-\r+0.1) {\nom};
+    \foreach \b [count=\c] in \v {
+      \ifnum\b=1
+        \fill[c3!70] (\c-0.42,-\r-0.32) rectangle (\c+0.42,-\r+0.52);
+      \else
+        \fill[gray!12] (\c-0.42,-\r-0.32) rectangle (\c+0.42,-\r+0.52);
+      \fi
+    }
+    \node[anchor=west, font=\small\semibold, text=\col] at (8.75,-\r+0.1) {\res};
+  }
 \end{tikzpicture}
+
+\vspace{2mm}
+\leg{exemple : une case verte = la méthode met la zone dans la première moitié des $k$ zones gardées}
+
 \vfill
 \begin{columns}[T]
-\begin{column}{0.45\textwidth}\centering\tete{Zone sûre}au moins 75~\% des méthodes la mettent dans la première moitié des $k$ zones
-\end{column}
-\begin{column}{0.45\textwidth}\centering\tete{Pour un patient ou pour tout le test}même règle
-\end{column}
+\begin{column}{0.30\textwidth}\centering\chiffre[22]{75~\%}{des méthodes au moins :\\la zone est sûre}\end{column}
+\begin{column}{0.30\textwidth}\centering\chiffre[22]{1 patient}{ou tout le test :\\même règle}\end{column}
+\begin{column}{0.30\textwidth}\centering\chiffre[22]{1--2}{le sélecteur : où le modèle\\regarde, sans voter}\end{column}
 \end{columns}
-\vfill
 \end{frame}
 % NOTE (1:15, Aïche) : les méthodes d'explicabilité se contredisent souvent : on ne retient une zone que si plusieurs méthodes indépendantes la désignent. Les deux méthodes du sélecteur disent où le modèle regarde, pas ce qui fait sa décision : elles servent de comparaison.
 
