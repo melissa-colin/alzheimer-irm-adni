@@ -83,6 +83,38 @@ Nous proposons un modèle zones~$\to$~CNN~$\to$~sélecteur~$\to$~transformer, bi
 comparons dix méthodes, gardons les zones sur lesquelles elles s'accordent et vérifions ce choix
 en réentraînant le modèle sans ces zones.
 
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  >={Stealth[length=2mm]}, node distance=4mm and 5mm,
+  box/.style={draw=#1, fill=#1!12, rounded corners=2pt, align=center, font=\scriptsize,
+              minimum height=9mm, inner sep=3pt},
+  lab/.style={font=\scriptsize\itshape, text=black!60}]
+\node[box=c1, text width=16mm] (irm) {IRM\\160$\times$200$\times$168};
+\node[box=c1, text width=20mm, right=of irm] (zones) {113 zones\\Harvard-Oxford\\$\to$ cubes 40$^3$, 2 canaux};
+\node[box=c2, text width=24mm, right=of zones] (cnn) {CNN 3D partagé\\4 blocs, BatchNorm\\$\to$ 113 vecteurs $h_k$};
+\node[box=c5, text width=20mm, below=6mm of zones] (prior) {score des cartes $|d|$,\\littérature, mesures\\du patient};
+\node[box=c5, text width=20mm, right=of prior] (sel) {sélecteur MLP\\poids $w_k \in\,]0,1[$\\top-$k$};
+\node[box=c4, text width=30mm, right=7mm of cnn, yshift=-7mm] (tr) {transformer, 2 couches\\token $= \mathrm{proj}(h_k)\,w_k + e_k$\\+ token CLS};
+\node[box=c3, text width=17mm, right=6mm of tr, yshift=7mm] (sans) {tête \og sans \fg{}\\image seule};
+\node[box=c3, text width=17mm, right=6mm of tr, yshift=-7mm] (avec) {tête \og avec \fg{}\\+ âge, sexe};
+\node[box=c3, text width=24mm, right=6mm of tr, xshift=23mm] (sortie) {binaire : P(AD)\\ordinal : gravité $s$,\\3 seuils, P(classe $> j$)};
+\draw[->] (irm) -- (zones);
+\draw[->] (zones) -- (cnn);
+\draw[->] (cnn.east) -- ++(2mm,0) |- ([yshift=2mm]tr.west);
+\draw[->] (prior) -- (sel);
+\draw[->] (sel.east) -- ++(2mm,0) |- ([yshift=-2mm]tr.west);
+\draw[->] (tr.east) -- ++(2mm,0) |- (sans.west);
+\draw[->] (tr.east) -- ++(2mm,0) |- (avec.west);
+\draw[->] (sans.east) -- (sortie.west |- sans.east);
+\draw[->] (avec.east) -- (sortie.west |- avec.east);
+\end{tikzpicture}
+\caption{Architecture. Le CNN est d'abord entraîné seul, chaque zone prédisant la classe ; le
+sélecteur, le transformer et les deux têtes sont ensuite entraînés en même temps que le CNN, qui
+repart de ces poids. Les zones non gardées par le sélecteur n'influencent pas la décision.}
+\label{fig:archi}
+\end{figure*}
+
 \section{Données et protocole}
 
 \paragraph{Jeu de données.} Nous utilisons les IRM à 1,5~T de 817 sujets de la base ADNI~\cite{jack2008alzheimers}, un
@@ -134,38 +166,6 @@ mesures par sujet et par zone (intensité moyenne, part de LCR, part de la zone 
 permettent de choisir les zones selon le patient.
 
 \section{Modèle}
-
-\begin{figure*}[b]
-\centering
-\begin{tikzpicture}[
-  >={Stealth[length=2mm]}, node distance=4mm and 5mm,
-  box/.style={draw=#1, fill=#1!12, rounded corners=2pt, align=center, font=\scriptsize,
-              minimum height=9mm, inner sep=3pt},
-  lab/.style={font=\scriptsize\itshape, text=black!60}]
-\node[box=c1, text width=16mm] (irm) {IRM\\160$\times$200$\times$168};
-\node[box=c1, text width=20mm, right=of irm] (zones) {113 zones\\Harvard-Oxford\\$\to$ cubes 40$^3$, 2 canaux};
-\node[box=c2, text width=24mm, right=of zones] (cnn) {CNN 3D partagé\\4 blocs, BatchNorm\\$\to$ 113 vecteurs $h_k$};
-\node[box=c5, text width=20mm, below=6mm of zones] (prior) {score des cartes $|d|$,\\littérature, mesures\\du patient};
-\node[box=c5, text width=20mm, right=of prior] (sel) {sélecteur MLP\\poids $w_k \in\,]0,1[$\\top-$k$};
-\node[box=c4, text width=30mm, right=7mm of cnn, yshift=-7mm] (tr) {transformer, 2 couches\\token $= \mathrm{proj}(h_k)\,w_k + e_k$\\+ token CLS};
-\node[box=c3, text width=17mm, right=6mm of tr, yshift=7mm] (sans) {tête \og sans \fg{}\\image seule};
-\node[box=c3, text width=17mm, right=6mm of tr, yshift=-7mm] (avec) {tête \og avec \fg{}\\+ âge, sexe};
-\node[box=c3, text width=24mm, right=6mm of tr, xshift=23mm] (sortie) {binaire : P(AD)\\ordinal : gravité $s$,\\3 seuils, P(classe $> j$)};
-\draw[->] (irm) -- (zones);
-\draw[->] (zones) -- (cnn);
-\draw[->] (cnn.east) -- ++(2mm,0) |- ([yshift=2mm]tr.west);
-\draw[->] (prior) -- (sel);
-\draw[->] (sel.east) -- ++(2mm,0) |- ([yshift=-2mm]tr.west);
-\draw[->] (tr.east) -- ++(2mm,0) |- (sans.west);
-\draw[->] (tr.east) -- ++(2mm,0) |- (avec.west);
-\draw[->] (sans.east) -- (sortie.west |- sans.east);
-\draw[->] (avec.east) -- (sortie.west |- avec.east);
-\end{tikzpicture}
-\caption{Architecture. Le CNN est d'abord entraîné seul, chaque zone prédisant la classe ; le
-sélecteur, le transformer et les deux têtes sont ensuite entraînés en même temps que le CNN, qui
-repart de ces poids. Les zones non gardées par le sélecteur n'influencent pas la décision.}
-\label{fig:archi}
-\end{figure*}
 
 Comme le montre la figure~\ref{fig:archi}, le modèle se décompose en quatre étapes : (1) un CNN 3D
 partagé transforme chaque zone en un vecteur ; (2) un sélecteur donne un poids à chaque zone et
