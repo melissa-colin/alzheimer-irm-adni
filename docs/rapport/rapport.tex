@@ -101,8 +101,8 @@ et la tâche ordinale CN~$<$~sMCI~$<$~pMCI~$<$~AD (144 sujets de test).
 Les métriques sont l'accuracy équilibrée
 (BA), l'AUC, et pour l'ordinal la BA à quatre classes (BA4, hasard 0,25) et le kappa de Cohen à
 pondération quadratique, qui pénalise plus une erreur de deux stades. La prédiction de test
-est la moyenne des cinq modèles de la validation croisée ; les intervalles de confiance à 95~\%
-viennent d'un bootstrap sur les sujets (2\,000 tirages).
+est la moyenne des cinq modèles de la validation croisée. Les intervalles de confiance à 95~\%
+sont obtenus en retirant 2\,000 fois au hasard, avec remise, les sujets du test.
 
 \section{Prétraitement : zones et scores}
 
