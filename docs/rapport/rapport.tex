@@ -107,8 +107,8 @@ sont obtenus en retirant 2\,000 fois au hasard, avec remise, les sujets du test.
 
 \section{Prétraitement : zones et scores}
 
-\paragraph{Zones.} Nous prenons l'atlas probabiliste Harvard-Oxford distribué avec
-FSL~\cite{desikan2006automated,jenkinson2012fsl}. Chaque voxel de probabilité $\geq 5$~\% garde
+\paragraph{Zones.} Nous utilisons l'atlas probabiliste Harvard-Oxford, fourni avec le logiciel
+d'imagerie cérébrale FSL~\cite{desikan2006automated,jenkinson2012fsl}. Chaque voxel de probabilité $\geq 5$~\% garde
 cette probabilité comme poids, la zone a donc des bords doux ; on garde la plus grande
 composante connexe et on sépare gauche et droite par le signe de $x$. Deux zones trop étendues sont écartées :
 toute la matière blanche et tout le cortex (la couche externe du cerveau). L'atlas vient d'adultes jeunes alors que nos sujets ont 75 ans en
