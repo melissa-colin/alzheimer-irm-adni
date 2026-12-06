@@ -199,7 +199,7 @@
   \node[box=c5] (sel) at (6.0,5.0) {sélecteur};
   \node[lbl, anchor=east] (smp) at (4.3,5.0) {scores des zones,\\mesures du patient};
   \draw[arr] (smp) -- (sel);
-  \draw[arr] (sel) -- node[lbl, left, align=right] {un poids $w$\\par zone} (topk);
+  \draw[arr] (sel) -- node[lbl, right] {poids $w$} (topk);
   \draw[arr] (3.85,3.25) -- (topk);
   \foreach \k in {0,...,1} \pic at (8.2+\k*0.14,2.85+\k*0.16) {cube={0.5}{0.5}{0.2}{c5}};
   \node[lbl, anchor=north] at (8.6,2.6) {$k$ zones\\16 ou 24};
