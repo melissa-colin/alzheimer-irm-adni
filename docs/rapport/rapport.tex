@@ -89,9 +89,9 @@ examen par sujet, fournies déjà alignées les unes sur les autres, sur une mê
 181$\times$217$\times$181 voxels de 1~mm, avec un masque du cerveau. Le fichier clinique fourni donne l'âge, le sexe, les scores cognitifs et le
 groupe : 228 CN, 191 AD, 129 sMCI, 171 pMCI et 98 MCI dont l'évolution est inconnue.
 
-\paragraph{Découpage.} Tout le groupe utilise le même découpage, avec la même proportion de
-chaque stade partout : 164 sujets pour le test, mis de côté dès le début, et 653 sujets répartis
-en cinq plis pour la validation croisée. Tout ce qui utilise les étiquettes (cartes de différence,
+\paragraph{Découpage.} Les sujets sont répartis une fois pour toutes, avec la même proportion de
+chaque stade dans chaque partie : 164 sujets de test, mis de côté dès le début, et 653 sujets
+répartis en cinq plis pour la validation croisée. Tout ce qui utilise les étiquettes (cartes de différence,
 scores des zones, normalisations) est recalculé dans chaque pli, uniquement sur ses sujets
 d'entraînement. Le modèle est choisi sur la validation, et le test n'est utilisé qu'une seule
 fois, à la fin.
@@ -175,8 +175,8 @@ effacerait. Dans chaque pli, le CNN est entraîné seul : chaque zone doit préd
 sujet à partir de son vecteur, comme le \og grading \fg{} par
 patch~\cite{coupe2012scoring,nguyen2021deep}. AdamW, OneCycle, 60 époques, une translation
 aléatoire de $\pm 2$ voxels sous l'atlas, et le meilleur modèle selon l'AUC de validation.
-Les vecteurs des 817 sujets sont ensuite exportés dans un format commun au groupe, ce qui a
-permis à une autre partie de l'équipe de brancher son propre CNN, \texttt{resnet\_bn}
+Les vecteurs des 817 sujets sont ensuite enregistrés dans un format fixe : un autre CNN des
+zones peut ainsi être branché sans changer le reste du modèle, comme \texttt{resnet\_bn}
 (section~\ref{sec:resnet}). Le modèle final à quatre stades l'utilise, car il est meilleur en
 validation.
 
@@ -377,16 +377,16 @@ AD (38) & 1 & 2 & 6 & \textbf{29} \\
 \subsection{Autres CNN des zones}
 \label{sec:resnet}
 
-Grâce au format d'échange commun, Aïche Kane a branché d'autres CNN des zones sans toucher au
-reste du modèle (PR~\#1) : \texttt{resnet\_bn} ajoute des blocs résiduels, l'IRM autour de la
+Le format fixe des vecteurs permet de comparer plusieurs CNN des zones sans toucher au reste du
+modèle. \texttt{resnet\_bn} ajoute des blocs résiduels, l'IRM autour de la
 zone en troisième canal, un pooling moyenne et max, et retourne les zones droites en miroir pour
 qu'elles ressemblent aux zones gauches ; \texttt{resnet\_gn} utilise GroupNorm. Le
-tableau~\ref{tab:resnet} donne leurs résultats en CN/AD, avec notre architecture réentraînée par
-la même équipe (\texttt{origine}).
+tableau~\ref{tab:resnet} donne leurs résultats en CN/AD lors d'un premier essai, à côté de notre
+architecture entraînée de la même façon (\texttt{origine}).
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{CNN des zones comparés en CN/AD, tête sans âge/sexe (runs de la PR~\#1).}
+\caption{CNN des zones comparés en CN/AD, tête sans âge/sexe. Haut : premier essai, une graine.}
 \label{tab:resnet}
 \setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{@{}lcccc@{}}
@@ -405,8 +405,8 @@ CNN & param. & AUC val & AUC test & AUC s/pMCI \\
 \end{tabular}
 \end{table}
 
-Dans les runs de la PR, \texttt{resnet\_bn} gagne 0,021 d'AUC de validation sur \texttt{origine},
-mais les têtes y sont entraînées une seule fois et différemment des nôtres. Pour comparer
+Dans ce premier essai, \texttt{resnet\_bn} gagne 0,021 d'AUC de validation sur \texttt{origine},
+mais avec une seule graine et des têtes entraînées différemment des nôtres. Pour comparer
 équitablement, nous entraînons trois CNN de chaque architecture (graines 42, 101 et 102), puis
 nos têtes avec cinq graines sur chacun (bas du tableau~\ref{tab:resnet}). En CN/AD, les deux CNN
 sont à égalité en validation (0,898 contre 0,895) ; \texttt{resnet\_bn} fait mieux au test (0,911
@@ -700,7 +700,7 @@ Cohen qui servent à calculer les scores de pertinence.
 \end{figure}
 
 \clearpage
-\subsection*{B. Explicabilité de groupe}
+\subsection*{B. Explicabilité sur tout le test}
 
 À gauche, l'accord entre les classements de zones des différentes méthodes pour le modèle CN/AD ;
 à droite, le consensus pour le modèle à quatre stades, à comparer à celui du modèle CN/AD
