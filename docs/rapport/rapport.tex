@@ -552,9 +552,10 @@ n'est possible qu'avec le CNN gelé : de bout en bout, les 113 cubes de 32 patie
 dans la mémoire du GPU. Chaque variante est entraînée avec une seed, le modèle final avec cinq.
 
 \paragraph{Obtenir les quatre stades.} Le tableau~\ref{tab:ordinal} en annexe compare plusieurs façons
-d'obtenir les quatre classes. Couper le score du modèle CN/AD par trois seuils ordonne bien les
-classes en moyenne (CN \ACORR{0,23} $<$ sMCI \ACORR{0,43} $<$ pMCI \ACORR{0,66} $<$ AD \ACORR{0,79}) mais ne prédit
-presque jamais sMCI. La tête ordinale sur les vecteurs du CNN CN/AD, gelé, fait moins bien en validation (BA4 0,46) et donne un kappa de test plus faible (0,63). Entraîner le
+d'obtenir les quatre classes. Le score P(AD) du modèle CN/AD range déjà les classes dans l'ordre
+en moyenne (CN 0,24 $<$ sMCI 0,46 $<$ pMCI 0,64 $<$ AD 0,79 au test, cinq seeds), mais ce modèle n'a
+jamais vu de MCI : placer des seuils entre les stades demanderait des MCI étiquetés, ce que fait
+directement la tête ordinale. La tête ordinale sur les vecteurs du CNN CN/AD, gelé, fait moins bien en validation (BA4 0,46) et donne un kappa de test plus faible (0,63). Entraîner le
 CNN sur les quatre classes améliore la validation, et l'ajuster de bout en bout avec le reste
 l'améliore encore.
 
@@ -839,7 +840,6 @@ quatre stades & 0,712 {\scriptsize[0,57 ; 0,84]} & 0,657 {\scriptsize[0,54 ; 0,7
 \cmidrule(lr){2-2}\cmidrule(l){3-5}
 modèle & BA4 & BA4 & kappa & AUC s/pMCI \\
 \midrule
-seuils sur P(AD) du modèle CN/AD & -- & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
 vecteurs du CNN CN/AD, CNN gelé & 0,461 & \textbf{0,490} & 0,629 & 0,683 \\
 CNN 4 stades, gelé (deux temps) & 0,494 & 0,470 & 0,637 & 0,686 \\
 CNN 4 stades, de bout en bout (final) & 0,489 & 0,479 & 0,652 & 0,712 \\
