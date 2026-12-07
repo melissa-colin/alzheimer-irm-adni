@@ -239,8 +239,8 @@
   \node[tok, fill=c4!60, minimum height=9mm] (co) at (7.6,0) {};
   \node[lbl, above=1mm of co] {CLS};
   \draw[arr] (tr) -- (co);
-  \node[box=c3] (avec) at (10.6,0.75) {tête « avec »\\+ âge, sexe};
-  \node[box=c3, dashed] (sans) at (10.6,-0.85) {tête « sans »\\image seule};
+  \node[box=c3, minimum height=9mm, font=\small] (avec) at (10.6,0.2) {tête « avec »\\+ âge, sexe};
+  \node[box=c3, dashed, minimum height=9mm, font=\small] (sans) at (10.6,-1.1) {tête « sans »\\image seule};
   \draw[arr] (co.east) -- ++(0.6,0) |- (avec);
   \draw[arr] (co.east) -- ++(0.6,0) |- (sans);
   \node[lbl, right=2mm of avec] {prédiction};
