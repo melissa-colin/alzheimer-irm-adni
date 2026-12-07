@@ -18,6 +18,7 @@
 \usepackage{array}
 \usepackage{multirow}
 \usepackage{colortbl}
+\usepackage{enumitem}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
 \setlist{nosep,leftmargin=*}
@@ -26,7 +27,8 @@
 \usepackage[breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
 
 \newcommand{\ACORR}[1]{\textcolor{red}{#1}}
-\newcommand{\modif}[1]{{\color{violet}#1}}   % modifications après la soutenance   % valeur à recalculer
+\newcommand{\modif}[1]{{\color{violet}#1}}   % modifications après la soutenance
+\newcommand{\ajout}[1]{{\color{green!45!black}#1}}   % explications ajoutées (méthodes d'explicabilité)   % valeur à recalculer
 \newcommand{\AFAIRE}[1]{\textcolor{red}{[#1]}}
 \newcommand{\MAJ}[1]{\textcolor{orange}{#1}}
 \newcommand{\zone}[1]{\textsf{#1}}
@@ -376,6 +378,42 @@ tableau~\ref{tab:methodes}, une ou plusieurs par partie du modèle. Elles expliq
 \bottomrule
 \end{tabular}
 \end{table}
+
+\ajout{\paragraph{Fonctionnement des dix méthodes.} Toutes expliquent le score $s$ de la tête
+\og avec \fg{}. Les perturbations remplacent une entrée par sa \emph{référence} : le vecteur moyen
+de la zone, ou le cube moyen, sur l'entraînement du fold (une entrée à zéro ressemblerait à du
+liquide, donc à une perte de tissu). Une valeur positive pousse vers la maladie.
+\begin{enumerate}[leftmargin=*, itemsep=1pt, topsep=2pt]
+\item \emph{Fréquence de sélection} : part des patients pour qui le sélecteur garde la zone parmi
+ses $k$. Elle dit où le modèle regarde, pas ce qui décide.
+\item \emph{Gradient $\times$ poids} : dérivée de $s$ par rapport au poids $w$ de la zone, multipliée
+par ce poids. Elle mesure de combien $s$ bougerait si le sélecteur donnait moins de poids à la zone.
+\item \emph{Attention brute} : dans la dernière couche du transformer, l'attention que le token CLS
+porte au token de chaque zone, moyennée sur les quatre têtes d'attention.
+\item \emph{Rollout} : l'attention d'une seule couche ignore ce qui s'est passé avant. Le rollout
+suit l'information à travers les deux couches : pour chaque couche, la matrice d'attention moyenne
+est mélangée à moitié avec l'identité (la connexion résiduelle laisse passer chaque token), puis
+les matrices des couches sont multipliées ; on lit la ligne du CLS.
+\item \emph{Attention $\times$ gradient} : comme le rollout, mais chaque attention est multipliée par
+son gradient par rapport à $s$ et seules les valeurs positives sont gardées : on ne retient que
+l'attention qui fait monter le score.
+\item \emph{Occlusion} : on remplace le vecteur d'une zone par sa référence et on mesure la baisse
+de $s$. Une zone importante fait chuter le score quand on la retire.
+\item \emph{Permutation} : sur tout le test, on mélange le vecteur d'une zone entre les patients
+(20 tirages) et on mesure la baisse d'AUC. Contrairement à l'occlusion, elle juge la zone sur le
+groupe, à partir des étiquettes.
+\item \emph{Integrated Gradients (IG) sur les vecteurs} : on avance pas à pas (64 pas) de la
+référence jusqu'au vrai vecteur de la zone, on moyenne le gradient de $s$ le long de ce chemin et
+on le multiplie par l'écart à la référence. La somme sur toutes les zones vaut, à une petite erreur de calcul près, la
+différence de score entre le patient et la référence.
+\item \emph{IG au voxel} : le même calcul, mais à travers le CNN, jusqu'à chaque voxel de l'IRM
+(24 pas, depuis le cube moyen). On obtient une carte dans la zone.
+\item \emph{Gradient $\times$ entrée} : gradient de $s$ par rapport à chaque voxel, multiplié par
+l'écart du voxel à la référence. C'est la première étape d'IG, plus rapide mais plus bruitée.
+\end{enumerate}
+Chaque méthode donne une valeur par zone (pour 9 et 10, la somme sur les voxels de la zone). On
+range les zones selon la valeur absolue, qui dit à quel point la zone compte quel que soit le sens
+(moyennée sur les patients pour un groupe), et c'est ce rangement qui vote.}
 
 \subsection{Expliquer la prédiction d'un patient}
 
