@@ -92,5 +92,5 @@ Les chiffres sont ceux de la tête « avec » (moyenne de 5 seeds pour les modè
 
 12. **Pourquoi entraîner tout le modèle ensemble ?**
     - Après le CNN seul, tout le modèle est entraîné ensemble, le CNN repartant de ses poids : il apprend ce qui sert au transformer.
-    - Par rapport au CNN gelé : surtout en 4 stades (BA4 0,49 contre 0,46). Tout depuis zéro, sans pré-entraîner le CNN : moins bien en CN/AD (BA 0,83, AUC 0,89).
+    - Par rapport au CNN gelé : surtout en 4 stades (BA4 0,49 contre 0,46). Tout depuis zéro, sans pré-entraîner le CNN : moins bien en CN/AD (BA 0,83) et en 4 stades (BA4 0,44).
     - C'est possible parce que seules les k zones gardées passent dans le CNN, ce qui tient dans la mémoire du GPU.

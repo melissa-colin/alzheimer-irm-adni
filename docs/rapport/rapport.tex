@@ -500,7 +500,7 @@ stade (CN 0,92 ; sMCI 1,45 ; pMCI 2,01 ; AD 2,30 sur 3), mais les distributions 
 \midrule
 \multicolumn{7}{@{}l}{\emph{Tout de bout en bout, on change une partie}} \\
 \quad CNN seul : ni sélecteur ni transformer & 0,757 & 0,831 & 0,548 & 0,629 & 0,278 & 0,330 \\
-\quad sans transformer : moyenne des zones gardées & \textbf{0,882} & 0,917 & 0,622 & 0,716 & 0,438 & 0,650 \\
+\quad sans transformer : moyenne des zones gardées & \textbf{0,877} & 0,915 & 0,612 & 0,707 & 0,439 & 0,660 \\
 \quad une seule tête (sans la tête « sans ») & 0,843 & 0,922 & \textbf{0,681} & 0,713 & 0,470 & 0,661 \\
 \quad sélecteur sans les scores des zones & 0,854 & 0,879 & 0,626 & 0,660 & 0,414 & 0,579 \\
 \quad scores des zones tirés du grading & 0,860 & \textbf{0,924} & 0,646 & 0,687 & 0,485 & \textbf{0,680} \\
@@ -508,17 +508,17 @@ stade (CN 0,92 ; sMCI 1,45 ; pMCI 2,01 ; AD 2,30 sur 3), mais les distributions 
 \multicolumn{7}{@{}l}{\emph{Nombre de zones gardées $k$ (bout en bout)}} \\
 \quad $k=8$ & 0,843 & 0,919 & 0,661 & \textbf{0,730} & \textbf{0,491} & 0,668 \\
 \quad $k=16$ & 0,860 & 0,911 & 0,636 & 0,702 & 0,484 & 0,667 \\
-\quad $k=24$ & 0,863 & 0,918 & 0,672 & 0,716 & 0,487 & 0,675 \\
+\quad $k=24$ & 0,854 & 0,912 & 0,672 & 0,716 & 0,487 & 0,675 \\
 \quad $k=48$ & 0,860 & 0,905 & 0,631 & 0,697 & 0,469 & 0,666 \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Entraînement}} \\
 \quad CNN gelé après son entraînement seul ($k=24$) & 0,853 & \textbf{0,924} & 0,658 & 0,692 & 0,459 & 0,640 \\
 \quad $k=113$ : toutes les zones, CNN gelé & 0,838 & 0,888 & 0,647 & 0,708 & 0,455 & 0,655 \\
-\quad tout depuis zéro, sans pré-entraîner le CNN & 0,830 & 0,892 & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+\quad tout depuis zéro, sans pré-entraîner le CNN & 0,832 & 0,905 & 0,680 & 0,727 & 0,439 & 0,626 \\
 \bottomrule
 \end{tabular}
-\caption{Ablation au test, tête « avec ». Modèle final : moyenne de cinq seeds ; variantes de bout en bout : une
-seed (l'écart-type entre seeds du modèle final est de 0,01 à 0,02, les écarts plus petits ne sont pas
+\caption{Ablation au test, tête « avec ». Modèle final : moyenne de cinq seeds ; variantes : une ou deux
+seeds (l'écart-type entre seeds du modèle final est de 0,01 à 0,02, les écarts plus petits ne sont pas
 significatifs). Sélecteur sans scores et $k=48$ : CNN appliqué par paquets de 4 patients pour tenir en mémoire.
 sMCI/pMCI : modèle à quatre stades. En gras, le meilleur de chaque colonne.}
 \label{tab:ablation}
@@ -549,7 +549,7 @@ seule tête} n'entraîne que la tête \og avec \fg{}. Le \emph{sélecteur sans s
 sans a priori ; avec le \emph{grading}, le score de chaque zone vient de son AUC seule au lieu des
 cartes de différence. Nous faisons aussi varier $k \in \{8, 16, 24, 48\}$. Garder les 113 zones
 n'est possible qu'avec le CNN gelé : de bout en bout, les 113 cubes de 32 patients ne tiennent pas
-dans la mémoire du GPU. Chaque variante est entraînée avec une seed, le modèle final avec cinq.
+dans la mémoire du GPU. Chaque variante est entraînée avec une ou deux seeds, le modèle final avec cinq.
 
 \paragraph{Obtenir les quatre stades.} Le tableau~\ref{tab:ordinal} en annexe compare plusieurs façons
 d'obtenir les quatre classes. Le score P(AD) du modèle CN/AD range déjà les classes dans l'ordre
@@ -567,7 +567,9 @@ guident le choix des zones. Le transformer n'aide pas en CN/AD (sans lui : BA 0,
 écart de l'ordre du bruit d'une seed) mais aide en quatre stades (BA4 0,44 sans lui). Une seule
 tête fait aussi bien en CN/AD et en sMCI/pMCI, un peu moins bien en quatre stades (BA4 0,47). Entre
 8 et 24 zones, les résultats changent peu ; à 48, ils baissent un peu. Enfin, entraîner de bout en
-bout plutôt qu'avec le CNN gelé améliore surtout les quatre stades (BA4 0,49 contre 0,46).
+bout plutôt qu'avec le CNN gelé améliore surtout les quatre stades (BA4 0,49 contre 0,46), et
+pré-entraîner le CNN zone par zone reste nécessaire : tout entraîné depuis zéro, le modèle perd en
+CN/AD (BA 0,83) et en quatre stades (BA4 0,44).
 
 
 
