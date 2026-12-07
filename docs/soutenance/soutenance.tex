@@ -333,8 +333,6 @@
 \begin{column}{0.3\textwidth}\small\centering\tete{\color{c5!80!black}raccourci}l'entrée du bloc est ajoutée à sa sortie (conv $1{\times}1{\times}1$ pour ajuster les canaux)\end{column}
 \end{columns}
 \vfill
-\leg{un même CNN pour les 113 zones ; zones droites retournées en miroir pour ressembler aux zones gauches}
-\retenir{Chaque zone gardée devient un vecteur de 128.}
 \end{frame}
 % NOTE (1:00, Noé) : le CNN voit chaque zone avec son contexte (troisième canal). Chaque bloc résiduel apprend une correction de son entrée : au départ il la laisse passer telle quelle, ce qui rend l'entraînement stable. Il est d'abord entraîné seul, chaque zone prédisant la classe, puis ajusté avec le reste.
 
