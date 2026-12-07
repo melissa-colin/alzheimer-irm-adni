@@ -247,12 +247,13 @@
   \node[lbl, right=2mm of sans] {entraînement seulement};
   % étapes numérotées
   \node[etape, fit=(sel)(topk)] (e1) {};
-  \node[num] at (e1.north west) {1 sélection};
+  \node[num] at (e1.north west) {sélection};
   \node[etape, fit=(cnn)(hl)] (e2) {};
-  \node[num] at (e2.north west) {2 encodage};
+  \node[num] at (e2.north west) {encodage};
   \node[etape, fit=(cls)(tl)(tr)(co)] (e3) {};
-  \node[num, anchor=north west] at (e3.south west) {3 agrégation};
+  \node[num, anchor=north west] at (e3.south west) {agrégation};
   \node[etape, fit=(avec)(sans)] (e4) {};
+  \node[num, anchor=north east] at (e4.south east) {têtes};
 \end{tikzpicture}}
 \vfill
 \end{frame}
