@@ -54,8 +54,8 @@ Nous classons des IRM 3D de la base ADNI en quatre stades de la maladie d'Alzhei
 troubles légers stables sMCI ou évolutifs pMCI, malade AD) et cherchons quelles régions du cerveau
 comptent dans la décision. Le cerveau est découpé en 113 zones anatomiques ; un CNN 3D encode
 chaque zone en un token, un sélecteur en garde $k$ par patient et un transformer les combine. Le
-modèle atteint une AUC de 0,91 en CN contre AD et un kappa pondéré de 0,68 sur les
-quatre stades ; séparer sMCI et pMCI reste difficile (AUC 0,72). Dix méthodes d'explicabilité
+modèle atteint une AUC de 0,91 en CN contre AD et un kappa pondéré de \modif{0,67} sur les
+quatre stades ; séparer sMCI et pMCI reste difficile (AUC \modif{0,70}). Dix méthodes d'explicabilité
 s'accordent sur l'hippocampe, l'amygdale et le gyrus parahippocampique, alors que les cartes de
 différence brutes mettent en avant le noyau caudé et les ventricules.
 Réentraîner le modèle sans ces zones coûte plus, en validation, que retirer autant de zones au
@@ -262,8 +262,7 @@ entrées : le score des cartes de différence du fold, le score littérature, le
 $d$, la taille de la zone et les trois mesures du patient (section~\ref{sec:pretraitement}). Il donne un poids
 $w_k = \sigma\big(a\,(4\,\text{score}_k - 2) + \mathrm{MLP}(x_k)\big)$, avec la sortie du MLP
 initialisée à zéro : au départ le modèle garde les zones les mieux notées par les données, puis
-il apprend à corriger ce choix. Les $k$ zones de plus fort poids sont gardées ($k = 16$ en CN/AD,
-24 en quatre stades, choisis en validation, section~\ref{sec:ablation}) ; leur poids multiplie
+il apprend à corriger ce choix. Les $k$ zones de plus fort poids sont gardées ($k = 16$ \modif{dans les deux tâches}, choisi en validation, section~\ref{sec:ablation}) ; leur poids multiplie
 leur token, ce qui laisse passer le gradient vers le sélecteur.
 
 \paragraph{Attention.} Chaque zone gardée devient un token
@@ -323,7 +322,7 @@ des paramètres du réseau, appris par descente de gradient en même temps que l
 restent dans l'ordre, nous apprenons $b_1$ et deux écarts rendus positifs (softplus) :
 $b_2 = b_1 + \mathrm{softplus}(e_1)$, $b_3 = b_2 + \mathrm{softplus}(e_2)$. En pratique, ils bougent
 à peine de leur valeur de départ ($-1{,}00$ ; $0{,}31$ ; $1{,}63$) et valent $-1{,}01$ ; $0{,}32$ ;
-$1{,}66$ dans les cinq folds : comme le score $s$ est libre, c'est lui qui s'ajuste. Le réseau
+\modif{$1{,}65$} dans les cinq folds : comme le score $s$ est libre, c'est lui qui s'ajuste. Le réseau
 apprend où placer chaque patient par rapport à des repères également espacés
 (figure~\ref{fig:seuils}). Les seuils ne sont donc pas une tête à part : ce sont trois nombres du
 modèle, figés après l'entraînement et les mêmes pour tous les patients ; seul le score $s$ change
@@ -452,7 +451,7 @@ Méthode & Entrée & BA & AUC & BA & AUC & BA4 & kappa \\
 \midrule
 \quad SVM~\cite{wen2020convolutional} & cerveau entier & 0,81 & 0,87 & 0,55 & 0,57 & -- & -- \\
 \quad CNN 3D~\cite{wen2020convolutional} & cerveau entier & 0,85 & 0,90 & 0,61 & 0,62 & -- & -- \\
-\quad CNN 3D~\cite{wen2020convolutional} & hippocampes & \textbf{0,87} & 0,93 & 0,66 & \textbf{0,74} & -- & -- \\
+\quad CNN 3D~\cite{wen2020convolutional} & hippocampes & \textbf{0,87} & 0,93 & \textbf{0,66} & \textbf{0,74} & -- & -- \\
 \quad Deep ordinal ranking~\cite{li2017deep} & hippocampes & -- & -- & 0,64 & 0,70 & 0,47 & \textbf{0,69} \\
 \quad HOPE~\cite{wang2024hope} & cerveau entier & 0,76 & 0,85 & 0,59 & 0,63 & 0,39 & 0,58 \\
 \quad AXIAL~\cite{lozupone2026axial} & coupes axiales & 0,84 & \textbf{0,95} & 0,65 & 0,68 & -- & -- \\
@@ -460,7 +459,7 @@ Méthode & Entrée & BA & AUC & BA & AUC & BA4 & kappa \\
 \quad \modif{VoxResNet~\cite{korolev2017residual}} & \modif{cerveau entier} & \modif{0,82} & \modif{0,91} & \modif{\AFAIRE{}} & \modif{\AFAIRE{}} & \modif{--} & \modif{--} \\
 \quad \modif{MedicalNet~\cite{chen2019med3d}} & \modif{cerveau entier} & \modif{0,77} & \modif{0,89} & \modif{0,64} & \modif{0,63} & \modif{--} & \modif{--} \\
 \quad \modif{DenseNet-121 3D~\cite{huang2017densely}} & \modif{cerveau entier} & \modif{\AFAIRE{}} & \modif{\AFAIRE{}} & \modif{\AFAIRE{}} & \modif{\AFAIRE{}} & \modif{--} & \modif{--} \\
-\rowcolor{gray!12}\quad \textbf{Notre modèle} & 113 zones & 0,86 & 0,91 & \textbf{0,67} & 0,72 & \textbf{0,49} & 0,68 \\
+\rowcolor{gray!12}\quad \textbf{Notre modèle} & 113 zones & 0,86 & 0,91 & 0,64 & 0,70 & \textbf{0,48} & 0,67 \\
 \bottomrule
 \end{tabular}
 \caption{Résultats au test. \modif{Toutes les méthodes sont réentraînées sur notre découpage, avec nos
@@ -532,15 +531,15 @@ prédite est le nombre de seuils dépassés.}}
 \end{figure}}
 
 \paragraph{Quatre stades.} Sur cinq seeds, le modèle à quatre stades obtient au test une BA4 de
-0,487 $\pm$ 0,006 et un kappa de 0,675 $\pm$ 0,012, avec 85~\% de prédictions exactes ou à un stade
-près. Le classement ordinal de Li \etal~\cite{li2017deep}, réentraîné sur notre découpage, obtient
+\modif{0,485 $\pm$ 0,006 et un kappa de 0,669 $\pm$ 0,009, avec 88~\% de prédictions exactes ou à un stade
+près.} Le classement ordinal de Li \etal~\cite{li2017deep}, réentraîné sur notre découpage, obtient
 une BA4 de 0,47 et un kappa de 0,69 : nous sommes au même niveau, avec une BA4 un peu meilleure et
 un kappa un peu moins bon. Le
-score de gravité sépare CN et AD avec une AUC de 0,95.
+score de gravité sépare CN et AD avec une AUC de \modif{0,94}.
 La matrice de confusion du modèle final (figure~\ref{fig:confusion} en annexe) montre que la plupart des
-erreurs restent entre stades voisins. Les sMCI sont le stade le plus mal reconnu : 4 sur 26
+erreurs restent entre stades voisins. Les sMCI sont le stade le plus mal reconnu : \modif{7 sur 26}
 seulement, les autres partant vers CN, pMCI ou même AD. Le score de gravité moyen croît avec le
-stade (CN 0,92 ; sMCI 1,45 ; pMCI 2,01 ; AD 2,30 sur 3), mais les distributions se recouvrent.
+stade (\modif{CN 0,83 ; sMCI 1,34 ; pMCI 1,84 ; AD 2,19} sur 3), mais les distributions se recouvrent.
 
 
 % tableau de l'ablation : source placée ici pour qu'il tombe en bas de la page 5
@@ -590,12 +589,12 @@ modèles finaux (tableau~\ref{tab:mci} en annexe). Le modèle CN/AD n'a jamais v
 P(AD) dépasse 0,5. Le modèle à quatre stades prédit pMCI s'il classe le patient en pMCI ou en AD.
 
 
-Le modèle à quatre stades obtient une BA de 0,67 et une AUC de 0,72. Sur notre découpage, le CNN
-de Wen \etal sur les hippocampes, ajusté sur les MCI, a une BA proche (0,66) et une meilleure AUC
-(0,74) ; AXIAL (BA 0,65, AUC 0,68) et HOPE (BA 0,59, AUC 0,63) restent en dessous. Il fait mieux
-que le modèle CN/AD, qui n'a jamais vu de MCI : BA de 0,66 à 0,69 selon la seed, contre 0,61 à
-0,64. Il reconnaît bien les pMCI (sensibilité 0,81) mais classe trop de sMCI comme
-malades (spécificité 0,54) : la confusion se fait entre stades voisins
+\modif{Le modèle à quatre stades obtient une BA de 0,64 et une AUC de 0,70. Sur notre découpage, le CNN
+de Wen \etal sur les hippocampes, ajusté sur les MCI, fait mieux (BA 0,66, AUC 0,74) ; AXIAL a une
+BA un peu meilleure (0,65) mais une AUC plus faible (0,68), et HOPE reste en dessous (BA 0,59, AUC
+0,63). Notre modèle fait mieux que le modèle CN/AD, qui n'a jamais vu de MCI : BA de 0,63 à 0,67
+selon la seed, contre 0,61 à 0,64. Il reconnaît une partie des pMCI (sensibilité 0,69) et classe
+encore trop de sMCI comme malades (spécificité 0,59)} : la confusion se fait entre stades voisins
 (figure~\ref{fig:confusion}). Les intervalles de confiance restent larges avec 60 sujets.
 
 \subsection{Étude d'ablation}
@@ -635,11 +634,11 @@ meilleur choix, et ils ne demandent aucune étape de plus.
 \toprule
 seuils & BA4 & kappa \\
 \midrule
-appris (modèle final) & \textbf{0,487} $\pm$ 0,006 & \textbf{0,675} $\pm$ 0,012 \\
-appris, vote des folds & 0,477 $\pm$ 0,016 & 0,665 $\pm$ 0,008 \\
-max. de la BA4 de validation, vote & 0,477 $\pm$ 0,029 & 0,650 $\pm$ 0,008 \\
-max. du kappa de validation, vote & 0,485 $\pm$ 0,013 & 0,662 $\pm$ 0,018 \\
-proportions des stades, vote & 0,484 $\pm$ 0,015 & 0,670 $\pm$ 0,008 \\
+appris (modèle final) & \textbf{0,485} $\pm$ 0,006 & \textbf{0,669} $\pm$ 0,010 \\
+appris, vote des folds & 0,478 $\pm$ 0,005 & 0,663 $\pm$ 0,007 \\
+max. de la BA4 de validation, vote & 0,472 $\pm$ 0,022 & 0,650 $\pm$ 0,012 \\
+max. du kappa de validation, vote & 0,467 $\pm$ 0,017 & 0,655 $\pm$ 0,006 \\
+proportions des stades, vote & 0,469 $\pm$ 0,024 & 0,664 $\pm$ 0,014 \\
 \bottomrule
 \end{tabular}
 \caption{\modif{Façons de choisir les trois seuils sur les mêmes scores, test, cinq seeds. \og Vote
@@ -750,7 +749,7 @@ compense avec d'autres zones, car l'atrophie touche plusieurs zones voisines à 
 \paragraph{Comparaison à l'état de l'art.} Réentraînées sur notre découpage, les méthodes de
 l'état de l'art donnent des résultats du même ordre que les nôtres (tableau~\ref{tab:sota}) : AXIAL
 a la meilleure AUC CN/AD, un CNN sur les seuls hippocampes la meilleure BA CN/AD et la meilleure AUC
-sMCI/pMCI, Li \etal le meilleur kappa ; notre modèle a la meilleure BA sMCI/pMCI et la meilleure BA4.
+sMCI/pMCI, Li \etal le meilleur kappa ; \modif{notre modèle a la meilleure BA4, et AXIAL et le CNN de Wen sur les hippocampes font un peu mieux que nous en sMCI/pMCI.}
 Aucune méthode ne domine partout, et les écarts restent petits face à la taille du test : 84 sujets
 en CN/AD, avec un intervalle de confiance d'environ $\pm 0{,}08$ sur la BA. \modif{Les chiffres
 publiés, sur d'autres sujets, sont plus hauts que ceux obtenus en réentraînant les mêmes méthodes
@@ -781,8 +780,8 @@ le nombre et la liste des zones changeraient alors d'un patient à l'autre.
 Nous avons construit un modèle qui découpe le cerveau en 113 zones anatomiques, en garde $k$
 par patient et les combine par un transformer, le tout entraîné de bout en bout après un
 pré-entraînement du CNN zone par zone. Sur cinq seeds, il classe CN contre AD avec une AUC de
-0,911 (BA 0,86) et les quatre stades avec un kappa de 0,68 (BA4 0,49). Le point faible reste le
-pronostic des MCI (BA de 0,67 avec le modèle à quatre stades). Sur notre découpage, un CNN sur les
+0,911 (BA 0,86) et les quatre stades avec un kappa de \modif{0,67} (BA4 \modif{0,48}). Le point faible reste le
+pronostic des MCI (BA de \modif{0,64} avec le modèle à quatre stades). Sur notre découpage, un CNN sur les
 seuls hippocampes fait un peu mieux en CN/AD et en AUC sMCI/pMCI : notre apport tient aux quatre
 stades dans un seul modèle et à une décision expliquée par zones nommées. Côté explicabilité, comparer dix méthodes au lieu d'en croire une seule change
 les conclusions : les cartes de différence brutes désignent le caudé et les ventricules, alors que
@@ -907,8 +906,8 @@ modèle & AUC & BA & sens. & spéc. \\
 CN/AD & 0,637 {\scriptsize[0,48 ; 0,78]} & 0,607 {\scriptsize[0,49 ; 0,73]} & 0,68 & 0,54 \\
 \quad 5 seeds & 0,630 $\pm$ 0,015 & 0,624 $\pm$ 0,014 & 0,72 & 0,53 \\
 \midrule
-quatre stades & 0,712 {\scriptsize[0,57 ; 0,84]} & 0,657 {\scriptsize[0,54 ; 0,77]} & 0,85 & 0,46 \\
-\quad 5 seeds & 0,716 $\pm$ 0,004 & 0,672 $\pm$ 0,013 & 0,81 & 0,54 \\
+quatre stades & \modif{0,702} {\scriptsize\modif{[0,56 ; 0,83]}} & \modif{0,636} {\scriptsize\modif{[0,50 ; 0,76]}} & \modif{0,62} & \modif{0,65} \\
+\quad 5 seeds & \modif{0,701 $\pm$ 0,005} & \modif{0,643 $\pm$ 0,012} & \modif{0,69} & \modif{0,59} \\
 \bottomrule
 \end{tabular}
 \caption{sMCI contre pMCI sur les 60 MCI du test. Seed 42 avec IC à 95~\%, puis moyenne $\pm$
@@ -917,8 +916,8 @@ quatre stades & 0,712 {\scriptsize[0,57 ; 0,84]} & 0,657 {\scriptsize[0,54 ; 0,7
 \end{table}
 
 \modif{\textbf{Pronostic des MCI.} Le modèle à quatre stades, qui a vu des MCI à l'entraînement, fait
-mieux que le modèle CN/AD appliqué aux MCI (AUC 0,72 contre 0,63 sur cinq seeds). Il reconnaît bien
-les pMCI (sensibilité 0,81) mais range encore trop de sMCI parmi les malades (spécificité 0,54). Les
+mieux que le modèle CN/AD appliqué aux MCI (AUC 0,70 contre 0,63 sur cinq seeds). Il reconnaît une
+partie des pMCI (sensibilité 0,69) et range encore trop de sMCI parmi les malades (spécificité 0,59). Les
 intervalles de confiance, larges avec 60 sujets, se recouvrent.}
 
 \begin{figure}[H]
@@ -931,7 +930,7 @@ intervalles de confiance, larges avec 60 sujets, se recouvrent.}
     \node[font=\small] at (\j,0.75) {\lab};
   \node[font=\small\bfseries] at (1.5,1.35) {stade prédit};
   \node[font=\small\bfseries, rotate=90] at (-2.0,-1.5) {vrai stade};
-  \foreach \row/\n [count=\i from 0] in {{27,10,7,2}/46,{8,4,8,6}/26,{3,2,14,15}/34,{1,2,6,29}/38} {
+  \foreach \row/\n [count=\i from 0] in {{34,7,4,1}/46,{10,7,4,5}/26,{3,10,10,11}/34,{3,1,10,24}/38} {
     \foreach \v [count=\j from 0] in \row {
       \pgfmathsetmacro{\pc}{100*\v/\n}
       \pgfmathsetmacro{\op}{min(\pc*1.3,100)}
@@ -948,11 +947,12 @@ nombre de sujets et la part du vrai stade ; la couleur suit cette part.}
 \label{fig:confusion}
 \end{figure}
 
-\modif{\textbf{À retenir.} Les CN (27 sur 46) et les AD (29 sur 38) sont les mieux reconnus, et les
+\modif{\textbf{À retenir.} Les CN (34 sur 46) et les AD (24 sur 38) sont les mieux reconnus, et les
 erreurs vont surtout vers le stade voisin : c'est ce que récompense le kappa pondéré. Les sMCI sont le
-stade le plus difficile : seuls 4 sur 26 sont bien classés, les autres partent vers CN (8), pMCI (8)
-ou AD (6). À l'IRM, un sMCI ressemble à un sain ou à un pMCI ; seule l'évolution les distingue. Les
-pMCI se partagent entre pMCI (14) et AD (15), ce qui reste une erreur d'un seul stade.}
+stade le plus difficile : seuls 7 sur 26 sont bien classés, les autres partent vers CN (10), pMCI (4)
+ou AD (5). À l'IRM, un sMCI ressemble à un sain ou à un pMCI ; seule l'évolution les distingue. Les
+pMCI se partagent entre sMCI (10), pMCI (10) et AD (11) : la plupart des erreurs restent d'un seul
+stade.}
 
 \begin{table}[H]
 \centering\small
@@ -966,7 +966,7 @@ modèle & BA4 & BA4 & kappa & AUC s/pMCI \\
 \midrule
 vecteurs du CNN CN/AD, CNN gelé & 0,461 & \textbf{0,490} & 0,629 & 0,683 \\
 CNN 4 stades, gelé (deux temps) & 0,494 & 0,470 & 0,637 & 0,686 \\
-CNN 4 stades, de bout en bout (final) & 0,489 & 0,479 & 0,652 & 0,712 \\
+CNN 4 stades, de bout en bout (final, \modif{$k=16$}) & \modif{0,496} & \modif{0,484} & \modif{0,667} & \modif{0,702} \\
 \bottomrule
 \end{tabular}
 \caption{Quatre stades, seed 42. Validation : moyenne des folds ; test : 144 sujets.}
