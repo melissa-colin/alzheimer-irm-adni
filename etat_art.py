@@ -357,7 +357,7 @@ REGLAGES = {   # (modèle, lr, batch, époques, patience, weight decay) d'après
     "korolev_voxcnn": (VoxCNN, 2.7e-5, 5, 150, 20, 0.0),
     "korolev_voxresnet": (VoxResNet, 1e-4, 3, 70, 15, 0.0),
     "medicalnet": (MedicalNet, 1e-4, 8, 50, 10, 0.0),
-    "densenet3d": (DenseNet3D, 1e-4, 8, 50, 10, 0.0),
+    "densenet3d": (DenseNet3D, 1e-4, 16, 50, 10, 0.0),   # batch 8 : BatchNorm instable, probabilités effondrées sur 2 folds
 }
 
 
