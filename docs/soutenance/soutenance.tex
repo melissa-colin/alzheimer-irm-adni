@@ -261,6 +261,34 @@
 % NOTE (1:15, Noé) : vue d'ensemble, de gauche à droite. On détaille le CNN et le sélecteur sur la slide suivante, puis les tokens.
 
 % =====================================================================
+\begin{frame}{Zoom : le sélecteur}
+\centering
+\vfill
+\tete{Sélecteur : un poids par zone et par patient}
+\resizebox{0.9\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm, lbl/.append style={font=\small}, box/.append style={font=\small}]
+  \node[entree=c1] (e1) at (0,1.4) {score des cartes};
+  \node[entree=c1] (e2) at (0,0.8) {score de la littérature};
+  \node[entree=c1] (e3) at (0,0.2) {sens : plus claire chez CN ou AD};
+  \node[entree=c1] (e4) at (0,-0.4) {taille de la zone};
+  \node[entree=c2, align=center] (e5) at (0,-1.25) {intensité, part de liquide,\\part dans le cerveau};
+  \node[lbl, anchor=east, text=c1!80!black, align=right] at (-2.65,0.5) {même pour\\tous};
+  \node[lbl, anchor=east, text=c2!80!black, align=right] at (-2.65,-1.25) {propre au\\patient};
+  \node[box=c5, minimum height=12mm, minimum width=1.4cm] (mlp) at (3.4,0) {MLP};
+  \foreach \k in {1,...,5} \draw[arr] (e\k.east) -- (mlp.west);
+  \node[circle, draw=gray!70!black, inner sep=1pt, font=\normalsize] (plus) at (6.0,0) {$+$};
+  \draw[arr] (mlp) -- node[lbl, above] {correction} (plus);
+  \draw[arr] (e1.east) -- ++(0.3,0) |- (2.3,1.9) -| node[lbl, above, pos=0.25] {au départ : la note de la zone} (plus.north);
+  \node[box=c5, minimum height=12mm] (w) at (7.6,0) {poids $w$\\entre 0 et 1};
+  \draw[arr] (plus) -- (w);
+  \node[box=c5, minimum height=12mm] (top) at (10.2,0) {garde les\\$k$ plus forts};
+  \draw[arr] (w) -- (top);
+\end{tikzpicture}}
+\retenir{Seules les $k$ zones gardées passent dans le CNN : tout le modèle s'entraîne ensemble sur un GPU.}
+\end{frame}
+% NOTE (1:15, Noé) : le CNN voit chaque zone avec son contexte (troisième canal) ; il est d'abord entraîné seul, chaque zone prédisant la classe, puis ajusté avec le reste. Le sélecteur reçoit 7 entrées par zone : score des cartes de différence, score littérature, signe de la différence, taille de la zone, et trois mesures du patient (intensité moyenne, part de liquide, part de cerveau).
+
+% =====================================================================
 \begin{frame}{Zoom : le CNN des zones}
 \vfill
 \centering
@@ -335,34 +363,6 @@
 \vfill
 \end{frame}
 % NOTE (1:00, Noé) : le CNN voit chaque zone avec son contexte (troisième canal). Chaque bloc résiduel apprend une correction de son entrée : au départ il la laisse passer telle quelle, ce qui rend l'entraînement stable. Il est d'abord entraîné seul, chaque zone prédisant la classe, puis ajusté avec le reste.
-
-% =====================================================================
-\begin{frame}{Zoom : le sélecteur}
-\centering
-\vfill
-\tete{Sélecteur : un poids par zone et par patient}
-\resizebox{0.9\textwidth}{!}{%
-\begin{tikzpicture}[x=1cm,y=1cm, lbl/.append style={font=\small}, box/.append style={font=\small}]
-  \node[entree=c1] (e1) at (0,1.4) {score des cartes};
-  \node[entree=c1] (e2) at (0,0.8) {score de la littérature};
-  \node[entree=c1] (e3) at (0,0.2) {sens : plus claire chez CN ou AD};
-  \node[entree=c1] (e4) at (0,-0.4) {taille de la zone};
-  \node[entree=c2, align=center] (e5) at (0,-1.25) {intensité, part de liquide,\\part dans le cerveau};
-  \node[lbl, anchor=east, text=c1!80!black, align=right] at (-2.65,0.5) {même pour\\tous};
-  \node[lbl, anchor=east, text=c2!80!black, align=right] at (-2.65,-1.25) {propre au\\patient};
-  \node[box=c5, minimum height=12mm, minimum width=1.4cm] (mlp) at (3.4,0) {MLP};
-  \foreach \k in {1,...,5} \draw[arr] (e\k.east) -- (mlp.west);
-  \node[circle, draw=gray!70!black, inner sep=1pt, font=\normalsize] (plus) at (6.0,0) {$+$};
-  \draw[arr] (mlp) -- node[lbl, above] {correction} (plus);
-  \draw[arr] (e1.east) -- ++(0.3,0) |- (2.3,1.9) -| node[lbl, above, pos=0.25] {au départ : la note de la zone} (plus.north);
-  \node[box=c5, minimum height=12mm] (w) at (7.6,0) {poids $w$\\entre 0 et 1};
-  \draw[arr] (plus) -- (w);
-  \node[box=c5, minimum height=12mm] (top) at (10.2,0) {garde les\\$k$ plus forts};
-  \draw[arr] (w) -- (top);
-\end{tikzpicture}}
-\retenir{Seules les $k$ zones gardées passent dans le CNN : tout le modèle s'entraîne ensemble sur un GPU.}
-\end{frame}
-% NOTE (1:15, Noé) : le CNN voit chaque zone avec son contexte (troisième canal) ; il est d'abord entraîné seul, chaque zone prédisant la classe, puis ajusté avec le reste. Le sélecteur reçoit 7 entrées par zone : score des cartes de différence, score littérature, signe de la différence, taille de la zone, et trois mesures du patient (intensité moyenne, part de liquide, part de cerveau).
 
 % =====================================================================
 \begin{frame}{Zoom : des zones aux tokens, et le token CLS}
