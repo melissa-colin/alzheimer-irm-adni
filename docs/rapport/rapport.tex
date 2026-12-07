@@ -325,7 +325,10 @@ $b_2 = b_1 + \mathrm{softplus}(e_1)$, $b_3 = b_2 + \mathrm{softplus}(e_2)$. En p
 à peine de leur valeur de départ ($-1{,}00$ ; $0{,}31$ ; $1{,}63$) et valent $-1{,}01$ ; $0{,}32$ ;
 $1{,}66$ dans les cinq folds : comme le score $s$ est libre, c'est lui qui s'ajuste. Le réseau
 apprend où placer chaque patient par rapport à des repères également espacés
-(figure~\ref{fig:seuils}).} Les deux têtes sont entraînées ensemble et évaluées
+(figure~\ref{fig:seuils}). Les seuils ne sont donc pas une tête à part : ce sont trois nombres du
+modèle, figés après l'entraînement et les mêmes pour tous les patients ; seul le score $s$ change
+d'un patient à l'autre. Par exemple, un patient de score $s = 0{,}9$ dépasse $b_1$ et $b_2$ mais pas
+$b_3$ : il est classé pMCI (0 seuil dépassé : CN, 1 : sMCI, 2 : pMCI, 3 : AD).} Les deux têtes sont entraînées ensemble et évaluées
 séparément. À l'inférence, nous utilisons la tête \og avec \fg{} ; la tête \og sans \fg{} oblige le reste du modèle à tirer l'information de l'image,
 alors qu'une tête seule avec l'âge pourrait surtout s'appuyer sur lui, très lié au stade.
 
