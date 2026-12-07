@@ -658,11 +658,14 @@ Ces chiffres viennent d'une seule seed.
 
 \section{Discussion}
 
-\paragraph{Comparaison à la littérature.} Nos résultats sont dans l'ordre de grandeur de la
-littérature (tableau~\ref{tab:sota}), sans la dépasser en CN/AD ni en sMCI/pMCI. Les comparaisons
-restent fragiles : les sujets et les tests diffèrent, plusieurs articles donnent une accuracy simple,
-et notre test CN/AD ne compte que 84 sujets, avec un intervalle de confiance d'environ $\pm 0{,}08$
-sur la BA. Le pronostic des MCI reste notre point faible.
+\paragraph{Comparaison à l'état de l'art.} Réentraînées sur notre découpage, les méthodes de
+l'état de l'art donnent des résultats du même ordre que les nôtres (tableau~\ref{tab:sota}) : AXIAL
+a la meilleure AUC CN/AD, un CNN sur les seuls hippocampes la meilleure BA CN/AD et la meilleure AUC
+sMCI/pMCI, Li \etal le meilleur kappa ; notre modèle a la meilleure BA sMCI/pMCI et la meilleure BA4.
+Aucune méthode ne domine partout, et les écarts restent petits face à la taille du test : 84 sujets
+en CN/AD, avec un intervalle de confiance d'environ $\pm 0{,}08$ sur la BA. Les chiffres publiés,
+sur d'autres sujets, sont plus hauts que ceux obtenus en réentraînant les mêmes méthodes chez nous.
+Le pronostic des MCI reste difficile pour toutes les méthodes.
 
 \paragraph{Limites.} Les IRM sont à 1,5~T et l'alignement fourni n'est pas parfait : une zone de
 l'atlas ne tombe pas exactement au même endroit chez chaque sujet, ce qui explique le rôle trompeur
