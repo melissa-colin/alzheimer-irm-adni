@@ -135,23 +135,10 @@ en réentraînant le modèle sans ces zones.
   \node[box=c3] (avec) at (18.2,0.2) {tête « + âge, sexe »};
   \draw[arr] (tr.east) -- ++(0.3,0) |- (sans);
   \draw[arr] (tr.east) -- ++(0.3,0) |- (avec);
-  % fin de chaque tête : le score s est comparé aux seuils de la tête, des paramètres stockés (fixes à l'inférence)
-  \foreach \t/\y/\yb/\ou in {sans/1.7/2.75/north, avec/0.2/-0.85/south} {
-    \node[box=violet, font=\scriptsize] (cmp\t) at (21.6,\y) {nombre de seuils\\dépassés par $s$};
-    \draw[arr, violet] (\t.east) -- node[lbl, above, text=violet] {$s$} (cmp\t.west);
-    \draw[arr, violet] (cmp\t.east) -- ++(0.45,0) node[right, lbl, text=violet] {stade};
-    \node[draw=violet, dashed, rounded corners=2pt, font=\scriptsize, text=violet, align=center, inner sep=2pt]
-      (b\t) at (21.6,\yb) {seuils $b_1 < b_2 < b_3$ (paramètres fixes)};
-    \draw[arr, violet, dashed] (b\t) -- (cmp\t.\ou);
-  }
 \end{tikzpicture}}
 \caption{Architecture du modèle. Le sélecteur garde $k$ zones par patient ; seules ces zones passent
 dans le CNN 3D partagé, qui en fait des vecteurs ; le transformer les combine et deux têtes donnent la prédiction, sans
-et avec l'âge et le sexe. Les zones non gardées n'influencent pas la décision. \modif{Chaque tête donne
-un score de gravité $s$, qui dépend du patient. Elle garde aussi trois seuils $b_1 < b_2 < b_3$ : ce
-sont des nombres stockés dans le modèle, comme des poids, qui ne dépendent pas du patient ; appris à
-l'entraînement, ils sont fixes à l'inférence. Le stade est le nombre de seuils que $s$ dépasse (un seul
-seuil en CN/AD).}}
+et avec l'âge et le sexe. Les zones non gardées n'influencent pas la décision.}
 \label{fig:archi}
 \end{figure*}
 
