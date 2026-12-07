@@ -8,6 +8,10 @@
     python etat_art.py --methode hope --tache ordinal           # ResNet 3D + perte ordinale (Wang et al. 2024)
     python etat_art.py --methode axial --tache CN_AD            # coupes axiales, VGG16 + attention (Lozupone et al. 2026)
     python etat_art.py --methode axial --tache sMCI_pMCI        # ajusté depuis le modèle CN/AD du même fold
+    python etat_art.py --methode korolev_voxcnn --tache CN_AD   # CNN 3D plat (Korolev et al. 2017)
+    python etat_art.py --methode korolev_voxresnet --tache CN_AD  # CNN 3D résiduel (Korolev et al. 2017)
+    python etat_art.py --methode medicalnet --tache CN_AD       # ResNet-18 3D pré-entraîné MedicalNet (Chen et al. 2019)
+    python etat_art.py --methode densenet3d --tache CN_AD       # DenseNet-121 3D (Huang et al. 2017 ; Dufumier et al.)
     python eval.py --nom etat_art/wen_cnn3d_cn_ad               # évaluation sur le test, comme nos runs
 
 Écarts aux articles, faute de données ou de temps : nos IRM (alignées, recadrées, intensité
@@ -232,6 +236,106 @@ class Axial(nn.Module):
         return self.fc((a * f).sum(1))
 
 
+class VoxCNN(nn.Module):
+    """Korolev et al. 2017, figure 1a : 4 blocs de conv 3^3 (8, 16, 32, 64), FC 128, BatchNorm, dropout 0,7, FC 64, FC 2."""
+
+    def __init__(self):
+        super().__init__()
+        couches, c = [], 1
+        for s, n in [(8, 2), (16, 2), (32, 3), (64, 3)]:
+            for _ in range(n):
+                couches += [nn.Conv3d(c, s, 3, padding=1), nn.ReLU()]
+                c = s
+            couches.append(nn.MaxPool3d(2))
+        self.conv = nn.Sequential(*couches)
+        self.fc = nn.Sequential(nn.Flatten(), nn.LazyLinear(128), nn.ReLU(), nn.BatchNorm1d(128), nn.Dropout(0.7),
+                                nn.Linear(128, 64), nn.ReLU(), nn.Linear(64, 2))
+
+    def forward(self, x):
+        return self.fc(self.conv(x))
+
+
+class VoxRes(nn.Module):
+    def __init__(self, c):
+        super().__init__()
+        self.a = nn.Sequential(nn.BatchNorm3d(c), nn.ReLU(), nn.Conv3d(c, c, 3, padding=1),
+                               nn.BatchNorm3d(c), nn.ReLU(), nn.Conv3d(c, c, 3, padding=1))
+
+    def forward(self, x):
+        return x + self.a(x)
+
+
+class VoxResNet(nn.Module):
+    """Korolev et al. 2017, figure 1b : 6 blocs VoxRes (64, 64, 128), conv de pas 2 entre eux, max pool 7^3, FC 128, FC 2."""
+
+    def __init__(self):
+        super().__init__()
+        self.conv = nn.Sequential(
+            nn.Conv3d(1, 32, 3, padding=1), nn.BatchNorm3d(32), nn.ReLU(),
+            nn.Conv3d(32, 32, 3, padding=1), nn.BatchNorm3d(32), nn.ReLU(),
+            nn.Conv3d(32, 64, 3, stride=2, padding=1), VoxRes(64), VoxRes(64),
+            nn.BatchNorm3d(64), nn.ReLU(), nn.Conv3d(64, 64, 3, stride=2, padding=1), VoxRes(64), VoxRes(64),
+            nn.BatchNorm3d(64), nn.ReLU(), nn.Conv3d(64, 128, 3, stride=2, padding=1), VoxRes(128), VoxRes(128),
+            nn.MaxPool3d(7))
+        self.fc = nn.Sequential(nn.Flatten(), nn.LazyLinear(128), nn.ReLU(), nn.Linear(128, 2))
+
+    def forward(self, x):
+        return self.fc(self.conv(x))
+
+
+class BlocMed(nn.Module):
+    """Bloc de base de MedicalNet (raccourci de type A : moyenne puis zéros pour les canaux en plus)."""
+
+    def __init__(self, c_in, c_out, pas=1, dil=1):
+        super().__init__()
+        self.conv1 = nn.Conv3d(c_in, c_out, 3, pas, dil, dil, bias=False); self.bn1 = nn.BatchNorm3d(c_out)
+        self.conv2 = nn.Conv3d(c_out, c_out, 3, 1, dil, dil, bias=False); self.bn2 = nn.BatchNorm3d(c_out)
+        self.pas, self.c_out = pas, c_out
+
+    def forward(self, x):
+        h = self.bn2(self.conv2(F.relu(self.bn1(self.conv1(x)))))
+        r = F.avg_pool3d(x, 1, self.pas) if self.pas > 1 else x
+        if r.shape[1] < self.c_out:
+            r = torch.cat([r, torch.zeros(r.shape[0], self.c_out - r.shape[1], *r.shape[2:], device=r.device, dtype=r.dtype)], 1)
+        return F.relu(h + r)
+
+
+class MedicalNet(nn.Module):
+    """ResNet-18 3D de MedicalNet (Chen et al. 2019), poids pré-entraînés sur 23 jeux d'images médicales ;
+    moyenne globale puis une couche de classification."""
+
+    def __init__(self):
+        super().__init__()
+        self.conv1 = nn.Conv3d(1, 64, 7, 2, 3, bias=False); self.bn1 = nn.BatchNorm3d(64)
+        self.layer1 = nn.Sequential(BlocMed(64, 64), BlocMed(64, 64))
+        self.layer2 = nn.Sequential(BlocMed(64, 128, 2), BlocMed(128, 128))
+        self.layer3 = nn.Sequential(BlocMed(128, 256, 1, 2), BlocMed(256, 256, 1, 2))
+        self.layer4 = nn.Sequential(BlocMed(256, 512, 1, 4), BlocMed(512, 512, 1, 4))
+        self.fc = nn.Linear(512, 2)
+        from huggingface_hub import hf_hub_download
+        e = torch.load(hf_hub_download("TencentMedicalNet/MedicalNet-Resnet18", "resnet_18_23dataset.pth"),
+                       map_location="cpu")["state_dict"]
+        manque = self.load_state_dict({k.removeprefix("module."): v for k, v in e.items()}, strict=False)
+        assert set(manque.missing_keys) == {"fc.weight", "fc.bias"}, manque
+
+    def forward(self, x):
+        x = F.max_pool3d(F.relu(self.bn1(self.conv1(x))), 3, 2, 1)
+        x = self.layer4(self.layer3(self.layer2(self.layer1(x))))
+        return self.fc(x.mean((2, 3, 4)))
+
+
+class DenseNet3D(nn.Module):
+    """DenseNet-121 3D (Huang et al. 2017), le meilleur CNN 3D du banc d'essai de Dufumier et al."""
+
+    def __init__(self):
+        super().__init__()
+        from monai.networks.nets import DenseNet121
+        self.net = DenseNet121(spatial_dims=3, in_channels=1, out_channels=2)
+
+    def forward(self, x):
+        return self.net(x)
+
+
 def boites(taille):
     """Boîtes centrées sur les hippocampes gauche et droit de l'atlas."""
     noms, zones = charger_zones()
@@ -250,6 +354,10 @@ REGLAGES = {   # (modèle, lr, batch, époques, patience, weight decay) d'après
     "li_ordinal": (LiOrdinal, 1e-4, 32, 100, 15, 0.0),
     "hope": (Hope, 2e-4, 8, 60, 15, 0.0),
     "axial": (Axial, 1e-4, 8, 40, 15, 1e-2),
+    "korolev_voxcnn": (VoxCNN, 2.7e-5, 5, 150, 20, 0.0),
+    "korolev_voxresnet": (VoxResNet, 1e-4, 3, 70, 15, 0.0),
+    "medicalnet": (MedicalNet, 1e-4, 8, 50, 10, 0.0),
+    "densenet3d": (DenseNet3D, 1e-4, 8, 50, 10, 0.0),
 }
 
 
@@ -263,6 +371,14 @@ def entrees(methode, volumes, idx, decalage=0):
         return v[:, None]
     if methode == "hope":
         return F.interpolate(v[:, None], size=(128, 128, 128), mode="trilinear", align_corners=False)
+    if methode.startswith("korolev"):   # IRM ramenée à 110^3 comme dans l'article
+        return F.interpolate(v[:, None], size=(110, 110, 110), mode="trilinear", align_corners=False)
+    if methode in ("medicalnet", "densenet3d"):   # 128^3, intensité centrée-réduite sur le cerveau (comme MedicalNet)
+        x = F.interpolate(v[:, None], size=(128, 128, 128), mode="trilinear", align_corners=False)
+        m = x > 0
+        moy = (x * m).sum((1, 2, 3, 4), keepdim=True) / m.sum((1, 2, 3, 4), keepdim=True)
+        et = (((x - moy) * m) ** 2).sum((1, 2, 3, 4), keepdim=True) / m.sum((1, 2, 3, 4), keepdim=True)
+        return (x - moy) / et.sqrt() * m
     if methode == "axial":   # 40 coupes axiales (une sur deux parmi les 80 centrales), (B, 40, 160, 200)
         m = v.shape[3] // 2
         x = v[..., m - 40:m + 40:2].permute(0, 3, 1, 2)
@@ -315,6 +431,8 @@ def reseau(methode, sujets, tache, pli, volumes, depart=None):
         opt = torch.optim.Adam(params, lr=lr, betas=(0.5, 0.999))
     elif methode == "axial":
         opt = torch.optim.AdamW(params, lr=lr, weight_decay=wd)
+    elif methode == "korolev_voxresnet":   # SGD de Nesterov comme dans l'article
+        opt = torch.optim.SGD(params, lr=lr, momentum=0.9, nesterov=True)
     else:
         opt = torch.optim.Adam(params, lr=lr, weight_decay=wd)
     planning = torch.optim.lr_scheduler.ExponentialLR(opt, 0.95) if methode == "hope" else None
@@ -379,7 +497,8 @@ def reseau(methode, sujets, tache, pli, volumes, depart=None):
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("--methode", required=True, choices=["wen_svm", "wen_cnn3d", "wen_hippocampes", "li_ordinal", "hope", "axial"])
+    a.add_argument("--methode", required=True, choices=["wen_svm", "wen_cnn3d", "wen_hippocampes", "li_ordinal", "hope", "axial",
+                                                        "korolev_voxcnn", "korolev_voxresnet", "medicalnet", "densenet3d"])
     a.add_argument("--tache", default="CN_AD", choices=["CN_AD", "sMCI_pMCI", "ordinal"])
     args = a.parse_args()
     nom = f"etat_art/{args.methode}_{args.tache.lower()}"
