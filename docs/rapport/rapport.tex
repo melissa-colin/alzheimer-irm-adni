@@ -554,7 +554,7 @@ dans la mémoire du GPU. Chaque variante est entraînée avec une seed, le modè
 \paragraph{Obtenir les quatre stades.} Le tableau~\ref{tab:ordinal} en annexe compare plusieurs façons
 d'obtenir les quatre classes. Couper le score du modèle CN/AD par trois seuils ordonne bien les
 classes en moyenne (CN \ACORR{0,23} $<$ sMCI \ACORR{0,43} $<$ pMCI \ACORR{0,66} $<$ AD \ACORR{0,79}) mais ne prédit
-presque jamais sMCI. La tête ordinale sur les vecteurs du CNN CN/AD \AFAIRE{résultat}. Entraîner le
+presque jamais sMCI. La tête ordinale sur les vecteurs du CNN CN/AD, gelé, fait moins bien en validation (BA4 0,46) et donne un kappa de test plus faible (0,63). Entraîner le
 CNN sur les quatre classes améliore la validation, et l'ajuster de bout en bout avec le reste
 l'améliore encore.
 
@@ -630,7 +630,10 @@ ce grading reflète surtout le CNN entraîné seul, ce qui explique un accord im
 Le grading montre aussi un problème : des zones qui prédisent bien seules, comme l'amygdale droite
 en CN/AD (0,793), ne sont pas sûres, et le sélecteur, guidé par les cartes de $d$, garde le caudé et
 les ventricules. Nous avons donc essayé de remplacer le score des cartes de $d$ par l'AUC de chaque
-zone seule, calculée sur l'entraînement du fold (tableau~\ref{tab:ablation}) : \AFAIRE{résultat}.
+zone seule, calculée sur l'entraînement du fold (tableau~\ref{tab:ablation}). Les résultats sont
+du même ordre : AUC CN/AD de 0,92 (contre 0,91), BA4 de 0,49 et kappa de 0,68 comme le modèle
+final, AUC sMCI/pMCI un peu plus faible (0,69 contre 0,72). Avec une seule seed, l'écart n'est
+pas significatif ; nous gardons les cartes de $d$.
 
 \subsection{Test fort : réentraîner sans les zones sûres}
 
@@ -641,15 +644,14 @@ sûres (l'hippocampe y est 3\textsuperscript{e} en CN/AD) ; une dernière varian
 zones les plus différentes sauf les zones sûres, surtout le noyau caudé, les ventricules et le
 putamen. Si les zones sûres sont bien celles dont le modèle se sert, les retirer doit coûter plus
 que le hasard et plus que retirer les zones mises en avant par les seules cartes de différence.
-En validation, retirer les zones sûres coûte le plus dans les deux tâches : \ACORR{$-0{,}041$} d'AUC en
-CN/AD, contre \ACORR{$-0{,}018$} au hasard et \ACORR{$-0{,}015$} sans les zones des cartes ; \ACORR{$-0{,}056$} de kappa
-en quatre stades, contre \ACORR{$-0{,}037$} et \ACORR{$-0{,}028$}. La BA4, plus bruitée, ne fait pas la différence
-(\ACORR{$-0{,}012$} contre \ACORR{$-0{,}013$} au hasard). Le seul tirage au hasard qui coûte autant (quatre stades,
-\ACORR{$-0{,}062$} de kappa) contient 7 des 11 zones sûres. Retirer les zones des cartes qui ne sont pas
-sûres coûte peu (\ACORR{$-0{,}009$} et \ACORR{$-0{,}012$}) : le modèle s'en sert peu, même si elles diffèrent entre
-malades et sains. Au test, en revanche, les écarts restent de l'ordre
-de la variation entre seeds : en réentraînant, le modèle compense avec d'autres zones, car
-l'atrophie touche plusieurs zones voisines à la fois.
+En validation, retirer les zones sûres coûte le plus dans les deux tâches : $-0{,}079$ d'AUC en
+CN/AD, contre $-0{,}017$ au hasard (moyenne de trois tirages) et $-0{,}026$ sans les zones des
+cartes ; $-0{,}067$ de kappa en quatre stades, contre $-0{,}030$ et $-0{,}051$. Retirer les zones des
+cartes qui ne sont pas sûres coûte peu ($-0{,}010$ et $-0{,}019$) : le modèle s'en sert peu, même si
+elles diffèrent entre malades et sains. Au test, en revanche, les écarts restent de l'ordre de la
+variation entre seeds ($-0{,}001$ d'AUC en CN/AD sans les zones sûres) : en réentraînant, le
+modèle compense avec d'autres zones, car l'atrophie touche plusieurs zones voisines à la fois.
+Ces chiffres viennent d'une seule seed.
 
 
 
@@ -838,7 +840,7 @@ quatre stades & 0,712 {\scriptsize[0,57 ; 0,84]} & 0,657 {\scriptsize[0,54 ; 0,7
 modèle & BA4 & BA4 & kappa & AUC s/pMCI \\
 \midrule
 seuils sur P(AD) du modèle CN/AD & -- & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-vecteurs du CNN CN/AD, CNN gelé & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+vecteurs du CNN CN/AD, CNN gelé & 0,461 & \textbf{0,490} & 0,629 & 0,683 \\
 CNN 4 stades, gelé (deux temps) & 0,494 & 0,470 & 0,637 & 0,686 \\
 CNN 4 stades, de bout en bout (final) & 0,489 & 0,479 & 0,652 & 0,712 \\
 \bottomrule
@@ -850,7 +852,7 @@ CNN 4 stades, de bout en bout (final) & 0,489 & 0,479 & 0,652 & 0,712 \\
 \centering\footnotesize
 \caption{Test fort : sélecteur, transformer et têtes réentraînés sans les zones sûres trouvées sur la
 validation, sans autant de zones tirées au hasard parmi les zones utilisées, ou sans autant de zones
-parmi les plus différentes dans les cartes de différence. Écart à la référence de même seed, moyenne de deux seeds.}
+parmi les plus différentes dans les cartes de différence. Écart à la référence de même seed (seed 42).}
 \label{tab:testfort}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lccc@{}}
@@ -867,9 +869,9 @@ cartes, hors zones sûres & $-0{,}010$ & $+0{,}013$ & $+0{,}023$ \\
 \midrule
 référence & 0,491 & 0,645 & 0,667 \\
 sans les zones sûres & $\mathbf{-0{,}023}$ & $\mathbf{-0{,}067}$ & $+0{,}024$ \\
-hasard (moyenne des 3 tirages) & $-0{,}011$ & $-0{,}045$ & $\mathbf{-0{,}002}$ \\
-cartes de différence & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
-cartes, hors zones sûres & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+hasard (moyenne des 3 tirages) & $-0{,}003$ & $-0{,}030$ & $+0{,}009$ \\
+cartes de différence & $-0{,}008$ & $-0{,}051$ & $\mathbf{-0{,}020}$ \\
+cartes, hors zones sûres & $+0{,}004$ & $-0{,}019$ & $-0{,}016$ \\
 \bottomrule
 \end{tabular}
 \end{table}
