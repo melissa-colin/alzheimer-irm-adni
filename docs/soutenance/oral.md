@@ -13,11 +13,11 @@ Numéros affichés en bas à droite (la page de titre et les 5 slides de partie 
 | Orateur | Partie | Slides | Contenu | Durée | Fin à |
 |---|---|---|---|---|---|
 | Mélissa | Données | titre, 1 et 2 | les 4 stades et les données, prétraitement | 2:15 | 2:15 |
-| Noé | Modèle | 3 à 6 | modèle en entier, zoom CNN et sélecteur, zoom tokens et CLS, tête et entraînement | 4:30 | 6:45 |
-| Manal | Résultats | 7 et 8 | état de l'art réentraîné sur nos données, ablation | 2:15 | 9:00 |
-| Aïche | Explicabilité et conclusion | 9 à 13 | les dix méthodes, zones du modèle, accord, test fort, conclusion | 5:15 | 14:15 |
+| Noé | Modèle | 3 à 7 | modèle en entier, zoom CNN (blocs résiduels), zoom sélecteur, zoom tokens et CLS, tête et entraînement | 4:45 | 7:00 |
+| Manal | Résultats | 8 et 9 | état de l'art réentraîné sur nos données, ablation | 2:15 | 9:15 |
+| Aïche | Explicabilité et conclusion | 10 à 14 | les dix méthodes, zones du modèle, accord, test fort, conclusion | 5:15 | 14:30 |
 
-Les slides de partie se passent en 2 à 3 secondes : c'est le moment du passage de relais. Il reste environ 45 s de marge. Chaque slide a un bandeau en bas : c'est la phrase à dire en dernier avant de passer à la suivante.
+Les slides de partie se passent en 2 à 3 secondes : c'est le moment du passage de relais. Il reste environ 30 s de marge. Chaque slide a un bandeau en bas : c'est la phrase à dire en dernier avant de passer à la suivante.
 
 ## Transitions
 

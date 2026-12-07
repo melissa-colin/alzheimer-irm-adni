@@ -261,26 +261,89 @@
 % NOTE (1:15, Noé) : vue d'ensemble, de gauche à droite. On détaille le CNN et le sélecteur sur la slide suivante, puis les tokens.
 
 % =====================================================================
-\begin{frame}{Zoom : le CNN des zones et le sélecteur}
+\begin{frame}{Zoom : le CNN des zones}
+\vfill
 \centering
 \tete{CNN 3D partagé par les 113 zones}
-\resizebox{0.7\textwidth}{!}{%
-\begin{tikzpicture}[x=1cm,y=1cm, lbl/.append style={font=\small}]
-  \pic at (0,0.1) {cube={1.1}{1.1}{0.45}{c1}};
-  \node[lbl, anchor=north] at (0.7,-0.1) {cube $40^3$, 3 canaux :\\IRM dans la zone,\\probabilité de la zone,\\IRM autour};
-  \foreach \x/\c/\t in {3.2/16/convolutions, 5.6/32/résiduel, 8.0/64/résiduel, 10.4/128/résiduel} {
-    \node[box=c2, minimum width=2.1cm, minimum height=1.6cm, font=\small] at (\x,0.65) {\t\\[1mm]\c\ canaux};
-  }
-  \foreach \a/\b in {1.85/2.1, 4.25/4.5, 6.65/6.9, 9.05/9.3} \draw[arr] (\a,0.65) -- (\b,0.65);
-  \node[box=c2, font=\small, minimum height=1.6cm] (pool) at (12.7,0.65) {moyenne\\+ max};
-  \draw[arr] (11.5,0.65) -- (pool);
-  \node[box=c4, font=\small, minimum height=1.6cm] (v) at (14.7,0.65) {vecteur\\de 128};
-  \draw[arr] (pool) -- (v);
-  \node[lbl, anchor=north] at (9.0,-0.4) {BatchNorm ; zones droites retournées en miroir pour ressembler aux zones gauches};
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \pic at (-1.0,-0.55) {cube={1.0}{1.0}{0.4}{c1}};
+  \node[lbl, anchor=north, align=center] at (-0.3,-0.95) {cube $40^3$\\3 canaux};
+  \draw[arr] (0.45,0) -- (0.83,0);
+  \fill[c2!25, draw=c2] (0.85,-0.85) rectangle (1.15,0.85);
+  \coordinate (a1) at (1.00,0);
+  \draw[arr] (1.17,0) -- (1.43,0);
+  \fill[c2!25, draw=c2] (1.45,-0.85) rectangle (1.75,0.85);
+  \coordinate (a2) at (1.60,0);
+  \node[font=\scriptsize, anchor=north] at (1.30,-0.90) {2 conv, 16};
+  \node[font=\scriptsize, text=muted] at (1.30,-1.30) {$40^3$};
+  \node[font=\scriptsize, text=muted, align=center] at (2.15,0.38) {pool};
+  \draw[arr] (1.85,0) -- (2.45,0);
+  \fill (2.60,0) circle (1.2pt);
+  \fill[c2!25, draw=c2] (2.90,-0.70) rectangle (3.20,0.70);
+  \coordinate (b01) at (3.05,0);
+  \draw[arr] (3.22,0) -- (3.48,0);
+  \fill[c2!25, draw=c2] (3.50,-0.70) rectangle (3.80,0.70);
+  \coordinate (b02) at (3.65,0);
+  \node[circle, draw=gray!70!black, inner sep=0.5pt, font=\scriptsize] (p0) at (4.20,0) {$+$};
+  \draw[arr] (3.82,0) -- (p0);
+  \draw[arr] (2.60,0) -- (2.88,0);
+  \draw[arr, c5, thick, rounded corners=4pt] (2.60,0) -- (2.60,1.05) -- node[font=\scriptsize, above, text=c5!80!black] {raccourci} (4.20,1.05) -- (p0.north);
+  \node[font=\scriptsize, anchor=north] at (3.35,-0.75) {2 conv, 32};
+  \node[font=\scriptsize, text=muted] at (3.35,-1.15) {$20^3$};
+  \node[font=\scriptsize, text=muted, align=center] at (4.75,0.38) {pool};
+  \draw[arr] (4.45,0) -- (5.05,0);
+  \fill (5.20,0) circle (1.2pt);
+  \fill[c2!25, draw=c2] (5.50,-0.55) rectangle (5.80,0.55);
+  \coordinate (b11) at (5.65,0);
+  \draw[arr] (5.82,0) -- (6.08,0);
+  \fill[c2!25, draw=c2] (6.10,-0.55) rectangle (6.40,0.55);
+  \coordinate (b12) at (6.25,0);
+  \node[circle, draw=gray!70!black, inner sep=0.5pt, font=\scriptsize] (p1) at (6.80,0) {$+$};
+  \draw[arr] (6.42,0) -- (p1);
+  \draw[arr] (5.20,0) -- (5.48,0);
+  \draw[arr, c5, thick, rounded corners=4pt] (5.20,0) -- (5.20,0.90) -- node[font=\scriptsize, above, text=c5!80!black] {raccourci} (6.80,0.90) -- (p1.north);
+  \node[font=\scriptsize, anchor=north] at (5.95,-0.60) {2 conv, 64};
+  \node[font=\scriptsize, text=muted] at (5.95,-1.00) {$10^3$};
+  \node[font=\scriptsize, text=muted, align=center] at (7.35,0.38) {pool};
+  \draw[arr] (7.05,0) -- (7.65,0);
+  \fill (7.80,0) circle (1.2pt);
+  \fill[c2!25, draw=c2] (8.10,-0.42) rectangle (8.40,0.42);
+  \coordinate (b21) at (8.25,0);
+  \draw[arr] (8.42,0) -- (8.68,0);
+  \fill[c2!25, draw=c2] (8.70,-0.42) rectangle (9.00,0.42);
+  \coordinate (b22) at (8.85,0);
+  \node[circle, draw=gray!70!black, inner sep=0.5pt, font=\scriptsize] (p2) at (9.40,0) {$+$};
+  \draw[arr] (9.02,0) -- (p2);
+  \draw[arr] (7.80,0) -- (8.08,0);
+  \draw[arr, c5, thick, rounded corners=4pt] (7.80,0) -- (7.80,0.77) -- node[font=\scriptsize, above, text=c5!80!black] {raccourci} (9.40,0.77) -- (p2.north);
+  \node[font=\scriptsize, anchor=north] at (8.55,-0.47) {2 conv, 128};
+  \node[font=\scriptsize, text=muted] at (8.55,-0.88) {$5^3$};
+  \node[box=c2, font=\small, minimum height=10mm, anchor=west] (mm) at (10.00,0) {moyenne\\+ max};
+  \draw[arr] (p2) -- (mm);
+  \node[font=\scriptsize, text=muted, anchor=north] at (mm.south) {256};
+  \node[box=c4, font=\small, minimum height=10mm, right=11mm of mm] (v) {vecteur\\de 128};
+  \draw[arr] (mm) -- node[font=\scriptsize, above] {linéaire} (v);
 \end{tikzpicture}}
+
+\vspace{4mm}
+\begin{columns}[T]
+\begin{column}{0.3\textwidth}\small\centering\tete{\color{c2!80!black}conv}convolution $3{\times}3{\times}3$, BatchNorm, LeakyReLU\end{column}
+\begin{column}{0.3\textwidth}\small\centering\tete{\color{muted}pool}max pooling : le cube est divisé par 2 de côté\end{column}
+\begin{column}{0.3\textwidth}\small\centering\tete{\color{c5!80!black}raccourci}l'entrée du bloc est ajoutée à sa sortie (conv $1{\times}1{\times}1$ pour ajuster les canaux)\end{column}
+\end{columns}
 \vfill
-\vspace{-1mm}\tete{Sélecteur : un poids par zone et par patient}
-\resizebox{0.7\textwidth}{!}{%
+\leg{un même CNN pour les 113 zones ; zones droites retournées en miroir pour ressembler aux zones gauches}
+\retenir{Chaque zone gardée devient un vecteur de 128.}
+\end{frame}
+% NOTE (1:00, Noé) : le CNN voit chaque zone avec son contexte (troisième canal). Chaque bloc résiduel apprend une correction de son entrée : au départ il la laisse passer telle quelle, ce qui rend l'entraînement stable. Il est d'abord entraîné seul, chaque zone prédisant la classe, puis ajusté avec le reste.
+
+% =====================================================================
+\begin{frame}{Zoom : le sélecteur}
+\centering
+\vfill
+\tete{Sélecteur : un poids par zone et par patient}
+\resizebox{0.9\textwidth}{!}{%
 \begin{tikzpicture}[x=1cm,y=1cm, lbl/.append style={font=\small}, box/.append style={font=\small}]
   \node[entree=c1] (e1) at (0,1.4) {score des cartes};
   \node[entree=c1] (e2) at (0,0.8) {score de la littérature};
