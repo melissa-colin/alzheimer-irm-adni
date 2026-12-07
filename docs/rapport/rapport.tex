@@ -645,14 +645,13 @@ sûres (l'hippocampe y est 3\textsuperscript{e} en CN/AD) ; une dernière varian
 zones les plus différentes sauf les zones sûres, surtout le noyau caudé, les ventricules et le
 putamen. Si les zones sûres sont bien celles dont le modèle se sert, les retirer doit coûter plus
 que le hasard et plus que retirer les zones mises en avant par les seules cartes de différence.
-En validation, retirer les zones sûres coûte le plus dans les deux tâches : $-0{,}079$ d'AUC en
-CN/AD, contre $-0{,}017$ au hasard (moyenne de trois tirages) et $-0{,}026$ sans les zones des
-cartes ; $-0{,}067$ de kappa en quatre stades, contre $-0{,}030$ et $-0{,}051$. Retirer les zones des
-cartes qui ne sont pas sûres coûte peu ($-0{,}010$ et $-0{,}019$) : le modèle s'en sert peu, même si
-elles diffèrent entre malades et sains. Au test, en revanche, les écarts restent de l'ordre de la
-variation entre seeds ($-0{,}001$ d'AUC en CN/AD sans les zones sûres) : en réentraînant, le
-modèle compense avec d'autres zones, car l'atrophie touche plusieurs zones voisines à la fois.
-Ces chiffres viennent d'une seule seed.
+En validation, retirer les zones sûres coûte le plus dans les deux tâches (moyenne de deux seeds) :
+$-0{,}064$ d'AUC en CN/AD, contre $-0{,}014$ au hasard (trois tirages) et $-0{,}031$ sans les zones
+des cartes ; $-0{,}052$ de kappa en quatre stades, contre $-0{,}029$ et $-0{,}040$. Retirer les zones
+des cartes qui ne sont pas sûres coûte peu ($+0{,}003$ et $-0{,}025$) : le modèle s'en sert peu, même
+si elles diffèrent entre malades et sains. Au test, en revanche, les écarts restent de l'ordre de la
+variation entre seeds ($-0{,}003$ d'AUC en CN/AD sans les zones sûres) : en réentraînant, le modèle
+compense avec d'autres zones, car l'atrophie touche plusieurs zones voisines à la fois.
 
 
 
@@ -855,7 +854,7 @@ CNN 4 stades, de bout en bout (final) & 0,489 & 0,479 & 0,652 & 0,712 \\
 \centering\footnotesize
 \caption{Test fort : sélecteur, transformer et têtes réentraînés sans les zones sûres trouvées sur la
 validation, sans autant de zones tirées au hasard parmi les zones utilisées, ou sans autant de zones
-parmi les plus différentes dans les cartes de différence. Écart à la référence de même seed (seed 42).}
+parmi les plus différentes dans les cartes de différence. Écart à la référence de même seed, moyenne de deux seeds.}
 \label{tab:testfort}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lccc@{}}
@@ -863,18 +862,18 @@ parmi les plus différentes dans les cartes de différence. Écart à la référ
 CN/AD & AUC val & AUC test & AUC MCI \\
 \midrule
 référence & 0,914 & 0,917 & 0,637 \\
-sans les zones sûres & $\mathbf{-0{,}079}$ & $-0{,}001$ & $\mathbf{-0{,}001}$ \\
-hasard (moyenne des 3 tirages) & $-0{,}017$ & $+0{,}008$ & $+0{,}023$ \\
-cartes de différence & $-0{,}026$ & $\mathbf{-0{,}006}$ & $+0{,}037$ \\
-cartes, hors zones sûres & $-0{,}010$ & $+0{,}013$ & $+0{,}023$ \\
+sans les zones sûres & $\mathbf{-0{,}064}$ & $-0{,}003$ & $+0{,}027$ \\
+hasard (moyenne des 3 tirages) & $-0{,}014$ & $+0{,}003$ & $+0{,}029$ \\
+cartes de différence & $-0{,}031$ & $\mathbf{-0{,}012}$ & $+0{,}035$ \\
+cartes, hors zones sûres & $+0{,}003$ & $+0{,}011$ & $+0{,}023$ \\
 \midrule
 4 stades & BA4 val & kappa val & kappa test \\
 \midrule
 référence & 0,491 & 0,645 & 0,667 \\
-sans les zones sûres & $\mathbf{-0{,}023}$ & $\mathbf{-0{,}067}$ & $+0{,}024$ \\
-hasard (moyenne des 3 tirages) & $-0{,}003$ & $-0{,}030$ & $+0{,}009$ \\
-cartes de différence & $-0{,}008$ & $-0{,}051$ & $\mathbf{-0{,}020}$ \\
-cartes, hors zones sûres & $+0{,}004$ & $-0{,}019$ & $-0{,}016$ \\
+sans les zones sûres & $\mathbf{-0{,}016}$ & $\mathbf{-0{,}052}$ & $+0{,}002$ \\
+hasard (moyenne des 3 tirages) & $-0{,}009$ & $-0{,}029$ & $-0{,}016$ \\
+cartes de différence & $-0{,}011$ & $-0{,}040$ & $\mathbf{-0{,}033}$ \\
+cartes, hors zones sûres & $-0{,}007$ & $-0{,}025$ & $-0{,}027$ \\
 \bottomrule
 \end{tabular}
 \end{table}

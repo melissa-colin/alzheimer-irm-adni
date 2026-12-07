@@ -1,6 +1,6 @@
 # Soutenance du 7 décembre (11h00, 15 min + questions)
 
-Les chiffres sont ceux des modèles finaux (tête « avec », utilisée à l'inférence), mis à jour avec les résultats de la nuit du 6 au 7 décembre. Le test fort porte encore sur une seed (la seconde finit vers 6 h).
+Les chiffres sont ceux des modèles finaux (tête « avec », utilisée à l'inférence), mis à jour avec les résultats de la nuit du 6 au 7 décembre. Le test fort est une moyenne de 2 seeds.
 
 Les notes de chaque slide sont dans `soutenance.tex`, en commentaires `% NOTE (durée, orateur)`. Une idée par slide : on ne lit pas les slides, on suit le schéma ou le tableau.
 
@@ -83,7 +83,7 @@ Les chiffres sont ceux de la tête « avec » (moyenne de 5 seeds pour les modè
 10. **Vos explications sont-elles fidèles au modèle ?**
     - Contrôle avec un modèle aux poids aléatoires : sa carte IG corrèle à 0,76 (CN/AD) et 0,70 (4 stades) avec la vraie. Le détail au voxel est donc à prendre avec prudence ; le classement par zones est plus fiable.
     - Le grading par zone (ante hoc) s'accorde avec le vote : Spearman 0,71 (CN/AD) et 0,60 (4 stades).
-    - Test fort, zones sûres trouvées sur la validation : les retirer coûte −0,079 d'AUC en validation (CN/AD), contre −0,017 au hasard et −0,026 sans les zones des cartes ; en 4 stades, −0,067 de kappa contre −0,030 et −0,051. Au test, les écarts restent dans le bruit : le modèle compense avec des zones voisines.
+    - Test fort, zones sûres trouvées sur la validation : les retirer coûte −0,064 d'AUC en validation (CN/AD), contre −0,014 au hasard et −0,031 sans les zones des cartes ; en 4 stades, −0,052 de kappa contre −0,029 et −0,040 (moyenne de 2 seeds). Au test, les écarts restent dans le bruit : le modèle compense avec des zones voisines.
 
 11. **À quoi sert le sélecteur ?**
     - Il garde 16 zones sur 113 en CN/AD et 24 en 4 stades ; les autres ont une influence exactement nulle : c'est une garantie par construction.
