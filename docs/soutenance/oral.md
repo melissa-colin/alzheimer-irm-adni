@@ -8,26 +8,22 @@ Les notes de chaque slide sont dans `soutenance.tex`, en commentaires `% NOTE (d
 
 | Orateur | Slides | Contenu | Durée | Fin à |
 |---|---|---|---|---|
-Numéros affichés en bas à droite (la page de titre n'est pas comptée). Proposition, à ajuster entre vous :
+Numéros affichés en bas à droite (la page de titre et les 5 slides de partie ne sont pas comptées). Proposition, à ajuster entre vous :
 
-| Orateur | Slides | Contenu | Durée | Fin à |
-|---|---|---|---|---|
-| Mélissa | titre, 1 et 2 | les 4 stades et les données, prétraitement | 2:15 | 2:15 |
-| Noé | 3 à 6 | modèle en entier, zoom CNN et sélecteur, zoom tokens et CLS, tête et entraînement | 4:30 | 6:45 |
-| Aïche | 7 | les dix méthodes d'explicabilité | 1:00 | 7:45 |
-| Manal | 8 | résultats et état de l'art | 1:15 | 9:00 |
-| Aïche | 9 à 11 | zones du modèle, accord entre méthodes, test fort | 3:00 | 12:00 |
-| Manal | 12 et 13 | ablation, conclusion et suite, questions | 2:15 | 14:15 |
+| Orateur | Partie | Slides | Contenu | Durée | Fin à |
+|---|---|---|---|---|---|
+| Mélissa | Données | titre, 1 et 2 | les 4 stades et les données, prétraitement | 2:15 | 2:15 |
+| Noé | Modèle | 3 à 6 | modèle en entier, zoom CNN et sélecteur, zoom tokens et CLS, tête et entraînement | 4:30 | 6:45 |
+| Manal | Résultats | 7 et 8 | état de l'art réentraîné sur nos données, ablation | 2:15 | 9:00 |
+| Aïche | Explicabilité et conclusion | 9 à 13 | les dix méthodes, zones du modèle, accord, test fort, conclusion | 5:15 | 14:15 |
 
-Les résultats (8) tombent entre les méthodes et les zones, d'où le passage de relais au milieu de l'explicabilité. Il reste environ 45 s de marge. Chaque slide a un bandeau en bas : c'est la phrase à dire en dernier avant de passer à la suivante.
+Les slides de partie se passent en 2 à 3 secondes : c'est le moment du passage de relais. Il reste environ 45 s de marge. Chaque slide a un bandeau en bas : c'est la phrase à dire en dernier avant de passer à la suivante.
 
 ## Transitions
 
 - **Mélissa → Noé** (après le prétraitement) : « On a donc 113 zones et un score par zone ; Noé va montrer comment le modèle s'en sert. »
-- **Noé → Aïche** (après l'entraînement) : « Aïche va montrer comment on explique ses décisions. »
-- **Aïche → Manal** (après les méthodes) : « Avant de regarder les zones, Manal va montrer où se place le modèle. »
-- **Manal → Aïche** (après les résultats) : « Aïche va montrer sur quelles zones il se décide. »
-- **Aïche → Manal** (après le test fort) : « Manal va montrer ce que chaque partie apporte. »
+- **Noé → Manal** (après l'entraînement) : « Manal va montrer ce que ça donne face à l'état de l'art, et ce que chaque partie apporte. »
+- **Manal → Aïche** (après l'ablation) : « Aïche va montrer sur quoi le modèle se décide, et comment on le vérifie. »
 
 ## Questions probables du jury
 
