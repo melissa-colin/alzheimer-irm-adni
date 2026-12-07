@@ -260,7 +260,7 @@
 % NOTE (1:15, Noé) : vue d'ensemble, de gauche à droite. On détaille le CNN et le sélecteur sur la slide suivante, puis les tokens.
 
 % =====================================================================
-\begin{frame}{Zoom : le sélecteur}
+\begin{frame}{Sélection : le sélecteur}
 \centering
 \vfill
 \tete{Sélecteur : un poids par zone et par patient}
@@ -288,7 +288,7 @@
 % NOTE (1:15, Noé) : le CNN voit chaque zone avec son contexte (troisième canal) ; il est d'abord entraîné seul, chaque zone prédisant la classe, puis ajusté avec le reste. Le sélecteur reçoit 7 entrées par zone : score des cartes de différence, score littérature, signe de la différence, taille de la zone, et trois mesures du patient (intensité moyenne, part de liquide, part de cerveau).
 
 % =====================================================================
-\begin{frame}{Zoom : le CNN des zones}
+\begin{frame}{Encodage : le CNN des zones}
 \vfill
 \centering
 \tete{CNN 3D partagé par les 113 zones}
@@ -364,7 +364,7 @@
 % NOTE (1:00, Noé) : le CNN voit chaque zone avec son contexte (troisième canal). Chaque bloc résiduel apprend une correction de son entrée : au départ il la laisse passer telle quelle, ce qui rend l'entraînement stable. Il est d'abord entraîné seul, chaque zone prédisant la classe, puis ajusté avec le reste.
 
 % =====================================================================
-\begin{frame}{Zoom : des zones aux tokens, et le token CLS}
+\begin{frame}{Agrégation : des zones aux tokens, et le token CLS}
 \vfill
 \centering
 \resizebox{0.92\textwidth}{!}{%
@@ -399,7 +399,7 @@
 % NOTE (1:00, Noé) : la position de la zone joue le rôle d'un embedding de position : le transformer sait de quelle zone vient chaque token. Le CLS est un vecteur appris, le même pour tous au départ.
 
 % =====================================================================
-\begin{frame}{Une seule tête pour 2 ou 4 classes, et l'entraînement}
+\begin{frame}{Têtes : une seule tête pour 2 ou 4 classes, et l'entraînement}
 \vfill
 \centering
 \begin{tikzpicture}[x=2.4cm]
