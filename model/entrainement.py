@@ -104,8 +104,8 @@ def entrainer_pli(args, pli, sujets, dossier, zones):
     def vecteurs(b, augmenter=False):
         if not args.bout_en_bout:
             return feats[b] + augmenter * BRUIT * torch.randn_like(feats[b])
-        # sélecteur libre ou grand k : beaucoup de zones par lot, donc des paquets plus petits pour tenir en mémoire
-        paquet = 4 if args.selecteur == "libre" or args.k > 24 else BATCH
+        # sélecteur libre, grand k ou CNN depuis zéro : beaucoup de mémoire par lot, donc des paquets plus petits pour tenir en mémoire
+        paquet = 4 if args.selecteur == "libre" or args.k > 24 or args.bout_en_bout == "zero" else BATCH
         return torch.cat([vecteurs_cnn(enc, zones, modele, sel, c, augmenter) for c in b.split(paquet)])
 
     def perte(b, augmenter=False):
