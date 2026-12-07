@@ -496,19 +496,19 @@ stade (CN 0,92 ; sMCI 1,45 ; pMCI 2,01 ; AD 2,30 sur 3), mais les distributions 
  & \multicolumn{2}{c}{CN contre AD} & \multicolumn{2}{c}{sMCI contre pMCI} & \multicolumn{2}{c}{4 stades} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
  & BA & AUC & BA & AUC & BA4 & kappa \\
-\rowcolor{gray!12}\textbf{modèle final} (bout en bout ; $k=16$ en CN/AD, $24$ en 4 stades) & 0,860 & 0,911 & 0,672 & 0,716 & 0,487 & \textbf{0,675} \\
+\rowcolor{gray!12}\textbf{modèle final} (bout en bout ; $k=16$ en CN/AD, $24$ en 4 stades) & 0,860 & 0,911 & 0,672 & 0,716 & 0,487 & 0,675 \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Tout de bout en bout, on change une partie}} \\
 \quad CNN seul : ni sélecteur ni transformer & 0,757 & 0,831 & 0,548 & 0,629 & 0,278 & 0,330 \\
 \quad sans transformer : moyenne des zones gardées & \textbf{0,882} & 0,917 & 0,622 & 0,716 & 0,438 & 0,650 \\
 \quad une seule tête (sans la tête « sans ») & 0,843 & 0,922 & \textbf{0,681} & 0,713 & 0,470 & 0,661 \\
 \quad sélecteur sans les scores des zones & 0,854 & 0,879 & 0,626 & 0,660 & 0,414 & 0,579 \\
-\quad scores des zones tirés du grading & 0,860 & \textbf{0,924} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+\quad scores des zones tirés du grading & 0,860 & \textbf{0,924} & 0,646 & 0,687 & 0,485 & \textbf{0,680} \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Nombre de zones gardées $k$ (bout en bout)}} \\
 \quad $k=8$ & 0,843 & 0,919 & 0,661 & \textbf{0,730} & \textbf{0,491} & 0,668 \\
 \quad $k=16$ & 0,860 & 0,911 & 0,636 & 0,702 & 0,484 & 0,667 \\
-\quad $k=24$ & 0,863 & 0,918 & 0,672 & 0,716 & 0,487 & \textbf{0,675} \\
+\quad $k=24$ & 0,863 & 0,918 & 0,672 & 0,716 & 0,487 & 0,675 \\
 \quad $k=48$ & 0,860 & 0,905 & 0,631 & 0,697 & 0,469 & 0,666 \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Entraînement}} \\
@@ -850,26 +850,26 @@ CNN 4 stades, de bout en bout (final) & 0,489 & 0,479 & 0,652 & 0,712 \\
 \centering\footnotesize
 \caption{Test fort : sélecteur, transformer et têtes réentraînés sans les zones sûres trouvées sur la
 validation, sans autant de zones tirées au hasard parmi les zones utilisées, ou sans autant de zones
-parmi les plus différentes dans les cartes de différence. Écart à la référence, moyenne de trois seeds.}
+parmi les plus différentes dans les cartes de différence. Écart à la référence de même seed, moyenne de deux seeds.}
 \label{tab:testfort}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
 CN/AD & AUC val & AUC test & AUC MCI \\
 \midrule
-référence & \ACORR{0,926} & \ACORR{0,921} & \ACORR{0,684} \\
-sans les zones sûres & \ACORR{$\mathbf{-0{,}041}$} & \ACORR{$+0{,}008$} & \ACORR{$-0{,}006$} \\
-hasard (moyenne des 3 tirages) & \ACORR{$-0{,}018$} & \ACORR{$-0{,}001$} & \ACORR{$-0{,}007$} \\
-cartes de différence & \ACORR{$-0{,}015$} & \ACORR{$-0{,}010$} & \ACORR{$+0{,}005$} \\
-cartes, hors zones sûres & \ACORR{$-0{,}009$} & \ACORR{$-0{,}002$} & \ACORR{$-0{,}006$} \\
+référence & 0,914 & 0,917 & 0,637 \\
+sans les zones sûres & $\mathbf{-0{,}079}$ & $-0{,}001$ & $\mathbf{-0{,}001}$ \\
+hasard (moyenne des 3 tirages) & $-0{,}017$ & $+0{,}008$ & $+0{,}023$ \\
+cartes de différence & $-0{,}026$ & $\mathbf{-0{,}006}$ & $+0{,}037$ \\
+cartes, hors zones sûres & $-0{,}010$ & $+0{,}013$ & $+0{,}023$ \\
 \midrule
 4 stades & BA4 val & kappa val & kappa test \\
 \midrule
-référence & \ACORR{0,484} & \ACORR{0,644} & \ACORR{0,672} \\
-sans les zones sûres & \ACORR{$-0{,}012$} & \ACORR{$\mathbf{-0{,}056}$} & \ACORR{$-0{,}022$} \\
-hasard (moyenne des 3 tirages) & \ACORR{$-0{,}013$} & \ACORR{$-0{,}037$} & \ACORR{$-0{,}012$} \\
-cartes de différence & \ACORR{$-0{,}010$} & \ACORR{$-0{,}028$} & \ACORR{$-0{,}019$} \\
-cartes, hors zones sûres & \ACORR{$-0{,}001$} & \ACORR{$-0{,}012$} & \ACORR{$-0{,}008$} \\
+référence & 0,491 & 0,645 & 0,667 \\
+sans les zones sûres & $\mathbf{-0{,}023}$ & $\mathbf{-0{,}067}$ & $+0{,}024$ \\
+hasard (moyenne des 3 tirages) & $-0{,}011$ & $-0{,}045$ & $\mathbf{-0{,}002}$ \\
+cartes de différence & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
+cartes, hors zones sûres & \AFAIRE{} & \AFAIRE{} & \AFAIRE{} \\
 \bottomrule
 \end{tabular}
 \end{table}

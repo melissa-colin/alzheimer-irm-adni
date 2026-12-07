@@ -549,17 +549,36 @@ caudé, ventricules, putamen
 \vfill
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm]
-  \node[box=c3, minimum width=3.4cm, minimum height=12mm, font=\normalsize] (a) at (0,0) {sans les\\zones sûres};
-  \node[box=gray, minimum width=3.4cm, minimum height=12mm, font=\normalsize] (b) at (4.6,0) {sans autant de\\zones au hasard};
-  \node[box=gray, minimum width=3.4cm, minimum height=12mm, font=\normalsize] (c) at (9.2,0) {sans les zones\\des cartes};
-  \foreach \n/\x in {a/0,b/4.6,c/9.2} {
-    \draw[arr] (\n.south) -- (\x,-1.25);
-    \node[font=\large, anchor=north] at (\x,-1.3) {perte ?};
-  }
+  \node[font=\small\semibold, anchor=south] at (2.2,0.35) {CN/AD : AUC};
+  \draw[gray!60] (4.2,0.2) -- (4.2,-2.9);
+  \node[font=\small, anchor=east] at (1.9,0.0) {zones sûres};
+  \fill[c3] (2.462,-0.2) rectangle (4.2,0.2);
+  \node[font=\small, anchor=west] at (4.25,0.0) {$-0{,}079$};
+  \node[font=\small, anchor=east] at (1.9,-0.75) {autant au hasard};
+  \fill[gray] (3.833,-0.95) rectangle (4.2,-0.55);
+  \node[font=\small, anchor=west] at (4.25,-0.75) {$-0{,}017$};
+  \node[font=\small, anchor=east] at (1.9,-1.5) {zones des cartes};
+  \fill[c5] (3.628,-1.7) rectangle (4.2,-1.3);
+  \node[font=\small, anchor=west] at (4.25,-1.5) {$-0{,}026$};
+  \node[font=\small, anchor=east] at (1.9,-2.25) {cartes, hors sûres};
+  \fill[c5!60] (3.980,-2.45) rectangle (4.2,-2.05);
+  \node[font=\small, anchor=west] at (4.25,-2.25) {$-0{,}010$};
+  \node[font=\small\semibold, anchor=south] at (7.8,0.35) {4 stades : kappa};
+  \draw[gray!60] (9.8,0.2) -- (9.8,-2.9);
+
+  \fill[c3] (8.326,-0.2) rectangle (9.8,0.2);
+  \node[font=\small, anchor=west] at (9.85,0.0) {$-0{,}067$};
+
+  \fill[gray] (8.810,-0.95) rectangle (9.8,-0.55);
+  \node[font=\small, anchor=west] at (9.85,-0.75) {$-0{,}045$};
+
+  \node[font=\small, text=muted] at (9.1,-1.5) {…};
+
+  \node[font=\small, text=muted] at (9.1,-2.25) {…};
 \end{tikzpicture}
 
-\vspace{6mm}
-\leg{zones sûres trouvées sur la validation ; on réentraîne le modèle à chaque fois}
+\vspace{3mm}
+\leg{baisse en validation par rapport au modèle complet, après réentraînement sans ces zones ; zones sûres trouvées sur la validation ; seed 42}
 \retenir{Si les zones sûres comptent vraiment, les retirer doit coûter plus que le hasard.}
 \end{frame}
 % NOTE (1:15, Aïche) : test fort (ROAR). Transition à la fin : « Manal va montrer les résultats et ce que chaque partie apporte. » Résultats à remplir avec les modèles finaux.
@@ -582,7 +601,7 @@ CNN seul & 0,76 & 0,83 & 0,63 & 0,28 & 0,33\\
 sans transformer & \semibold 0,88 & \semibold 0,92 & 0,72 & 0,44 & 0,65\\
 une seule tête & 0,84 & \semibold 0,92 & 0,71 & 0,47 & 0,66\\
 sélecteur sans scores & 0,85 & 0,88 & 0,66 & 0,41 & 0,58\\
-scores tirés du grading & 0,86 & \semibold 0,92 & {\color{muted}…} & {\color{muted}…} & {\color{muted}…}\\
+scores tirés du grading & 0,86 & \semibold 0,92 & 0,69 & 0,48 & \semibold 0,68\\
 \midrule
 $k = 8$ & 0,84 & \semibold 0,92 & \semibold 0,73 & \semibold 0,49 & 0,67\\
 $k = 16$ & 0,86 & 0,91 & 0,70 & 0,48 & 0,67\\
