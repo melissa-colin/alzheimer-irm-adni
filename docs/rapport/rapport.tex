@@ -135,10 +135,23 @@ en réentraînant le modèle sans ces zones.
   \node[box=c3] (avec) at (18.2,0.2) {tête « + âge, sexe »};
   \draw[arr] (tr.east) -- ++(0.3,0) |- (sans);
   \draw[arr] (tr.east) -- ++(0.3,0) |- (avec);
+  % seuils : la fin de chaque tête (score s, puis trois seuils appris, fixes à l'inférence)
+  \foreach \t/\y in {sans/1.7, avec/0.2} {
+    \draw[arr, violet] (\t.east) -- node[lbl, above, text=violet] {$s$} (20.75,\y);
+    \draw[violet!70, thick] (20.85,\y) -- (22.65,\y);
+    \foreach \x/\n in {21.3/1, 21.75/2, 22.2/3} {
+      \draw[violet, thick] (\x,\y-0.14) -- (\x,\y+0.14);
+      \node[font=\tiny, text=violet] at (\x,\y-0.3) {$b_\n$};
+    }
+    \draw[arr, violet] (22.75,\y) -- (23.2,\y) node[right, lbl, text=violet] {stade};
+  }
+  \node[lbl, text=violet, anchor=south] at (21.75,2.05) {seuils appris,\\fixes à l'inférence};
 \end{tikzpicture}}
 \caption{Architecture du modèle. Le sélecteur garde $k$ zones par patient ; seules ces zones passent
 dans le CNN 3D partagé, qui en fait des vecteurs ; le transformer les combine et deux têtes donnent la prédiction, sans
-et avec l'âge et le sexe. Les zones non gardées n'influencent pas la décision.}
+et avec l'âge et le sexe. Les zones non gardées n'influencent pas la décision. \modif{Chaque tête donne
+un score de gravité $s$ ; trois seuils $b_1 < b_2 < b_3$, appris à l'entraînement puis fixes, le
+découpent en stades : le stade est le nombre de seuils dépassés (un seul seuil en CN/AD).}}
 \label{fig:archi}
 \end{figure*}
 
@@ -427,7 +440,7 @@ sans peser sur la prédiction. Elles ne votent donc pas et servent de comparaiso
 la permutation (7), qui n'a de sens que sur un groupe. Ces méthodes se contredisent souvent~\cite{krishna2025disagreement} ; nous ne retenons
 donc une zone que si plusieurs la désignent. Une zone est \emph{sûre} si au moins 75~\% des
 méthodes la placent dans la première moitié des $k$ zones gardées (top~8 en CN/AD, top~12 en
-quatre stades). L'annexe~C montre l'explication
+quatre stades). La figure~\ref{fig:sujet} en annexe montre l'explication
 obtenue pour un patient.
 
 
@@ -801,16 +814,16 @@ donne la prédiction et un rapport d'explication.
 \section*{Annexes}
 \addcontentsline{toc}{section}{Annexes}
 
-\modif{Ces annexes donnent le détail des figures et des tableaux que le texte principal résume, une
-annexe par page : A les entrées du modèle, B l'explicabilité sur tout le test, C l'explication d'un
-patient, D les erreurs du modèle à quatre stades, E les chiffres détaillés des sections 6.1, 6.2 et 6.5.}
+\modif{Les annexes suivent l'ordre de l'article : l'annexe~A détaille les données et le prétraitement
+(section~3), l'annexe~B la méthode (sections~4 et~5), l'annexe~C les résultats (section~6).}
 
-\subsection*{A. Zones de l'atlas et cartes de différence}
+\subsection*{A. Données et prétraitement}
 
-Les 113 zones viennent de l'atlas probabiliste Harvard-Oxford (section~3). \modif{La figure~\ref{fig:zones}
-montre, pour chaque voxel, la zone la plus probable : chaque couleur est une zone, gauche et droite
-séparées. La figure~\ref{fig:cartes} montre les cartes de $d$ de Cohen qui servent à calculer les
-scores de pertinence : plus la couleur est vive, plus les deux groupes diffèrent à cet endroit.}
+\modif{Cette annexe montre les deux entrées que le prétraitement fabrique avant tout apprentissage
+(section~3) : le découpage du cerveau en 113 zones et les cartes de différence entre groupes, qui
+donnent le score de chaque zone. Sur la figure~\ref{fig:zones}, chaque couleur est une zone, gauche et
+droite séparées. Sur la figure~\ref{fig:cartes}, plus la couleur est vive, plus les deux groupes
+diffèrent à cet endroit.}
 
 \begin{figure}[H]
 \centering
@@ -833,76 +846,94 @@ ressort fortement alors que le modèle s'en sert peu (section~\ref{sec:zones}) :
 choix des zones, elles ne disent pas ce qui décide.}
 
 \clearpage
-\subsection*{B. Explicabilité sur tout le test}
+\subsection*{B. Détails de la méthode}
 
-\modif{Cette annexe complète la section~\ref{sec:zones}. La figure~\ref{fig:accord}a compare les
-rangements de zones des méthodes, deux à deux, pour le modèle CN/AD : rouge foncé quand deux méthodes
-rangent les zones dans le même ordre, blanc quand elles n'ont aucun lien, bleu quand elles s'opposent.
-La figure~\ref{fig:accord}b donne le consensus du modèle à quatre stades, à comparer à celui du modèle
-CN/AD (figure~\ref{fig:consensus}).}
+\modif{Cette annexe donne ce qu'il faut pour refaire le modèle de la section~4 : l'architecture de chaque
+partie (tableau~\ref{tab:archi}) et les réglages de l'entraînement (tableau~\ref{tab:hyper}).}
 
-\begin{figure}[H]
-\centering
-\begin{minipage}[b]{0.53\textwidth}\centering
-\includegraphics[height=9cm]{figures/cn_ad_accord_methodes.png}\\[1mm](a)
-\end{minipage}\hfill
-\begin{minipage}[b]{0.44\textwidth}\centering
-\includegraphics[height=9cm]{figures/stades_consensus_coupes.png}\\[1mm](b)
-\end{minipage}
-\caption{(a) Accord entre méthodes pour le modèle CN/AD : corrélation de Spearman entre leurs
-classements des zones (1 : même ordre, 0 : aucun lien), sur les zones souvent gardées ; numéros du
-tableau~\ref{tab:methodes}. (b) Consensus du modèle à quatre stades : part des méthodes, zones sûres,
-accord au voxel, voxels sûrs.}
-\label{fig:accord}
-\end{figure}
+\modif{\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lp{11cm}@{}}
+\toprule
+partie & détail \\
+\midrule
+entrée d'une zone & cube de $40^3$ voxels, 3 canaux : IRM dans la zone, probabilité de la zone, IRM autour ; zones droites retournées en miroir \\
+CNN des zones & 2 conv $3^3$ (16 canaux), puis 3 blocs résiduels (32, 64, 128 canaux ; 2 conv $3^3$ + raccourci conv $1^3$), max pooling entre les blocs ; BatchNorm et LeakyReLU ; moyenne et maximum sur le cube (256), linéaire $\to$ 128 \\
+sélecteur & 7 entrées par zone : score des cartes, score de la littérature, sens de la différence ($d$ moyen), taille de la zone, et 3 mesures du patient (intensité, part de liquide, part dans le cerveau) ; MLP $7 \to 32 \to 32 \to 1$ (GELU) ; $w = \sigma\big(a(4\,\mathrm{score} - 2) + \mathrm{MLP}\big)$ ; on garde les $k$ zones de plus fort poids \\
+tokens & $t_i = W h_i\, w_i + e_{z_i}$ : vecteur de la zone (normalisé, projeté en dimension 128) multiplié par son poids, plus un vecteur appris propre à la zone ; un token CLS appris en tête \\
+transformer & 2 couches, 4 têtes d'attention, dimension 128, couche cachée 512, dropout 0,3, normalisation avant chaque bloc \\
+têtes & « sans » : CLS ; « avec » : CLS + âge et sexe ; MLP $\to 64 \to 1$ (GELU, dropout) qui donne le score $s$ \\
+seuils & $b_1$ appris, $b_2 = b_1 + \mathrm{softplus}(e_1)$, $b_3 = b_2 + \mathrm{softplus}(e_2)$ ; départ $-1$ ; $0{,}31$ ; $1{,}63$ ; un seul seuil en CN/AD \\
+\bottomrule
+\end{tabular}
+\caption{\modif{Architecture du modèle, partie par partie.}}
+\label{tab:archi}
+\end{table}}
 
-\modif{\textbf{À retenir.} Les méthodes 4 à 10 forment un bloc rouge foncé : elles désignent les mêmes
-zones. L'attention brute (3) s'en écarte ; la fréquence de sélection (1) et les cartes de différence ne
-ressemblent pas aux méthodes de décision : elles disent où le modèle regarde, pas sur quoi il décide.
-Le modèle à quatre stades s'appuie sur les mêmes régions que le modèle CN/AD : hippocampes, amygdales
-et gyrus parahippocampiques.}
-
-\clearpage
-\subsection*{C. Rapport d'explication d'un sujet}
-\label{ann:sujet}
-
-Extraits du rapport d'explication du modèle CN/AD final pour un sujet AD du test (P(AD) = 93~\%). La
-première page du rapport, non reproduite, donne la prédiction et la liste des zones sûres. \modif{Ce
-rapport est ce que produit notre code pour un nouveau patient (section~5.1). La
-figure~\ref{fig:sujet}a range les zones de haut en bas par part de méthodes qui les désignent ; chaque
-colonne est une méthode et la couleur donne le rang de la zone dans cette méthode. La
-figure~\ref{fig:sujet}b replace ces résultats sur l'IRM du patient.}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[b]{0.6\textwidth}\centering
-\includegraphics[width=\linewidth,page=2,trim=20 25 20 0,clip]{figures/005_S_0814.pdf}\\[1mm](a)
-\end{minipage}\hfill
-\begin{minipage}[b]{0.37\textwidth}\centering
-\includegraphics[width=\linewidth,page=3,trim=60 70 60 70,clip]{figures/005_S_0814.pdf}\\[1mm](b)
-\end{minipage}
-\caption{(a) Rang de chaque zone dans chaque méthode (1 = la plus importante ; + : pousse vers la
-maladie ; pourcentage : part des méthodes qui la mettent dans leur top 8). (b) Sur l'IRM du sujet :
-Integrated Gradients et gradient~$\times$~entrée au voxel (rouge : vers la maladie), part des
-méthodes qui mettent chaque zone dans leur top, zones sûres.}
-\label{fig:sujet}
-\end{figure}
-
-\modif{\textbf{À retenir.} Pour ce patient, quatre zones sont sûres, toutes poussant vers la maladie :
-l'hippocampe droit (désigné par toutes les méthodes), le gyrus parahippocampique antérieur gauche,
-l'hippocampe gauche et le planum polare gauche. Ce sont les zones que le modèle utilise sur l'ensemble
-du test : l'explication d'un patient est cohérente avec celle du groupe.}
+\modif{\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & 1. CNN seul & 2. modèle complet, de bout en bout \\
+\midrule
+optimiseur & AdamW & AdamW \\
+learning rate & $3\cdot10^{-4}$ & $3\cdot10^{-4}$ ; $3\cdot10^{-5}$ pour le CNN \\
+weight decay & $10^{-4}$ & $10^{-2}$ \\
+batch size & 4 & 32 \\
+epochs (arrêt après) & 60 (15 sans progrès) & 60 (15 sans progrès) \\
+augmentation & translation de $\pm 2$ voxels & translation de $\pm 2$ voxels \\
+critère de validation & -- & AUC (CN/AD), BA4 (quatre stades) \\
+$k$ & -- & 16 (CN/AD), 24 (quatre stades) \\
+perte & cross-entropy par seuil, poids des classes rares & idem, sur les deux têtes \\
+\bottomrule
+\end{tabular}
+\caption{\modif{Réglages de l'entraînement, en deux étapes (section~4) ; cinq folds, cinq seeds.}}
+\label{tab:hyper}
+\end{table}}
 
 \clearpage
-\subsection*{D. Matrice de confusion du modèle à quatre stades}
+\subsection*{C. Résultats détaillés}
 
-\modif{Cette annexe détaille les erreurs du modèle à quatre stades (section~6.1). Chaque ligne est un
-vrai stade, chaque colonne un stade prédit ; une ligne se lit comme la répartition des patients de ce
-stade entre les prédictions.}
+\modif{Cette annexe donne les chiffres et les figures derrière la section~6 : la classification (C.1),
+l'explicabilité (C.2) et le test fort (C.3).}
+
+\subsubsection*{C.1. Classification}
+
+\modif{Le tableau~\ref{tab:mci} détaille le pronostic des MCI, la figure~\ref{fig:confusion} les erreurs
+du modèle à quatre stades et le tableau~\ref{tab:ordinal} les façons d'obtenir les quatre stades
+(section~6.1 et 6.2). Dans la matrice de confusion, chaque ligne est un vrai stade et chaque colonne
+un stade prédit.}
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+modèle & AUC & BA & sens. & spéc. \\
+\midrule
+CN/AD & 0,637 {\scriptsize[0,48 ; 0,78]} & 0,607 {\scriptsize[0,49 ; 0,73]} & 0,68 & 0,54 \\
+\quad 5 seeds & 0,630 $\pm$ 0,015 & 0,624 $\pm$ 0,014 & 0,72 & 0,53 \\
+\midrule
+quatre stades & 0,712 {\scriptsize[0,57 ; 0,84]} & 0,657 {\scriptsize[0,54 ; 0,77]} & 0,85 & 0,46 \\
+\quad 5 seeds & 0,716 $\pm$ 0,004 & 0,672 $\pm$ 0,013 & 0,81 & 0,54 \\
+\bottomrule
+\end{tabular}
+\caption{sMCI contre pMCI sur les 60 MCI du test. Seed 42 avec IC à 95~\%, puis moyenne $\pm$
+écart-type sur cinq seeds.}
+\label{tab:mci}
+\end{table}
+
+\modif{\textbf{Pronostic des MCI.} Le modèle à quatre stades, qui a vu des MCI à l'entraînement, fait
+mieux que le modèle CN/AD appliqué aux MCI (AUC 0,72 contre 0,63 sur cinq seeds). Il reconnaît bien
+les pMCI (sensibilité 0,81) mais range encore trop de sMCI parmi les malades (spécificité 0,54). Les
+intervalles de confiance, larges avec 60 sujets, se recouvrent.}
 
 \begin{figure}[H]
 \centering
-\resizebox{0.62\textwidth}{!}{%
+\resizebox{0.45\textwidth}{!}{%
 \begin{tikzpicture}[x=1.5cm, y=1.0cm]
   \foreach \lab [count=\i from 0] in {CN (46),sMCI (26),pMCI (34),AD (38)}
     \node[anchor=east, font=\small] at (-0.6,-\i) {\lab};
@@ -933,38 +964,6 @@ stade le plus difficile : seuls 4 sur 26 sont bien classés, les autres partent 
 ou AD (6). À l'IRM, un sMCI ressemble à un sain ou à un pMCI ; seule l'évolution les distingue. Les
 pMCI se partagent entre pMCI (14) et AD (15), ce qui reste une erreur d'un seul stade.}
 
-\clearpage
-\subsection*{E. Tableaux détaillés}
-
-\modif{Ces tableaux donnent les chiffres complets derrière trois résultats du texte : le pronostic des
-MCI (section~\ref{sec:mci}), les façons d'obtenir les quatre stades (section~6.2) et le test fort
-(section~6.5).}
-
-\begin{table}[H]
-\centering\small
-\setlength{\tabcolsep}{6pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-modèle & AUC & BA & sens. & spéc. \\
-\midrule
-CN/AD & 0,637 {\scriptsize[0,48 ; 0,78]} & 0,607 {\scriptsize[0,49 ; 0,73]} & 0,68 & 0,54 \\
-\quad 5 seeds & 0,630 $\pm$ 0,015 & 0,624 $\pm$ 0,014 & 0,72 & 0,53 \\
-\midrule
-quatre stades & 0,712 {\scriptsize[0,57 ; 0,84]} & 0,657 {\scriptsize[0,54 ; 0,77]} & 0,85 & 0,46 \\
-\quad 5 seeds & 0,716 $\pm$ 0,004 & 0,672 $\pm$ 0,013 & 0,81 & 0,54 \\
-\bottomrule
-\end{tabular}
-\caption{sMCI contre pMCI sur les 60 MCI du test. Seed 42 avec IC à 95~\%, puis moyenne $\pm$
-écart-type sur cinq seeds.}
-\label{tab:mci}
-\end{table}
-
-\modif{\textbf{Pronostic des MCI.} Le modèle à quatre stades, qui a vu des MCI à l'entraînement, fait
-mieux que le modèle CN/AD appliqué aux MCI (AUC 0,72 contre 0,63 sur cinq seeds). Il reconnaît bien
-les pMCI (sensibilité 0,81) mais range encore trop de sMCI parmi les malades (spécificité 0,54). Les
-intervalles de confiance, larges avec 60 sujets, se recouvrent.}
-
 \begin{table}[H]
 \centering\small
 \setlength{\tabcolsep}{6pt}
@@ -988,6 +987,67 @@ CNN 4 stades, de bout en bout (final) & 0,489 & 0,479 & 0,652 & 0,712 \\
 mais une validation plus faible et un kappa plus bas : ce CNN n'a pas appris à séparer les stades
 intermédiaires. Entraîner le CNN sur les quatre stades puis tout le modèle de bout en bout donne le
 meilleur kappa et la meilleure AUC sMCI/pMCI, d'où notre choix.}
+
+\clearpage
+\subsubsection*{C.2. Explicabilité}
+\label{ann:sujet}
+
+\modif{Cette partie complète la section~\ref{sec:zones}. La figure~\ref{fig:accord}a compare les
+rangements de zones des méthodes deux à deux pour le modèle CN/AD : rouge foncé quand deux méthodes
+rangent les zones dans le même ordre, blanc quand elles n'ont aucun lien, bleu quand elles
+s'opposent ; la figure~\ref{fig:accord}b donne le consensus du modèle à quatre stades.}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[b]{0.53\textwidth}\centering
+\includegraphics[height=9cm]{figures/cn_ad_accord_methodes.png}\\[1mm](a)
+\end{minipage}\hfill
+\begin{minipage}[b]{0.44\textwidth}\centering
+\includegraphics[height=9cm]{figures/stades_consensus_coupes.png}\\[1mm](b)
+\end{minipage}
+\caption{(a) Accord entre méthodes pour le modèle CN/AD : corrélation de Spearman entre leurs
+classements des zones (1 : même ordre, 0 : aucun lien), sur les zones souvent gardées ; numéros du
+tableau~\ref{tab:methodes}. (b) Consensus du modèle à quatre stades : part des méthodes, zones sûres,
+accord au voxel, voxels sûrs.}
+\label{fig:accord}
+\end{figure}
+
+\modif{\textbf{À retenir.} Les méthodes 4 à 10 forment un bloc rouge foncé : elles désignent les mêmes
+zones. L'attention brute (3) s'en écarte ; la fréquence de sélection (1) et les cartes de différence ne
+ressemblent pas aux méthodes de décision : elles disent où le modèle regarde, pas sur quoi il décide.
+Le modèle à quatre stades s'appuie sur les mêmes régions que le modèle CN/AD : hippocampes, amygdales
+et gyrus parahippocampiques.}
+
+\clearpage
+\modif{La figure~\ref{fig:sujet} donne des extraits du rapport que produit notre code pour un nouveau
+patient (section~5.1), ici un sujet AD du test (P(AD) = 93~\%) expliqué par le modèle CN/AD final. La
+première page du rapport, non reproduite, donne la prédiction et la liste des zones sûres. En (a),
+les zones sont rangées de haut en bas par part de méthodes qui les désignent ; chaque colonne est une
+méthode et la couleur donne le rang de la zone. En (b), ces résultats sont replacés sur l'IRM du
+patient.}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[b]{0.6\textwidth}\centering
+\includegraphics[width=\linewidth,page=2,trim=20 25 20 0,clip]{figures/005_S_0814.pdf}\\[1mm](a)
+\end{minipage}\hfill
+\begin{minipage}[b]{0.37\textwidth}\centering
+\includegraphics[width=\linewidth,page=3,trim=60 70 60 70,clip]{figures/005_S_0814.pdf}\\[1mm](b)
+\end{minipage}
+\caption{(a) Rang de chaque zone dans chaque méthode (1 = la plus importante ; + : pousse vers la
+maladie ; pourcentage : part des méthodes qui la mettent dans leur top 8). (b) Sur l'IRM du sujet :
+Integrated Gradients et gradient~$\times$~entrée au voxel (rouge : vers la maladie), part des
+méthodes qui mettent chaque zone dans leur top, zones sûres.}
+\label{fig:sujet}
+\end{figure}
+
+\modif{\textbf{À retenir.} Pour ce patient, quatre zones sont sûres, toutes poussant vers la maladie :
+l'hippocampe droit (désigné par toutes les méthodes), le gyrus parahippocampique antérieur gauche,
+l'hippocampe gauche et le planum polare gauche. Ce sont les zones que le modèle utilise sur l'ensemble
+du test : l'explication d'un patient est cohérente avec celle du groupe.}
+
+\clearpage
+\subsubsection*{C.3. Test fort}
 
 \begin{table}[H]
 \centering\small
