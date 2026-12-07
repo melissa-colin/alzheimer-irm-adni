@@ -25,7 +25,8 @@
 \definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
 \usepackage[breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
 
-\newcommand{\ACORR}[1]{\textcolor{red}{#1}}   % valeur à recalculer
+\newcommand{\ACORR}[1]{\textcolor{red}{#1}}
+\newcommand{\modif}[1]{{\color{violet}#1}}   % modifications après la soutenance   % valeur à recalculer
 \newcommand{\AFAIRE}[1]{\textcolor{red}{[#1]}}
 \newcommand{\MAJ}[1]{\textcolor{orange}{#1}}
 \newcommand{\zone}[1]{\textsf{#1}}
@@ -157,7 +158,16 @@ fois, à la fin.
 et la tâche ordinale CN~$<$~sMCI~$<$~pMCI~$<$~AD (144 sujets de test).
 Les métriques sont l'accuracy équilibrée
 (BA), l'AUC, et pour l'ordinal la BA à quatre classes (BA4, hasard 0,25) et le kappa de Cohen à
-pondération quadratique, qui pénalise plus une erreur de deux stades. La prédiction de test
+pondération quadratique, qui pénalise plus une erreur de deux stades. \modif{Nous traitons les
+quatre stades comme une classification ordinale : le modèle ne choisit pas entre quatre classes
+indépendantes, il place chaque patient sur un axe de gravité, et des seuils découpent cet axe en
+quatre stades (section~\ref{sec:tetes}). Une erreur a donc une distance : prédire sMCI pour un CN
+est moins grave que prédire AD. La BA4 ne voit pas cette distance, elle compte toutes les erreurs
+pareil. Le kappa pondéré la prend en compte : $\kappa = 1 - \sum_{i,j} w_{ij} O_{ij} / \sum_{i,j}
+w_{ij} E_{ij}$, où $O$ est la matrice de confusion, $E$ celle qu'on obtiendrait au hasard avec les
+mêmes proportions, et $w_{ij} = (i-j)^2$ le coût d'une erreur de $|i-j|$ stades. Il vaut 1 si
+toutes les prédictions sont justes et 0 au niveau du hasard. Un kappa élevé avec une BA4 moyenne
+signifie que les erreurs restent entre stades voisins.} La prédiction de test
 est la moyenne des cinq modèles de la validation croisée. Les intervalles de confiance à 95~\%
 sont obtenus en retirant 2\,000 fois au hasard, avec remise, les sujets du test.
 
@@ -299,14 +309,21 @@ c'est le résumé du patient.
 \label{fig:token}
 \end{figure}
 
-\paragraph{Têtes.} Deux têtes lisent le résumé du patient : la tête \og sans \fg{} ne voit que
+\paragraph{Têtes.}\label{sec:tetes} Deux têtes lisent le résumé du patient : la tête \og sans \fg{} ne voit que
 lui, donc que l'image ; la tête \og avec \fg{} reçoit en plus l'âge et le sexe. Les deux tâches
 utilisent la même tête : un petit MLP donne un score de gravité $s$, puis des
 seuils appris $b_1 < b_2 < \dots$ découpent cet axe. Il y a un seuil pour CN/AD et trois pour les
 quatre stades (CN < sMCI < pMCI < AD). La probabilité de dépasser le seuil $j$ est
 $\sigma(s - b_j)$ et la classe prédite est le nombre de seuils dépassés, comme dans
 CORAL~\cite{cao2020rank}. Chaque seuil est appris comme un problème binaire (cross-entropy), en
-donnant plus de poids aux classes rares. Les deux têtes sont entraînées ensemble et évaluées
+donnant plus de poids aux classes rares. \modif{Les seuils ne sont pas fixés à la main : ce sont
+des paramètres du réseau, appris par descente de gradient en même temps que le reste. Pour qu'ils
+restent dans l'ordre, nous apprenons $b_1$ et deux écarts rendus positifs (softplus) :
+$b_2 = b_1 + \mathrm{softplus}(e_1)$, $b_3 = b_2 + \mathrm{softplus}(e_2)$. En pratique, ils bougent
+à peine de leur valeur de départ ($-1{,}00$ ; $0{,}31$ ; $1{,}63$) et valent $-1{,}01$ ; $0{,}32$ ;
+$1{,}66$ dans les cinq folds : comme le score $s$ est libre, c'est lui qui s'ajuste. Le réseau
+apprend où placer chaque patient par rapport à des repères également espacés
+(figure~\ref{fig:seuils}).} Les deux têtes sont entraînées ensemble et évaluées
 séparément. À l'inférence, nous utilisons la tête \og avec \fg{} ; la tête \og sans \fg{} oblige le reste du modèle à tirer l'information de l'image,
 alors qu'une tête seule avec l'âge pourrait surtout s'appuyer sur lui, très lié au stade.
 
@@ -474,6 +491,15 @@ alertes (spécificité 0,76). Le CNN de Wen \etal sur les deux hippocampes fait 
 utilise le plus (section~\ref{sec:zones}). Notre modèle ne regarde que 16 zones nommées, choisies
 pour chaque patient, quand AXIAL lit 40 coupes entières.
 
+\modif{\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{\input{figures/seuils.tex}}
+\caption{\modif{Score de gravité $s$ de chaque patient du test pour le modèle à quatre stades
+(seed 42, moyenne des cinq folds), rangé par stade réel, et les trois seuils appris. La classe
+prédite est le nombre de seuils dépassés.}}
+\label{fig:seuils}
+\end{figure}}
+
 \paragraph{Quatre stades.} Sur cinq seeds, le modèle à quatre stades obtient au test une BA4 de
 0,487 $\pm$ 0,006 et un kappa de 0,675 $\pm$ 0,012, avec 85~\% de prédictions exactes ou à un stade
 près. Le classement ordinal de Li \etal~\cite{li2017deep}, réentraîné sur notre découpage, obtient
@@ -559,6 +585,34 @@ directement la tête ordinale. La tête ordinale sur les vecteurs du CNN CN/AD, 
 CNN sur les quatre classes améliore la validation, et l'ajuster de bout en bout avec le reste
 l'améliore encore.
 
+
+\modif{\paragraph{Choisir les seuils.} Les seuils appris sont-ils un bon choix ? Sans réentraîner,
+nous gardons les scores $s$ du modèle final et remplaçons ses seuils par d'autres, choisis fold par
+fold sur la validation, puis nous mesurons le test (tableau~\ref{tab:seuils}, cinq seeds). Chercher
+les seuils qui maximisent la BA4 ou le kappa de validation ne fait pas mieux : avec une trentaine
+de sujets par fold et par stade, ces seuils collent à la validation. Placer les seuils pour
+retrouver les proportions des stades donne un résultat proche. Les seuils appris restent le
+meilleur choix, et ils ne demandent aucune étape de plus.
+
+\begin{table}[h]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+seuils & BA4 & kappa \\
+\midrule
+appris (modèle final) & \textbf{0,487} $\pm$ 0,006 & \textbf{0,675} $\pm$ 0,012 \\
+appris, vote des folds & 0,477 $\pm$ 0,016 & 0,665 $\pm$ 0,008 \\
+max. de la BA4 de validation, vote & 0,477 $\pm$ 0,029 & 0,650 $\pm$ 0,008 \\
+max. du kappa de validation, vote & 0,485 $\pm$ 0,013 & 0,662 $\pm$ 0,018 \\
+proportions des stades, vote & 0,484 $\pm$ 0,015 & 0,670 $\pm$ 0,008 \\
+\bottomrule
+\end{tabular}
+\caption{\modif{Façons de choisir les trois seuils sur les mêmes scores, test, cinq seeds. \og Vote
+des folds \fg{} : chaque fold donne une classe et les cinq votent, alors que le modèle final moyenne
+les probabilités.}}
+\label{tab:seuils}
+\end{table}}
 
 \paragraph{Résultats de l'ablation.} Le CNN seul est nettement en dessous sur toutes les colonnes
 (BA4 0,28 contre 0,49) : choisir puis combiner les zones fait l'essentiel du gain. Le sélecteur
