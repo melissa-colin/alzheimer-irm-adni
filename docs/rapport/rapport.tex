@@ -409,33 +409,22 @@ votent.
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
 Méthode & Entrée & BA & AUC & BA & AUC & BA4 & kappa \\
 \midrule
-\multicolumn{8}{@{}l}{\emph{Refaits sur notre découpage}} \\
 \quad SVM~\cite{wen2020convolutional} & cerveau entier & 0,81 & 0,87 & 0,55 & 0,57 & -- & -- \\
 \quad CNN 3D~\cite{wen2020convolutional} & cerveau entier & 0,85 & 0,90 & 0,61 & 0,62 & -- & -- \\
 \quad CNN 3D~\cite{wen2020convolutional} & hippocampes & \textbf{0,87} & 0,93 & 0,66 & \textbf{0,74} & -- & -- \\
 \quad Deep ordinal ranking~\cite{li2017deep} & hippocampes & -- & -- & 0,64 & 0,70 & 0,47 & \textbf{0,69} \\
 \quad HOPE~\cite{wang2024hope} & cerveau entier & 0,76 & 0,85 & 0,59 & 0,63 & 0,39 & 0,58 \\
 \quad AXIAL~\cite{lozupone2026axial} & coupes axiales & 0,84 & \textbf{0,95} & 0,65 & 0,68 & -- & -- \\
+\quad \modif{VoxCNN~\cite{korolev2017residual}} & \modif{cerveau entier} & \modif{\AFAIRE{}} & \modif{\AFAIRE{}} & \modif{\AFAIRE{}} & \modif{\AFAIRE{}} & \modif{--} & \modif{--} \\
+\quad \modif{VoxResNet~\cite{korolev2017residual}} & \modif{cerveau entier} & \modif{\AFAIRE{}} & \modif{\AFAIRE{}} & \modif{\AFAIRE{}} & \modif{\AFAIRE{}} & \modif{--} & \modif{--} \\
+\quad \modif{MedicalNet~\cite{chen2019med3d}} & \modif{cerveau entier} & \modif{\AFAIRE{}} & \modif{\AFAIRE{}} & \modif{\AFAIRE{}} & \modif{\AFAIRE{}} & \modif{--} & \modif{--} \\
+\quad \modif{DenseNet-121 3D~\cite{huang2017densely}} & \modif{cerveau entier} & \modif{\AFAIRE{}} & \modif{\AFAIRE{}} & \modif{\AFAIRE{}} & \modif{\AFAIRE{}} & \modif{--} & \modif{--} \\
 \rowcolor{gray!12}\quad \textbf{Notre modèle} & 113 zones & 0,86 & 0,91 & \textbf{0,67} & 0,72 & \textbf{0,49} & 0,68 \\
-\midrule
-\multicolumn{8}{@{}l}{\emph{Publiés, sur d'autres sujets d'ADNI et d'autres découpages}} \\
-\quad SVM~\cite{wen2020convolutional} & cerveau entier & 0,88 & -- & 0,75 & -- & -- & -- \\
-\quad CNN 3D~\cite{wen2020convolutional} & cerveau entier & 0,82 & -- & 0,69 & -- & -- & -- \\
-\quad CNN 3D~\cite{wen2020convolutional} & hippocampes & 0,89 & -- & 0,74 & -- & -- & -- \\
-\quad CNN 3D multi-patchs~\cite{wen2020convolutional} & patchs & 0,81 & -- & 0,70 & -- & -- & -- \\
-\quad LDMIL~\cite{liu2018landmark} & patchs & 0,91$^\dagger$ & 0,96 & 0,77$^\dagger$ & 0,78 & -- & -- \\
-\quad HybNet~\cite{lian2022attention} & patchs & 0,92$^\dagger$ & 0,97 & 0,83$^\dagger$ & 0,79 & -- & -- \\
-\quad Deep grading~\cite{nguyen2021deep} & patchs, structures & 0,87 & -- & 0,74 & -- & -- & -- \\
-\quad M3T~\cite{jang2022m3t} & cerveau entier & 0,93$^\dagger$ & 0,96 & -- & -- & -- & -- \\
-\quad Deep ordinal ranking~\cite{li2017deep} & hippocampes & -- & 0,94 & -- & -- & 0,47 & -- \\
-\quad HOPE~\cite{wang2024hope} & cerveau entier & -- & -- & 0,72$^\dagger$ & 0,71 & -- & -- \\
-\quad AXIAL~\cite{lozupone2026axial} & coupes axiales & 0,86$^\dagger$ & -- & 0,73$^\dagger$ & -- & -- & -- \\
 \bottomrule
 \end{tabular}
-\caption{Résultats au test. En haut, méthodes refaites sur notre découpage, avec nos IRM (en gras : le
-meilleur sur notre découpage) ; en bas, chiffres publiés, ordre de grandeur seulement. BA : accuracy
-équilibrée ; $^\dagger$ accuracy simple ; -- : non rapporté. sMCI/pMCI : notre modèle à quatre stades ;
-CNN de Wen \etal : ajusté sur les MCI ; SVM : modèle CN/AD appliqué aux MCI. Nous : moyenne de 5 seeds.}
+\caption{Résultats au test. \modif{Toutes les méthodes sont réentraînées sur notre découpage, avec nos
+IRM} (en gras : le meilleur). BA : accuracy équilibrée ; -- : tâche non traitée par la méthode. sMCI/pMCI : notre modèle à quatre stades ;
+\modif{réseaux de Wen \etal, AXIAL, Korolev \etal, MedicalNet et DenseNet : ajustés sur les MCI depuis leur modèle CN/AD} ; SVM : modèle CN/AD appliqué aux MCI. Nous : moyenne de 5 seeds.}
 \label{tab:sota}
 \end{table*}
 
@@ -476,9 +465,10 @@ pas dans leur choix.
 \subsection{Performances de classification}
 \label{sec:finaux}
 
-Le tableau~\ref{tab:sota} donne nos résultats sur les trois tâches, à côté des résultats publiés sur
-ADNI. Ces derniers viennent d'autres sujets et d'autres découpages : la comparaison donne un ordre
-de grandeur, pas un classement.
+Le tableau~\ref{tab:sota} donne nos résultats sur les trois tâches, à côté de \modif{méthodes de
+référence réentraînées sur exactement les mêmes sujets et le même découpage. Les chiffres publiés
+viennent d'autres sujets d'ADNI et d'autres découpages, souvent avec des fuites de données entre
+entraînement et test~\cite{wen2020convolutional} : nous ne nous comparons pas à eux.}
 
 
 
@@ -718,8 +708,9 @@ l'état de l'art donnent des résultats du même ordre que les nôtres (tableau~
 a la meilleure AUC CN/AD, un CNN sur les seuls hippocampes la meilleure BA CN/AD et la meilleure AUC
 sMCI/pMCI, Li \etal le meilleur kappa ; notre modèle a la meilleure BA sMCI/pMCI et la meilleure BA4.
 Aucune méthode ne domine partout, et les écarts restent petits face à la taille du test : 84 sujets
-en CN/AD, avec un intervalle de confiance d'environ $\pm 0{,}08$ sur la BA. Les chiffres publiés,
-sur d'autres sujets, sont plus hauts que ceux obtenus en réentraînant les mêmes méthodes chez nous.
+en CN/AD, avec un intervalle de confiance d'environ $\pm 0{,}08$ sur la BA. \modif{Les chiffres
+publiés, sur d'autres sujets, sont plus hauts que ceux obtenus en réentraînant les mêmes méthodes
+chez nous.}
 Le pronostic des MCI reste difficile pour toutes les méthodes.
 
 \paragraph{Limites.} Les IRM sont à 1,5~T et l'alignement fourni n'est pas parfait : une zone de
