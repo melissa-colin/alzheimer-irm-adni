@@ -448,7 +448,7 @@ votent.
 \toprule
  & & \multicolumn{2}{c}{CN contre AD} & \multicolumn{2}{c}{sMCI contre pMCI} & \multicolumn{2}{c}{4 stades} \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
-Méthode & Entrée & BA & AUC & BA & AUC & BA4 & kappa \\
+Méthode & Entrée & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA4\,$\uparrow$ & kappa\,$\uparrow$ \\
 \midrule
 \quad SVM~\cite{wen2020convolutional} & cerveau entier & 0,81 & 0,87 & 0,55 & 0,57 & -- & -- \\
 \quad CNN 3D~\cite{wen2020convolutional} & cerveau entier & 0,85 & 0,90 & 0,61 & 0,62 & -- & -- \\
@@ -464,7 +464,7 @@ Méthode & Entrée & BA & AUC & BA & AUC & BA4 & kappa \\
 \bottomrule
 \end{tabular}
 \caption{Résultats au test. \modif{Toutes les méthodes sont réentraînées sur notre découpage, avec nos
-IRM} (en gras : le meilleur). BA : accuracy équilibrée ; -- : tâche non traitée par la méthode. sMCI/pMCI : notre modèle à quatre stades ;
+IRM} (en gras : le meilleur\modif{ ; $\uparrow$ : plus haut est mieux}). BA : accuracy équilibrée ; -- : tâche non traitée par la méthode. sMCI/pMCI : notre modèle à quatre stades ;
 \modif{réseaux de Wen \etal, AXIAL, Korolev \etal, MedicalNet et DenseNet : ajustés sur les MCI depuis leur modèle CN/AD} ; SVM : modèle CN/AD appliqué aux MCI. \modif{DenseNet : batch size 16, ses probabilités sont mal calibrées (sensibilité 1,00, spécificité 0,33 en CN/AD), d'où une BA basse malgré une bonne AUC.} Nous : moyenne de 5 seeds.}
 \label{tab:sota}
 \end{table*}
@@ -552,34 +552,32 @@ stade (CN 0,92 ; sMCI 1,45 ; pMCI 2,01 ; AD 2,30 sur 3), mais les distributions 
 \toprule
  & \multicolumn{2}{c}{CN contre AD} & \multicolumn{2}{c}{sMCI contre pMCI} & \multicolumn{2}{c}{4 stades} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
- & BA & AUC & BA & AUC & BA4 & kappa \\
+ & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA4\,$\uparrow$ & kappa\,$\uparrow$ \\
 \midrule
-\rowcolor{gray!12}\textbf{modèle final} ($k=16$ en CN/AD, $24$ en 4 stades) & \textbf{0,860} & \textbf{0,911} & \textbf{0,672} & \textbf{0,716} & \textbf{0,487} & \textbf{0,675} \\
+\rowcolor{gray!12}modèle final ($k=16$ en CN/AD, $24$ en 4 stades) & 0,860 & 0,911 & 0,672 & \textbf{0,716} & 0,487 & \textbf{0,675} \\
 \quad {\footnotesize\emph{écart-type entre seeds}} & {\footnotesize 0,020} & {\footnotesize 0,010} & {\footnotesize 0,013} & {\footnotesize 0,004} & {\footnotesize 0,006} & {\footnotesize 0,012} \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{On change une seule partie}} \\
-\quad CNN seul : ni sélecteur ni transformer & 0,757\,$\downarrow$ & 0,831\,$\downarrow$ & 0,548\,$\downarrow$ & 0,629\,$\downarrow$ & 0,278\,$\downarrow$ & 0,330\,$\downarrow$ \\
-\quad sans transformer : moyenne des zones gardées & {\color{gray}0,877} & {\color{gray}0,916} & 0,618\,$\downarrow$ & 0,705\,$\downarrow$ & 0,444\,$\downarrow$ & {\color{gray}0,663} \\
-\quad une seule tête (sans la tête « sans ») & {\color{gray}0,855} & {\color{gray}0,914} & {\color{gray}0,695} & 0,702\,$\downarrow$ & {\color{gray}0,498} & {\color{gray}0,674} \\
-\quad sélecteur sans les scores des zones & {\color{gray}0,831} & {\color{gray}0,898} & 0,588\,$\downarrow$ & 0,659\,$\downarrow$ & 0,400\,$\downarrow$ & 0,579\,$\downarrow$ \\
-\quad scores des zones tirés du grading & {\color{gray}0,872} & {\color{gray}0,924} & 0,631\,$\downarrow$ & 0,682\,$\downarrow$ & 0,464\,$\downarrow$ & {\color{gray}0,656} \\
+\quad CNN seul : ni sélecteur ni transformer & 0,757 & 0,831 & 0,548 & 0,629 & 0,278 & 0,330 \\
+\quad sans transformer : moyenne des zones gardées & \textbf{0,877} & 0,916 & 0,618 & 0,705 & 0,444 & 0,663 \\
+\quad une seule tête (sans la tête « sans ») & 0,855 & 0,914 & \textbf{0,695} & 0,702 & \textbf{0,498} & 0,674 \\
+\quad sélecteur sans les scores des zones & 0,831 & 0,898 & 0,588 & 0,659 & 0,400 & 0,579 \\
+\quad scores des zones tirés du grading & 0,872 & \textbf{0,924} & 0,631 & 0,682 & 0,464 & 0,656 \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Nombre de zones gardées $k$}} \\
-\quad $k=8$ & {\color{gray}0,852} & {\color{gray}0,916} & {\color{gray}0,654} & {\color{gray}0,702} & {\color{gray}0,491} & 0,651\,$\downarrow$ \\
-\quad $k=16$ & \textit{0,860} & \textit{0,911} & 0,643\,$\downarrow$ & 0,701\,$\downarrow$ & {\color{gray}0,485} & {\color{gray}0,669} \\
-\quad $k=24$ & {\color{gray}0,854} & {\color{gray}0,912} & \textit{0,672} & \textit{0,716} & \textit{0,487} & \textit{0,675} \\
-\quad $k=48$ & {\color{gray}0,863} & {\color{gray}0,914} & 0,630\,$\downarrow$ & 0,695\,$\downarrow$ & {\color{gray}0,465} & {\color{gray}0,654} \\
+\quad $k=8$ & 0,852 & 0,916 & 0,654 & 0,702 & 0,491 & 0,651 \\
+\quad $k=16$ & 0,860 & 0,911 & 0,643 & 0,701 & 0,485 & 0,669 \\
+\quad $k=24$ & 0,854 & 0,912 & 0,672 & \textbf{0,716} & 0,487 & \textbf{0,675} \\
+\quad $k=48$ & 0,863 & 0,914 & 0,630 & 0,695 & 0,465 & 0,654 \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Entraînement}} \\
-\quad CNN gelé après son entraînement seul & {\color{gray}0,869} & {\color{gray}0,914} & {\color{gray}0,658} & {\color{gray}0,692} & 0,459\,$\downarrow$ & 0,640\,$\downarrow$ \\
-\quad tout depuis zéro, sans pré-entraîner le CNN & {\color{gray}0,858} & {\color{gray}0,904} & 0,603\,$\downarrow$ & 0,655\,$\downarrow$ & 0,331\,$\downarrow$ & 0,466\,$\downarrow$ \\
+\quad CNN gelé après son entraînement seul & 0,869 & 0,914 & 0,658 & 0,692 & 0,459 & 0,640 \\
+\quad tout depuis zéro, sans pré-entraîner le CNN & 0,858 & 0,904 & 0,603 & 0,655 & 0,331 & 0,466 \\
 \bottomrule
 \end{tabular}
 \caption{\modif{Ablation au test : chaque ligne change une seule chose au modèle final (première ligne), tout le
-reste étant entraîné de la même façon (de bout en bout, même $k$ sauf dans le bloc $k$). Moyenne de cinq seeds.
-On compare chaque variante au modèle final par un test de Welch sur les seeds : $\downarrow$, baisse
-significative ($p < 0{,}05$) ; en gris, pas de différence significative avec le modèle final ; aucune variante
-n'est significativement meilleure. En italique, les valeurs du modèle final lui-même. Le CNN seul est un seul CNN
+reste étant entraîné de la même façon (de bout en bout, même $k$ sauf dans le bloc $k$). Moyenne de cinq seeds ;
+$\uparrow$ : plus haut est mieux ; en gras, le meilleur de chaque colonne. Le CNN seul est un seul CNN
 (pas de seed). Sélecteur sans scores, $k=48$ et entraînement depuis zéro : CNN appliqué par paquets de 4
 patients pour tenir en mémoire.}}
 \label{tab:ablation}
@@ -635,7 +633,7 @@ meilleur choix, et ils ne demandent aucune étape de plus.
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcc@{}}
 \toprule
-seuils & BA4 & kappa \\
+seuils & BA4\,$\uparrow$ & kappa\,$\uparrow$ \\
 \midrule
 appris (modèle final) & \textbf{0,487} $\pm$ 0,006 & \textbf{0,675} $\pm$ 0,012 \\
 appris, vote des folds & 0,477 $\pm$ 0,016 & 0,665 $\pm$ 0,008 \\
@@ -644,7 +642,7 @@ max. du kappa de validation, vote & 0,485 $\pm$ 0,013 & 0,662 $\pm$ 0,018 \\
 proportions des stades, vote & 0,484 $\pm$ 0,015 & 0,670 $\pm$ 0,008 \\
 \bottomrule
 \end{tabular}
-\caption{\modif{Façons de choisir les trois seuils sur les mêmes scores, test, cinq seeds. \og Vote
+\caption{\modif{Façons de choisir les trois seuils sur les mêmes scores, test, cinq seeds ; $\uparrow$ : plus haut est mieux, en gras le meilleur. \og Vote
 des folds \fg{} : chaque fold donne une classe et les cinq votent, alors que le modèle final moyenne
 les probabilités.}}
 \label{tab:seuils}
@@ -906,17 +904,17 @@ un stade prédit.}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-modèle & AUC & BA & sens. & spéc. \\
+modèle & \modif{AUC\,$\uparrow$} & \modif{BA\,$\uparrow$} & \modif{sens.\,$\uparrow$} & \modif{spéc.\,$\uparrow$} \\
 \midrule
-CN/AD & 0,637 {\scriptsize[0,48 ; 0,78]} & 0,607 {\scriptsize[0,49 ; 0,73]} & 0,68 & 0,54 \\
+CN/AD & 0,637 {\scriptsize[0,48 ; 0,78]} & 0,607 {\scriptsize[0,49 ; 0,73]} & 0,68 & \modif{\textbf{0,54}} \\
 \quad 5 seeds & 0,630 $\pm$ 0,015 & 0,624 $\pm$ 0,014 & 0,72 & 0,53 \\
 \midrule
-quatre stades & 0,712 {\scriptsize[0,57 ; 0,84]} & 0,657 {\scriptsize[0,54 ; 0,77]} & 0,85 & 0,46 \\
-\quad 5 seeds & 0,716 $\pm$ 0,004 & 0,672 $\pm$ 0,013 & 0,81 & 0,54 \\
+quatre stades & 0,712 {\scriptsize[0,57 ; 0,84]} & 0,657 {\scriptsize[0,54 ; 0,77]} & \modif{\textbf{0,85}} & 0,46 \\
+\quad 5 seeds & \modif{\textbf{0,716}} $\pm$ 0,004 & \modif{\textbf{0,672}} $\pm$ 0,013 & 0,81 & \modif{\textbf{0,54}} \\
 \bottomrule
 \end{tabular}
 \caption{sMCI contre pMCI sur les 60 MCI du test. Seed 42 avec IC à 95~\%, puis moyenne $\pm$
-écart-type sur cinq seeds.}
+écart-type sur cinq seeds. \modif{$\uparrow$ : plus haut est mieux ; en gras, le meilleur.}}
 \label{tab:mci}
 \end{table}
 
@@ -966,14 +964,14 @@ pMCI se partagent entre pMCI (14) et AD (15), ce qui reste une erreur d'un seul 
 \toprule
  & val & \multicolumn{3}{c}{test} \\
 \cmidrule(lr){2-2}\cmidrule(l){3-5}
-modèle & BA4 & BA4 & kappa & AUC s/pMCI \\
+modèle & \modif{BA4\,$\uparrow$} & \modif{BA4\,$\uparrow$} & \modif{kappa\,$\uparrow$} & \modif{AUC s/pMCI\,$\uparrow$} \\
 \midrule
 vecteurs du CNN CN/AD, CNN gelé & 0,461 & \textbf{0,490} & 0,629 & 0,683 \\
-CNN 4 stades, gelé (deux temps) & 0,494 & 0,470 & 0,637 & 0,686 \\
-CNN 4 stades, de bout en bout (final) & 0,489 & 0,479 & 0,652 & 0,712 \\
+CNN 4 stades, gelé (deux temps) & \modif{\textbf{0,494}} & 0,470 & 0,637 & 0,686 \\
+CNN 4 stades, de bout en bout (final) & 0,489 & 0,479 & \modif{\textbf{0,652}} & \modif{\textbf{0,712}} \\
 \bottomrule
 \end{tabular}
-\caption{Quatre stades, seed 42. Validation : moyenne des folds ; test : 144 sujets.}
+\caption{Quatre stades, seed 42. Validation : moyenne des folds ; test : 144 sujets. \modif{$\uparrow$ : plus haut est mieux ; en gras, le meilleur.}}
 \label{tab:ordinal}
 \end{table}
 
@@ -1049,15 +1047,15 @@ du test : l'explication d'un patient est cohérente avec celle du groupe.}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}lccc@{}}
 \toprule
-CN/AD & AUC val & AUC test & AUC MCI \\
+CN/AD & \modif{AUC val\,$\downarrow$} & \modif{AUC test\,$\downarrow$} & \modif{AUC MCI\,$\downarrow$} \\
 \midrule
 référence & 0,914 & 0,917 & 0,637 \\
 sans les zones sûres & $\mathbf{-0{,}064}$ & $-0{,}003$ & $+0{,}027$ \\
 hasard (moyenne des 3 tirages) & $-0{,}014$ & $+0{,}003$ & $+0{,}029$ \\
 cartes de différence & $-0{,}031$ & $\mathbf{-0{,}012}$ & $+0{,}035$ \\
-cartes, hors zones sûres & $+0{,}003$ & $+0{,}011$ & $+0{,}023$ \\
+cartes, hors zones sûres & $+0{,}003$ & $+0{,}011$ & \modif{$\mathbf{+0{,}023}$} \\
 \midrule
-4 stades & BA4 val & kappa val & kappa test \\
+4 stades & \modif{BA4 val\,$\downarrow$} & \modif{kappa val\,$\downarrow$} & \modif{kappa test\,$\downarrow$} \\
 \midrule
 référence & 0,491 & 0,645 & 0,667 \\
 sans les zones sûres & $\mathbf{-0{,}016}$ & $\mathbf{-0{,}052}$ & $+0{,}002$ \\
@@ -1069,7 +1067,7 @@ cartes, hors zones sûres & $-0{,}007$ & $-0{,}025$ & $-0{,}027$ \\
 \caption{Test fort : sélecteur, transformer et têtes réentraînés sans les zones sûres trouvées sur la
 validation, sans autant de zones tirées au hasard parmi les zones utilisées, ou sans autant de zones
 parmi les plus différentes dans les cartes de différence. Écart à la référence de même seed, moyenne
-de deux seeds.}
+de deux seeds. \modif{$\downarrow$ : plus la baisse est forte, plus les zones retirées comptaient ; en gras, la plus forte baisse.}}
 \label{tab:testfort}
 \end{table}
 
