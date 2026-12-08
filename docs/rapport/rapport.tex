@@ -465,7 +465,7 @@ Méthode & Entrée & BA & AUC & BA & AUC & BA4 & kappa \\
 \end{tabular}
 \caption{Résultats au test. \modif{Toutes les méthodes sont réentraînées sur notre découpage, avec nos
 IRM} (en gras : le meilleur). BA : accuracy équilibrée ; -- : tâche non traitée par la méthode. sMCI/pMCI : notre modèle à quatre stades ;
-\modif{réseaux de Wen \etal, AXIAL, Korolev \etal, MedicalNet et DenseNet : ajustés sur les MCI depuis leur modèle CN/AD} ; SVM : modèle CN/AD appliqué aux MCI. \\modif{DenseNet : batch size 16, ses probabilités sont mal calibrées (sensibilité 1,00, spécificité 0,33 en CN/AD), d'où une BA basse malgré une bonne AUC.} Nous : moyenne de 5 seeds.}
+\modif{réseaux de Wen \etal, AXIAL, Korolev \etal, MedicalNet et DenseNet : ajustés sur les MCI depuis leur modèle CN/AD} ; SVM : modèle CN/AD appliqué aux MCI. \modif{DenseNet : batch size 16, ses probabilités sont mal calibrées (sensibilité 1,00, spécificité 0,33 en CN/AD), d'où une BA basse malgré une bonne AUC.} Nous : moyenne de 5 seeds.}
 \label{tab:sota}
 \end{table*}
 
@@ -557,31 +557,31 @@ stade (CN 0,92 ; sMCI 1,45 ; pMCI 2,01 ; AD 2,30 sur 3), mais les distributions 
 \rowcolor{gray!12}\textbf{modèle final} ($k=16$ en CN/AD, $24$ en 4 stades) & \textbf{0,860} & \textbf{0,911} & \textbf{0,672} & \textbf{0,716} & \textbf{0,487} & \textbf{0,675} \\
 \quad {\footnotesize\emph{écart-type entre seeds}} & {\footnotesize 0,020} & {\footnotesize 0,010} & {\footnotesize 0,013} & {\footnotesize 0,004} & {\footnotesize 0,006} & {\footnotesize 0,012} \\
 \midrule
-\multicolumn{7}{@{}l}{\emph{On change une seule partie (écart au modèle final)}} \\
-\quad CNN seul : ni sélecteur ni transformer & $-$0,103\,$\downarrow$ & $-$0,080\,$\downarrow$ & $-$0,125\,$\downarrow$ & $-$0,087\,$\downarrow$ & $-$0,209\,$\downarrow$ & $-$0,345\,$\downarrow$ \\
-\quad sans transformer : moyenne des zones gardées & {\color{gray}+0,017} & {\color{gray}+0,005} & $-$0,055\,$\downarrow$ & $-$0,011\,$\downarrow$ & $-$0,043\,$\downarrow$ & {\color{gray}$-$0,013} \\
-\quad une seule tête (sans la tête « sans ») & {\color{gray}$-$0,006} & {\color{gray}+0,003} & {\color{gray}+0,022} & $-$0,014\,$\downarrow$ & {\color{gray}+0,012} & {\color{gray}$-$0,001} \\
-\quad sélecteur sans les scores des zones & {\color{gray}$-$0,029} & {\color{gray}$-$0,014} & $-$0,047\,$\downarrow$ & $-$0,056\,$\downarrow$ & $-$0,073\,$\downarrow$ & $-$0,096\,$\downarrow$ \\
-\quad scores des zones tirés du grading & {\color{gray}+0,011} & {\color{gray}+0,013} & $-$0,041\,$\downarrow$ & $-$0,033\,$\downarrow$ & $-$0,022\,$\downarrow$ & {\color{gray}$-$0,019} \\
+\multicolumn{7}{@{}l}{\emph{On change une seule partie}} \\
+\quad CNN seul : ni sélecteur ni transformer & 0,757\,$\downarrow$ & 0,831\,$\downarrow$ & 0,548\,$\downarrow$ & 0,629\,$\downarrow$ & 0,278\,$\downarrow$ & 0,330\,$\downarrow$ \\
+\quad sans transformer : moyenne des zones gardées & {\color{gray}0,877} & {\color{gray}0,916} & 0,618\,$\downarrow$ & 0,705\,$\downarrow$ & 0,444\,$\downarrow$ & {\color{gray}0,663} \\
+\quad une seule tête (sans la tête « sans ») & {\color{gray}0,855} & {\color{gray}0,914} & {\color{gray}0,695} & 0,702\,$\downarrow$ & {\color{gray}0,498} & {\color{gray}0,674} \\
+\quad sélecteur sans les scores des zones & {\color{gray}0,831} & {\color{gray}0,898} & 0,626\,$\downarrow$ & 0,660\,$\downarrow$ & 0,414\,$\downarrow$ & 0,579\,$\downarrow$ \\
+\quad scores des zones tirés du grading & {\color{gray}0,872} & {\color{gray}0,924} & 0,631\,$\downarrow$ & 0,682\,$\downarrow$ & 0,464\,$\downarrow$ & {\color{gray}0,656} \\
 \midrule
-\multicolumn{7}{@{}l}{\emph{Nombre de zones gardées $k$ (écart au modèle final)}} \\
-\quad $k=8$ & {\color{gray}$-$0,008} & {\color{gray}+0,005} & {\color{gray}$-$0,018} & {\color{gray}$-$0,014} & {\color{gray}+0,005} & $-$0,024\,$\downarrow$ \\
-\quad $k=16$ & {\color{gray}réf.} & {\color{gray}réf.} & $-$0,029\,$\downarrow$ & $-$0,014\,$\downarrow$ & {\color{gray}$-$0,002} & {\color{gray}$-$0,006} \\
-\quad $k=24$ & {\color{gray}$-$0,006} & {\color{gray}+0,001} & {\color{gray}réf.} & {\color{gray}réf.} & {\color{gray}réf.} & {\color{gray}réf.} \\
-\quad $k=48$ & {\color{gray}+0,003} & {\color{gray}+0,003} & $-$0,042\,$\downarrow$ & $-$0,021\,$\downarrow$ & {\color{gray}$-$0,021} & {\color{gray}$-$0,021} \\
+\multicolumn{7}{@{}l}{\emph{Nombre de zones gardées $k$}} \\
+\quad $k=8$ & {\color{gray}0,852} & {\color{gray}0,916} & {\color{gray}0,654} & {\color{gray}0,702} & {\color{gray}0,491} & 0,651\,$\downarrow$ \\
+\quad $k=16$ & \textit{0,860} & \textit{0,911} & 0,643\,$\downarrow$ & 0,701\,$\downarrow$ & {\color{gray}0,485} & {\color{gray}0,669} \\
+\quad $k=24$ & {\color{gray}0,854} & {\color{gray}0,912} & \textit{0,672} & \textit{0,716} & \textit{0,487} & \textit{0,675} \\
+\quad $k=48$ & {\color{gray}0,863} & {\color{gray}0,914} & 0,630\,$\downarrow$ & 0,695\,$\downarrow$ & {\color{gray}0,465} & {\color{gray}0,654} \\
 \midrule
-\multicolumn{7}{@{}l}{\emph{Entraînement (écart au modèle final)}} \\
-\quad CNN gelé après son entraînement seul & {\color{gray}+0,009} & {\color{gray}+0,003} & {\color{gray}$-$0,014} & {\color{gray}$-$0,024} & $-$0,028\,$\downarrow$ & $-$0,035\,$\downarrow$ \\
-\quad tout depuis zéro, sans pré-entraîner le CNN & {\color{gray}$-$0,003} & {\color{gray}$-$0,007} & {\color{gray}+0,008} & {\color{gray}+0,012} & $-$0,048\,$\downarrow$ & $-$0,049\,$\downarrow$ \\
+\multicolumn{7}{@{}l}{\emph{Entraînement}} \\
+\quad CNN gelé après son entraînement seul & {\color{gray}0,869} & {\color{gray}0,914} & {\color{gray}0,658} & {\color{gray}0,692} & 0,459\,$\downarrow$ & 0,640\,$\downarrow$ \\
+\quad tout depuis zéro, sans pré-entraîner le CNN & {\color{gray}0,858} & {\color{gray}0,904} & {\color{gray}0,680} & {\color{gray}0,727} & 0,439\,$\downarrow$ & 0,626\,$\downarrow$ \\
 \bottomrule
 \end{tabular}
-\caption{\modif{Ablation au test : chaque ligne change une seule chose au modèle final, tout le reste étant
-entraîné de la même façon (de bout en bout, même $k$ sauf dans le bloc $k$). Première ligne : le modèle final,
-moyenne de cinq seeds ; les autres lignes donnent l'écart à ce modèle, aussi sur cinq seeds. $\downarrow$ :
-baisse significative (test de Welch sur les seeds, $p < 0{,}05$) ; en gris, écart non significatif ; aucune
-variante n'est significativement meilleure. réf. : le modèle final lui-même. Le CNN seul est un seul CNN (pas
-de seed). Sélecteur sans scores, $k=48$ et entraînement depuis zéro : CNN appliqué par paquets de 4 patients
-pour tenir en mémoire.}}
+\caption{\modif{Ablation au test : chaque ligne change une seule chose au modèle final (première ligne), tout le
+reste étant entraîné de la même façon (de bout en bout, même $k$ sauf dans le bloc $k$). Moyenne de cinq seeds.
+On compare chaque variante au modèle final par un test de Welch sur les seeds : $\downarrow$, baisse
+significative ($p < 0{,}05$) ; en gris, pas de différence significative avec le modèle final ; aucune variante
+n'est significativement meilleure. En italique, les valeurs du modèle final lui-même. Le CNN seul est un seul CNN
+(pas de seed). Sélecteur sans scores, $k=48$ et entraînement depuis zéro : CNN appliqué par paquets de 4
+patients pour tenir en mémoire.}}
 \label{tab:ablation}
 \end{table*}}
 
