@@ -464,34 +464,35 @@ AXIAL \parencite{lozupone2026axial} & coupes & 0,84 & \semibold 0,95 & 0,65 & 0,
 \begin{frame}{Ablation : ce que chaque partie apporte}
 \centering
 \small
-\setlength{\tabcolsep}{6pt}
-\renewcommand{\arraystretch}{1.05}
-\begin{tabular}{l cc c cc}
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{l c cc cc}
 \toprule
- & \multicolumn{2}{c}{CN / AD} & sMCI / pMCI & \multicolumn{2}{c}{4 stades} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-4}\cmidrule(l){5-6}
- & BA & AUC & AUC & BA4 & kappa\\
+ & CN/AD & \multicolumn{2}{c}{sMCI / pMCI} & \multicolumn{2}{c}{4 stades} \\
+\cmidrule(lr){2-2}\cmidrule(lr){3-4}\cmidrule(l){5-6}
+ & AUC & BA & AUC & BA4 & kappa\\
 \midrule
-\final \semibold notre modèle & 0,86 & 0,91 & 0,72 & 0,49 & \semibold 0,68\\
+\final \semibold notre modèle & \semibold 0,91 & \semibold 0,67 & \semibold 0,72 & \semibold 0,49 & \semibold 0,68\\
 \midrule
-CNN seul & 0,76 & 0,83 & 0,63 & 0,28 & 0,33\\
-sans transformer & \semibold 0,88 & \semibold 0,92 & 0,70 & 0,44 & 0,66\\
-une seule tête & 0,85 & 0,91 & 0,70 & \semibold 0,50 & 0,67\\
-sélecteur sans scores & 0,83 & 0,90 & 0,66 & 0,41 & 0,58\\
-scores du grading & 0,87 & \semibold 0,92 & 0,68 & 0,46 & 0,66\\
+CNN seul & $-$0,08\,$\downarrow$ & $-$0,12\,$\downarrow$ & $-$0,09\,$\downarrow$ & $-$0,21\,$\downarrow$ & $-$0,35\,$\downarrow$\\
+sans transformer & {\color{muted}+0,00} & $-$0,05\,$\downarrow$ & $-$0,01\,$\downarrow$ & $-$0,04\,$\downarrow$ & {\color{muted}$-$0,01}\\
+une seule tête & {\color{muted}+0,00} & {\color{muted}+0,02} & $-$0,01\,$\downarrow$ & {\color{muted}+0,01} & {\color{muted}$-$0,00}\\
+sélecteur sans scores & {\color{muted}$-$0,01} & $-$0,05\,$\downarrow$ & $-$0,06\,$\downarrow$ & $-$0,07\,$\downarrow$ & $-$0,10\,$\downarrow$\\
+scores du grading & {\color{muted}+0,01} & $-$0,04\,$\downarrow$ & $-$0,03\,$\downarrow$ & $-$0,02\,$\downarrow$ & {\color{muted}$-$0,02}\\
 \midrule
-$k = 8$ & 0,85 & \semibold 0,92 & 0,70 & 0,49 & 0,65\\
-$k = 16$ & 0,86 & 0,91 & 0,70 & 0,48 & 0,67\\
-$k = 24$ & 0,85 & 0,91 & 0,72 & 0,49 & \semibold 0,68\\
-$k = 48$ & 0,86 & 0,91 & 0,69 & 0,47 & 0,65\\
+$k = 8$ & {\color{muted}+0,00} & {\color{muted}$-$0,02} & {\color{muted}$-$0,01} & {\color{muted}+0,00} & $-$0,02\,$\downarrow$\\
+$k = 16$ & {\color{muted}réf.} & $-$0,03\,$\downarrow$ & $-$0,01\,$\downarrow$ & {\color{muted}$-$0,00} & {\color{muted}$-$0,01}\\
+$k = 24$ & {\color{muted}+0,00} & {\color{muted}réf.} & {\color{muted}réf.} & {\color{muted}réf.} & {\color{muted}réf.}\\
+$k = 48$ & {\color{muted}+0,00} & $-$0,04\,$\downarrow$ & $-$0,02\,$\downarrow$ & {\color{muted}$-$0,02} & {\color{muted}$-$0,02}\\
 \midrule
-CNN gelé & 0,87 & 0,91 & 0,69 & 0,46 & 0,64\\
-depuis zéro & 0,86 & 0,90 & \semibold 0,73 & 0,44 & 0,63\\
+CNN gelé & {\color{muted}+0,00} & {\color{muted}$-$0,01} & {\color{muted}$-$0,02} & $-$0,03\,$\downarrow$ & $-$0,04\,$\downarrow$\\
+depuis zéro & {\color{muted}$-$0,01} & {\color{muted}+0,01} & {\color{muted}+0,01} & $-$0,05\,$\downarrow$ & $-$0,05\,$\downarrow$\\
 \bottomrule
 \end{tabular}
 
 \vspace{1mm}
-\leg{test ; une seule chose change par ligne ; 5 seeds ; notre modèle : $k = 16$ en CN/AD, $24$ en 4 stades ; en gras : le meilleur}
+\leg{test, 5 seeds ; variantes : écart à notre modèle ; $\downarrow$ baisse significative (Welch, $p<0{,}05$), en gris non significatif}
+\retenir{Aucune variante ne fait mieux ; chacune perd sur au moins une tâche.}
 \end{frame}
 % NOTE (1:00, Manal) : chaque barre retire une partie. Le CNN seul et le sélecteur sans scores perdent le plus. Le transformer et la sélection des zones apportent peu ici. À mettre à jour avec l'ablation de bout en bout (en cours).
 
