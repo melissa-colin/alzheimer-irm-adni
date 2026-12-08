@@ -561,7 +561,7 @@ stade (CN 0,92 ; sMCI 1,45 ; pMCI 2,01 ; AD 2,30 sur 3), mais les distributions 
 \quad CNN seul : ni sélecteur ni transformer & 0,757\,$\downarrow$ & 0,831\,$\downarrow$ & 0,548\,$\downarrow$ & 0,629\,$\downarrow$ & 0,278\,$\downarrow$ & 0,330\,$\downarrow$ \\
 \quad sans transformer : moyenne des zones gardées & {\color{gray}0,877} & {\color{gray}0,916} & 0,618\,$\downarrow$ & 0,705\,$\downarrow$ & 0,444\,$\downarrow$ & {\color{gray}0,663} \\
 \quad une seule tête (sans la tête « sans ») & {\color{gray}0,855} & {\color{gray}0,914} & {\color{gray}0,695} & 0,702\,$\downarrow$ & {\color{gray}0,498} & {\color{gray}0,674} \\
-\quad sélecteur sans les scores des zones & {\color{gray}0,831} & {\color{gray}0,898} & 0,626\,$\downarrow$ & 0,660\,$\downarrow$ & 0,414\,$\downarrow$ & 0,579\,$\downarrow$ \\
+\quad sélecteur sans les scores des zones & {\color{gray}0,831} & {\color{gray}0,898} & 0,588\,$\downarrow$ & 0,659\,$\downarrow$ & 0,400\,$\downarrow$ & 0,579\,$\downarrow$ \\
 \quad scores des zones tirés du grading & {\color{gray}0,872} & {\color{gray}0,924} & 0,631\,$\downarrow$ & 0,682\,$\downarrow$ & 0,464\,$\downarrow$ & {\color{gray}0,656} \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Nombre de zones gardées $k$}} \\
@@ -572,7 +572,7 @@ stade (CN 0,92 ; sMCI 1,45 ; pMCI 2,01 ; AD 2,30 sur 3), mais les distributions 
 \midrule
 \multicolumn{7}{@{}l}{\emph{Entraînement}} \\
 \quad CNN gelé après son entraînement seul & {\color{gray}0,869} & {\color{gray}0,914} & {\color{gray}0,658} & {\color{gray}0,692} & 0,459\,$\downarrow$ & 0,640\,$\downarrow$ \\
-\quad tout depuis zéro, sans pré-entraîner le CNN & {\color{gray}0,858} & {\color{gray}0,904} & {\color{gray}0,680} & {\color{gray}0,727} & 0,439\,$\downarrow$ & 0,626\,$\downarrow$ \\
+\quad tout depuis zéro, sans pré-entraîner le CNN & {\color{gray}0,858} & {\color{gray}0,904} & 0,603\,$\downarrow$ & 0,655\,$\downarrow$ & 0,331\,$\downarrow$ & 0,466\,$\downarrow$ \\
 \bottomrule
 \end{tabular}
 \caption{\modif{Ablation au test : chaque ligne change une seule chose au modèle final (première ligne), tout le
@@ -662,7 +662,7 @@ perd $0{,}055$ et la BA4 $0{,}043$. La tête \og sans \fg{} fait gagner un peu e
 Côté nombre de zones, aucun $k$ ne se distingue en CN/AD ; en quatre stades, $k = 24$ est le
 seul qui ne perd rien : 8 fait baisser le kappa, 16 et 48 le pronostic des MCI. Enfin, entraîner de bout en bout
 plutôt qu'avec le CNN gelé, et pré-entraîner le CNN zone par zone plutôt que tout apprendre depuis
-zéro, sont nécessaires en quatre stades (BA4 $-0{,}03$ et $-0{,}05$).}
+zéro, sont nécessaires en quatre stades (BA4 $-0{,}03$ et $-0{,}16$).}
 
 
 
