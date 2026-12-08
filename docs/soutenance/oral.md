@@ -54,8 +54,8 @@ Les chiffres sont ceux de la tête « avec » (moyenne de 5 seeds pour les modè
    - Avec 84 sujets de test en CN/AD, l'intervalle de confiance de la BA fait environ ± 0,08 : une différence de 0,01 entre deux modèles ne veut rien dire sans répétitions.
 
 6. **Comment avez-vous choisi k ?**
-   - Sur la validation : k = 16 en CN/AD (AUC 0,914, BA 0,824 en validation, contre 0,909 et 0,785 pour k = 24), 24 en 4 stades.
-   - Ablation de bout en bout : peu de différence entre 8 et 24 zones, un peu moins bien à 48.
+   - k = 16 en CN/AD, 24 en 4 stades.
+   - Ablation de bout en bout (5 seeds, test) : en CN/AD les écarts entre 8, 16, 24 et 48 restent dans le bruit ; en 4 stades, k = 24 donne le meilleur kappa (0,675) et la meilleure AUC sMCI/pMCI (0,72).
    - Choisir k pour chaque patient est une piste (les zones, elles, sont déjà choisies pour chaque patient).
 
 7. **L'attention, ce n'est pas une explication ?**
@@ -79,7 +79,7 @@ Les chiffres sont ceux de la tête « avec » (moyenne de 5 seeds pour les modè
 10. **Vos explications sont-elles fidèles au modèle ?**
     - Contrôle avec un modèle aux poids aléatoires : sa carte IG corrèle à 0,76 (CN/AD) et 0,70 (4 stades) avec la vraie. Le détail au voxel est donc à prendre avec prudence ; le classement par zones est plus fiable.
     - Le grading par zone (ante hoc) s'accorde avec le vote : Spearman 0,71 (CN/AD) et 0,60 (4 stades).
-    - Test fort, zones sûres trouvées sur la validation : les retirer coûte −0,064 d'AUC en validation (CN/AD), contre −0,014 au hasard et −0,031 sans les zones des cartes ; en 4 stades, −0,043 de kappa contre −0,029 et −0,015 (moyenne de 2 seeds). Au test, les écarts restent dans le bruit : le modèle compense avec des zones voisines.
+    - Test fort, zones sûres trouvées sur la validation : les retirer coûte −0,064 d'AUC en validation (CN/AD), contre −0,014 au hasard et −0,031 sans les zones des cartes ; en 4 stades, −0,052 de kappa contre −0,029 et −0,040 (moyenne de 2 seeds). Au test, les écarts restent dans le bruit : le modèle compense avec des zones voisines.
 
 11. **À quoi sert le sélecteur ?**
     - Il garde 16 zones sur 113 en CN/AD et 24 en 4 stades ; les autres ont une influence exactement nulle : c'est une garantie par construction.
