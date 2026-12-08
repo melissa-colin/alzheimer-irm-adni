@@ -446,11 +446,11 @@ CN/AD : 1 seuil ; 4 stades : 3 seuils
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
 méthode & entrée & BA & AUC & BA & AUC & BA4 & kappa\\
 \midrule
-CNN 3D \parencite{wen2020convolutional} & hippocampes & \semibold 0,87 & 0,93 & 0,66 & \semibold 0,74 & -- & --\\
+CNN 3D \parencite{wen2020convolutional} & hippocampes & \semibold 0,87 & 0,93 & \semibold 0,66 & \semibold 0,74 & -- & --\\
 HOPE \parencite{wang2024hope} & cerveau & 0,76 & 0,85 & 0,59 & 0,63 & 0,39 & 0,58\\
 AXIAL \parencite{lozupone2026axial} & coupes & 0,84 & \semibold 0,95 & 0,65 & 0,68 & -- & --\\
 \midrule
-\final \semibold nous & 113 zones & 0,86 & 0,91 & \semibold 0,67 & 0,72 & \semibold 0,49 & \semibold 0,68\\
+\final \semibold nous & 113 zones & 0,86 & 0,91 & 0,64 & 0,70 & \semibold 0,48 & \semibold 0,67\\
 \bottomrule
 \end{tabular}
 
@@ -462,33 +462,35 @@ AXIAL \parencite{lozupone2026axial} & coupes & 0,84 & \semibold 0,95 & 0,65 & 0,
 
 % =====================================================================
 \begin{frame}{Ablation : ce que chaque partie apporte}
-\vfill
 \centering
-\setlength{\tabcolsep}{8pt}
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{lccccc}
+\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{l cc cc cc}
 \toprule
- & \multicolumn{2}{c}{CN / AD} & sMCI / pMCI & \multicolumn{2}{c}{4 stades}\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-4}\cmidrule(l){5-6}
- & BA & AUC & AUC & BA4 & kappa\\
+ & \multicolumn{2}{c}{validation (choix)} & CN/AD & sMCI/pMCI & \multicolumn{2}{c}{4 stades (test)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-4}\cmidrule(lr){5-5}\cmidrule(l){6-7}
+ & AUC CN/AD & BA4 & AUC & AUC & BA4 & kappa\\
 \midrule
-\final \semibold notre modèle & 0,86 & 0,91 & 0,72 & \semibold 0,49 & \semibold 0,68\\
+\final \semibold notre modèle ($k = 16$) & 0,91 & \semibold 0,50 & 0,91 & 0,70 & 0,48 & 0,67\\
 \midrule
-CNN seul & 0,76 & 0,83 & 0,63 & 0,28 & 0,33\\
-sans transformer & \semibold 0,88 & \semibold 0,92 & 0,71 & 0,44 & 0,66\\
-une seule tête & 0,84 & \semibold 0,92 & 0,71 & 0,47 & 0,66\\
-sélecteur sans scores & 0,85 & 0,88 & 0,66 & 0,41 & 0,58\\
-scores tirés du grading & 0,86 & \semibold 0,92 & 0,69 & 0,48 & \semibold 0,68\\
+CNN seul & 0,84 & 0,34 & 0,83 & 0,63 & 0,28 & 0,33\\
+sans transformer & 0,91 & 0,48 & \semibold 0,92 & 0,71 & 0,45 & 0,64\\
+une seule tête & 0,91 & \semibold 0,50 & 0,91 & 0,70 & 0,48 & 0,67\\
+sélecteur sans scores & 0,84 & 0,44 & 0,90 & 0,66 & 0,39 & 0,56\\
+scores du grading & \semibold 0,92 & 0,49 & \semibold 0,92 & 0,70 & 0,46 & 0,66\\
 \midrule
-$k = 8$ & 0,84 & \semibold 0,92 & \semibold 0,73 & \semibold 0,49 & 0,67\\
-$k = 16$ & 0,86 & 0,91 & 0,70 & 0,48 & 0,67\\
-$k = 24$ & 0,85 & 0,91 & 0,72 & \semibold 0,49 & \semibold 0,68\\
-$k = 48$ & 0,86 & 0,91 & 0,70 & 0,47 & 0,67\\
+$k = 8$ & 0,91 & 0,47 & \semibold 0,92 & 0,70 & \semibold 0,49 & 0,65\\
+$k = 24$ & 0,90 & 0,48 & 0,91 & \semibold 0,72 & \semibold 0,49 & \semibold 0,68\\
+$k = 48$ & 0,90 & 0,48 & 0,91 & 0,69 & 0,47 & 0,65\\
+\midrule
+CNN gelé & 0,90 & 0,48 & 0,91 & 0,70 & 0,46 & 0,67\\
+depuis zéro & 0,91 & 0,42 & 0,90 & 0,67 & 0,39 & 0,51\\
 \bottomrule
 \end{tabular}
 
-\vspace{2mm}
-\leg{test ; tout de bout en bout ; notre modèle : 5 seeds, $k = 16$ en CN/AD et $24$ en 4 stades ; variantes : 1 ou 2 seeds, écarts de moins de 0,02 dans le bruit ; en gras : le meilleur}
+\vspace{1mm}
+\leg{une seule chose change par ligne ; 5 seeds ; choix faits sur la validation ; en gras : le meilleur}
 \end{frame}
 % NOTE (1:00, Manal) : chaque barre retire une partie. Le CNN seul et le sélecteur sans scores perdent le plus. Le transformer et la sélection des zones apportent peu ici. À mettre à jour avec l'ablation de bout en bout (en cours).
 
@@ -684,17 +686,17 @@ caudé, ventricules, putamen
   \node[font=\small\semibold, anchor=south] at (7.8,0.35) {4 stades : kappa};
   \draw[gray!60] (9.8,0.2) -- (9.8,-2.9);
 
-  \fill[c3] (8.667,-0.2) rectangle (9.8,0.2);
-  \node[font=\small, anchor=west] at (9.85,0.0) {$-0{,}052$};
+  \fill[c3] (8.865,-0.2) rectangle (9.8,0.2);
+  \node[font=\small, anchor=west] at (9.85,0.0) {$-0{,}043$};
 
-  \fill[gray] (9.169,-0.95) rectangle (9.8,-0.55);
+  \fill[gray] (9.166,-0.95) rectangle (9.8,-0.55);
   \node[font=\small, anchor=west] at (9.85,-0.75) {$-0{,}029$};
 
-  \fill[c5] (8.920,-1.7) rectangle (9.8,-1.3);
-  \node[font=\small, anchor=west] at (9.85,-1.5) {$-0{,}040$};
+  \fill[c5] (9.481,-1.7) rectangle (9.8,-1.3);
+  \node[font=\small, anchor=west] at (9.85,-1.5) {$-0{,}015$};
 
-  \fill[c5!60] (9.250,-2.45) rectangle (9.8,-2.05);
-  \node[font=\small, anchor=west] at (9.85,-2.25) {$-0{,}025$};
+  \fill[c5!60] (9.536,-2.45) rectangle (9.8,-2.05);
+  \node[font=\small, anchor=west] at (9.85,-2.25) {$-0{,}012$};
 \end{tikzpicture}
 
 \vspace{3mm}
@@ -714,7 +716,7 @@ caudé, ventricules, putamen
 \tete{\color{c3!80!black}Ce qui marche}
 \begin{itemize}
   \item CN/AD : AUC 0,91, BA 0,86
-  \item 4 stades avec une seule tête ordinale (kappa 0,68)
+  \item 4 stades avec une seule tête ordinale (kappa 0,67)
   \item une décision sur $k$ zones nommées, l'hippocampe en tête
   \item une explication votée par 8 méthodes, testée en réentraînant
 \end{itemize}
@@ -722,7 +724,7 @@ caudé, ventricules, putamen
 \begin{column}{0.47\textwidth}
 \tete{\color{c5!80!black}À améliorer}
 \begin{itemize}
-  \item sMCI/pMCI reste difficile (BA 0,67)
+  \item sMCI/pMCI reste difficile (BA 0,64)
   \item petit test (84 sujets en CN/AD)
   \item choisir $k$ pour chaque patient
   \item des zones plus fines que l'atlas

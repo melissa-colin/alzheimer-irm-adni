@@ -79,7 +79,7 @@ Les chiffres sont ceux de la tête « avec » (moyenne de 5 seeds pour les modè
 10. **Vos explications sont-elles fidèles au modèle ?**
     - Contrôle avec un modèle aux poids aléatoires : sa carte IG corrèle à 0,76 (CN/AD) et 0,70 (4 stades) avec la vraie. Le détail au voxel est donc à prendre avec prudence ; le classement par zones est plus fiable.
     - Le grading par zone (ante hoc) s'accorde avec le vote : Spearman 0,71 (CN/AD) et 0,60 (4 stades).
-    - Test fort, zones sûres trouvées sur la validation : les retirer coûte −0,064 d'AUC en validation (CN/AD), contre −0,014 au hasard et −0,031 sans les zones des cartes ; en 4 stades, −0,052 de kappa contre −0,029 et −0,040 (moyenne de 2 seeds). Au test, les écarts restent dans le bruit : le modèle compense avec des zones voisines.
+    - Test fort, zones sûres trouvées sur la validation : les retirer coûte −0,064 d'AUC en validation (CN/AD), contre −0,014 au hasard et −0,031 sans les zones des cartes ; en 4 stades, −0,043 de kappa contre −0,029 et −0,015 (moyenne de 2 seeds). Au test, les écarts restent dans le bruit : le modèle compense avec des zones voisines.
 
 11. **À quoi sert le sélecteur ?**
     - Il garde 16 zones sur 113 en CN/AD et 24 en 4 stades ; les autres ont une influence exactement nulle : c'est une garantie par construction.
