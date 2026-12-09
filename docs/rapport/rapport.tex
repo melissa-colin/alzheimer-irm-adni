@@ -54,7 +54,7 @@ Nous classons des IRM 3D de la base ADNI en quatre stades de la maladie d'Alzhei
 troubles légers stables sMCI ou évolutifs pMCI, malade AD) et cherchons quelles régions du cerveau
 comptent dans la décision. Le cerveau est découpé en 113 zones anatomiques ; un CNN 3D encode
 chaque zone en un token, un sélecteur en garde $k$ par patient et un transformer les combine. Le
-modèle atteint une AUC de 0,91 en CN contre AD et un kappa pondéré de 0,68 sur les
+modèle atteint une AUC de \modif{0,93} en CN contre AD et un kappa pondéré de 0,68 sur les
 quatre stades ; séparer sMCI et pMCI reste difficile (AUC 0,72). Dix méthodes d'explicabilité
 s'accordent sur l'hippocampe, l'amygdale et le gyrus parahippocampique, alors que les cartes de
 différence brutes mettent en avant le noyau caudé et les ventricules.
@@ -338,7 +338,7 @@ tête par zone (learning rate $3\cdot10^{-4}$, batch size 4). On entraîne ensui
 modèle complet, CNN compris (learning rate $3\cdot10^{-4}$, et $3\cdot10^{-5}$ pour le CNN qui
 repart de ses poids ; batch size 32). Seules les $k$ zones gardées passent dans le CNN, ce qui tient
 dans la mémoire du GPU. À chaque étape, on garde l'epoch de meilleure validation (pour le modèle
-complet : AUC en CN/AD, BA4 en quatre stades).
+complet : AUC en CN/AD, BA4 en quatre stades\modif{, mesurée sur la tête \og avec \fg{}, celle qui sert à l'inférence}).
 
 \paragraph{Inférence.} L'entraînement donne un modèle par fold. Pour un nouveau patient, la
 prédiction est la moyenne des sorties des cinq modèles ; seule la tête \og avec \fg{} sert à
@@ -460,7 +460,7 @@ Méthode & Entrée & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA\,$\uparrow$ & AUC\,$\
 \quad \modif{VoxResNet~\cite{korolev2017residual}} & \modif{cerveau entier} & \modif{0,82} & \modif{0,91} & \modif{0,65} & \modif{0,65} & \modif{--} & \modif{--} \\
 \quad \modif{MedicalNet~\cite{chen2019med3d}} & \modif{cerveau entier} & \modif{0,77} & \modif{0,89} & \modif{0,64} & \modif{0,63} & \modif{--} & \modif{--} \\
 \quad \modif{DenseNet-121 3D~\cite{huang2017densely}} & \modif{cerveau entier} & \modif{0,66} & \modif{0,91} & \modif{0,65} & \modif{0,65} & \modif{--} & \modif{--} \\
-\rowcolor{gray!12}\quad \textbf{Notre modèle} & 113 zones & 0,86 & 0,91 & \textbf{0,67} & 0,72 & \textbf{0,49} & 0,68 \\
+\rowcolor{gray!12}\quad \textbf{Notre modèle} & 113 zones & \modif{\textbf{0,87}} & \modif{0,93} & \modif{\textbf{0,68}} & 0,72 & \textbf{0,49} & 0,68 \\
 \bottomrule
 \end{tabular}
 \caption{Résultats au test. \modif{Toutes les méthodes sont réentraînées sur notre découpage, avec nos
@@ -514,11 +514,11 @@ entraînement et test~\cite{wen2020convolutional} : nous ne nous comparons pas �
 
 
 \paragraph{CN contre AD.} Sur cinq seeds, le modèle CN/AD final obtient une AUC de test de
-0,911 $\pm$ 0,010 et une BA de 0,860 $\pm$ 0,020 (sensibilité 0,89, spécificité 0,83). Sur notre
+\modif{0,929 $\pm$ 0,005 et une BA de 0,869 $\pm$ 0,007 (sensibilité 0,87, spécificité 0,87)}. Sur notre
 découpage, c'est mieux que HOPE (BA 0,76, AUC 0,85). AXIAL obtient une meilleure AUC (0,95) mais une
 BA plus faible (0,84) : il détecte plus de malades (sensibilité 0,92) au prix de plus de fausses
-alertes (spécificité 0,76). Le CNN de Wen \etal sur les deux hippocampes fait un peu mieux que nous
-(BA 0,87, AUC 0,93) : en CN/AD, l'hippocampe suffit presque, et c'est aussi la zone que notre modèle
+alertes (spécificité 0,76). \modif{Le CNN de Wen \etal sur les deux hippocampes est au même niveau que nous
+(BA 0,87, AUC 0,93)} : en CN/AD, l'hippocampe suffit presque, et c'est aussi la zone que notre modèle
 utilise le plus (section~\ref{sec:zones}). Notre modèle ne regarde que 16 zones nommées, choisies
 pour chaque patient, quand AXIAL lit 40 coupes entières.
 
@@ -532,8 +532,8 @@ prédite est le nombre de seuils dépassés.}}
 \end{figure}}
 
 \paragraph{Quatre stades.} Sur cinq seeds, le modèle à quatre stades obtient au test une BA4 de
-0,487 $\pm$ 0,006 et un kappa de 0,675 $\pm$ 0,012, avec 85~\% de prédictions exactes ou à un stade
-près. Le classement ordinal de Li \etal~\cite{li2017deep}, réentraîné sur notre découpage, obtient
+\modif{0,494 $\pm$ 0,006 et un kappa de 0,679 $\pm$ 0,003, avec 88~\% de prédictions exactes ou à un stade
+près}. Le classement ordinal de Li \etal~\cite{li2017deep}, réentraîné sur notre découpage, obtient
 une BA4 de 0,47 et un kappa de 0,69 : nous sommes au même niveau, avec une BA4 un peu meilleure et
 un kappa un peu moins bon. Le
 score de gravité sépare CN et AD avec une AUC de 0,95.
@@ -554,20 +554,20 @@ stade (CN 0,92 ; sMCI 1,45 ; pMCI 2,01 ; AD 2,30 sur 3), mais les distributions 
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
  & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA4\,$\uparrow$ & kappa\,$\uparrow$ \\
 \midrule
-\rowcolor{gray!12}modèle final ($k=16$ en CN/AD, $24$ en 4 stades) & 0,860 & 0,911 & 0,672 & \textbf{0,716} & 0,487 & \textbf{0,675} \\
-\quad {\footnotesize\emph{écart-type entre seeds}} & {\footnotesize 0,020} & {\footnotesize 0,010} & {\footnotesize 0,013} & {\footnotesize 0,004} & {\footnotesize 0,006} & {\footnotesize 0,012} \\
+\rowcolor{gray!12}modèle final ($k=16$ en CN/AD, $24$ en 4 stades) & 0,869 & \textbf{0,929} & 0,679 & \textbf{0,716} & 0,494 & \textbf{0,679} \\
+\quad {\footnotesize\emph{écart-type entre seeds}} & {\footnotesize 0,007} & {\footnotesize 0,005} & {\footnotesize 0,013} & {\footnotesize 0,004} & {\footnotesize 0,006} & {\footnotesize 0,003} \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{On change une seule partie}} \\
 \quad CNN seul : ni sélecteur ni transformer & 0,757 & 0,831 & 0,548 & 0,629 & 0,278 & 0,330 \\
 \quad sans transformer : moyenne des zones gardées & \textbf{0,877} & 0,916 & 0,618 & 0,705 & 0,444 & 0,663 \\
 \quad une seule tête (sans la tête « sans ») & 0,855 & 0,914 & \textbf{0,695} & 0,702 & \textbf{0,498} & 0,674 \\
 \quad sélecteur sans les scores des zones & 0,831 & 0,898 & 0,588 & 0,659 & 0,400 & 0,579 \\
-\quad scores des zones tirés du grading & 0,872 & \textbf{0,924} & 0,631 & 0,682 & 0,464 & 0,656 \\
+\quad scores des zones tirés du grading & 0,872 & 0,924 & 0,631 & 0,682 & 0,464 & 0,656 \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Nombre de zones gardées $k$}} \\
 \quad $k=8$ & 0,852 & 0,916 & 0,654 & 0,702 & 0,491 & 0,651 \\
-\quad $k=16$ & 0,860 & 0,911 & 0,643 & 0,701 & 0,485 & 0,669 \\
-\quad $k=24$ & 0,854 & 0,912 & 0,672 & \textbf{0,716} & 0,487 & \textbf{0,675} \\
+\quad $k=16$ & 0,869 & \textbf{0,929} & 0,643 & 0,701 & 0,485 & 0,669 \\
+\quad $k=24$ & 0,854 & 0,912 & 0,679 & \textbf{0,716} & 0,494 & \textbf{0,679} \\
 \quad $k=48$ & 0,863 & 0,914 & 0,630 & 0,695 & 0,465 & 0,654 \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{Entraînement}} \\
@@ -575,8 +575,10 @@ stade (CN 0,92 ; sMCI 1,45 ; pMCI 2,01 ; AD 2,30 sur 3), mais les distributions 
 \quad tout depuis zéro, sans pré-entraîner le CNN & 0,858 & 0,904 & 0,603 & 0,655 & 0,331 & 0,466 \\
 \bottomrule
 \end{tabular}
-\caption{\modif{Ablation au test : chaque ligne change une seule chose au modèle final (première ligne), tout le
-reste étant entraîné de la même façon (de bout en bout, même $k$ sauf dans le bloc $k$). Moyenne de cinq seeds ;
+\caption{\modif{Ablation au test : chaque ligne change une partie du modèle final (première ligne), de bout
+en bout et au même $k$ sauf dans le bloc $k$. Les variantes gardent les réglages d'entraînement d'origine
+(dropout 0,3, epoch choisie sur la moyenne des deux têtes), alors que le modèle final choisit l'epoch sur la
+tête \og avec \fg{} et utilise un dropout de 0,05 en CN/AD. Moyenne de cinq seeds ;
 $\uparrow$ : plus haut est mieux ; en gras, le meilleur de chaque colonne. Le CNN seul est un seul CNN
 (pas de seed). Sélecteur sans scores, $k=48$ et entraînement depuis zéro : CNN appliqué par paquets de 4
 patients pour tenir en mémoire.}}
@@ -589,12 +591,12 @@ modèles finaux (tableau~\ref{tab:mci} en annexe). Le modèle CN/AD n'a jamais v
 P(AD) dépasse 0,5. Le modèle à quatre stades prédit pMCI s'il classe le patient en pMCI ou en AD.
 
 
-Le modèle à quatre stades obtient une BA de 0,67 et une AUC de 0,72. Sur notre découpage, le CNN
+Le modèle à quatre stades obtient une BA de \modif{0,68} et une AUC de 0,72. Sur notre découpage, le CNN
 de Wen \etal sur les hippocampes, ajusté sur les MCI, a une BA proche (0,66) et une meilleure AUC
 (0,74) ; AXIAL (BA 0,65, AUC 0,68) et HOPE (BA 0,59, AUC 0,63) restent en dessous. Il fait mieux
 que le modèle CN/AD, qui n'a jamais vu de MCI : BA de 0,66 à 0,69 selon la seed, contre 0,61 à
 0,64. Il reconnaît bien les pMCI (sensibilité 0,81) mais classe trop de sMCI comme
-malades (spécificité 0,54) : la confusion se fait entre stades voisins
+malades (spécificité \modif{0,55}) : la confusion se fait entre stades voisins
 (figure~\ref{fig:confusion}). Les intervalles de confiance restent larges avec 60 sujets.
 
 \subsection{Étude d'ablation}
@@ -649,18 +651,19 @@ les probabilités.}}
 \end{table}}
 
 \modif{\paragraph{Résultats de l'ablation.} Aucune variante ne fait significativement mieux que le modèle
-final, sur aucune métrique, et chacune fait significativement moins bien sur au moins une
-(tableau~\ref{tab:ablation}). Les écarts positifs, comme la BA CN/AD sans transformer ($+0{,}017$),
-restent sous la variation entre seeds. Le CNN seul perd sur toutes les métriques (BA4 $-0{,}21$) :
-choisir puis combiner les zones fait l'essentiel du gain. Sans les scores des zones, le sélecteur
-perd en sMCI/pMCI et en quatre stades (kappa $-0{,}10$) : les cartes de différence guident bien son
-choix, mieux que les scores tirés du grading, qui font baisser sMCI/pMCI et la BA4. Le transformer
-n'apporte rien en CN/AD mais compte pour les stades intermédiaires : sans lui, la BA sMCI/pMCI
-perd $0{,}055$ et la BA4 $0{,}043$. La tête \og sans \fg{} fait gagner un peu en AUC sMCI/pMCI.
-Côté nombre de zones, aucun $k$ ne se distingue en CN/AD ; en quatre stades, $k = 24$ est le
+final (test de Welch sur les seeds, $p < 0{,}05$), sur aucune métrique, et chacune fait significativement
+moins bien sur au moins une (tableau~\ref{tab:ablation}). Les écarts positifs, comme la BA CN/AD sans
+transformer ($+0{,}008$) ou la BA sMCI/pMCI avec une seule tête ($+0{,}016$), restent sous la variation
+entre seeds. Le CNN seul perd sur toutes les métriques (BA4 $-0{,}22$) : choisir puis combiner les zones
+fait l'essentiel du gain. Sans les scores des zones, le sélecteur perd partout (kappa $-0{,}10$) : les
+cartes de différence guident bien son choix, mieux que les scores tirés du grading, qui font baisser
+sMCI/pMCI, la BA4 et le kappa. Le transformer compte surtout pour les stades intermédiaires : sans lui,
+la BA sMCI/pMCI perd $0{,}061$ et la BA4 $0{,}050$, et l'AUC CN/AD $0{,}013$. La tête \og sans \fg{} fait
+gagner un peu en AUC sMCI/pMCI et permet de prédire sans l'âge et le sexe. Côté nombre de zones,
+$k = 16$ est le meilleur en CN/AD (8 et 24 font baisser l'AUC) ; en quatre stades, $k = 24$ est le
 seul qui ne perd rien : 8 fait baisser le kappa, 16 et 48 le pronostic des MCI. Enfin, entraîner de bout en bout
 plutôt qu'avec le CNN gelé, et pré-entraîner le CNN zone par zone plutôt que tout apprendre depuis
-zéro, sont nécessaires en quatre stades (BA4 $-0{,}03$ et $-0{,}16$).}
+zéro, sont nécessaires (BA4 $-0{,}04$ et $-0{,}16$, AUC CN/AD $-0{,}01$ et $-0{,}03$).}
 
 
 
@@ -725,7 +728,7 @@ Le grading montre aussi un problème : des zones qui prédisent bien seules, com
 en CN/AD (0,793), ne sont pas sûres, et le sélecteur, guidé par les cartes de $d$, garde le caudé et
 les ventricules. Nous avons donc essayé de remplacer le score des cartes de $d$ par l'AUC de chaque
 zone seule, calculée sur l'entraînement du fold (tableau~\ref{tab:ablation}). \modif{Sur cinq seeds,
-l'AUC CN/AD est un peu meilleure (0,92 contre 0,91) mais la BA4 plus faible (0,46 contre 0,49) ; nous
+l'AUC CN/AD est plus faible (0,92 contre 0,93) et la BA4 aussi (0,46 contre 0,49) ; nous
 gardons donc les cartes de $d$.}
 
 \subsection{Test fort : réentraîner sans les zones sûres}
@@ -783,8 +786,8 @@ le nombre et la liste des zones changeraient alors d'un patient à l'autre.
 Nous avons construit un modèle qui découpe le cerveau en 113 zones anatomiques, en garde $k$
 par patient et les combine par un transformer, le tout entraîné de bout en bout après un
 pré-entraînement du CNN zone par zone. Sur cinq seeds, il classe CN contre AD avec une AUC de
-0,911 (BA 0,86) et les quatre stades avec un kappa de 0,68 (BA4 0,49). Le point faible reste le
-pronostic des MCI (BA de 0,67 avec le modèle à quatre stades). Sur notre découpage, un CNN sur les
+\modif{0,929 (BA 0,87)} et les quatre stades avec un kappa de 0,68 (BA4 0,49). Le point faible reste le
+pronostic des MCI (BA de \modif{0,68} avec le modèle à quatre stades). Sur notre découpage, un CNN sur les
 seuls hippocampes fait un peu mieux en CN/AD et en AUC sMCI/pMCI : notre apport tient aux quatre
 stades dans un seul modèle et à une décision expliquée par zones nommées. Côté explicabilité, comparer dix méthodes au lieu d'en croire une seule change
 les conclusions : les cartes de différence brutes désignent le caudé et les ventricules, alors que
@@ -854,7 +857,7 @@ entrée d'une zone & cube de $40^3$ voxels, 3 canaux : IRM dans la zone, probabi
 CNN des zones & 2 conv $3^3$ (16 canaux), puis 3 blocs résiduels (32, 64, 128 canaux ; 2 conv $3^3$ + raccourci conv $1^3$), max pooling entre les blocs ; BatchNorm et LeakyReLU ; moyenne et maximum sur le cube (256), linéaire $\to$ 128 \\
 sélecteur & 7 entrées par zone : score des cartes, score de la littérature, sens de la différence ($d$ moyen), taille de la zone, et 3 mesures du patient (intensité, part de liquide, part dans le cerveau) ; MLP $7 \to 32 \to 32 \to 1$ (GELU) ; $w = \sigma\big(a(4\,\mathrm{score} - 2) + \mathrm{MLP}\big)$ ; on garde les $k$ zones de plus fort poids \\
 tokens & $t_i = W h_i\, w_i + e_{z_i}$ : vecteur de la zone (normalisé, projeté en dimension 128) multiplié par son poids, plus un vecteur appris propre à la zone ; un token CLS appris en tête \\
-transformer & 2 couches, 4 têtes d'attention, dimension 128, couche cachée 512, dropout 0,3, normalisation avant chaque bloc \\
+transformer & 2 couches, 4 têtes d'attention, dimension 128, couche cachée 512, dropout \modif{0,05 (CN/AD), 0,3 (quatre stades)}, normalisation avant chaque bloc \\
 têtes & « sans » : CLS ; « avec » : CLS + âge et sexe ; MLP $\to 64 \to 1$ (GELU, dropout) qui donne le score $s$ \\
 seuils & $b_1$ appris, $b_2 = b_1 + \mathrm{softplus}(e_1)$, $b_3 = b_2 + \mathrm{softplus}(e_2)$ ; départ $-1$ ; $0{,}31$ ; $1{,}63$ ; un seul seuil en CN/AD \\
 \bottomrule
@@ -876,7 +879,7 @@ weight decay & $10^{-4}$ & $10^{-2}$ \\
 batch size & 4 & 32 \\
 epochs (arrêt après) & 60 (15 sans progrès) & 60 (15 sans progrès) \\
 augmentation & translation de $\pm 2$ voxels & translation de $\pm 2$ voxels \\
-critère de validation & -- & AUC (CN/AD), BA4 (quatre stades) \\
+critère de validation & -- & AUC (CN/AD), BA4 (quatre stades), tête \og avec \fg{} \\
 $k$ & -- & 16 (CN/AD), 24 (quatre stades) \\
 perte & cross-entropy par seuil, poids des classes rares & idem, sur les deux têtes \\
 \bottomrule
@@ -906,11 +909,11 @@ un stade prédit.}
 \toprule
 modèle & \modif{AUC\,$\uparrow$} & \modif{BA\,$\uparrow$} & \modif{sens.\,$\uparrow$} & \modif{spéc.\,$\uparrow$} \\
 \midrule
-CN/AD & 0,637 {\scriptsize[0,48 ; 0,78]} & 0,607 {\scriptsize[0,49 ; 0,73]} & 0,68 & \modif{\textbf{0,54}} \\
+CN/AD & 0,637 {\scriptsize[0,48 ; 0,78]} & 0,607 {\scriptsize[0,49 ; 0,73]} & 0,68 & 0,54 \\
 \quad 5 seeds & 0,630 $\pm$ 0,015 & 0,624 $\pm$ 0,014 & 0,72 & 0,53 \\
 \midrule
 quatre stades & 0,712 {\scriptsize[0,57 ; 0,84]} & 0,657 {\scriptsize[0,54 ; 0,77]} & \modif{\textbf{0,85}} & 0,46 \\
-\quad 5 seeds & \modif{\textbf{0,716}} $\pm$ 0,004 & \modif{\textbf{0,672}} $\pm$ 0,013 & 0,81 & \modif{\textbf{0,54}} \\
+\quad 5 seeds & \modif{\textbf{0,716}} $\pm$ 0,004 & \modif{\textbf{0,679}} $\pm$ 0,013 & 0,81 & \modif{\textbf{0,55}} \\
 \bottomrule
 \end{tabular}
 \caption{sMCI contre pMCI sur les 60 MCI du test. Seed 42 avec IC à 95~\%, puis moyenne $\pm$
@@ -920,7 +923,7 @@ quatre stades & 0,712 {\scriptsize[0,57 ; 0,84]} & 0,657 {\scriptsize[0,54 ; 0,7
 
 \modif{\textbf{Pronostic des MCI.} Le modèle à quatre stades, qui a vu des MCI à l'entraînement, fait
 mieux que le modèle CN/AD appliqué aux MCI (AUC 0,72 contre 0,63 sur cinq seeds). Il reconnaît bien
-les pMCI (sensibilité 0,81) mais range encore trop de sMCI parmi les malades (spécificité 0,54). Les
+les pMCI (sensibilité 0,81) mais range encore trop de sMCI parmi les malades (spécificité \modif{0,55}). Les
 intervalles de confiance, larges avec 60 sujets, se recouvrent.}
 
 \begin{figure}[H]

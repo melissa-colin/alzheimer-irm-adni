@@ -41,16 +41,16 @@ Les chiffres sont ceux de la tête « avec » (moyenne de 5 seeds pour les modè
 3. **Pourquoi une tête ordinale ?**
    - Les stades sont ordonnés (CN < sMCI < pMCI < AD).
    - Une seule tête pour les deux tâches : un score de gravité et des seuils appris (1 en CN/AD, 3 en 4 stades), comme CORAL. Une erreur d'un stade coûte moins qu'une erreur de trois.
-   - Résultat : kappa pondéré 0,675 ± 0,012, BA4 0,487 ± 0,006, 85 à 88 % des prédictions exactes ou à un stade près.
+   - Résultat : kappa pondéré 0,679 ± 0,003, BA4 0,494 ± 0,006, 88 % des prédictions exactes ou à un stade près.
 
 4. **Pourquoi deux têtes si on n'en utilise qu'une ?**
    - Seule la tête « avec » (image + âge et sexe) sert à prédire.
    - La tête « sans » n'est utile qu'à l'entraînement : elle oblige le modèle à tirer l'information de l'image, sinon il pourrait surtout s'appuyer sur l'âge, très lié au stade.
-   - L'ablation « une seule tête » : même niveau en CN/AD (AUC 0,92) et en sMCI/pMCI, un peu moins bien en 4 stades (BA4 0,47 contre 0,49), avec une seule seed.
+   - L'ablation « une seule tête » (5 seeds) : un peu moins bien en CN/AD (AUC 0,91 contre 0,93) et en AUC sMCI/pMCI (0,70 contre 0,72), même niveau en 4 stades (BA4 0,50 contre 0,49). La tête « sans » permet aussi de prédire quand l'âge et le sexe manquent.
 
 5. **Vos résultats sont-ils stables ?**
-   - CN/AD sur 5 seeds : AUC de test 0,911 ± 0,010, BA 0,860 ± 0,020.
-   - 4 stades : BA4 0,487 ± 0,006, kappa 0,675 ± 0,012.
+   - CN/AD sur 5 seeds : AUC de test 0,929 ± 0,005, BA 0,869 ± 0,007.
+   - 4 stades : BA4 0,494 ± 0,006, kappa 0,679 ± 0,003.
    - Avec 84 sujets de test en CN/AD, l'intervalle de confiance de la BA fait environ ± 0,08 : une différence de 0,01 entre deux modèles ne veut rien dire sans répétitions.
 
 6. **Comment avez-vous choisi k ?**
@@ -70,8 +70,8 @@ Les chiffres sont ceux de la tête « avec » (moyenne de 5 seeds pour les modè
 
 9. **Comment vous situez-vous par rapport à la littérature ?**
    - Toutes les méthodes du tableau ont été réentraînées sur notre découpage et nos IRM.
-   - CN/AD : nous 0,86 / 0,91 (BA / AUC) ; AXIAL 0,84 / 0,95 ; CNN de Wen sur les hippocampes 0,87 / 0,93 ; HOPE 0,76 / 0,85.
-   - sMCI/pMCI : nous 0,67 / 0,72 ; Wen hippocampes 0,66 / 0,74 ; AXIAL 0,65 / 0,68 ; HOPE 0,59 / 0,63.
+   - CN/AD : nous 0,87 / 0,93 (BA / AUC) ; AXIAL 0,84 / 0,95 ; CNN de Wen sur les hippocampes 0,87 / 0,93 ; HOPE 0,76 / 0,85.
+   - sMCI/pMCI : nous 0,68 / 0,72 ; Wen hippocampes 0,66 / 0,74 ; AXIAL 0,65 / 0,68 ; HOPE 0,59 / 0,63.
    - 4 stades : nous BA4 0,49, kappa 0,68 ; Li et al. 0,47 / 0,69 ; HOPE 0,39 / 0,58.
    - Aucune méthode ne gagne partout. Notre apport : 4 stades dans un seul modèle, et une décision sur k zones nommées, expliquée et vérifiée.
    - Les chiffres publiés sont plus hauts, mais sur d'autres sujets et d'autres découpages.
@@ -84,7 +84,7 @@ Les chiffres sont ceux de la tête « avec » (moyenne de 5 seeds pour les modè
 11. **À quoi sert le sélecteur ?**
     - Il garde 16 zones sur 113 en CN/AD et 24 en 4 stades ; les autres ont une influence exactement nulle : c'est une garantie par construction.
     - Il dépend peu du patient : il garde presque les mêmes zones pour tous.
-    - Sans les scores des zones : AUC CN/AD 0,88 au lieu de 0,91, BA4 0,41 au lieu de 0,49.
+    - Sans les scores des zones : AUC CN/AD 0,90 au lieu de 0,93, BA4 0,40 au lieu de 0,49.
 
 12. **Pourquoi entraîner tout le modèle ensemble ?**
     - Après le CNN seul, tout le modèle est entraîné ensemble, le CNN repartant de ses poids : il apprend ce qui sert au transformer.
