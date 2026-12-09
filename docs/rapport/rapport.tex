@@ -688,8 +688,18 @@ les parahippocampiques antérieurs, le planum polare des deux côtés, le planum
 le fusiforme temporo-occipital gauche (face inférieure du lobe temporal). Ce sont les régions
 citées par les études d'explicabilité sur ADNI~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}.
 
+\modif{\begin{figure*}[t]
+\centering
+\input{figures/accord_barres.tex}
+\caption{\modif{Accord de chaque méthode avec les méthodes de décision 3 à 10 : corrélation de Spearman entre
+leurs classements des zones gardées (1 : même ordre, 0 : aucun lien). Barre : de la méthode la moins à la plus
+d'accord ; point et chiffre : moyenne. Numéros du tableau~\ref{tab:methodes} ; couleurs : sélecteur, attention,
+vecteurs des zones, voxels.}}
+\label{fig:accord_barres}
+\end{figure*}}
+
 Les méthodes de décision s'accordent fortement entre elles sur les zones gardées
-(figure~\ref{fig:accord} en annexe) : occlusion, IG sur les vecteurs, IG et gradient~$\times$~entrée au
+(\modif{figure~\ref{fig:accord_barres}, et} figure~\ref{fig:accord} en annexe) : occlusion, IG sur les vecteurs, IG et gradient~$\times$~entrée au
 voxel ont des corrélations de Spearman de 0,93 à 0,99 (CN/AD) et de 0,91 à 0,97 (quatre stades).
 En moyenne, chaque méthode de 4 à 10 a un accord de 0,81 à 0,88 avec les autres en CN/AD. La
 permutation est la plus en retrait (0,81 en CN/AD, 0,68 en quatre stades) : elle mesure une baisse
@@ -755,8 +765,9 @@ compense avec d'autres zones, car l'atrophie touche plusieurs zones voisines à 
 
 \paragraph{Comparaison à l'état de l'art.} Réentraînées sur notre découpage, les méthodes de
 l'état de l'art donnent des résultats du même ordre que les nôtres (tableau~\ref{tab:sota}) : AXIAL
-a la meilleure AUC CN/AD, un CNN sur les seuls hippocampes la meilleure BA CN/AD et la meilleure AUC
-sMCI/pMCI, Li \etal le meilleur kappa ; notre modèle a la meilleure BA sMCI/pMCI et la meilleure BA4.
+a la meilleure AUC CN/AD, un CNN sur les seuls hippocampes la meilleure AUC
+sMCI/pMCI, Li \etal le meilleur kappa ; notre modèle a la meilleure BA sMCI/pMCI et la meilleure BA4\modif{, et
+la même BA CN/AD (0,87) que le CNN sur les hippocampes}.
 Aucune méthode ne domine partout, et les écarts restent petits face à la taille du test : 84 sujets
 en CN/AD, avec un intervalle de confiance d'environ $\pm 0{,}08$ sur la BA. \modif{Les chiffres
 publiés, sur d'autres sujets, sont plus hauts que ceux obtenus en réentraînant les mêmes méthodes
@@ -780,6 +791,38 @@ gagner une colonne par hasard ; ce qui compte est qu'aucune ne fait mieux partou
 nettement sur au moins une métrique. Le transformer et la tête \og sans \fg{} apportent aussi ce que
 ces chiffres ne mesurent pas : l'attention sert à expliquer la décision, et la tête \og sans \fg{}
 prédit quand l'âge et le sexe manquent.}
+
+\modif{\paragraph{Ce que disent les résultats de classification.} Le modèle sépare bien CN et AD, mais
+les stades intermédiaires restent difficiles : la plupart des erreurs du modèle à quatre stades tombent
+sur un stade voisin, et les sMCI sont le stade le plus mal reconnu (figure~\ref{fig:confusion}). Les
+scores de gravité se suivent dans l'ordre des stades mais se recouvrent : l'atrophie progresse de façon
+continue, et l'IRM ne montre pas de frontière nette entre un sMCI et un pMCI. Le modèle CN/AD range
+d'ailleurs déjà les quatre classes dans l'ordre sans avoir vu de MCI : les stades forment une échelle
+sur la même atrophie. Voir des MCI à l'entraînement aide pourtant le pronostic (AUC 0,72 contre 0,63) :
+le modèle à quatre stades apprend où placer la frontière entre sMCI et pMCI. Les seuils appris bougent
+peu pendant l'entraînement, c'est le score qui s'adapte, et les choisir autrement ne fait pas mieux
+(tableau~\ref{tab:seuils}).}
+
+\modif{\paragraph{Que croire dans les explications ?} Les dix méthodes ne se valent pas
+(figure~\ref{fig:accord_barres}). Celles qui mesurent l'effet d'une zone sur la sortie (rollout,
+attention~$\times$~gradient, occlusion, IG, gradient~$\times$~entrée) s'accordent fortement, en
+moyenne de 0,81 à 0,88 avec les autres en CN/AD : leur consensus est solide. L'attention brute, qu'on
+montre souvent pour expliquer un transformer~\cite{jain2019attention}, est au contraire la moins
+cohérente (0,42 en CN/AD, 0,53 en quatre stades) : elle dit quels tokens la dernière couche regarde,
+pas ce qui change la décision. Montrer seulement les cartes d'attention aurait donné une image fausse
+du modèle. La fréquence de sélection et les cartes de différence ne ressemblent pas non plus aux
+méthodes de décision : elles disent où le modèle regarde, ou où les groupes diffèrent, pas sur quoi il
+décide. C'est pourquoi le caudé et les ventricules, en tête des cartes de $d$, sont classés bas par le
+modèle : leur différence vient du liquide voisin et d'un alignement imparfait.
+
+Deux vérifications indépendantes soutiennent les zones sûres. Le grading, ante hoc, désigne les
+mêmes régions (Spearman 0,71 en CN/AD, 0,60 en quatre stades), et en validation, retirer les zones
+sûres coûte plus que retirer des zones au hasard ou les zones des cartes. Au test, le modèle réentraîné
+compense avec des zones voisines : les zones sûres sont celles que notre modèle utilise, pas les seules
+qui portent l'information, car l'atrophie touche plusieurs zones à la fois. Au voxel enfin, la carte
+d'un modèle aux poids aléatoires ressemble déjà à la vraie (0,76 en CN/AD) : la forme des cartes vient
+en grande partie de l'IRM. Les cartes au voxel servent à illustrer ; nos conclusions reposent sur le
+classement par zones.}
 
 \paragraph{Limites.} Les IRM sont à 1,5~T et l'alignement fourni n'est pas parfait : une zone de
 l'atlas ne tombe pas exactement au même endroit chez chaque sujet, ce qui explique le rôle trompeur
