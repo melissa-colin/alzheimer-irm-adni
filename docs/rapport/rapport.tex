@@ -29,6 +29,7 @@
 \newcommand{\ACORR}[1]{\textcolor{red}{#1}}
 \newcommand{\modif}[1]{{\color{violet}#1}}   % modifications après la soutenance
 \newcommand{\ajout}[1]{{\color{green!45!black}#1}}   % explications ajoutées (méthodes d'explicabilité)   % valeur à recalculer
+\newcommand{\bleu}[1]{{\color{blue!70!black}#1}}   % explication de l'ablation (discussion)
 \newcommand{\AFAIRE}[1]{\textcolor{red}{[#1]}}
 \newcommand{\MAJ}[1]{\textcolor{orange}{#1}}
 \newcommand{\zone}[1]{\textsf{#1}}
@@ -761,6 +762,24 @@ en CN/AD, avec un intervalle de confiance d'environ $\pm 0{,}08$ sur la BA. \mod
 publiés, sur d'autres sujets, sont plus hauts que ceux obtenus en réentraînant les mêmes méthodes
 chez nous.}
 Le pronostic des MCI reste difficile pour toutes les méthodes.
+
+\bleu{\paragraph{Lire l'ablation.} Dans le tableau~\ref{tab:ablation}, des variantes plus simples
+dépassent le modèle final sur une colonne : la BA CN/AD sans transformer, la BA sMCI/pMCI et la BA4
+avec une seule tête. Cela ne contredit pas nos choix, pour quatre raisons. D'abord, ces écarts sont
+plus petits que la variation entre seeds : le modèle final lui-même va de 0,860 à 0,882 en BA CN/AD
+et de 0,656 à 0,696 en BA sMCI/pMCI selon la seed, et aucun écart en faveur d'une variante n'est
+significatif (test de Welch, $p < 0{,}05$). Ensuite, le test est petit : avec 26 sMCI et 34 pMCI, un
+seul patient mal classé de plus change la BA sMCI/pMCI de 1,5 à 2 points. Puis la BA est calculée
+au seuil fixe de 0,5 : elle dépend de la place des probabilités autour de ce seuil, alors que l'AUC,
+qui ne dépend d'aucun seuil, est la meilleure pour le modèle final en CN/AD ; avec le meilleur seuil,
+sa BA CN/AD serait de 0,887. Enfin, en validation, où les choix sont faits, le modèle final et la
+variante sans transformer sont au même niveau. Nous avons aussi vérifié que l'écart ne venait pas de
+l'entraînement : arrêter l'entraînement sur le même critère que le choix de l'epoch, ou ajouter la
+moyenne des zones au résumé du transformer, ne fait pas mieux. Une variante plus simple peut donc
+gagner une colonne par hasard ; ce qui compte est qu'aucune ne fait mieux partout et que chacune perd
+nettement sur au moins une métrique. Le transformer et la tête \og sans \fg{} apportent aussi ce que
+ces chiffres ne mesurent pas : l'attention sert à expliquer la décision, et la tête \og sans \fg{}
+prédit quand l'âge et le sexe manquent.}
 
 \paragraph{Limites.} Les IRM sont à 1,5~T et l'alignement fourni n'est pas parfait : une zone de
 l'atlas ne tombe pas exactement au même endroit chez chaque sujet, ce qui explique le rôle trompeur
