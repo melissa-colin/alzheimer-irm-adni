@@ -127,19 +127,8 @@ explications~\cite{colin2024performances}. On peut aussi les tester en retirant 
 
 \paragraph{Jeu de données.} Nous utilisons les IRM à 1,5~T de 817 sujets de la base ADNI~\cite{jack2008alzheimers}, un
 examen par sujet, fournies déjà alignées les unes sur les autres, sur une même grille de
-181$\times$217$\times$181 voxels de 1~mm, avec un masque du cerveau. \orange{La façon dont elles
-ont été alignées, la visite ADNI de l'examen et les corrections déjà appliquées ne sont pas
-décrites dans les fichiers fournis. Sans ces informations, on ne peut pas refaire exactement ces
-données à partir d'ADNI : c'est une limite de reproductibilité.} Le fichier clinique fourni donne l'âge, le sexe, les scores cognitifs et le
-groupe : 228 CN, 191 AD, 129 sMCI, 171 pMCI et 98 MCI dont l'évolution est inconnue. \orange{Pour
-les MCI, le fichier indique s'ils ont évolué vers la maladie dans les 36 mois (pMCI) ou non
-(sMCI). Il ne précise ni la durée réelle du suivi de chaque sMCI, ni pourquoi l'évolution de
-certains MCI est inconnue, ni le cas d'une évolution vers une autre maladie ; pour les CN et les AD,
-il indique seulement que ce groupe est celui du début du suivi. Les 98 MCI d'évolution inconnue ne servent ni à l'entraînement ni à l'évaluation ; leurs
-IRM n'entrent que dans trois étapes qui n'utilisent pas les étiquettes (cadrage commun des IRM,
-agrandissement des ventricules, masque des cartes de différence, section~\ref{sec:pretraitement}).
-Ces trois étapes sont calculées sur les 817 IRM, test compris : elles voient les IRM du test, sans
-leurs étiquettes.}
+181$\times$217$\times$181 voxels de 1~mm, avec un masque du cerveau. Le fichier clinique fourni donne l'âge, le sexe, les scores cognitifs et le
+groupe : 228 CN, 191 AD, 129 sMCI, 171 pMCI et 98 MCI dont l'évolution est inconnue\modif{, qui ne servent ni à l'entraînement ni à l'évaluation. Ce que les fichiers fournis ne disent pas (alignement, suivi des sMCI) est détaillé en annexe~A.}
 
 \paragraph{Découpage.} Le jeu de données est découpé de sorte que chaque stade soit représenté
 dans les mêmes proportions dans le test et dans les cinq folds de validation croisée. Le test
@@ -156,19 +145,9 @@ et la tâche ordinale CN~$<$~sMCI~$<$~pMCI~$<$~AD (144 sujets de test\orange{ ; 
 notre hypothèse de modélisation}).
 Les métriques sont l'accuracy équilibrée
 (BA), l'AUC, et pour l'ordinal la BA à quatre classes (BA4, hasard 0,25) et le kappa de Cohen à
-pondération quadratique, qui pénalise plus une erreur de deux stades. \modif{Nous traitons les
-quatre stades comme une classification ordinale : le modèle ne choisit pas entre quatre classes
-indépendantes, il place chaque patient sur un axe de gravité, et des seuils découpent cet axe en
-quatre stades (section~\ref{sec:tetes}). Une erreur a donc une distance : prédire sMCI pour un CN
-est moins grave que prédire AD. La BA4 ne voit pas cette distance, elle compte toutes les erreurs
-pareil. Le kappa pondéré la prend en compte : $\kappa = 1 - \sum_{i,j} w_{ij} O_{ij} / \sum_{i,j}
-w_{ij} E_{ij}$, où $O$ est la matrice de confusion, $E$ celle qu'on obtiendrait au hasard avec les
-mêmes proportions, et $w_{ij} = (i-j)^2$ le coût d'une erreur de $|i-j|$ stades. Il vaut 1 si
-toutes les prédictions sont justes et 0 au niveau du hasard. Un kappa élevé avec une BA4 moyenne
-signifie que les erreurs restent entre stades voisins.} La prédiction de test
+pondération quadratique, qui pénalise plus une erreur de deux stades. \modif{La BA4 compte toutes les erreurs pareil ; le kappa pondéré tient compte de la distance entre stades (coût $(i-j)^2$ pour une erreur de $|i-j|$ stades) et vaut 1 si tout est juste, 0 au niveau du hasard. Un kappa élevé avec une BA4 moyenne signifie que les erreurs restent entre stades voisins.} La prédiction de test
 est la moyenne des cinq modèles de la validation croisée. Les intervalles de confiance à 95~\%
-sont obtenus \orange{par bootstrap : on tire 2\,000 fois avec remise un échantillon de sujets du
-test de même taille, et on recalcule la métrique.}
+sont obtenus \modif{par bootstrap sur les sujets du test (2\,000 tirages).}
 
 % figure 1 : source placée ici pour qu'elle tombe en haut de la page 3
 \begin{figure*}[t]
@@ -935,6 +914,8 @@ cartes de chaque fold, calculées sur son seul entraînement}. Rouge : intensit�
 partie interne des lobes temporaux, autour des hippocampes. Le noyau caudé, collé aux ventricules,
 ressort fortement alors que le modèle s'en sert peu (section~\ref{sec:zones}) : les cartes guident le
 choix des zones, elles ne disent pas ce qui décide.}
+
+\modif{\textbf{Ce que les données fournies ne disent pas.} La façon dont les IRM ont été alignées, la visite ADNI de l'examen et les corrections déjà appliquées ne sont pas décrites dans les fichiers fournis : on ne peut donc pas refaire exactement ces données à partir d'ADNI. Pour les MCI, le fichier indique s'ils ont évolué vers la maladie dans les 36 mois (pMCI) ou non (sMCI), sans préciser la durée réelle du suivi de chaque sMCI, ni pourquoi l'évolution de certains MCI est inconnue, ni le cas d'une évolution vers une autre maladie ; pour les CN et les AD, il indique seulement que ce groupe est celui du début du suivi. Les IRM des 98 MCI d'évolution inconnue n'entrent que dans trois étapes qui n'utilisent pas les étiquettes (cadrage commun des IRM, agrandissement des ventricules, masque des cartes de différence) ; ces trois étapes sont calculées sur les 817 IRM, test compris : elles voient les IRM du test, sans leurs étiquettes.}
 
 \orange{\textbf{Détails du prétraitement.} \emph{IRM} : crâne retiré avec le masque fourni ;
 recadrage commun de 160$\times$200$\times$168 voxels, qui contient le cerveau des 817 sujets ;
