@@ -30,6 +30,7 @@
 \newcommand{\modif}[1]{{\color{violet}#1}}   % modifications après la soutenance
 \newcommand{\ajout}[1]{{\color{green!45!black}#1}}   % explications ajoutées (méthodes d'explicabilité)   % valeur à recalculer
 \newcommand{\bleu}[1]{{\color{blue!70!black}#1}}   % explication de l'ablation (discussion)
+\newcommand{\rose}[1]{{\color{magenta!75!black}#1}}   % partie travaux liés
 \newcommand{\orange}[1]{{\color{orange!85!black}#1}}   % améliorations issues de la relecture
 \newcommand{\AFAIRE}[1]{\textcolor{red}{[#1]}}
 \newcommand{\MAJ}[1]{\textcolor{orange}{#1}}
@@ -97,19 +98,9 @@ l'hippocampe et les régions voisines, dans la partie interne du lobe
 temporal~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}. Le liquide du cerveau prend la place du tissu perdu, et les ventricules, les cavités au centre du cerveau,
 s'élargissent. Nous répartissons les sujets en quatre groupes : sains (CN), troubles légers restés stables pendant 36 mois (sMCI) ou évolutifs dans les 36 mois (pMCI), et malades (AD) ; sMCI et pMCI sont donc définis après coup, par le suivi des patients. Prédire à partir d'une seule IRM si un patient va évoluer serait le plus utile,
 et c'est le plus difficile.}
-La plupart des travaux traitent ces \modif{groupes} par paires, en tâches binaires : sur 32 études à base
-de CNN passées en revue par Wen \etal~\cite{wen2020convolutional}, 25 séparent AD et CN, 9 MCI et CN, et
-seulement 7 sMCI et pMCI. \modif{Nous faisons l'hypothèse que ces groupes sont ordonnés, du sain au malade, et les appelons stades ; comme quelques travaux~\cite{doyle2014predicting,li2017deep,wang2024hope}, nous les traitons comme des classes ordonnées plutôt qu'indépendantes.}
+\rose{Nous faisons l'hypothèse que ces groupes sont ordonnés, du sain au malade, et les appelons stades : nous les classons ensemble, avec une tête ordinale, plutôt qu'en tâches binaires séparées.
 
-Nous voulons aussi savoir sur quelles régions du cerveau le modèle s'appuie. Pour une même
-prédiction, les méthodes d'explicabilité donnent souvent des résultats
-différents~\cite{krishna2025disagreement,colin2024performances}, et certaines ne dépendent presque
-pas du modèle~\cite{adebayo2020sanity}. En utiliser plusieurs permet de vérifier la fiabilité des
-explications obtenues~\cite{colin2024performances}.
-
-\modif{Nous travaillons donc par zones anatomiques nommées plutôt
-que sur le volume entier, comme les approches par patchs~\cite{coupe2012scoring}, par points de repère~\cite{liu2018landmark,zhu2021dual} ou le grading profond~\cite{nguyen2021deep} : une explication se lit alors
-directement en régions du cerveau, avec une réserve : chaque zone est vue avec un peu de son voisinage (section~4). Chaque brique de notre modèle existe déjà : des seuils ordonnés de type CORAL~\cite{cao2020rank}, la comparaison de plusieurs méthodes d'explicabilité~\cite{krishna2025disagreement,colin2024performances} et leur vérification en retirant ce qu'elles désignent~\cite{hooker2019benchmark}. Ce qui change chez nous est l'assemblage : les zones d'un atlas, vues directement par le CNN, sont choisies par un sélecteur et combinées par un transformer. Cet assemblage ne dépasse pas les méthodes de référence : notre apport est surtout l'étude de ce qu'il permet de lire sur la décision, et de ses limites.}
+Nous voulons aussi savoir sur quelles régions du cerveau le modèle s'appuie. Nous travaillons donc par zones anatomiques nommées plutôt que sur le volume entier : le cerveau est découpé en 113 zones d'un atlas, un sélecteur en garde quelques-unes, un CNN 3D les encode et un transformer les combine. Une explication se lit alors directement en régions du cerveau, avec une réserve : chaque zone est vue avec un peu de son voisinage (section~\ref{sec:modele}). Comme les méthodes d'explicabilité ne sont pas toujours d'accord entre elles (section~\ref{sec:related}), nous en comparons dix, gardons les zones sur lesquelles elles s'accordent, puis vérifions ces zones en les retirant.}
 
 \orange{\paragraph{Contributions.}
 \begin{itemize}
@@ -121,7 +112,20 @@ et à leur retrait \modif{du modèle final, avec ou sans réentraînement}.
 \end{itemize}}
 
 
-\section{Données et protocole}
+\rose{\section{Travaux liés}\label{sec:related}
+
+\paragraph{Classer la maladie d'Alzheimer sur IRM.} La plupart des travaux traitent les groupes par paires, en tâches binaires : sur 32 études à base
+de CNN passées en revue par Wen \etal~\cite{wen2020convolutional}, 25 séparent AD et CN, 9 MCI et CN, et
+seulement 7 sMCI et pMCI. Les réseaux vont du CNN 3D sur le cerveau entier ou sur les seuls hippocampes~\cite{wen2020convolutional,korolev2017residual} aux réseaux 3D pré-entraînés~\cite{chen2019med3d} et aux méthodes qui lisent des coupes, comme AXIAL~\cite{lozupone2026axial}. Quelques travaux traitent les stades comme des classes ordonnées~\cite{doyle2014predicting,li2017deep,wang2024hope}. Comme CORAL~\cite{cao2020rank}, nous plaçons chaque patient sur un axe de gravité, découpé en stades par des seuils appris.
+
+\paragraph{Travailler par régions.} Plutôt que le volume entier, plusieurs travaux découpent le cerveau : en patchs notés un à un, le grading~\cite{coupe2012scoring}, en points de repère choisis avant la classification~\cite{liu2018landmark,zhu2021dual}, ou en patchs dont les notes sont résumées par structure anatomique puis combinées dans un classifieur de graphe~\cite{nguyen2021deep}. Chez nous, les morceaux sont directement les zones nommées d'un atlas, vues par le CNN ; un sélecteur en garde une partie et un transformer les combine. Chaque brique existe déjà, seul l'assemblage change. Il ne dépasse pas les méthodes de référence : notre apport est surtout l'étude de ce qu'il permet de lire sur la décision, et de ses limites.
+
+\paragraph{Explicabilité et vérification.} Pour une même prédiction, les méthodes d'explicabilité donnent souvent des résultats
+différents~\cite{krishna2025disagreement,colin2024performances}, et certaines ne dépendent presque
+pas du modèle~\cite{adebayo2020sanity} ; l'attention d'un transformer, en particulier, ne dit pas forcément ce qui décide~\cite{jain2019attention}. En utiliser plusieurs permet de vérifier la fiabilité des
+explications~\cite{colin2024performances}. On peut aussi les tester en retirant ce qu'elles désignent puis en réentraînant le modèle, comme ROAR~\cite{hooker2019benchmark}.}
+
+\section{Données et protocole}\label{sec:donnees}
 
 \paragraph{Jeu de données.} Nous utilisons les IRM à 1,5~T de 817 sujets de la base ADNI~\cite{jack2008alzheimers}, un
 examen par sujet, fournies déjà alignées les unes sur les autres, sur une même grille de
@@ -145,7 +149,7 @@ compte 164 sujets \orange{(dont 20 MCI d'évolution inconnue, non évalués)} et
 au total. Tout ce qui utilise les étiquettes (cartes de différence,
 scores des zones, normalisations) est recalculé dans chaque fold, uniquement sur ses sujets
 d'entraînement\orange{, sauf le $d$ moyen de chaque zone ($\bar d$, dont le sélecteur reçoit
-$\tanh(2\bar d)$, section~4), calculé une fois sur l'entraînement et la validation réunis, sans le
+$\tanh(2\bar d)$, section~\ref{sec:modele}), calculé une fois sur l'entraînement et la validation réunis, sans le
 test : la validation d'un fold n'est donc pas tout à fait séparée de cette entrée du sélecteur. Dans
 chaque fold, l'arrêt de l'entraînement et l'epoch gardée se décident sur la validation.}
 
@@ -302,7 +306,7 @@ mesures, calculées sur l'IRM de chaque sujet et pour chaque zone, permettent \o
 des zones au patient : l'intensité moyenne de la zone, la part de liquide, et la part de la zone qui tombe dans le cerveau. Elles n'utilisent pas les
 étiquettes et sont normalisées sur l'entraînement de chaque fold.
 
-\section{Modèle}
+\section{Modèle}\label{sec:modele}
 
 Comme le montre la figure~\ref{fig:archi}, le modèle se décompose en quatre étapes : \orange{(1) un
 sélecteur donne un poids à chaque zone, à partir de scores des zones et de mesures simples de
@@ -571,7 +575,7 @@ En nous inspirant de ROAR~\cite{hooker2019benchmark}, nous réentraînons \orang
 
 \orange{\paragraph{Délétion sans réentraînement.} Pour savoir si le modèle final se sert des zones de consensus, nous les retirons une à une de ce modèle, à l'inférence, sans le réentraîner, et suivons la baisse de performance au test. \modif{Nous le faisons sur le modèle final de seed 42, avec les zones de consensus trouvées sur la validation, comme pour le test fort. Une zone est retirée de deux façons : soit son poids de sélection est mis à zéro, et le sélecteur garde une autre zone à sa place ; soit elle reste gardée, mais son vecteur est remplacé par le vecteur moyen de l'entraînement du fold.} Nous comparons \modif{la baisse} à celle obtenue en retirant les zones dans \modif{vingt} ordres tirés au hasard\modif{ parmi les zones gardées en validation}, et dans l'ordre des $|d|$ décroissants.}
 
-\section{Résultats}
+\section{Résultats}\label{sec:resultats}
 
 
 
@@ -593,7 +597,7 @@ BA plus faible (0,84) : il détecte plus de malades (sensibilité 0,92) au prix 
 alertes (spécificité 0,76). \modif{Le CNN de Wen \etal sur les deux hippocampes est au même niveau que nous
 (BA 0,87, AUC 0,93)}\orange{ avec la tête \og avec \fg{}, et au-dessus de notre tête \og sans \fg{} en AUC} : en CN/AD, l'hippocampe suffit presque, et c'est aussi la zone que notre modèle
 utilise le plus (section~\ref{sec:zones}). Notre modèle ne regarde que 16 zones nommées, choisies
-\orange{par le sélecteur, presque les mêmes pour tous les patients (section~7)}, quand AXIAL lit 40 coupes entières.
+\orange{par le sélecteur, presque les mêmes pour tous les patients (section~\ref{sec:discussion})}, quand AXIAL lit 40 coupes entières.
 
 \modif{\begin{figure}[t]
 \centering
@@ -805,7 +809,7 @@ si elles diffèrent entre malades et sains. \orange{Au test, les deux tâches di
 
 
 
-\section{Discussion}
+\section{Discussion}\label{sec:discussion}
 
 \paragraph{Comparaison à l'état de l'art.} Réentraînées sur notre découpage, les méthodes de
 l'état de l'art donnent des résultats du même ordre que les nôtres (tableau~\ref{tab:sota}) : AXIAL
@@ -902,12 +906,12 @@ validé ni sur d'autres données, ni pour la fiabilité de ses probabilités.}
 \addcontentsline{toc}{section}{Annexes}
 
 \modif{Les annexes suivent l'ordre de l'article : l'annexe~A détaille les données et le prétraitement
-(section~3), l'annexe~B la méthode (sections~4 et~5), l'annexe~C les résultats (section~6).}
+(section~\ref{sec:pretraitement}), l'annexe~B la méthode (sections~\ref{sec:modele} et~\ref{sec:expl}), l'annexe~C les résultats (section~\ref{sec:resultats}).}
 
 \subsection*{A. Données et prétraitement}
 
 \modif{Cette annexe montre les deux entrées que le prétraitement fabrique avant tout apprentissage
-(section~3) : le découpage du cerveau en 113 zones et les cartes de différence entre groupes, qui
+(section~\ref{sec:pretraitement}) : le découpage du cerveau en 113 zones et les cartes de différence entre groupes, qui
 donnent le score de chaque zone. Sur la figure~\ref{fig:zones}, chaque couleur est une zone, gauche et
 droite séparées. Sur la figure~\ref{fig:cartes}, plus la couleur est vive, plus les deux groupes
 diffèrent à cet endroit.}
@@ -954,7 +958,7 @@ fold.}
 \clearpage
 \subsection*{B. Détails de la méthode}
 
-\modif{Cette annexe donne ce qu'il faut pour refaire le modèle de la section~4 : l'architecture de chaque
+\modif{Cette annexe donne ce qu'il faut pour refaire le modèle de la section~\ref{sec:modele} : l'architecture de chaque
 partie (tableau~\ref{tab:archi}) et les réglages de l'entraînement (tableau~\ref{tab:hyper}).}
 
 \modif{\begin{table}[H]
@@ -997,21 +1001,21 @@ $k$ & -- & 16 (CN/AD), 24 (quatre stades) \\
 perte & cross-entropy par seuil, poids des classes rares & idem, \orange{somme à poids égaux des pertes des deux têtes} \\
 \bottomrule
 \end{tabular}
-\caption{\modif{Réglages de l'entraînement, en deux étapes (section~4) ; cinq folds, cinq seeds.}}
+\caption{\modif{Réglages de l'entraînement, en deux étapes (section~\ref{sec:modele}) ; cinq folds, cinq seeds.}}
 \label{tab:hyper}
 \end{table}}
 
 \clearpage
 \subsection*{C. Résultats détaillés}
 
-\modif{Cette annexe donne les chiffres et les figures derrière la section~6 : la classification (C.1),
+\modif{Cette annexe donne les chiffres et les figures derrière la section~\ref{sec:resultats} : la classification (C.1),
 l'explicabilité (C.2) et le test fort (C.3).}
 
 \subsubsection*{C.1. Classification}
 
 \modif{Le tableau~\ref{tab:mci} détaille le pronostic des MCI, la figure~\ref{fig:confusion} les erreurs
 du modèle à quatre stades et le tableau~\ref{tab:ordinal} les façons d'obtenir les quatre stades
-(section~6.1 et 6.2). Dans la matrice de confusion, chaque ligne est un vrai stade et chaque colonne
+(sections~\ref{sec:finaux} et~\ref{sec:ablation}). Dans la matrice de confusion, chaque ligne est un vrai stade et chaque colonne
 un stade prédit.}
 
 \orange{\textbf{Méthodes de référence.} Chaque méthode du tableau~\ref{tab:sota} est réentraînée dans chacun des cinq folds, sur les mêmes sujets d'entraînement et de validation que notre modèle, et sa prédiction de test est la moyenne des modèles des cinq folds, comme pour nous. Elle n'est entraînée qu'avec une seule seed, alors que nos chiffres sont des moyennes sur cinq seeds. Nous reprenons l'architecture et les réglages de chaque article (learning rate, batch size, nombre d'epochs, optimiseur), sans recherche d'hyperparamètres ; seul le paramètre de régularisation du SVM est choisi sur la validation, parmi quatre valeurs. On garde l'epoch de meilleure validation (AUC, ou BA4 pour les méthodes à quatre stades), et l'entraînement s'arrête quand la perte de validation ne baisse plus. La BA est calculée au seuil de 0,5 sur la probabilité, sans recalibrage. Toutes les méthodes lisent nos IRM, et non leur propre prétraitement ; les réseaux sont entraînés avec de petites translations comme augmentation. Plusieurs écarts aux articles peuvent les désavantager : le SVM lit l'intensité de l'IRM, sous-échantillonnée par deux, et non des cartes de substance grise, que nous n'avons pas ; le CNN de Wen \etal n'a pas de pré-entraînement par autoencodeur ; Li \etal est entraîné avec Adam et un arrêt précoce au lieu d'un long entraînement par SGD ; HOPE est entraîné directement sur les quatre stades, alors que l'article regroupe sMCI et pMCI, avec une version simplifiée de sa perte ; AXIAL lit une coupe sur deux parmi les 80 coupes axiales centrales, à leur taille d'origine. Le DenseNet est entraîné avec un batch size de 16, car avec 8 la BatchNorm était instable. Pour sMCI contre pMCI, les réseaux sont ajustés sur les MCI à partir de leur modèle CN/AD du même fold, avec un learning rate plus petit ; le SVM est appliqué tel quel ; Li \etal et HOPE donnent directement les quatre stades. Ces protocoles diffèrent du nôtre, où le modèle à quatre stades voit les MCI dès le départ.}
