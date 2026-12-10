@@ -376,7 +376,7 @@ Méthode & Entrée & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA\,$\uparrow$ & AUC\,$\
 \midrule
 \quad SVM~\cite{wen2020convolutional} & cerveau entier & 0,81 & 0,87 & 0,55 & 0,57 & -- & -- \\
 \quad CNN 3D~\cite{wen2020convolutional} & cerveau entier & 0,85 & 0,90 & 0,61 & 0,62 & -- & -- \\
-\quad CNN 3D~\cite{wen2020convolutional} & hippocampes & \textbf{0,87} & 0,93 & \orange{\textbf{0,66}} & \textbf{0,74} & -- & -- \\
+\quad CNN 3D~\cite{wen2020convolutional} & hippocampes & \textbf{0,87} & \modif{\underline{0,93}} & \modif{\underline{0,66}} & \textbf{0,74} & -- & -- \\
 \quad Deep ordinal ranking~\cite{li2017deep} & hippocampes & -- & -- & 0,64 & 0,70 & 0,47 & \textbf{0,69} \\
 \quad HOPE~\cite{wang2024hope} & cerveau entier & 0,76 & 0,85 & 0,59 & 0,63 & 0,39 & 0,58 \\
 \quad AXIAL~\cite{lozupone2026axial} & coupes axiales & 0,84 & \textbf{0,95} & 0,65 & 0,68 & -- & -- \\
@@ -384,12 +384,12 @@ Méthode & Entrée & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA\,$\uparrow$ & AUC\,$\
 \quad \modif{VoxResNet~\cite{korolev2017residual}} & \modif{cerveau entier} & \modif{0,82} & \modif{0,91} & \modif{0,65} & \modif{0,65} & \modif{--} & \modif{--} \\
 \quad \modif{MedicalNet~\cite{chen2019med3d}} & \modif{cerveau entier} & \modif{0,77} & \modif{0,89} & \modif{0,64} & \modif{0,63} & \modif{--} & \modif{--} \\
 \quad \modif{DenseNet-121 3D~\cite{huang2017densely}} & \modif{cerveau entier} & \modif{0,66} & \modif{0,91} & \modif{0,65} & \modif{0,65} & \modif{--} & \modif{--} \\
-\rowcolor{gray!12}\quad \orange{\textbf{Notre modèle}, tête \og sans \fg{}} & \orange{16 ou 24 zones parmi 113} & \orange{0,86} & \orange{0,91} & \orange{\textbf{0,66}} & \orange{0,72} & \orange{\textbf{0,48}} & \orange{0,67} \\
+\rowcolor{gray!12}\quad \orange{\textbf{Notre modèle}, tête \og sans \fg{}} & \orange{16 ou 24 zones parmi 113} & \modif{\underline{0,86}} & \orange{0,91} & \modif{\underline{0,66}} & \modif{\underline{0,72}} & \modif{\underline{0,48}} & \orange{0,67} \\
 \midrule
-\rowcolor{gray!12}\quad \textbf{Notre modèle}\orange{, tête \og avec \fg{}} & \orange{16 ou 24 zones parmi 113, âge, sexe} & \modif{\orange{0,87}} & \modif{\orange{0,93}} & \modif{\orange{0,68}} & \orange{0,72} & \orange{0,49} & \orange{0,68} \\
+\rowcolor{gray!12}\quad \textbf{Notre modèle}\orange{, tête \og avec \fg{}} & \orange{16 ou 24 zones parmi 113, âge, sexe} & \modif{\textbf{0,87}} & \modif{\underline{0,93}} & \modif{\textbf{0,68}} & \modif{\underline{0,72}} & \modif{\textbf{0,49}} & \modif{\underline{0,68}} \\
 \bottomrule
 \end{tabular}
-\caption{Résultats au test. \modif{Toutes les méthodes sont réentraînées sur notre découpage et nos IRM. Nous : moyenne de 5 seeds, modèle CN/AD pour CN contre AD, modèle à quatre stades pour les autres colonnes. Méthodes de référence : une seule seed, réglages de leurs articles (annexe~C.1). En gras : le meilleur parmi les méthodes à image seule, sans que l'écart soit significatif. La tête \og avec \fg{} voit aussi l'âge et le sexe. $\uparrow$ : plus haut est mieux, -- : tâche non traitée.}}
+\caption{Résultats au test. \modif{Toutes les méthodes sont réentraînées sur notre découpage et nos IRM. Nous : moyenne de 5 seeds. Méthodes de référence : une seed, réglages de leurs articles (annexe~C.1). En gras : le meilleur de chaque colonne, souligné : le deuxième, sans que les écarts soient significatifs. $\uparrow$ : plus haut est mieux, -- : tâche non traitée.}}
 \label{tab:sota}
 \end{table*}
 
