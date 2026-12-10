@@ -128,7 +128,7 @@ explications~\cite{colin2024performances}. On peut aussi les tester en retirant 
 \paragraph{Jeu de données.} Nous utilisons les IRM à 1,5~T de 817 sujets de la base ADNI~\cite{jack2008alzheimers}, un
 examen par sujet, fournies déjà alignées les unes sur les autres, sur une même grille de
 181$\times$217$\times$181 voxels de 1~mm, avec un masque du cerveau. Le fichier clinique fourni donne l'âge, le sexe, les scores cognitifs et le
-groupe : 228 CN, 191 AD, 129 sMCI, 171 pMCI et 98 MCI dont l'évolution est inconnue\modif{, qui ne servent ni à l'entraînement ni à l'évaluation. Ce que les fichiers fournis ne disent pas (alignement, suivi des sMCI) est détaillé en annexe~A.}
+groupe : 228 CN, 191 AD, 129 sMCI, 171 pMCI et 98 MCI dont l'évolution est inconnue\modif{, qui ne servent ni à l'entraînement ni à l'évaluation.}
 
 \paragraph{Découpage.} Le jeu de données est découpé de sorte que chaque stade soit représenté
 dans les mêmes proportions dans le test et dans les cinq folds de validation croisée. Le test
@@ -832,7 +832,7 @@ classement par zones\orange{, qui n'a pas encore été soumis au même contrôle
 
 \modif{\paragraph{Pourquoi un modèle réentraîné se passe des zones de consensus.} La délétion et le test fort ne répondent pas à la même question. La délétion demande si notre modèle se sert de ces zones : oui, les lui retirer coûte plus que n'importe quel tirage au hasard. Le test fort demande si un autre modèle, entraîné sans elles, peut s'en passer : presque, surtout en CN/AD. La baisse nette se voit en validation, là où les zones ont été choisies ; au test, l'AUC CN/AD ne perd que $0{,}001$. Ce résultat est attendu. Les zones de consensus sont voisines les unes des autres, autour de l'hippocampe, et les cartes de différence montrent des écarts entre groupes sur toute cette région (figure~\ref{fig:cartes}) ; de plus, le cube de chaque zone contient un peu de l'IRM autour. Sans l'hippocampe gauche, un nouveau modèle voit encore l'hippocampe droit, l'amygdale et les zones voisines, et y retrouve une grande partie du même signal. L'information est donc répartie sur plusieurs zones voisines : cela ne rend pas les zones de consensus inutiles. Ce n'est pas non plus du surapprentissage, qui ferait baisser le score au test, alors qu'ici il se maintient.}
 
-\paragraph{Limites.} Les IRM sont à 1,5~T et l'alignement fourni n'est pas parfait : une zone de
+\paragraph{Limites.} Les IRM sont à 1,5~T et l'alignement fourni n'est pas parfait\modif{ (sa méthode n'est pas décrite dans les fichiers fournis)} : une zone de
 l'atlas ne tombe pas exactement au même endroit chez chaque sujet, ce qui \orange{pourrait expliquer le rang élevé du caudé dans les cartes de différence}. Le test est petit (84 sujets en CN/AD, 144 en ordinal) et les intervalles de confiance
 sont larges ; au test, la variance d'un réentraînement est du même ordre que les écarts entre variantes.
 Les explications sont calculées sur le test, d'où le choix de la validation pour le test fort\orange{ ; cette validation sert aussi à arrêter l'entraînement, et au test, avec deux seeds et cinq tirages, le test fort ne confirme pas les zones de consensus\modif{ en CN/AD et ne les confirme que faiblement en quatre stades ; la délétion, qui les confirme, porte sur une seule seed} ; dans ce test, le CNN de départ a vu toutes les zones et le canal \og IRM autour \fg{} n'est pas masqué}. Les
@@ -914,8 +914,6 @@ cartes de chaque fold, calculées sur son seul entraînement}. Rouge : intensit�
 partie interne des lobes temporaux, autour des hippocampes. Le noyau caudé, collé aux ventricules,
 ressort fortement alors que le modèle s'en sert peu (section~\ref{sec:zones}) : les cartes guident le
 choix des zones, elles ne disent pas ce qui décide.}
-
-\modif{\textbf{Ce que les données fournies ne disent pas.} La façon dont les IRM ont été alignées, la visite ADNI de l'examen et les corrections déjà appliquées ne sont pas décrites dans les fichiers fournis : on ne peut donc pas refaire exactement ces données à partir d'ADNI. Pour les MCI, le fichier indique s'ils ont évolué vers la maladie dans les 36 mois (pMCI) ou non (sMCI), sans préciser la durée réelle du suivi de chaque sMCI, ni pourquoi l'évolution de certains MCI est inconnue, ni le cas d'une évolution vers une autre maladie ; pour les CN et les AD, il indique seulement que ce groupe est celui du début du suivi. Les IRM des 98 MCI d'évolution inconnue n'entrent que dans trois étapes qui n'utilisent pas les étiquettes (cadrage commun des IRM, agrandissement des ventricules, masque des cartes de différence) ; ces trois étapes sont calculées sur les 817 IRM, test compris : elles voient les IRM du test, sans leurs étiquettes.}
 
 \orange{\textbf{Détails du prétraitement.} \emph{IRM} : crâne retiré avec le masque fourni ;
 recadrage commun de 160$\times$200$\times$168 voxels, qui contient le cerveau des 817 sujets ;
