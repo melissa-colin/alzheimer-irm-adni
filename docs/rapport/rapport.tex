@@ -190,12 +190,12 @@ sont obtenus par bootstrap sur les sujets du test (2\,000 tirages).
   % transformer
   \node[box=c4] (tr) at (15.3,0.95) {transformer};
   \draw[arr] (13.75,0.95) -- (tr);
-  \node[box=c3] (sans) at (18.2,1.7) {\orange{tête « sans » (image seule)}};
-  \node[box=c3] (avec) at (18.2,0.2) {\orange{tête « avec » (+ âge, sexe)}};
+  \node[box=c3] (sans) at (18.2,1.7) {tête « sans » (image seule)};
+  \node[box=c3] (avec) at (18.2,0.2) {tête « avec » (+ âge, sexe)};
   \draw[arr] (tr.east) -- ++(0.3,0) |- (sans);
   \draw[arr] (tr.east) -- ++(0.3,0) |- (avec);
 \end{tikzpicture}}
-\caption{Architecture du modèle. \modif{Le sélecteur garde $k$ zones par patient, que le CNN 3D partagé transforme en vecteurs ; le transformer les combine et deux têtes donnent la prédiction, sans et avec l'âge et le sexe.}}
+\caption{Architecture du modèle. Le sélecteur garde $k$ zones par patient, que le CNN 3D partagé transforme en vecteurs ; le transformer les combine et deux têtes donnent la prédiction, sans et avec l'âge et le sexe.}
 \label{fig:archi}
 \end{figure*}
 
