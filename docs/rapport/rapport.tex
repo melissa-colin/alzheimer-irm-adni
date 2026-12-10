@@ -467,9 +467,6 @@ patients pour tenir en mémoire\orange{. La BatchNorm du CNN calcule alors ses m
 
 \paragraph{Comparaison aux méthodes de référence.} \modif{Aucune méthode ne domine partout. AXIAL a la meilleure AUC CN/AD, le CNN sur les hippocampes la meilleure AUC sMCI/pMCI, Li \etal le meilleur kappa, et notre modèle la meilleure BA sMCI/pMCI et la meilleure BA4. Les écarts restent petits face à la taille du test (84 sujets en CN/AD, intervalle de confiance d'environ $\pm 0{,}08$ sur la BA, et 60 MCI).}
 
-\paragraph{Apprendre les seuils.} \modif{Les seuils sont appris avec le reste du modèle. Nous les comparons à des seuils fixés après coup sur la validation, appliqués aux mêmes scores (tableau~\ref{tab:seuils} en annexe, cinq seeds, folds qui votent dans les deux cas). Chercher les seuils qui maximisent la BA4 ou le kappa de validation fait moins bien au test (kappa 0,644 et 0,653, contre 0,662 pour les seuils appris). Avec une trentaine de sujets par fold et par stade, ces seuils s'ajustent trop à la validation. Placer les seuils selon les proportions des stades fait aussi bien (0,674). Les seuils appris ne sont donc pas meilleurs que des seuils bien placés après coup, mais ils ne demandent aucune étape de plus. Ils bougent d'ailleurs à peine de leurs valeurs de départ, fixées à la main et également espacées, et c'est le score qui s'adapte (figure~\ref{fig:seuils}).}
-
-
 \subsection{Étude d'ablation}
 \label{sec:ablation}
 
@@ -487,6 +484,8 @@ au seuil fixe de 0,5 : elle dépend de la place des probabilités autour de ce s
 qui ne dépend d'aucun seuil, est la meilleure pour le modèle final en CN/AD. Une variante plus simple peut donc
 gagner une colonne par hasard. Ce qui compte est qu'aucune ne fait mieux partout\orange{. La même prudence vaut dans l'autre sens : une perte isolée, sur une seule des six métriques, peut aussi venir du hasard. \modif{Un bootstrap apparié sur les sujets, avec correction de Holm, dirait lesquels de ces écarts tiennent}}. \orange{La tête \og sans \fg{} apporte aussi ce que ces chiffres ne mesurent pas : elle}
 prédit quand l'âge et le sexe manquent. \orange{Le transformer, lui, n'est pas nécessaire pour expliquer la décision par zones : l'occlusion ou IG s'appliquent aussi à une moyenne des zones, et l'attention brute est la moins fiable des méthodes \modif{en quatre stades} (section~\ref{sec:zones}). Son apport doit donc se lire dans les chiffres : ils vont dans ce sens pour le pronostic des MCI et la BA4, sans que l'écart soit encore établi.}}
+
+\paragraph{Apprendre les seuils.} \modif{Les seuils sont appris avec le reste du modèle. Nous les comparons à des seuils fixés après coup sur la validation, appliqués aux mêmes scores (tableau~\ref{tab:seuils} en annexe, cinq seeds, folds qui votent dans les deux cas). Chercher les seuils qui maximisent la BA4 ou le kappa de validation fait moins bien au test (kappa 0,644 et 0,653, contre 0,662 pour les seuils appris). Avec une trentaine de sujets par fold et par stade, ces seuils s'ajustent trop à la validation. Placer les seuils selon les proportions des stades fait aussi bien (0,674). Les seuils appris ne sont donc pas meilleurs que des seuils bien placés après coup, mais ils ne demandent aucune étape de plus. Ils bougent d'ailleurs à peine de leurs valeurs de départ, fixées à la main et également espacées, et c'est le score qui s'adapte (figure~\ref{fig:seuils}).}
 
 \subsection{Zones qui portent la décision}\label{sec:zones}
 
