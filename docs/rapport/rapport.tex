@@ -365,9 +365,7 @@ l'inférence.
 
 \paragraph{Comparaisons.}\label{sec:groupe} \modif{Parmi les zones gardées, nous regardons si celles qui comptent le plus pour la décision sont aussi celles que le sélecteur garde le plus souvent ou avec le plus de poids (méthodes 1 et 2), et celles qui diffèrent le plus entre malades et sains dans les cartes de différence. Deux classements sont comparés par la corrélation de Spearman (1 : même ordre, 0 : aucun lien), calculée sur les zones gardées le plus souvent (détail en annexe~B.2).}
 
-\paragraph{Vérifier les explications.}\label{sec:verif} \modif{Un accord entre méthodes ne montre pas que le modèle se sert des zones désignées. Nous faisons quatre vérifications, détaillées en annexe~B.2.}
-
-\paragraph{Contrôle aléatoire.} \modif{Les méthodes au voxel (9 et 10) multiplient par l'écart de l'IRM à la référence. Leur carte peut donc surtout ressembler à l'IRM au lieu de montrer ce que le modèle a appris~\cite{adebayo2020sanity}. Nous recalculons la carte IG avec un modèle aux poids réinitialisés, qui n'a rien appris : plus elle ressemble à la vraie, moins elle nous apprend sur le modèle.}
+\paragraph{Contrôle aléatoire.}\label{sec:verif} \modif{Les méthodes au voxel (9 et 10) multiplient par l'écart de l'IRM à la référence. Leur carte peut donc surtout ressembler à l'IRM au lieu de montrer ce que le modèle a appris~\cite{adebayo2020sanity}. Nous recalculons la carte IG avec un modèle aux poids réinitialisés, qui n'a rien appris : plus elle ressemble à la vraie, moins elle nous apprend sur le modèle.}
 
 \paragraph{AUC par zone (grading).} \modif{Nous mesurons aussi ce que chaque zone permet de prédire seule. La tête du pré-entraînement du CNN, qui prédit la classe à partir du vecteur d'une zone, est appliquée aux vecteurs du CNN final et donne l'AUC de chaque zone en validation, comme le grading par patch~\cite{coupe2012scoring,nguyen2021deep}. Ce n'est pas une explication du modèle final, mais une mesure de l'information que porte chaque zone, que nous comparons au consensus.}
 
