@@ -130,6 +130,14 @@ examen par sujet, fournies déjà alignées les unes sur les autres, sur une mê
 181$\times$217$\times$181 voxels de 1~mm, avec un masque du cerveau. Le fichier clinique fourni donne l'âge, le sexe, les scores cognitifs et le
 groupe : 228 CN, 191 AD, 129 sMCI, 171 pMCI et 98 MCI dont l'évolution est inconnue, qui ne servent ni à l'entraînement ni à l'évaluation.
 
+\modif{\paragraph{IRM.} Le crâne est retiré avec le masque fourni, et l'IRM est recadrée sur une
+boîte qui contient le cerveau de tous les sujets. Les intensités sont centrées et réduites sur le
+cerveau de chaque sujet (sa moyenne et son écart-type), puis écrêtées. Nous n'ajoutons aucune autre
+correction, ni d'intensité ni de taille du crâne. Cette normalisation dépend de ce que contient le
+cerveau : un sujet qui a plus de liquide a une autre moyenne et un autre écart-type, et toutes ses
+intensités réduites se décalent, même loin du liquide. Un voxel du cerveau est compté comme du liquide quand son intensité réduite est inférieure à $-1{,}5$, soit 1,5 écart-type sous la
+moyenne du cerveau du sujet : c'est un simple seuil, sans segmentation des tissus.}
+
 \paragraph{Découpage.} Le jeu de données est découpé de sorte que chaque stade soit représenté
 dans les mêmes proportions dans le test et dans les cinq folds de validation croisée. Le test compte 144 sujets et les folds 575. Tout ce qui utilise les étiquettes (cartes de différence,
 scores des zones, normalisations) est recalculé dans chaque fold, uniquement sur ses sujets d'entraînement. Dans chaque fold, l'arrêt de l'entraînement et l'epoch gardée se décident sur la validation.
@@ -197,18 +205,13 @@ zone gardée voisine.}}
 \label{fig:archi}
 \end{figure*}
 
-\section{Prétraitement : zones et scores}
-\label{sec:pretraitement}
+\section{Modèle}\label{sec:modele}
 
-\orange{\paragraph{IRM.} Le crâne est retiré avec le masque fourni, et l'IRM est recadrée sur une
-boîte qui contient le cerveau de tous les sujets. Les intensités sont centrées et réduites sur le
-cerveau de chaque sujet (sa moyenne et son écart-type), puis écrêtées. Nous n'ajoutons aucune autre
-correction, ni d'intensité ni de taille du crâne. Cette normalisation dépend de ce que contient le
-cerveau : un sujet qui a plus de liquide a une autre moyenne et un autre écart-type, et toutes ses
-intensités réduites se décalent, même loin du liquide. Une partie des différences entre groupes des
-cartes de $d$ (figure~\ref{fig:cartes} en annexe) peut donc venir de ce décalage plutôt que d'un
-changement du tissu lui-même ; nous ne l'avons pas mesuré. Un voxel du cerveau est compté comme du liquide quand son intensité réduite est inférieure à $-1{,}5$, soit 1,5 écart-type sous la
-moyenne du cerveau du sujet : c'est un simple seuil, sans segmentation des tissus.}
+Comme le montre la figure~\ref{fig:archi}, \modif{le cerveau est d'abord découpé en zones, chacune notée par un score ; puis} le modèle se décompose en quatre étapes : \orange{(1) un
+sélecteur donne un poids à chaque zone, à partir de scores des zones et de mesures simples de
+l'IRM, et garde les $k$ plus importantes ; (2) un CNN 3D partagé transforme chaque zone gardée en
+un vecteur ;} (3) un transformer combine les zones gardées ; (4) deux têtes
+donnent la prédiction, l'une à partir de l'image seule, l'autre en ajoutant l'âge et le sexe.
 
 \paragraph{Zones.} Nous utilisons l'atlas probabiliste Harvard-Oxford, fourni avec le logiciel
 d'imagerie cérébrale FSL~\cite{desikan2006automated,jenkinson2012fsl}. Pour chaque
@@ -272,18 +275,8 @@ de pertinence d'une zone est son $|d|$ moyen, ramené entre 0 et 1 en le divisan
 $|d|$ moyen des 113 zones. Un
 second score, fixé à la main, note les régions citées par les travaux d'explicabilité
 \orange{sur ADNI}~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}\orange{ :
-1 si au moins deux de ces articles la citent, 0,5 si un seul, 0 sinon (valeurs en annexe~B)}. Enfin trois
-mesures, calculées sur l'IRM de chaque sujet et pour chaque zone, permettent \orange{en principe} d'adapter le choix
-des zones au patient : l'intensité moyenne de la zone, la part de liquide, et la part de la zone qui tombe dans le cerveau. Elles n'utilisent pas les
-étiquettes et sont normalisées sur l'entraînement de chaque fold.
+1 si au moins deux de ces articles la citent, 0,5 si un seul, 0 sinon (valeurs en annexe~B)}.\modif{ Ces cartes peuvent aussi refléter la normalisation des intensités par sujet (section~\ref{sec:donnees}) : un sujet qui a plus de liquide a une autre moyenne et un autre écart-type, et toutes ses intensités réduites se décalent, même loin du liquide ; une partie des différences entre groupes peut venir de ce décalage plutôt que d'un changement du tissu lui-même, ce que nous n'avons pas mesuré.}
 
-\section{Modèle}\label{sec:modele}
-
-Comme le montre la figure~\ref{fig:archi}, le modèle se décompose en quatre étapes : \orange{(1) un
-sélecteur donne un poids à chaque zone, à partir de scores des zones et de mesures simples de
-l'IRM, et garde les $k$ plus importantes ; (2) un CNN 3D partagé transforme chaque zone gardée en
-un vecteur ;} (3) un transformer combine les zones gardées ; (4) deux têtes
-donnent la prédiction, l'une à partir de l'image seule, l'autre en ajoutant l'âge et le sexe.
 
 \paragraph{CNN des zones.} \orange{La boîte qui contient une zone est découpée puis
 rééchantillonnée (interpolation trilinéaire) en un cube de 40$^3$ voxels, chaque axe séparément :
@@ -303,7 +296,7 @@ l'entraînement de bout en bout du modèle complet.
 
 \paragraph{Sélecteur.} Un petit MLP partagé reçoit pour chaque couple (sujet, zone) sept
 entrées \orange{$x_i$ (pour la zone $i$, de 1 à 113)} : le score des cartes de différence du fold, le score
-littérature, \orange{le sens de la différence $\tanh(2\bar d)$, où $\bar d$ est le $d$ moyen de la zone\modif{ sur l'entraînement du fold} (annexe~A)}, la taille de la zone \orange{dans l'atlas} et les trois mesures du patient (section~\ref{sec:pretraitement}). \orange{Les
+littérature, \orange{le sens de la différence $\tanh(2\bar d)$, où $\bar d$ est le $d$ moyen de la zone\modif{ sur l'entraînement du fold} (annexe~A)}, la taille de la zone \orange{dans l'atlas} et \modif{trois mesures du patient, calculées sur son IRM pour chaque zone : l'intensité moyenne de la zone, la part de liquide et la part de la zone qui tombe dans le cerveau. Elles n'utilisent pas les étiquettes et sont normalisées sur l'entraînement du fold.} \orange{Les
 quatre premières entrées sont les mêmes pour tous les sujets d'un fold ; seules les trois mesures
 changent d'un patient à l'autre.} Il donne un poids
 \orange{$w_i = \sigma\big(a\,(4\,c_i - 2) + \mathrm{MLP}(x_i)\big)$, où $c_i \in [0,1]$ est le
@@ -713,7 +706,7 @@ des huit méthodes qui votent : les deux gyrus parahippocampiques antérieurs (j
 les deux hippocampes, l'amygdale gauche et le planum polare gauche (face supérieure du lobe temporal). Le planum polare droit et les deux ventricules latéraux sont discutés (5 méthodes sur 8).} Le modèle à
 quatre stades a dix zones \orange{de consensus}, presque les mêmes : les deux amygdales et les deux hippocampes,
 les parahippocampiques antérieurs, le planum polare des deux côtés, le planum temporale droit et
-le fusiforme temporo-occipital gauche (face inférieure du lobe temporal). \orange{Les hippocampes, les amygdales et les gyrus parahippocampiques font partie des régions citées par les études d'explicabilité sur ADNI~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}. Ce n'est pas une confirmation indépendante : ces mêmes études fixent le score littérature, une des entrées du sélecteur (section~\ref{sec:pretraitement}), qui a pu favoriser ces zones parmi les zones gardées. Le score littérature n'explique pourtant pas tout : le planum polare a un score littérature nul et ressort dans le consensus. Nous ne savons pas s'il compte par lui-même ou par ce que contient son cube : le canal \og IRM autour \fg{} couvre toute la boîte de la zone. Notre hypothèse, non testée, est que cette boîte contient \modif{une partie de la grande fente remplie de liquide qui sépare le lobe temporal du lobe frontal, et qui s'élargit quand le tissu voisin disparaît} ; l'importance du planum polare viendrait alors en partie de ce liquide voisin.}
+le fusiforme temporo-occipital gauche (face inférieure du lobe temporal). \orange{Les hippocampes, les amygdales et les gyrus parahippocampiques font partie des régions citées par les études d'explicabilité sur ADNI~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}. Ce n'est pas une confirmation indépendante : ces mêmes études fixent le score littérature, une des entrées du sélecteur (section~\ref{sec:modele}), qui a pu favoriser ces zones parmi les zones gardées. Le score littérature n'explique pourtant pas tout : le planum polare a un score littérature nul et ressort dans le consensus. Nous ne savons pas s'il compte par lui-même ou par ce que contient son cube : le canal \og IRM autour \fg{} couvre toute la boîte de la zone. Notre hypothèse, non testée, est que cette boîte contient \modif{une partie de la grande fente remplie de liquide qui sépare le lobe temporal du lobe frontal, et qui s'élargit quand le tissu voisin disparaît} ; l'importance du planum polare viendrait alors en partie de ce liquide voisin.}
 
 \modif{\begin{figure*}[t]
 \centering
@@ -875,13 +868,12 @@ validé ni sur d'autres données, ni pour la fiabilité de ses probabilités.}
 \section*{Annexes}
 \addcontentsline{toc}{section}{Annexes}
 
-\modif{Les annexes suivent l'ordre de l'article : l'annexe~A détaille les données et le prétraitement
-(section~\ref{sec:pretraitement}), l'annexe~B la méthode (sections~\ref{sec:modele} et~\ref{sec:expl}), l'annexe~C les résultats (section~\ref{sec:resultats}).}
+\modif{Les annexes suivent l'ordre de l'article : l'annexe~A détaille les données, le prétraitement
+\modif{et les zones (sections~\ref{sec:donnees} et~\ref{sec:modele})}, l'annexe~B la méthode (sections~\ref{sec:modele} et~\ref{sec:expl}), l'annexe~C les résultats (section~\ref{sec:resultats}).}
 
 \subsection*{A. Données et prétraitement}
 
-\modif{Cette annexe montre les deux entrées que le prétraitement fabrique avant tout apprentissage
-(section~\ref{sec:pretraitement}) : le découpage du cerveau en 113 zones et les cartes de différence entre groupes, qui
+\modif{Cette annexe montre \modif{les deux entrées du sélecteur calculées avant le modèle (section~\ref{sec:modele})} : le découpage du cerveau en 113 zones et les cartes de différence entre groupes, qui
 donnent le score de chaque zone. Sur la figure~\ref{fig:zones}, chaque couleur est une zone, gauche et
 droite séparées. Sur la figure~\ref{fig:cartes}, plus la couleur est vive, plus les deux groupes
 diffèrent à cet endroit.}
@@ -897,7 +889,7 @@ diffèrent à cet endroit.}
 \centering
 \includegraphics[width=\textwidth]{figures/cartes_difference.png}
 \caption{Cartes de $d$ de Cohen corrigées de l'âge, calculées sur l'entraînement et la validation
-(sans le test)\orange{ ; elles servent \modif{à cette figure et} aux comparaisons avec $|d|$ de la section~\ref{sec:zones}, alors que le score des zones\modif{ et leur $d$ moyen $\bar d$ utilisent} les cartes de chaque fold, calculées sur son seul entraînement}. Rouge : intensité plus forte chez les CN (ou sMCI)\orange{, ce qui correspond, près du liquide, à plus de liquide chez les malades. Bleu : intensité plus forte chez les AD (ou pMCI), par exemple dans le cervelet et le tronc cérébral ; loin du liquide, ces écarts peuvent venir de la normalisation des intensités par sujet (section~\ref{sec:pretraitement}) plutôt que d'un changement du tissu}.}
+(sans le test)\orange{ ; elles servent \modif{à cette figure et} aux comparaisons avec $|d|$ de la section~\ref{sec:zones}, alors que le score des zones\modif{ et leur $d$ moyen $\bar d$ utilisent} les cartes de chaque fold, calculées sur son seul entraînement}. Rouge : intensité plus forte chez les CN (ou sMCI)\orange{, ce qui correspond, près du liquide, à plus de liquide chez les malades. Bleu : intensité plus forte chez les AD (ou pMCI), par exemple dans le cervelet et le tronc cérébral ; loin du liquide, ces écarts peuvent venir de la normalisation des intensités par sujet (section~\ref{sec:donnees}) plutôt que d'un changement du tissu}.}
 \label{fig:cartes}
 \end{figure}
 
