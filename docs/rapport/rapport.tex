@@ -810,7 +810,7 @@ cela ne mesure pas à lui seul l'adaptation au patient, qui passe aussi par le M
 
 \paragraph{Pistes.} \orange{Pour les explications, deux contrôles manquent : refaire le contrôle aléatoire sur le classement par zones, en réinitialisant tous les paramètres, couche par couche, et retirer le score littérature du sélecteur. Le test fort gagnerait à masquer le canal \og IRM autour \fg{} et à repartir d'un CNN pré-entraîné sans les zones retirées, avec plus de seeds.} Le grading par zone pourrait servir plus directement : comme Nguyen et
 al.~\cite{nguyen2021deep}, combiner les prédictions par zone dans un classifieur de graphe ou les
-donner au transformer. Un alignement non linéaire, plus précis, réduirait l'effet des ventricules. Pour le
+donner au transformer. Un alignement non linéaire, plus précis, réduirait l'effet des ventricules. \modif{Refaire les cartes de différence avec une normalisation des intensités qui ne dépend pas de la quantité de liquide, puis les comparer aux nôtres, dirait quelle part des différences entre groupes vient de la normalisation et non du tissu.} Pour le
 pronostic, les scores cognitifs disponibles dans le fichier clinique et les examens de suivi
 d'ADNI apporteraient plus que de nouveaux réglages du réseau. Enfin, le nombre de zones gardées
 est \orange{le même pour tous les patients} ($k = 16$ ou 24) et le sélecteur choisit presque les mêmes zones pour tous les patients. On
