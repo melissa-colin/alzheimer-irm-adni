@@ -264,7 +264,7 @@ second score, fixé à la main, note les régions citées par les travaux d'expl
 
 \paragraph{Sélecteur.} Un petit MLP partagé reçoit pour chaque couple (sujet, zone) sept
 entrées \orange{$x_i$ (pour la zone $i$, de 1 à 113)} : le score des cartes de différence du fold, le score
-littérature, \orange{le sens de la différence $\tanh(2\bar d)$, où $\bar d$ est le $d$ moyen de la zone \modif{sur l'entraînement du fold} (annexe~A)}, la taille de la zone \orange{dans l'atlas} et \modif{trois mesures du patient, calculées sur son IRM pour chaque zone : l'intensité moyenne de la zone, la part de liquide et la part de la zone qui tombe dans le cerveau. Elles n'utilisent pas les étiquettes et sont normalisées sur l'entraînement du fold.} \orange{Les
+littérature, \orange{le sens de la différence $\tanh(2\bar d)$, où $\bar d$ est le $d$ moyen de la zone \modif{sur l'entraînement du fold} (annexe~A)}, la taille de la zone \orange{dans l'atlas} et \modif{trois mesures du patient, calculées sur son IRM pour chaque zone : l'intensité moyenne de la zone, la part de liquide et la part de la zone qui tombe dans le cerveau.} \orange{Les
 quatre premières entrées sont les mêmes pour tous les sujets d'un fold. Seules les trois mesures
 changent d'un patient à l'autre.} Il donne un poids
 \orange{$w_i = \sigma\big(a\,(4\,c_i - 2) + \mathrm{MLP}(x_i)\big)$, où $c_i \in [0,1]$ est le
