@@ -202,14 +202,14 @@ sont obtenus par bootstrap sur les sujets du test (2\,000 tirages).
 \newpage   % « Modèle » commence en haut de la colonne suivante plutôt qu'en bas de la page 2
 \section{Modèle}\label{sec:modele}
 
-Comme le montre la figure~\ref{fig:archi}, \modif{le cerveau est d'abord découpé en 113 zones. Le modèle se décompose ensuite} en quatre étapes : \orange{(1) un
+Comme le montre la figure~\ref{fig:archi}, le cerveau est d'abord découpé en 113 zones. Le modèle se décompose ensuite en quatre étapes : (1) un
 sélecteur donne un poids à chaque zone, à partir de scores des zones et de mesures simples de
 l'IRM, et garde les $k$ plus importantes. (2) un CNN 3D partagé transforme chaque zone gardée en
-un vecteur.} (3) un transformer combine les zones gardées. (4) deux têtes
+un vecteur. (3) un transformer combine les zones gardées. (4) deux têtes
 donnent la prédiction, l'une à partir de l'image seule, l'autre en ajoutant l'âge et le sexe.
 
-\paragraph{Zones.} \modif{Nous utilisons l'atlas probabiliste Harvard-Oxford, fourni avec le logiciel
-d'imagerie cérébrale FSL~\cite{desikan2006automated,jenkinson2012fsl}, qui donne en chaque voxel la probabilité qu'il appartienne à chaque zone. Nous gardons les voxels au-dessus de 5~\% et cette probabilité sert de poids (un voxel au bord compte moins qu'au centre). Le seuil est bas car l'alignement des sujets n'est pas parfait. Les zones de la surface du cerveau, qui couvrent les deux côtés dans l'atlas, sont coupées en une partie gauche et une partie droite. À ce seuil, une zone peut aussi déborder en petits îlots isolés, et nous ne gardons que son plus gros morceau. La matière blanche et le cortex entier, trop étendus, sont écartés. L'atlas vient d'adultes jeunes, alors que nos sujets ont 75 ans en moyenne et des ventricules plus grands. Nous agrandissons donc les ventricules avec les voxels voisins qui contiennent du liquide chez au moins 30~\% des 817 sujets. Ils couvrent alors environ deux tiers du liquide qui les entoure, contre moins de la moitié avec l'atlas seul. Nous obtenons 113 zones, 96 à la surface du cerveau (48 de chaque côté) et 17 en profondeur, dont le tronc cérébral (figure~\ref{fig:zones} en annexe).}
+\paragraph{Zones.} Nous utilisons l'atlas probabiliste Harvard-Oxford, fourni avec le logiciel
+d'imagerie cérébrale FSL~\cite{desikan2006automated,jenkinson2012fsl}, qui donne en chaque voxel la probabilité qu'il appartienne à chaque zone. Nous gardons les voxels au-dessus de 5~\% et cette probabilité sert de poids (un voxel au bord compte moins qu'au centre). Le seuil est bas car l'alignement des sujets n'est pas parfait. Les zones de la surface du cerveau, qui couvrent les deux côtés dans l'atlas, sont coupées en une partie gauche et une partie droite. À ce seuil, une zone peut aussi déborder en petits îlots isolés, et nous ne gardons que son plus gros morceau. La matière blanche et le cortex entier, trop étendus, sont écartés. L'atlas vient d'adultes jeunes, alors que nos sujets ont 75 ans en moyenne et des ventricules plus grands. Nous agrandissons donc les ventricules avec les voxels voisins qui contiennent du liquide chez au moins 30~\% des 817 sujets. Ils couvrent alors environ deux tiers du liquide qui les entoure, contre moins de la moitié avec l'atlas seul. Nous obtenons 113 zones, 96 à la surface du cerveau (48 de chaque côté) et 17 en profondeur, dont le tronc cérébral (figure~\ref{fig:zones} en annexe).
 
 % Schéma du CNN des zones, mis de côté pour l'instant
 % \begin{figure}[h]
@@ -251,34 +251,34 @@ d'imagerie cérébrale FSL~\cite{desikan2006automated,jenkinson2012fsl}, qui don
 \paragraph{Cartes de différence et scores.} Dans chaque fold, les IRM d'entraînement, légèrement
 lissées, donnent une carte du $d$ de Cohen entre CN et AD et entre sMCI et pMCI (en chaque voxel,
 la différence de moyenne entre les deux groupes divisée par l'écart-type),
-après avoir retiré l'effet de l'âge\orange{, estimé voxel par voxel par une droite chez les CN de
+après avoir retiré l'effet de l'âge, estimé voxel par voxel par une droite chez les CN de
 l'entraînement (chez les sMCI pour la carte sMCI/pMCI) puis retiré aux deux groupes. Le sexe et la
-taille du crâne ne sont pas corrigés} (figure~\ref{fig:cartes} en annexe). Le score
+taille du crâne ne sont pas corrigés (figure~\ref{fig:cartes} en annexe). Le score
 de pertinence d'une zone est son $|d|$ moyen, ramené entre 0 et 1. Un
 second score, fixé à la main, note les régions citées par les travaux d'explicabilité
-\orange{sur ADNI}~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual} \orange{:
-1 si au moins deux de ces articles la citent, 0,5 si un seul, 0 sinon (valeurs en annexe~B)}. \modif{Ces cartes ne mesurent pas seulement des changements du tissu. Chaque IRM est normalisée avec la moyenne et l'écart-type de son propre cerveau (section~\ref{sec:donnees}). Un malade a plus de liquide, qui est sombre, donc une moyenne plus basse : après normalisation, un même tissu paraît plus clair chez lui. Sur les cartes, un voxel peut donc sembler différent entre malades et sains alors que le tissu n'a pas changé. Nous n'avons pas mesuré quelle part des différences vient de cet effet.}
+sur ADNI~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual} :
+1 si au moins deux de ces articles la citent, 0,5 si un seul, 0 sinon (valeurs en annexe~B). Ces cartes ne mesurent pas seulement des changements du tissu. Chaque IRM est normalisée avec la moyenne et l'écart-type de son propre cerveau (section~\ref{sec:donnees}). Un malade a plus de liquide, qui est sombre, donc une moyenne plus basse : après normalisation, un même tissu paraît plus clair chez lui. Sur les cartes, un voxel peut donc sembler différent entre malades et sains alors que le tissu n'a pas changé. Nous n'avons pas mesuré quelle part des différences vient de cet effet.
 
 
-\paragraph{CNN des zones.} \modif{La boîte de chaque zone est rééchantillonnée en un cube de 40$^3$ voxels. Le CNN ne voit donc pas la taille de la zone, qui est donnée au sélecteur. Le cube a trois canaux : l'IRM de la zone seule (le reste de la boîte à zéro), la probabilité de la zone et l'IRM de toute la boîte, donc aussi autour de la zone. Les zones droites sont retournées en miroir pour ressembler aux zones gauches. Un même CNN 3D résiduel traite toutes les zones et donne un vecteur de 128 par zone (tableau~\ref{tab:archi}).}
+\paragraph{CNN des zones.} La boîte de chaque zone est rééchantillonnée en un cube de 40$^3$ voxels. Le CNN ne voit donc pas la taille de la zone, qui est donnée au sélecteur. Le cube a trois canaux : l'IRM de la zone seule (le reste de la boîte à zéro), la probabilité de la zone et l'IRM de toute la boîte, donc aussi autour de la zone. Les zones droites sont retournées en miroir pour ressembler aux zones gauches. Un même CNN 3D résiduel traite toutes les zones et donne un vecteur de 128 par zone (tableau~\ref{tab:archi}).
 
 \paragraph{Sélecteur.} Un petit MLP partagé reçoit pour chaque couple (sujet, zone) sept
-entrées \orange{$x_i$ (pour la zone $i$, de 1 à 113)} : le score des cartes de différence du fold, le score
-littérature, \orange{le sens de la différence $\tanh(2\bar d)$, où $\bar d$ est le $d$ moyen de la zone \modif{sur l'entraînement du fold} (annexe~A)}, la taille de la zone \orange{dans l'atlas} et \modif{trois mesures du patient, calculées sur son IRM pour chaque zone : l'intensité moyenne de la zone, la part de liquide et la part de la zone qui tombe dans le cerveau.} \orange{Les
+entrées $x_i$ (pour la zone $i$, de 1 à 113) : le score des cartes de différence du fold, le score
+littérature, le sens de la différence $\tanh(2\bar d)$, où $\bar d$ est le $d$ moyen de la zone sur l'entraînement du fold (annexe~A), la taille de la zone dans l'atlas et trois mesures du patient, calculées sur son IRM pour chaque zone : l'intensité moyenne de la zone, la part de liquide et la part de la zone qui tombe dans le cerveau. Les
 quatre premières entrées sont les mêmes pour tous les sujets d'un fold. Seules les trois mesures
-changent d'un patient à l'autre.} \modif{Le sélecteur donne à chaque zone un poids}
-\orange{$w_i = \sigma\big(a\,(4\,c_i - 2) + \mathrm{MLP}(x_i)\big)$, où $c_i \in [0,1]$ est le
+changent d'un patient à l'autre. Le sélecteur donne à chaque zone un poids
+$w_i = \sigma\big(a\,(4\,c_i - 2) + \mathrm{MLP}(x_i)\big)$, où $c_i \in [0,1]$ est le
 score des cartes de différence de la zone (en quatre stades, la moyenne des scores CN/AD et
 sMCI/pMCI) et $a$ un nombre appris, qui vaut 1 au départ. La sortie du MLP est initialisée à
 zéro : au départ le modèle garde les zones les mieux notées par les cartes, et le score littérature
-n'agit qu'à travers le MLP.} \modif{Le sélecteur apprend ensuite à corriger ce choix.} Les $k$ zones de plus fort poids
-sont gardées ($k = 16$ en CN/AD, 24 en quatre stades). \modif{Choisir les $k$ meilleures zones n'est pas dérivable. Pour que le sélecteur apprenne quand même, le token de chaque zone gardée est multiplié par son poids : la perte dépend alors des poids, et le gradient remonte jusqu'au sélecteur. Seules les zones gardées reçoivent ce gradient, mais un même MLP calcule le poids de toutes les zones. En apprenant sur les zones gardées, il change donc aussi le poids des autres, qui peuvent alors entrer parmi les $k$.}
+n'agit qu'à travers le MLP. Le sélecteur apprend ensuite à corriger ce choix. Les $k$ zones de plus fort poids
+sont gardées ($k = 16$ en CN/AD, 24 en quatre stades). Choisir les $k$ meilleures zones n'est pas dérivable. Pour que le sélecteur apprenne quand même, le token de chaque zone gardée est multiplié par son poids : la perte dépend alors des poids, et le gradient remonte jusqu'au sélecteur. Seules les zones gardées reçoivent ce gradient, mais un même MLP calcule le poids de toutes les zones. En apprenant sur les zones gardées, il change donc aussi le poids des autres, qui peuvent alors entrer parmi les $k$.
 
 \paragraph{Attention.} Chaque zone gardée devient un token
-(figure~\ref{fig:token}) : son vecteur \orange{$h_i$ passe par une LayerNorm et} une couche linéaire, est multiplié par le poids
+(figure~\ref{fig:token}) : son vecteur $h_i$ passe par une LayerNorm et une couche linéaire, est multiplié par le poids
 donné par le sélecteur, puis on lui ajoute un vecteur appris propre à la zone (un embedding de
 zone, qui joue le rôle d'un embedding de position) pour que le transformer sache de quelle zone il
-s'agit. On place en tête de la séquence un token de plus, CLS, \modif{un vecteur appris pendant l'entraînement et identique pour tous les patients au départ}. Dans chaque
+s'agit. On place en tête de la séquence un token de plus, CLS, un vecteur appris pendant l'entraînement et identique pour tous les patients au départ. Dans chaque
 couche d'attention, chaque token devient une moyenne pondérée de tous les tokens. Le CLS se remplit
 donc des informations des zones du patient. Après deux couches, seule la sortie du CLS est gardée :
 c'est le résumé du patient.
@@ -303,9 +303,9 @@ c'est le résumé du patient.
   \draw[arr] (x) -- (p); \draw[arr] (e) -- (p);
   \node[t, fill=c4!60] (c) at (4.0,1.35) {CLS};
   \node[lbl, above=0.5mm of c] {appris};
-  \node[t] (z1) at (4.45,1.35) {\orange{$t_1$}};
+  \node[t] (z1) at (4.45,1.35) {$t_1$};
   \node[t] at (4.9,1.35) {$\cdots$};
-  \node[t] (zk) at (5.35,1.35) {\orange{$t_k$}};
+  \node[t] (zk) at (5.35,1.35) {$t_k$};
   \draw[arr] (p) -- (3.0,0.75) -| (z1.south);
   \node[b=c4, minimum width=20mm] (tr) at (4.65,0.15) {transformer\\(2 couches)};
   \draw[arr] (zk.south) -- (zk.south |- tr.north);
@@ -318,9 +318,9 @@ c'est le résumé du patient.
 \label{fig:token}
 \end{figure}
 
-\paragraph{Têtes.}\label{sec:tetes} \modif{Deux têtes lisent le résumé du patient : la tête \og sans \fg{} ne voit que l'image, la tête \og avec \fg{} reçoit en plus l'âge et le sexe. Chacune est un petit MLP qui donne un score de gravité $s$, découpé par des seuils appris, comme dans CORAL~\cite{cao2020rank}. En CN/AD, un seul seuil suffit, porté par le biais de la dernière couche, et P(AD)~$= \sigma(s)$. En quatre stades, trois seuils $b_1 < b_2 < b_3$ donnent la probabilité $\sigma(s - b_j)$ de dépasser chacun, et la classe prédite est le nombre de seuils dépassés. Chaque seuil est appris comme un problème binaire (cross-entropy), chaque sujet pesant à l'inverse de l'effectif de sa classe dans l'entraînement du fold. Les seuils ne sont ni fixés à la main ni calculés après l'entraînement : ce sont des paramètres du réseau, appris par descente de gradient en même temps que les poids, et gardés dans l'ordre par des écarts positifs (annexe~B). Les deux têtes sont entraînées ensemble, la perte étant la somme de leurs pertes, et évaluées séparément. La tête \og sans \fg{} oblige le reste du modèle à tirer l'information de l'image, alors qu'une tête seule avec l'âge pourrait surtout s'appuyer sur lui.}
+\paragraph{Têtes.}\label{sec:tetes} Deux têtes lisent le résumé du patient : la tête \og sans \fg{} ne voit que l'image, la tête \og avec \fg{} reçoit en plus l'âge et le sexe. Chacune est un petit MLP qui donne un score de gravité $s$, découpé par des seuils appris, comme dans CORAL~\cite{cao2020rank}. En CN/AD, un seul seuil suffit, porté par le biais de la dernière couche, et P(AD)~$= \sigma(s)$. En quatre stades, trois seuils $b_1 < b_2 < b_3$ donnent la probabilité $\sigma(s - b_j)$ de dépasser chacun, et la classe prédite est le nombre de seuils dépassés. Chaque seuil est appris comme un problème binaire (cross-entropy), chaque sujet pesant à l'inverse de l'effectif de sa classe dans l'entraînement du fold. Les seuils ne sont ni fixés à la main ni calculés après l'entraînement : ce sont des paramètres du réseau, appris par descente de gradient en même temps que les poids, et gardés dans l'ordre par des écarts positifs (annexe~B). Les deux têtes sont entraînées ensemble, la perte étant la somme de leurs pertes, et évaluées séparément. La tête \og sans \fg{} oblige le reste du modèle à tirer l'information de l'image, alors qu'une tête seule avec l'âge pourrait surtout s'appuyer sur lui.
 
-\paragraph{Entraînement.} \modif{Le CNN est d'abord entraîné seul dans chaque fold, chaque zone devant prédire la classe du sujet à partir de son vecteur, comme dans le \og grading \fg{} par patch~\cite{coupe2012scoring,nguyen2021deep}. Tout le modèle est ensuite entraîné de bout en bout, CNN compris, avec AdamW. Seules les $k$ zones gardées passent dans le CNN, ce qui tient dans la mémoire du GPU. Dans chaque étape, l'entraînement s'arrête quand la validation ne progresse plus, et nous gardons l'epoch de meilleure validation (pour le modèle complet, AUC en CN/AD et BA4 en quatre stades, mesurées sur la tête \og avec \fg{}). Les réglages sont dans le tableau~\ref{tab:hyper}.}
+\paragraph{Entraînement.} Le CNN est d'abord entraîné seul dans chaque fold, chaque zone devant prédire la classe du sujet à partir de son vecteur, comme dans le \og grading \fg{} par patch~\cite{coupe2012scoring,nguyen2021deep}. Tout le modèle est ensuite entraîné de bout en bout, CNN compris, avec AdamW. Seules les $k$ zones gardées passent dans le CNN, ce qui tient dans la mémoire du GPU. Dans chaque étape, l'entraînement s'arrête quand la validation ne progresse plus, et nous gardons l'epoch de meilleure validation (pour le modèle complet, AUC en CN/AD et BA4 en quatre stades, mesurées sur la tête \og avec \fg{}). Les réglages sont dans le tableau~\ref{tab:hyper}.
 
 \paragraph{Inférence.} L'entraînement donne un modèle par fold. Pour un nouveau patient, la
 prédiction est la moyenne des sorties des cinq modèles. Seule la tête \og avec \fg{} sert à
