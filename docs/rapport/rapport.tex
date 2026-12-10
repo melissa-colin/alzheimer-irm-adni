@@ -357,15 +357,8 @@ Pour mesurer l'importance des $k$ zones gardées, nous utilisons dix méthodes p
 \paragraph{Test fort.} En nous inspirant de ROAR~\cite{hooker2019benchmark}, nous réentraînons le modèle sans les zones de consensus et comparons la perte à celle de retraits de même taille, au hasard ou parmi les zones des cartes de différence. Ce test dit si un autre modèle peut se passer de ces zones, pas si le modèle expliqué s'en sert. Pour ce test et la délétion, les zones de consensus sont trouvées sur la validation, avec le modèle de seed 42, pour que le test n'intervienne pas dans leur choix.
 
 
-\section{Résultats}\label{sec:resultats}
-
-\subsection{Performances de classification}
-\label{sec:finaux}
-
-Le tableau~\ref{tab:sota} compare nos résultats à des méthodes de référence réentraînées sur les mêmes sujets et le même découpage. Les chiffres publiés viennent d'autres sujets d'ADNI et d'autres découpages, souvent avec des fuites de données entre entraînement et test~\cite{wen2020convolutional}, et nous ne nous y comparons pas.
-
-% tableau de la section Résultats : source placée ici pour qu'il tombe en haut de la page 6
-\begin{table*}[t]
+% tableau de la section Résultats : source placée ici pour qu'il tombe en bas de la page 5
+\begin{table*}[b]
 \centering\small
 \renewcommand{\arraystretch}{1.08}
 \setlength{\tabcolsep}{6pt}
@@ -393,6 +386,14 @@ Méthode & Entrée & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA\,$\uparrow$ & AUC\,$\
 \caption{Résultats au test. Toutes les méthodes sont réentraînées sur notre découpage et nos IRM. Nous : moyenne de 5 seeds. Méthodes de référence : une seed, réglages de leurs articles (annexe~C.1). En gras : le meilleur de chaque colonne, souligné : le deuxième, sans que les écarts soient significatifs. $\uparrow$ : plus haut est mieux, -- : tâche non traitée.}
 \label{tab:sota}
 \end{table*}
+
+\section{Résultats}\label{sec:resultats}
+
+\subsection{Performances de classification}
+\label{sec:finaux}
+
+Le tableau~\ref{tab:sota} compare nos résultats à des méthodes de référence réentraînées sur les mêmes sujets et le même découpage. Les chiffres publiés viennent d'autres sujets d'ADNI et d'autres découpages, souvent avec des fuites de données entre entraînement et test~\cite{wen2020convolutional}, et nous ne nous y comparons pas.
+
 
 \paragraph{CN contre AD.} Sur cinq seeds, le modèle CN/AD obtient au test une AUC de 0,929 $\pm$ 0,005 et une BA de 0,869 $\pm$ 0,007 (sensibilité et spécificité 0,87) avec la tête \og avec \fg{}. Avec l'image seule, comme les méthodes de référence, la tête \og sans \fg{} obtient 0,912 et 0,865 : l'âge et le sexe ajoutent environ 0,02 d'AUC. C'est mieux que HOPE (BA 0,76, AUC 0,85). AXIAL a une meilleure AUC (0,95) mais une BA plus faible (0,84), avec plus de fausses alertes (spécificité 0,76). Le CNN de Wen \etal sur les deux hippocampes fait aussi bien que notre tête \og avec \fg{} (BA 0,87, AUC 0,93) et mieux que notre tête \og sans \fg{} en AUC. En CN/AD, l'hippocampe suffit presque, et c'est aussi la zone que notre modèle utilise le plus (section~\ref{sec:zones}).
 
