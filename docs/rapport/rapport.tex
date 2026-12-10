@@ -260,21 +260,7 @@ second score, fixé à la main, note les régions citées par les travaux d'expl
 1 si au moins deux de ces articles la citent, 0,5 si un seul, 0 sinon (valeurs en annexe~B)}.\modif{ Ces cartes ne mesurent pas seulement des changements du tissu. Chaque IRM est normalisée avec la moyenne et l'écart-type de son propre cerveau (section~\ref{sec:donnees}). Un malade a plus de liquide, qui est sombre, donc une moyenne plus basse : après normalisation, un même tissu paraît plus clair chez lui. Sur les cartes, un voxel peut donc sembler différent entre malades et sains alors que le tissu n'a pas changé. Nous n'avons pas mesuré quelle part des différences vient de cet effet.}
 
 
-\paragraph{CNN des zones.} \orange{La boîte qui contient une zone est découpée puis
-rééchantillonnée (interpolation trilinéaire) en un cube de 40$^3$ voxels, chaque axe séparément :
-une petite zone est agrandie, une grande réduite, et sa forme peut être étirée. Le CNN ne voit donc
-pas la taille de la zone. \orange{Sa taille dans l'atlas, la même pour tous les sujets, est donnée au sélecteur}. Le cube a} trois canaux : l'IRM
-dans la zone, la probabilité de la zone et l'IRM \orange{de toute la boîte, donc aussi autour de la
-zone}. Les zones droites sont retournées en miroir pour ressembler aux zones gauches. Un même CNN 3D
-traite toutes les zones : \orange{un premier bloc de deux convolutions (16 canaux) puis trois blocs
-résiduels (32, 64 et 128 canaux), avec BatchNorm et un max pooling entre les blocs
-(tableau~\ref{tab:archi})}, puis la moyenne et le
-maximum sur le cube et une couche linéaire donnent un vecteur de 128 par zone. Le CNN est d'abord
-pré-entraîné seul, dans chaque fold : chaque zone doit prédire la classe du sujet à partir de son
-vecteur\orange{, par une couche linéaire commune à toutes les zones plus un biais appris propre à
-chaque zone (en quatre stades, ce score est comparé à trois seuils appris communs à toutes les
-zones, comme la tête ordinale décrite plus bas)}, comme dans le \og grading \fg{} par patch~\cite{coupe2012scoring,nguyen2021deep}, avant
-l'entraînement de bout en bout du modèle complet.
+\paragraph{CNN des zones.} \modif{La boîte de chaque zone est rééchantillonnée en un cube de 40$^3$ voxels, si bien que le CNN ne voit pas la taille de la zone, donnée au sélecteur. Le cube a trois canaux : l'IRM dans la zone, la probabilité de la zone et l'IRM de toute la boîte, donc aussi autour de la zone. Les zones droites sont retournées en miroir pour ressembler aux zones gauches. Un même CNN 3D résiduel traite toutes les zones et donne un vecteur de 128 par zone (tableau~\ref{tab:archi}). Il est d'abord pré-entraîné seul dans chaque fold, chaque zone devant prédire la classe du sujet à partir de son vecteur, comme dans le \og grading \fg{} par patch~\cite{coupe2012scoring,nguyen2021deep}. Tout le modèle est ensuite entraîné de bout en bout.}
 
 \paragraph{Sélecteur.} Un petit MLP partagé reçoit pour chaque couple (sujet, zone) sept
 entrées \orange{$x_i$ (pour la zone $i$, de 1 à 113)} : le score des cartes de différence du fold, le score
