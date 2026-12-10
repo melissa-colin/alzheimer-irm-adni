@@ -102,13 +102,11 @@ et c'est le plus difficile.}
 
 Nous voulons aussi savoir sur quelles régions du cerveau le modèle s'appuie. Nous travaillons donc par zones anatomiques nommées plutôt que sur le volume entier : le cerveau est découpé en 113 zones de l'atlas Harvard-Oxford~\cite{desikan2006automated}, un sélecteur en garde quelques-unes, un CNN 3D les encode et un transformer les combine (figure~\ref{fig:teaser}). Une explication se lit alors directement en régions du cerveau, avec une réserve : chaque zone est vue avec un peu de son voisinage (section~\ref{sec:modele}). Comme les méthodes d'explicabilité ne sont pas toujours d'accord entre elles (section~\ref{sec:related}), nous en comparons dix, gardons les zones sur lesquelles elles s'accordent, puis vérifions ces zones en les retirant.}
 
-\orange{\paragraph{Contributions.}
-\begin{itemize}
-\item Une architecture zones~$\to$~sélecteur~$\to$~CNN~$\to$~transformer, déclinée en deux modèles (CN contre AD, et quatre stades ordonnés)\modif{, au niveau des méthodes de référence (tableau~\ref{tab:sota})}.
-\item Une comparaison de dix méthodes d'explicabilité sur ces modèles, rangées par partie du
-modèle, avec une règle de vote qui garde les zones sur lesquelles elles s'accordent.
-\item Une confrontation de ces zones aux cartes de différence entre groupes, au grading par zone
-et à leur retrait \modif{du modèle final, avec ou sans réentraînement}.
+\rose{En résumé, nos \textbf{contributions} sont les suivantes :
+\begin{itemize}[label=\textbullet, leftmargin=*, itemsep=1pt, topsep=2pt]
+\item Un modèle qui découpe le cerveau en 113 zones d'atlas, en garde une partie avec un sélecteur et les combine avec un transformer, pour CN contre AD et pour quatre stades ordonnés ; il est au niveau des méthodes de référence réentraînées sur le même découpage (tableau~\ref{tab:sota}).
+\item Une comparaison de dix méthodes d'explicabilité sur ce modèle. Elles s'accordent sur l'hippocampe, l'amygdale et le gyrus parahippocampique, alors que l'attention brute s'en écarte en quatre stades.
+\item Une vérification de ces zones : les retirer au modèle final coûte plus que n'importe quel tirage au hasard, mais un modèle réentraîné sans elles s'en passe presque.
 \end{itemize}}
 
 
