@@ -82,26 +82,25 @@
 Nous classons des IRM 3D de la base ADNI en quatre groupes ordonnés, que nous appelons stades (sain CN,
 troubles légers restés stables pendant 36 mois sMCI ou évolutifs pMCI, malade AD) et cherchons quelles régions du cerveau
 comptent dans la décision. Le cerveau est découpé en 113 zones anatomiques. Un sélecteur en garde $k$ (16 ou 24), un CNN 3D encode chaque zone gardée en
-un token et un transformer les combine. Nous entraînons deux modèles de ce type, l'un pour CN contre AD, l'autre pour les quatre stades. Ils atteignent au test une AUC de 0,93 en CN contre AD et un kappa pondéré de 0,68 sur les
+un token et un transformer les combine. \modif{Deux modèles de ce type, l'un pour CN contre AD, l'autre pour les quatre stades, atteignent au test} une AUC de 0,93 en CN contre AD et un kappa pondéré de 0,68 sur les
 quatre stades. Séparer
 sMCI et pMCI reste difficile (AUC 0,72). Ces résultats sont au niveau de méthodes de
 référence réentraînées sur le même découpage, sans les dépasser nettement : un CNN sur les seuls
 hippocampes fait aussi bien en CN contre AD. Les méthodes d'explicabilité désignent surtout l'hippocampe, l'amygdale, le gyrus
-parahippocampique et le planum polare, alors que les différences entre groupes sont les plus fortes autour du noyau caudé et des ventricules. Le modèle se sert bien de ces zones : les lui retirer coûte plus que de retirer autant de zones au hasard. Un modèle réentraîné sans elles perd moins.
+parahippocampique et le planum polare, alors que les différences entre groupes sont les plus fortes autour du noyau caudé et des ventricules. \modif{Le modèle se sert de ces zones plus que d'autres tirées au hasard, mais un modèle réentraîné sans elles s'en passe presque.}
 \end{abstract}
 
-\newpage
 \section{Introduction}
 
-\modif{Sur une IRM, la maladie d'Alzheimer se voit comme une perte de tissu. Les travaux d'explicabilité sur ADNI désignent surtout l'hippocampe et les régions voisines, dans la partie interne du lobe temporal~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}, et les ventricules, les cavités au centre du cerveau, s'élargissent. Nous répartissons les sujets en quatre groupes : sains (CN), troubles légers restés stables pendant 36 mois (sMCI) ou évolutifs dans les 36 mois (pMCI), et malades (AD). Prédire à partir d'une seule IRM si un patient va évoluer serait le plus utile, et c'est le plus difficile. Nous supposons ces groupes ordonnés, du sain au malade, et les appelons stades. Nous les classons donc ensemble, avec une tête ordinale, plutôt qu'en tâches binaires séparées.}
+\modif{Sur une IRM, la maladie d'Alzheimer se voit comme une perte de tissu. Les travaux d'explicabilité sur ADNI désignent surtout l'hippocampe et les régions voisines~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}, et les ventricules, les cavités au centre du cerveau, s'élargissent. Nous répartissons les sujets en quatre groupes : sains (CN), troubles légers restés stables pendant 36 mois (sMCI) ou évolutifs dans les 36 mois (pMCI), et malades (AD). Prédire à partir d'une seule IRM si un patient va évoluer serait le plus utile, et c'est le plus difficile. Nous les supposons ordonnés, du sain au malade, les appelons stades et les classons ensemble avec une tête ordinale.}
 
-\modif{Nous voulons aussi savoir sur quelles régions le modèle s'appuie. Le cerveau est donc découpé en 113 zones de l'atlas Harvard-Oxford~\cite{desikan2006automated}, un sélecteur en garde quelques-unes, un CNN 3D les encode et un transformer les combine (figure~\ref{fig:teaser}). Une explication se lit alors directement en régions nommées, chaque zone étant vue avec un peu de son voisinage (section~\ref{sec:modele}). Comme les méthodes d'explicabilité ne s'accordent pas toujours (section~\ref{sec:related}), nous en comparons dix, gardons les zones sur lesquelles elles s'accordent, puis les vérifions en les retirant.}
+\modif{Nous voulons aussi savoir sur quelles régions le modèle s'appuie. Le cerveau est donc découpé en 113 zones de l'atlas Harvard-Oxford~\cite{desikan2006automated}, un sélecteur en garde quelques-unes, un CNN 3D les encode et un transformer les combine (figure~\ref{fig:teaser}). Une explication se lit alors en régions nommées, même si chaque zone est vue avec un peu de son voisinage (section~\ref{sec:modele}). Comme les méthodes d'explicabilité ne s'accordent pas toujours (section~\ref{sec:related}), nous en comparons dix, gardons les zones sur lesquelles elles s'accordent, puis les vérifions en les retirant.}
 
 En résumé, nos \textbf{contributions} sont les suivantes :
 \begin{itemize}[label=\textbullet, leftmargin=*, itemsep=1pt, topsep=2pt]
-\item \modif{Un modèle par zones d'atlas, avec un sélecteur et un transformer, pour CN contre AD et pour quatre stades ordonnés, au niveau des méthodes de référence réentraînées sur le même découpage (tableau~\ref{tab:sota}).}
-\item Une comparaison de dix méthodes d'explicabilité\modif{. Elles} s'accordent sur l'hippocampe, l'amygdale et le gyrus parahippocampique, alors que l'attention brute s'en écarte en quatre stades.
-\item Une vérification de ces zones : les retirer au modèle final coûte plus que n'importe quel tirage au hasard, mais un modèle réentraîné sans elles s'en passe presque.
+\item \modif{Un modèle par zones d'atlas, avec sélecteur et transformer, pour CN contre AD et quatre stades ordonnés, au niveau des méthodes de référence (tableau~\ref{tab:sota}).}
+\item Une comparaison de dix méthodes d'explicabilité\modif{, qui s'accordent sur l'hippocampe, l'amygdale et le gyrus parahippocampique, sauf l'attention brute en quatre stades.}
+\item Une vérification de ces zones \modif{en les retirant. Le modèle final s'en sert, un modèle réentraîné s'en passe presque.}
 \end{itemize}
 
 \section{Travaux liés}\label{sec:related}
