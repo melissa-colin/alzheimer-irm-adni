@@ -59,10 +59,8 @@ un token} et un transformer les combine. \orange{Nous entraînons deux modèles 
 quatre stades ; séparer
 sMCI et pMCI reste difficile (AUC 0,72). \orange{Ces résultats sont au niveau de méthodes de
 référence réentraînées sur le même découpage, sans les dépasser nettement : un CNN sur les seuls
-hippocampes fait aussi bien en CN contre AD. Un vote entre méthodes d'explicabilité appliquées aux modèles désigne surtout l'hippocampe, l'amygdale, le gyrus
-parahippocampique et le planum polare ; les trois premiers sont aussi favorisés par un score tiré de la littérature, donné au sélecteur. Les cartes de différence entre groupes, qui
-décrivent les données et non le modèle, mettent en avant le noyau caudé et les ventricules.
-\modif{Retirer ces zones au modèle final, sans le réentraîner, lui coûte plus que n'importe quel tirage au hasard ; un modèle réentraîné sans elles, en revanche, fait presque aussi bien au test.}}
+hippocampes fait aussi bien en CN contre AD. \modif{Les méthodes d'explicabilité désignent surtout l'hippocampe, l'amygdale, le gyrus
+parahippocampique et le planum polare, alors que les différences entre groupes sont les plus fortes autour du noyau caudé et des ventricules. Le modèle se sert bien de ces zones : les lui retirer coûte plus que de retirer autant de zones au hasard. Un modèle réentraîné sans elles perd moins, sans doute parce que des zones voisines portent en partie la même information.}}
 \end{abstract}
 
 \section{Introduction}
