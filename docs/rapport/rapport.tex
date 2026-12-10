@@ -127,7 +127,7 @@ explications~\cite{colin2024performances}. On peut aussi les tester en retirant 
 
 \paragraph{Jeu de données.} Nous utilisons les IRM à 1,5~T de 817 sujets de la base ADNI~\cite{jack2008alzheimers}, un
 examen par sujet, fournies déjà alignées les unes sur les autres, sur une même grille de
-181$\times$217$\times$181 voxels de 1~mm, avec un masque du cerveau. \ajout{Cet alignement n'est pas parfait et sa méthode n'est pas décrite dans les fichiers fournis : une zone de l'atlas ne tombe pas exactement au même endroit chez chaque sujet.} Le fichier clinique fourni donne l'âge, le sexe, les scores cognitifs et le
+181$\times$217$\times$181 voxels de 1~mm, avec un masque du cerveau. \ajout{Cet alignement, de méthode non décrite, n'est pas parfait : une zone de l'atlas ne tombe pas exactement au même endroit chez chaque sujet.} Le fichier clinique fourni donne l'âge, le sexe, les scores cognitifs et le
 groupe : 228 CN, 191 AD, 129 sMCI, 171 pMCI et 98 MCI dont l'évolution est inconnue, qui ne servent ni à l'entraînement ni à l'évaluation.
 
 \paragraph{Prétraitement.} Le crâne est retiré avec le masque fourni, et l'IRM est recadrée sur une
@@ -146,7 +146,7 @@ et la tâche ordinale CN~$<$~sMCI~$<$~pMCI~$<$~AD (144 sujets de test, cet ordre
 notre hypothèse de modélisation).
 Les métriques sont l'accuracy équilibrée
 (BA), l'AUC, et pour l'ordinal la BA à quatre classes (BA4, hasard 0,25) et le kappa de Cohen à
-pondération quadratique, qui pénalise plus une erreur de deux stades. La BA4 compte toutes les erreurs pareil. Le kappa pondéré tient compte de la distance entre stades (coût $(i-j)^2$ pour une erreur de $|i-j|$ stades) et vaut 1 si tout est juste, 0 au niveau du hasard. Un kappa élevé avec une BA4 moyenne signifie que les erreurs restent entre stades voisins. \ajout{Le kappa pondéré récompense donc les erreurs d'un seul stade, fréquentes entre sMCI et pMCI.} La prédiction de test
+pondération quadratique. La BA4 compte toutes les erreurs pareil. Le kappa pondéré tient compte de la distance entre stades (coût $(i-j)^2$ pour une erreur de $|i-j|$ stades) et vaut 1 si tout est juste, 0 au niveau du hasard. Un kappa élevé avec une BA4 moyenne signifie que les erreurs restent entre stades voisins. \ajout{Le kappa pondéré récompense donc les erreurs d'un seul stade, fréquentes entre sMCI et pMCI.} La prédiction de test
 est la moyenne des cinq modèles de la validation croisée. Les intervalles de confiance à 95~\%
 sont obtenus par bootstrap sur les sujets du test (2\,000 tirages).
 
@@ -444,7 +444,7 @@ Trois parties comptent nettement. Sans pré-entraîner le CNN, le kappa perd 0,2
 
 \subsection{Zones qui portent la décision}\label{sec:zones}
 
-% tableau de l'ablation : source placée ici pour qu'il tombe en haut de la page 8
+% tableau de l'ablation : source placée ici pour qu'il tombe après le début de la 6.2
 \begin{table*}[t]
 \centering\small
 \renewcommand{\arraystretch}{1.1}
