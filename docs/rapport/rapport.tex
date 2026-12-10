@@ -409,6 +409,38 @@ prédite est le nombre de seuils dépassés.}
 \paragraph{Quatre stades.} Le modèle à quatre stades obtient au test une BA4 de 0,494 $\pm$ 0,006 et un kappa de 0,679 $\pm$ 0,003, au niveau du classement ordinal de Li \etal~\cite{li2017deep} réentraîné sur notre découpage (BA4 0,47, kappa 0,69), y compris avec l'image seule (0,481 et 0,666). Ses prédictions sont exactes ou à un stade près dans 88~\% des cas\modif{ (74~\% en prédisant toujours sMCI)}. Le stade attendu, somme des trois probabilités de dépasser un seuil, croît avec le stade (CN 0,85, sMCI 1,36, pMCI 1,93, AD 2,25 sur 3), mais les distributions se recouvrent (figure~\ref{fig:seuils}) : le modèle ne trouve pas dans l'IRM de frontière nette entre un sMCI et un pMCI. Il sépare CN et AD avec une AUC de 0,947 $\pm$ 0,002, au moins aussi bien que le modèle CN/AD, qui range \modif{pourtant} déjà les quatre classes dans l'ordre (annexe~C.1). Les quatre stades semblent donc suivre une même échelle. La plupart des erreurs restent entre stades voisins, et les sMCI sont le stade le plus mal reconnu, 5 sur 26 pour la seed 42 (figure~\ref{fig:confusion} en annexe).
 
 
+% tableau de l'ablation : source placée ici pour qu'il tombe en bas de la page 6
+\begin{table*}[b]
+\centering\small
+\renewcommand{\arraystretch}{1.0}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l cc cc cc@{}}
+\toprule
+ & \multicolumn{2}{c}{CN contre AD} & \multicolumn{2}{c}{sMCI contre pMCI} & \multicolumn{2}{c}{4 stades} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+ & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA4\,$\uparrow$ & kappa\,$\uparrow$ \\
+\midrule
+\rowcolor{gray!12}modèle final ($k=16$ en CN/AD, $24$ en 4 stades)  & 0,869{\scriptsize\,$\pm$0,007} & \textbf{0,929}{\scriptsize\,$\pm$0,005} & \underline{0,679}{\scriptsize\,$\pm$0,013} & \textbf{0,716}{\scriptsize\,$\pm$0,004} & \underline{0,494}{\scriptsize\,$\pm$0,006} & \textbf{0,679}{\scriptsize\,$\pm$0,003} \\
+\midrule
+CNN seul : ni sélecteur ni transformer & 0,757 & 0,831 & 0,548 & 0,629 & 0,278 & 0,330 \\
+sans transformer : moyenne des zones gardées & \textbf{0,879} & 0,924 & 0,609 & \underline{0,705} & 0,443 & 0,664 \\
+une seule tête (sans la tête « sans ») & \underline{0,874} & 0,921 & \textbf{0,695} & 0,702 & \textbf{0,498} & \underline{0,674} \\
+sélecteur sans a priori de départ & 0,824 & 0,896 & 0,590 & 0,654 & 0,403 & 0,580 \\
+scores des zones tirés du grading & 0,864 & 0,924 & 0,618 & 0,685 & 0,454 & 0,659 \\
+\midrule
+$k=8$ & 0,871 & 0,920 & 0,644 & 0,704 & 0,478 & 0,653 \\
+$k=16$ & 0,869 & \textbf{0,929} & 0,636 & 0,702 & 0,482 & 0,669 \\
+$k=24$ & 0,869 & 0,921 & \underline{0,679} & \textbf{0,716} & \underline{0,494} & \textbf{0,679} \\
+$k=48$ & 0,872 & \underline{0,927} & 0,632 & 0,696 & 0,474 & 0,652 \\
+\midrule
+CNN gelé après son entraînement seul & 0,858 & 0,915 & 0,652 & 0,693 & 0,455 & 0,646 \\
+tout depuis zéro, sans pré-entraîner le CNN & 0,850 & 0,916 & 0,595 & 0,648 & 0,316 & 0,420 \\
+\bottomrule
+\end{tabular}
+\caption{Ablation au test : chaque ligne change une partie du modèle final (première ligne), tout le reste entraîné comme lui. Moyenne de cinq seeds, sauf le CNN seul (un seul modèle). En gras : le meilleur de chaque colonne, souligné : le deuxième, sans que les écarts soient significatifs. Sélecteur sans a priori, $k=48$ et entraînement depuis zéro : CNN passé par paquets de 4 patients, ce qui change aussi sa BatchNorm.}
+\label{tab:ablation}
+\end{table*}
+
 \paragraph{sMCI contre pMCI.}\label{sec:mci} Prédire si un patient MCI va évoluer est la question la plus utile en pratique, et la plus difficile. Sur les 60 MCI du test (26 sMCI, 34 pMCI), le modèle à quatre stades prédit pMCI s'il classe le patient en pMCI ou en AD (tableau~\ref{tab:mci} en annexe). Il obtient une BA de 0,68 et une AUC de 0,72 (0,66 et 0,72 avec l'image seule). Le CNN de Wen \etal sur les hippocampes a une BA proche (0,66) et une meilleure AUC (0,74). AXIAL et HOPE restent en dessous, avec des écarts que le test, petit, ne permet pas d'établir. Le modèle CN/AD, qui n'a jamais vu de MCI, fait moins bien (AUC 0,66), mais les deux modèles diffèrent aussi par $k$, le dropout et la tâche apprise. Le modèle à quatre stades reconnaît bien les pMCI (sensibilité 0,81) mais classe trop de sMCI comme malades (spécificité 0,55).
 
 \paragraph{Comparaison aux méthodes de référence.} Aucune méthode ne domine partout. AXIAL a la meilleure AUC CN/AD, le CNN sur les hippocampes la meilleure AUC sMCI/pMCI, Li \etal le meilleur kappa, et notre modèle la meilleure BA sMCI/pMCI et la meilleure BA4. Les écarts restent petits face à la taille du test (84 sujets en CN/AD\ajout{, 144 en quatre stades}, intervalle de confiance d'environ $\pm 0{,}08$ sur la BA, et 60 MCI). \ajout{Les méthodes de référence n'ont qu'une seed et gardent les réglages de leurs articles, et certaines sont sans doute moins bien réglées qu'à l'origine, comme le DenseNet ou HOPE (annexe~C.1).}
@@ -427,41 +459,6 @@ Trois parties comptent nettement. Sans pré-entraîner le CNN, le kappa perd 0,2
 
 \subsection{Zones qui portent la décision}\label{sec:zones}
 
-% tableau de l'ablation : source placée ici pour qu'il tombe après le début de la 6.2
-\begin{table*}[t]
-\centering\small
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{@{}l cc cc cc@{}}
-\toprule
- & \multicolumn{2}{c}{CN contre AD} & \multicolumn{2}{c}{sMCI contre pMCI} & \multicolumn{2}{c}{4 stades} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
- & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA4\,$\uparrow$ & kappa\,$\uparrow$ \\
-\midrule
-\rowcolor{gray!12}modèle final ($k=16$ en CN/AD, $24$ en 4 stades) & 0,869 & \textbf{0,929} & \underline{0,679} & \textbf{0,716} & \underline{0,494} & \textbf{0,679} \\
-\quad {\footnotesize\emph{écart-type entre seeds}} & {\footnotesize 0,007} & {\footnotesize 0,005} & {\footnotesize 0,013} & {\footnotesize 0,004} & {\footnotesize 0,006} & {\footnotesize 0,003} \\
-\midrule
-\multicolumn{7}{@{}l}{\emph{On change une seule partie}} \\
-\quad CNN seul : ni sélecteur ni transformer & 0,757 & 0,831 & 0,548 & 0,629 & 0,278 & 0,330 \\
-\quad sans transformer : moyenne des zones gardées & \textbf{0,879} & 0,924 & 0,609 & \underline{0,705} & 0,443 & 0,664 \\
-\quad une seule tête (sans la tête « sans ») & \underline{0,874} & 0,921 & \textbf{0,695} & 0,702 & \textbf{0,498} & \underline{0,674} \\
-\quad sélecteur sans a priori de départ & 0,824 & 0,896 & 0,590 & 0,654 & 0,403 & 0,580 \\
-\quad scores des zones tirés du grading & 0,864 & 0,924 & 0,618 & 0,685 & 0,454 & 0,659 \\
-\midrule
-\multicolumn{7}{@{}l}{\emph{Nombre de zones gardées $k$}} \\
-\quad $k=8$ & 0,871 & 0,920 & 0,644 & 0,704 & 0,478 & 0,653 \\
-\quad $k=16$ & 0,869 & \textbf{0,929} & 0,636 & 0,702 & 0,482 & 0,669 \\
-\quad $k=24$ & 0,869 & 0,921 & \underline{0,679} & \textbf{0,716} & \underline{0,494} & \textbf{0,679} \\
-\quad $k=48$ & 0,872 & \underline{0,927} & 0,632 & 0,696 & 0,474 & 0,652 \\
-\midrule
-\multicolumn{7}{@{}l}{\emph{Entraînement}} \\
-\quad CNN gelé après son entraînement seul & 0,858 & 0,915 & 0,652 & 0,693 & 0,455 & 0,646 \\
-\quad tout depuis zéro, sans pré-entraîner le CNN & 0,850 & 0,916 & 0,595 & 0,648 & 0,316 & 0,420 \\
-\bottomrule
-\end{tabular}
-\caption{Ablation au test : chaque ligne change une partie du modèle final (première ligne), tout le reste entraîné comme lui. Moyenne de cinq seeds, sauf le CNN seul (un seul modèle). En gras : le meilleur de chaque colonne, souligné : le deuxième, sans que les écarts soient significatifs. Sélecteur sans a priori, $k=48$ et entraînement depuis zéro : CNN passé par paquets de 4 patients, ce qui change aussi sa BatchNorm.}
-\label{tab:ablation}
-\end{table*}
 
 
 Pour le modèle CN/AD, six zones sont de consensus (figure~\ref{fig:consensus}), toutes dans le top~8
