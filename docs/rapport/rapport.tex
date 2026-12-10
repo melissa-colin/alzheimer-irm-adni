@@ -52,15 +52,15 @@
 \maketitle
 
 \begin{abstract}\noindent
-Nous classons des IRM 3D de la base ADNI en quatre \orange{groupes ordonnés, que nous appelons stades} (sain CN,
-troubles légers \modif{restés stables pendant 36 mois} sMCI ou évolutifs pMCI, malade AD) et cherchons quelles régions du cerveau
-comptent dans la décision. Le cerveau est découpé en 113 zones anatomiques ; \orange{un sélecteur en garde $k$ (16 ou 24), un CNN 3D encode chaque zone gardée en
-un token} et un transformer les combine. \orange{Nous entraînons deux modèles de ce type, l'un pour CN contre AD, l'autre pour les quatre stades. Ils atteignent au test} une AUC de \modif{0,93} en CN contre AD et un kappa pondéré de 0,68 sur les
+Nous classons des IRM 3D de la base ADNI en quatre groupes ordonnés, que nous appelons stades (sain CN,
+troubles légers restés stables pendant 36 mois sMCI ou évolutifs pMCI, malade AD) et cherchons quelles régions du cerveau
+comptent dans la décision. Le cerveau est découpé en 113 zones anatomiques ; un sélecteur en garde $k$ (16 ou 24), un CNN 3D encode chaque zone gardée en
+un token et un transformer les combine. Nous entraînons deux modèles de ce type, l'un pour CN contre AD, l'autre pour les quatre stades. Ils atteignent au test une AUC de 0,93 en CN contre AD et un kappa pondéré de 0,68 sur les
 quatre stades ; séparer
-sMCI et pMCI reste difficile (AUC 0,72). \orange{Ces résultats sont au niveau de méthodes de
+sMCI et pMCI reste difficile (AUC 0,72). Ces résultats sont au niveau de méthodes de
 référence réentraînées sur le même découpage, sans les dépasser nettement : un CNN sur les seuls
-hippocampes fait aussi bien en CN contre AD. \modif{Les méthodes d'explicabilité désignent surtout l'hippocampe, l'amygdale, le gyrus
-parahippocampique et le planum polare, alors que les différences entre groupes sont les plus fortes autour du noyau caudé et des ventricules. Le modèle se sert bien de ces zones : les lui retirer coûte plus que de retirer autant de zones au hasard. Un modèle réentraîné sans elles perd moins.}}
+hippocampes fait aussi bien en CN contre AD. Les méthodes d'explicabilité désignent surtout l'hippocampe, l'amygdale, le gyrus
+parahippocampique et le planum polare, alors que les différences entre groupes sont les plus fortes autour du noyau caudé et des ventricules. Le modèle se sert bien de ces zones : les lui retirer coûte plus que de retirer autant de zones au hasard. Un modèle réentraîné sans elles perd moins.
 \end{abstract}
 
 \section{Introduction}
