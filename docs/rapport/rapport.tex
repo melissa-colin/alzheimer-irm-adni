@@ -271,11 +271,8 @@ changent d'un patient à l'autre.} \modif{Le sélecteur donne à chaque zone un 
 score des cartes de différence de la zone (en quatre stades, la moyenne des scores CN/AD et
 sMCI/pMCI) et $a$ un nombre appris, qui vaut 1 au départ. La sortie du MLP est initialisée à
 zéro : au départ le modèle garde les zones les mieux notées par les cartes, et le score littérature
-n'agit qu'à travers le MLP.} puis il apprend à corriger ce choix. Les $k$ zones de plus fort poids
-sont gardées ($k = 16$ en CN/AD, 24 en quatre stades). Leur poids multiplie
-leur token, ce qui laisse passer le gradient vers le sélecteur\orange{. Ce gradient ne passe que
-par les zones gardées. Comme le MLP est partagé, il change aussi le poids des autres zones, qui
-peuvent alors entrer parmi les $k$}.
+n'agit qu'à travers le MLP.} \modif{Le sélecteur apprend ensuite à corriger ce choix.} Les $k$ zones de plus fort poids
+sont gardées ($k = 16$ en CN/AD, 24 en quatre stades). \modif{Choisir les $k$ meilleures zones n'est pas dérivable. Pour que le sélecteur apprenne quand même, le token de chaque zone gardée est multiplié par son poids : la perte dépend alors des poids, et le gradient remonte jusqu'au sélecteur. Seules les zones gardées reçoivent ce gradient, mais un même MLP calcule le poids de toutes les zones. En apprenant sur les zones gardées, il change donc aussi le poids des autres, qui peuvent alors entrer parmi les $k$.}
 
 \paragraph{Attention.} Chaque zone gardée devient un token
 (figure~\ref{fig:token}) : son vecteur \orange{$h_i$ passe par une LayerNorm et} une couche linéaire, est multiplié par le poids
