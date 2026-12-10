@@ -363,8 +363,27 @@ Pour mesurer l'importance des $k$ zones gardées, nous utilisons dix méthodes p
 \paragraph{Zones de consensus.}\label{sec:patient} Chaque méthode range les zones selon la valeur absolue de leur importance. Ces méthodes se contredisent souvent~\cite{krishna2025disagreement}, nous ne retenons donc une zone que si plusieurs la désignent. Une zone est \emph{de consensus} si au moins 75~\% des méthodes qui votent la placent dans la première moitié des $k$ zones gardées (top~8 en CN/AD, top~12 en quatre stades). Pour un patient, la permutation, qui n'a de sens que sur un groupe, ne vote pas, et sept méthodes votent. Pour le groupe, chaque méthode donne l'importance moyenne de chaque zone sur le test, et les huit méthodes votent avec la même règle. Les seuils de 75~\% et $k/2$ sont fixés à la main, et la section~\ref{sec:zones} donne aussi le résultat avec d'autres règles.
 
 
-% tableau de la section Résultats : source placée ici pour qu'il tombe en bas de la page 5
-\begin{table*}[b]
+
+\paragraph{Comparaisons.}\label{sec:groupe} Parmi les zones gardées, nous regardons si celles qui comptent le plus pour la décision sont aussi celles que le sélecteur garde le plus souvent ou avec le plus de poids (méthodes 1 et 2), et celles qui diffèrent le plus entre malades et sains dans les cartes de différence. Deux classements sont comparés par la corrélation de Spearman (1 : même ordre, 0 : aucun lien), calculée sur les zones gardées le plus souvent (détail en annexe~B.2).
+
+\paragraph{Contrôle aléatoire.}\label{sec:verif} Les méthodes au voxel (9 et 10) multiplient par l'écart de l'IRM à la référence. Leur carte peut donc surtout ressembler à l'IRM au lieu de montrer ce que le modèle a appris~\cite{adebayo2020sanity}. Nous recalculons la carte IG avec un modèle aux poids réinitialisés, qui n'a rien appris : plus elle ressemble à la vraie, moins elle nous apprend sur le modèle.
+
+\paragraph{AUC par zone (grading).} Nous mesurons aussi ce que chaque zone permet de prédire seule. La tête du pré-entraînement du CNN, qui prédit la classe à partir du vecteur d'une zone, est appliquée aux vecteurs du CNN final et donne l'AUC de chaque zone en validation, comme le grading par patch~\cite{coupe2012scoring,nguyen2021deep}. Ce n'est pas une explication du modèle final, mais une mesure de l'information que porte chaque zone, que nous comparons au consensus.
+
+\paragraph{Délétion sans réentraînement.} Pour savoir si le modèle final se sert des zones de consensus, nous les lui retirons une à une, sans le réentraîner, et suivons la baisse de performance au test. Nous la comparons à celle obtenue en retirant des zones au hasard ou dans l'ordre des $|d|$.
+
+\paragraph{Test fort.} En nous inspirant de ROAR~\cite{hooker2019benchmark}, nous réentraînons le modèle sans les zones de consensus et comparons la perte à celle de retraits de même taille, au hasard ou parmi les zones des cartes de différence. Ce test dit si un autre modèle peut se passer de ces zones, pas si le modèle expliqué s'en sert. Pour ce test et la délétion, les zones de consensus sont trouvées sur la validation, avec le modèle de seed 42, pour que le test n'intervienne pas dans leur choix.
+
+
+\section{Résultats}\label{sec:resultats}
+
+\subsection{Performances de classification}
+\label{sec:finaux}
+
+Le tableau~\ref{tab:sota} compare nos résultats à des méthodes de référence réentraînées sur les mêmes sujets et le même découpage. Les chiffres publiés viennent d'autres sujets d'ADNI et d'autres découpages, souvent avec des fuites de données entre entraînement et test~\cite{wen2020convolutional}, et nous ne nous y comparons pas.
+
+% tableau de la section Résultats : source placée ici pour qu'il tombe en haut de la page 6
+\begin{table*}[t]
 \centering\small
 \renewcommand{\arraystretch}{1.08}
 \setlength{\tabcolsep}{6pt}
@@ -393,24 +412,6 @@ Méthode & Entrée & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA\,$\uparrow$ & AUC\,$\
 \label{tab:sota}
 \end{table*}
 
-\paragraph{Comparaisons.}\label{sec:groupe} Parmi les zones gardées, nous regardons si celles qui comptent le plus pour la décision sont aussi celles que le sélecteur garde le plus souvent ou avec le plus de poids (méthodes 1 et 2), et celles qui diffèrent le plus entre malades et sains dans les cartes de différence. Deux classements sont comparés par la corrélation de Spearman (1 : même ordre, 0 : aucun lien), calculée sur les zones gardées le plus souvent (détail en annexe~B.2).
-
-\paragraph{Contrôle aléatoire.}\label{sec:verif} Les méthodes au voxel (9 et 10) multiplient par l'écart de l'IRM à la référence. Leur carte peut donc surtout ressembler à l'IRM au lieu de montrer ce que le modèle a appris~\cite{adebayo2020sanity}. Nous recalculons la carte IG avec un modèle aux poids réinitialisés, qui n'a rien appris : plus elle ressemble à la vraie, moins elle nous apprend sur le modèle.
-
-\paragraph{AUC par zone (grading).} Nous mesurons aussi ce que chaque zone permet de prédire seule. La tête du pré-entraînement du CNN, qui prédit la classe à partir du vecteur d'une zone, est appliquée aux vecteurs du CNN final et donne l'AUC de chaque zone en validation, comme le grading par patch~\cite{coupe2012scoring,nguyen2021deep}. Ce n'est pas une explication du modèle final, mais une mesure de l'information que porte chaque zone, que nous comparons au consensus.
-
-\paragraph{Délétion sans réentraînement.} Pour savoir si le modèle final se sert des zones de consensus, nous les lui retirons une à une, sans le réentraîner, et suivons la baisse de performance au test. Nous la comparons à celle obtenue en retirant des zones au hasard ou dans l'ordre des $|d|$.
-
-\paragraph{Test fort.} En nous inspirant de ROAR~\cite{hooker2019benchmark}, nous réentraînons le modèle sans les zones de consensus et comparons la perte à celle de retraits de même taille, au hasard ou parmi les zones des cartes de différence. Ce test dit si un autre modèle peut se passer de ces zones, pas si le modèle expliqué s'en sert. Pour ce test et la délétion, les zones de consensus sont trouvées sur la validation, avec le modèle de seed 42, pour que le test n'intervienne pas dans leur choix.
-
-
-\section{Résultats}\label{sec:resultats}
-
-\subsection{Performances de classification}
-\label{sec:finaux}
-
-Le tableau~\ref{tab:sota} compare nos résultats à des méthodes de référence réentraînées sur les mêmes sujets et le même découpage. Les chiffres publiés viennent d'autres sujets d'ADNI et d'autres découpages, souvent avec des fuites de données entre entraînement et test~\cite{wen2020convolutional}, et nous ne nous y comparons pas.
-
 \paragraph{CN contre AD.} Sur cinq seeds, le modèle CN/AD obtient au test une AUC de 0,929 $\pm$ 0,005 et une BA de 0,869 $\pm$ 0,007 (sensibilité et spécificité 0,87) avec la tête \og avec \fg{}. Avec l'image seule, comme les méthodes de référence, la tête \og sans \fg{} obtient 0,912 et 0,865 : l'âge et le sexe ajoutent environ 0,02 d'AUC. C'est mieux que HOPE (BA 0,76, AUC 0,85). AXIAL a une meilleure AUC (0,95) mais une BA plus faible (0,84), avec plus de fausses alertes (spécificité 0,76). Le CNN de Wen \etal sur les deux hippocampes fait aussi bien que notre tête \og avec \fg{} (BA 0,87, AUC 0,93) et mieux que notre tête \og sans \fg{} en AUC. En CN/AD, l'hippocampe suffit presque, et c'est aussi la zone que notre modèle utilise le plus (section~\ref{sec:zones}).
 
 \begin{figure}[b]
@@ -423,6 +424,14 @@ prédite est le nombre de seuils dépassés.}
 \end{figure}
 
 \paragraph{Quatre stades.} Le modèle à quatre stades obtient au test une BA4 de 0,494 $\pm$ 0,006 et un kappa de 0,679 $\pm$ 0,003, au niveau du classement ordinal de Li \etal~\cite{li2017deep} réentraîné sur notre découpage (BA4 0,47, kappa 0,69), y compris avec l'image seule (0,481 et 0,666). Ses prédictions sont exactes ou à un stade près dans 88~\% des cas. Ce chiffre seul dit peu, car prédire toujours sMCI donne 74~\%, mais avec une BA4 de 0,25 et un kappa nul. Le stade attendu, somme des trois probabilités de dépasser un seuil, croît avec le stade (CN 0,85, sMCI 1,36, pMCI 1,93, AD 2,25 sur 3), mais les distributions se recouvrent (figure~\ref{fig:seuils}) : le modèle ne trouve pas dans l'IRM de frontière nette entre un sMCI et un pMCI. Il sépare CN et AD avec une AUC de 0,947 $\pm$ 0,002, au moins aussi bien que le modèle CN/AD, qui range lui-même déjà les quatre classes dans l'ordre sans avoir vu de MCI (annexe~C.1). Les quatre stades semblent donc suivre une même échelle, et un seul modèle pourrait servir aux deux tâches, ce que nous n'avons pas étudié. La plupart des erreurs restent entre stades voisins, et les sMCI sont le stade le plus mal reconnu, 5 sur 26 pour la seed 42 (figure~\ref{fig:confusion} en annexe).
+
+
+\paragraph{sMCI contre pMCI.}\label{sec:mci} Prédire si un patient MCI va évoluer est la question la plus utile en pratique, et la plus difficile. Sur les 60 MCI du test (26 sMCI, 34 pMCI), le modèle à quatre stades prédit pMCI s'il classe le patient en pMCI ou en AD (tableau~\ref{tab:mci} en annexe). Il obtient une BA de 0,68 et une AUC de 0,72 (0,66 et 0,72 avec l'image seule). Le CNN de Wen \etal sur les hippocampes a une BA proche (0,66) et une meilleure AUC (0,74). AXIAL et HOPE restent en dessous, avec des écarts que le test, petit, ne permet pas d'établir. Le modèle CN/AD, qui n'a jamais vu de MCI, fait moins bien (AUC 0,66), mais les deux modèles diffèrent aussi par $k$, le dropout et la tâche apprise. Le modèle à quatre stades reconnaît bien les pMCI (sensibilité 0,81) mais classe trop de sMCI comme malades (spécificité 0,55).
+
+\paragraph{Comparaison aux méthodes de référence.} Aucune méthode ne domine partout. AXIAL a la meilleure AUC CN/AD, le CNN sur les hippocampes la meilleure AUC sMCI/pMCI, Li \etal le meilleur kappa, et notre modèle la meilleure BA sMCI/pMCI et la meilleure BA4. Les écarts restent petits face à la taille du test (84 sujets en CN/AD, intervalle de confiance d'environ $\pm 0{,}08$ sur la BA, et 60 MCI).
+
+\subsection{Étude d'ablation}
+\label{sec:ablation}
 
 % tableau de l'ablation : source placée ici pour qu'il tombe en haut de la page 7
 \modif{\begin{table*}[t]
@@ -459,13 +468,6 @@ prédite est le nombre de seuils dépassés.}
 \caption{\modif{Ablation au test : chaque ligne change une partie du modèle final (première ligne), tout le reste entraîné comme lui. Moyenne de cinq seeds, sauf le CNN seul (un seul modèle). En gras : le meilleur de chaque colonne, souligné : le deuxième, sans que les écarts soient significatifs. Sélecteur sans a priori, $k=48$ et entraînement depuis zéro : CNN passé par paquets de 4 patients, ce qui change aussi sa BatchNorm.}}
 \label{tab:ablation}
 \end{table*}}
-
-\paragraph{sMCI contre pMCI.}\label{sec:mci} Prédire si un patient MCI va évoluer est la question la plus utile en pratique, et la plus difficile. Sur les 60 MCI du test (26 sMCI, 34 pMCI), le modèle à quatre stades prédit pMCI s'il classe le patient en pMCI ou en AD (tableau~\ref{tab:mci} en annexe). Il obtient une BA de 0,68 et une AUC de 0,72 (0,66 et 0,72 avec l'image seule). Le CNN de Wen \etal sur les hippocampes a une BA proche (0,66) et une meilleure AUC (0,74). AXIAL et HOPE restent en dessous, avec des écarts que le test, petit, ne permet pas d'établir. Le modèle CN/AD, qui n'a jamais vu de MCI, fait moins bien (AUC 0,66), mais les deux modèles diffèrent aussi par $k$, le dropout et la tâche apprise. Le modèle à quatre stades reconnaît bien les pMCI (sensibilité 0,81) mais classe trop de sMCI comme malades (spécificité 0,55).
-
-\paragraph{Comparaison aux méthodes de référence.} Aucune méthode ne domine partout. AXIAL a la meilleure AUC CN/AD, le CNN sur les hippocampes la meilleure AUC sMCI/pMCI, Li \etal le meilleur kappa, et notre modèle la meilleure BA sMCI/pMCI et la meilleure BA4. Les écarts restent petits face à la taille du test (84 sujets en CN/AD, intervalle de confiance d'environ $\pm 0{,}08$ sur la BA, et 60 MCI).
-
-\subsection{Étude d'ablation}
-\label{sec:ablation}
 
 \modif{Nous changeons une partie du modèle à la fois et réentraînons tout le reste comme le modèle final, avec cinq seeds (tableau~\ref{tab:ablation}). Le \emph{CNN seul} moyenne les prédictions de ses têtes par zone, sans sélecteur ni transformer. \emph{Sans transformer}, les zones gardées sont simplement moyennées. \emph{Une seule tête} garde seulement la tête \og avec \fg{}. Le \emph{sélecteur sans a priori} part de poids tirés au hasard, sans les scores des cartes. Avec le \emph{grading}, le score de chaque zone vient de sa seule AUC (section~\ref{sec:verif}). Nous faisons aussi varier $k$. Garder les 113 zones demanderait un calcul bien plus long.
 
