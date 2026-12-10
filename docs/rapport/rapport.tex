@@ -100,7 +100,7 @@ s'élargissent. Nous répartissons les sujets en quatre groupes : sains (CN), tr
 et c'est le plus difficile.}
 \rose{Nous faisons l'hypothèse que ces groupes sont ordonnés, du sain au malade, et les appelons stades : nous les classons ensemble, avec une tête ordinale, plutôt qu'en tâches binaires séparées.
 
-Nous voulons aussi savoir sur quelles régions du cerveau le modèle s'appuie. Nous travaillons donc par zones anatomiques nommées plutôt que sur le volume entier : le cerveau est découpé en 113 zones d'un atlas, un sélecteur en garde quelques-unes, un CNN 3D les encode et un transformer les combine. Une explication se lit alors directement en régions du cerveau, avec une réserve : chaque zone est vue avec un peu de son voisinage (section~\ref{sec:modele}). Comme les méthodes d'explicabilité ne sont pas toujours d'accord entre elles (section~\ref{sec:related}), nous en comparons dix, gardons les zones sur lesquelles elles s'accordent, puis vérifions ces zones en les retirant.}
+Nous voulons aussi savoir sur quelles régions du cerveau le modèle s'appuie. Nous travaillons donc par zones anatomiques nommées plutôt que sur le volume entier : le cerveau est découpé en 113 zones d'un atlas, un sélecteur en garde quelques-unes, un CNN 3D les encode et un transformer les combine (figure~\ref{fig:teaser}). Une explication se lit alors directement en régions du cerveau, avec une réserve : chaque zone est vue avec un peu de son voisinage (section~\ref{sec:modele}). Comme les méthodes d'explicabilité ne sont pas toujours d'accord entre elles (section~\ref{sec:related}), nous en comparons dix, gardons les zones sur lesquelles elles s'accordent, puis vérifions ces zones en les retirant.}
 
 \orange{\paragraph{Contributions.}
 \begin{itemize}
