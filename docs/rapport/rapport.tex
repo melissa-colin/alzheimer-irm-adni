@@ -318,30 +318,7 @@ c'est le résumé du patient.
 \label{fig:token}
 \end{figure}
 
-\paragraph{Têtes.}\label{sec:tetes} Deux têtes lisent le résumé du patient : la tête \og sans \fg{} ne voit que
-lui, donc que l'image. La tête \og avec \fg{} reçoit en plus l'âge et le sexe. Les deux tâches
-utilisent la même tête : un petit MLP donne un score de gravité $s$, puis des
-seuils appris $b_1 < b_2 < \dots$ découpent cet axe. \orange{En CN/AD, un seul seuil suffit, porté par le biais de la dernière couche :
-P(AD)~$= \sigma(s)$. Il y a trois seuils pour les}
-quatre stades (CN < sMCI < pMCI < AD). La probabilité de dépasser le seuil $j$ est
-$\sigma(s - b_j)$ et la classe prédite est le nombre de seuils dépassés, comme dans
-CORAL~\cite{cao2020rank}. Chaque seuil est appris comme un problème binaire (cross-entropy), en
-donnant plus de poids aux classes rares \orange{: chaque sujet compte avec un poids
-inversement proportionnel à l'effectif de sa classe dans l'entraînement du fold, le même pour tous
-ses seuils}. \modif{Les seuils \orange{sont} des paramètres du réseau, appris par descente de gradient en même temps que le reste\orange{, à partir de valeurs de départ fixées à la main}. Pour qu'ils
-restent dans l'ordre, nous apprenons $b_1$ et deux écarts rendus positifs (softplus) :
-$b_2 = b_1 + \mathrm{softplus}(e_1)$, $b_3 = b_2 + \mathrm{softplus}(e_2)$. En pratique, ils bougent
-à peine de leur valeur de départ ($-1{,}00$, $0{,}31$, $1{,}63$\orange{, fixée à la main : $b_1 = -1$ et deux écarts égaux à $\mathrm{softplus}(1) \approx 1{,}31$}) et valent $-1{,}01$. $0{,}32$.
-\modif{$1{,}67$ en moyenne sur les cinq folds de la seed 42} : comme le score $s$ est libre, c'est lui qui s'ajuste. Le réseau
-apprend où placer chaque patient par rapport à des repères également espacés
-(figure~\ref{fig:seuils}). Les seuils ne sont donc pas une tête à part : ce sont trois nombres du
-modèle, figés après l'entraînement et les mêmes pour tous les patients. Seul le score $s$ change
-d'un patient à l'autre. Par exemple, un patient de score $s = 0{,}9$ dépasse $b_1$ et $b_2$ mais pas
-$b_3$ : il est classé pMCI (0 seuil dépassé : CN, 1 : sMCI, 2 : pMCI, 3 : AD).} Les deux têtes sont entraînées ensemble \orange{(la perte est la somme, à poids égaux, des
-pertes des deux têtes)} et évaluées
-séparément. À l'inférence, nous utilisons la tête \og avec \fg{}. La tête \og sans \fg{} oblige le reste du modèle à tirer l'information de l'image,
-alors qu'une tête seule avec l'âge pourrait surtout s'appuyer sur lui\orange{, s'il est lié au
-stade dans nos données}.
+\paragraph{Têtes.}\label{sec:tetes} \modif{Deux têtes lisent le résumé du patient : la tête \og sans \fg{} ne voit que l'image, la tête \og avec \fg{} reçoit en plus l'âge et le sexe. Chacune est un petit MLP qui donne un score de gravité $s$, découpé par des seuils appris, comme dans CORAL~\cite{cao2020rank}. En CN/AD, un seul seuil suffit, porté par le biais de la dernière couche, et P(AD)~$= \sigma(s)$. En quatre stades, trois seuils $b_1 < b_2 < b_3$ donnent la probabilité $\sigma(s - b_j)$ de dépasser chacun, et la classe prédite est le nombre de seuils dépassés. Par exemple, un patient de score $s = 0{,}9$ dépasse $b_1$ et $b_2$ mais pas $b_3$ : il est classé pMCI. Chaque seuil est appris comme un problème binaire (cross-entropy), chaque sujet pesant à l'inverse de l'effectif de sa classe dans l'entraînement du fold. Les seuils sont des paramètres du réseau, gardés dans l'ordre par des écarts positifs (annexe~B). En pratique, ils bougent à peine de leurs valeurs de départ, également espacées, et c'est le score $s$ qui s'ajuste (figure~\ref{fig:seuils}). Les deux têtes sont entraînées ensemble, la perte étant la somme de leurs pertes, et évaluées séparément. À l'inférence, nous utilisons la tête \og avec \fg{}. La tête \og sans \fg{} oblige le reste du modèle à tirer l'information de l'image, alors qu'une tête seule avec l'âge pourrait surtout s'appuyer sur lui.}
 
 \paragraph{Entraînement.} L'entraînement se fait en deux étapes, avec AdamW et au plus 60 epochs,
 arrêtées après 15 epochs sans progrès en validation \orange{(AUC de validation pour le CNN seul, calculée sur la moyenne des prédictions des zones,
