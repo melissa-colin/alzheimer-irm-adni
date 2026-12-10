@@ -3,8 +3,10 @@ celles du dataset, avec son masque du cerveau.
 
     python predire.py CN_AD --sujet 002_S_0295 [--expliquer]
     python predire.py ordinal --irm irm.nii.gz --masque masque.nii.gz --age 74 --sexe 1 [--expliquer]
+    python predire.py CN_AD --sujet 002_S_0295 --run essai_k8     # un autre modèle entraîné (runs/CN_AD/essai_k8/)
 """
 import argparse
+import json
 from types import SimpleNamespace
 
 import numpy as np
@@ -17,16 +19,18 @@ from modele import Encodeur, Modele, age_sexe, encoder_tous, entrees_selection
 
 
 class Predicteur:
-    def __init__(self, tache, graine=42):
+    def __init__(self, tache, run="graine42"):
         self.tache, self.ordinal, self.classes = tache, tache == "ordinal", C.CLASSES[tache]
-        self.dossier = C.dossier_run(tache, graine)
+        self.dossier = C.dossier_run(tache, run)
+        reglages = self.dossier / "reglages.json"
+        r = json.loads(reglages.read_text()) if reglages.exists() else {}
         self.sujets = C.charger_sujets()
         self.zones = charger_zones()[0]
         volumes = np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")
         self.mesures = mesures_tous(volumes).set_index(self.sujets["index"])
         self.plis = []
         for pli in C.PLIS:
-            modele, enc = Modele(tache), Encodeur(self.ordinal)
+            modele, enc = Modele(tache, r.get("k"), r.get("dropout")), Encodeur(self.ordinal)
             modele.load_state_dict(torch.load(self.dossier / f"modele_pli{pli}.pt", map_location="cpu"))
             enc.load_state_dict(torch.load(self.dossier / f"cnn_pli{pli}.pt", map_location="cpu"))
             train = sujets_pli(self.sujets, tache, pli)[0]
@@ -88,8 +92,9 @@ def main():
     p.add_argument("--age", type=float)
     p.add_argument("--sexe", type=float)
     p.add_argument("--expliquer", action="store_true", help="rapport PDF d'explication")
+    p.add_argument("--run", default="graine42", help="dossier du modèle dans runs/<tâche>/")
     args = p.parse_args()
-    pred = Predicteur(args.tache)
+    pred = Predicteur(args.tache, args.run)
     if args.sujet:
         ligne = pred.sujets.set_index("sujet").loc[args.sujet]
         volume = np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")[ligne["index"]].copy()

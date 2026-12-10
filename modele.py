@@ -131,13 +131,14 @@ class Tete(nn.Module):
 
 
 class Modele(nn.Module):
-    def __init__(self, tache):
+    def __init__(self, tache, k=None, dropout=None):
         super().__init__()
         ordinal = tache == "ordinal"
+        k, dropout = k or C.K[tache], C.DROPOUT[tache] if dropout is None else dropout
         self.selecteur = Selecteur()
-        self.transformer = Transformer(C.K[tache], C.DROPOUT[tache])
-        self.sans = Tete(D, C.DROPOUT[tache], ordinal)
-        self.avec = Tete(D + 2, C.DROPOUT[tache], ordinal)
+        self.transformer = Transformer(k, dropout)
+        self.sans = Tete(D, dropout, ordinal)
+        self.avec = Tete(D + 2, dropout, ordinal)
 
     def poids(self, entrees_sel):
         return self.selecteur(entrees_sel)

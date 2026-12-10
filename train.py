@@ -1,13 +1,18 @@
 """Entraîner le modèle final sur les 5 folds puis l'évaluer sur le test.
 
-    python train.py CN_AD         # ou : python train.py ordinal ; une autre seed : python train.py CN_AD 1
+    python train.py CN_AD                    # ou ordinal ; réglages du rapport, seed 42 -> runs/CN_AD/graine42/
+    python train.py CN_AD --graine 1         # une autre seed
+    python train.py CN_AD --k 8 --dropout 0.1 --lr 1e-4 --nom essai_k8   # autres réglages -> runs/CN_AD/essai_k8/
+    python train.py CN_AD --cnn chemin/vers/dossier   # partir d'un CNN déjà pré-entraîné (cnn_pli0.pt ... cnn_pli4.pt)
 
 1. CNN des zones pré-entraîné seul (fait une fois par tâche, seed 42) -> runs/<tâche>/cnn_pli*.pt
-2. sélecteur, transformer et têtes entraînés avec le CNN -> runs/<tâche>/graine<seed>/
+   (sauté si les fichiers existent déjà ; les supprimer pour le refaire)
+2. sélecteur, transformer et têtes entraînés avec le CNN -> runs/<tâche>/<nom>/
 """
+import argparse
 import json
 import math
-import sys
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -78,7 +83,7 @@ def pre_entrainer_cnn(tache, pli, sujets, zones, chemin):
                 break
 
 
-def entrainer(tache, pli, sujets, zones, mesures, graine, dossier):
+def entrainer(tache, pli, sujets, zones, mesures, graine, dossier, dossier_cnn, k, dropout):
     torch.manual_seed(graine + int(pli))
     np.random.seed(graine + int(pli))
     train, val, test = sujets_pli(sujets, tache, pli)
@@ -88,9 +93,9 @@ def entrainer(tache, pli, sujets, zones, mesures, graine, dossier):
     y = T(np.zeros(len(sujets), int))
     y[i_tr], y[i_va] = T(cible(train, tache)), T(cible(val, tache))
     w = poids_classes(y[i_tr])
-    modele = Modele(tache).to(C.DEVICE)
+    modele = Modele(tache, k, dropout).to(C.DEVICE)
     enc = Encodeur(tache == "ordinal").to(C.DEVICE)
-    enc.load_state_dict(torch.load(C.RUNS / tache / f"cnn_pli{pli}.pt", map_location=C.DEVICE))
+    enc.load_state_dict(torch.load(dossier_cnn / f"cnn_pli{pli}.pt", map_location=C.DEVICE))
     opt = torch.optim.AdamW([{"params": modele.parameters()}, {"params": enc.parameters(), "lr": LR_CNN}],
                             lr=LR, weight_decay=WD)
 
@@ -175,20 +180,38 @@ def evaluer(tache, y, probas, dossier):
 
 
 def main():
-    tache = sys.argv[1]
-    graine = int(sys.argv[2]) if len(sys.argv) > 2 else 42
-    dossier = C.dossier_run(tache, graine)
+    global LR, LR_CNN, EPOQUES
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("tache", choices=["CN_AD", "ordinal"])
+    p.add_argument("--graine", type=int, default=42)
+    p.add_argument("--k", type=int, help="zones gardées par patient (défaut : 16 en CN/AD, 24 en ordinal)")
+    p.add_argument("--dropout", type=float, help="défaut : 0.05 en CN/AD, 0.3 en ordinal")
+    p.add_argument("--lr", type=float, default=LR)
+    p.add_argument("--lr-cnn", type=float, default=LR_CNN)
+    p.add_argument("--epoques", type=int, default=EPOQUES)
+    p.add_argument("--cnn", type=Path, help="dossier des cnn_pli*.pt pré-entraînés (défaut : runs/<tâche>/)")
+    p.add_argument("--nom", help="dossier de sortie dans runs/<tâche>/ (défaut : graine<seed>)")
+    args = p.parse_args()
+    tache, graine = args.tache, args.graine
+    LR, LR_CNN, EPOQUES = args.lr, args.lr_cnn, args.epoques
+    k, dropout = args.k or C.K[tache], C.DROPOUT[tache] if args.dropout is None else args.dropout
+    dossier = C.dossier_run(tache, args.nom or f"graine{graine}")
     dossier.mkdir(parents=True, exist_ok=True)
+    (dossier / "reglages.json").write_text(json.dumps({"graine": graine, "k": k, "dropout": dropout, "lr": LR,
+                                                       "lr_cnn": LR_CNN, "epoques": EPOQUES,
+                                                       "cnn": str(args.cnn or C.RUNS / tache)}, indent=1))
     sujets = C.charger_sujets()
     volumes = np.load(C.PREPROCESSED / "volumes.npy")
     mesures = mesures_tous(volumes).set_index(sujets["index"])
     zones = Zones(torch.from_numpy(volumes).to(C.DEVICE))
     sorties = []
+    dossier_cnn = args.cnn or C.RUNS / tache
     for pli in C.PLIS:
-        cnn = C.RUNS / tache / f"cnn_pli{pli}.pt"
+        cnn = dossier_cnn / f"cnn_pli{pli}.pt"
         if not cnn.exists():
+            dossier_cnn.mkdir(parents=True, exist_ok=True)
             pre_entrainer_cnn(tache, pli, sujets, zones, cnn)
-        sorties.append(entrainer(tache, pli, sujets, zones, mesures, graine, dossier))
+        sorties.append(entrainer(tache, pli, sujets, zones, mesures, graine, dossier, dossier_cnn, k, dropout))
     y = sorties[0][0]
     probas = {"sans": np.mean([s[1] for s in sorties], 0), "avec": np.mean([s[2] for s in sorties], 0)}
     np.savez(dossier / "predictions_test.npz", y=y, **probas)

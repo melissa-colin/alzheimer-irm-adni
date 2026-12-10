@@ -1,6 +1,7 @@
 """Explicabilité : dix méthodes, consensus sur le test, et rapport PDF pour une IRM.
 
     python expliquer.py CN_AD          # tout le test -> runs/CN_AD/graine42/explicabilite/
+    python expliquer.py CN_AD essai_k8 # un autre modèle entraîné -> runs/CN_AD/essai_k8/explicabilite/
     python predire.py CN_AD --sujet 005_S_0814 --expliquer     # un patient -> .../explications/<sujet>.pdf
 
 Méthodes : 1 fréquence de sélection, 2 gradient × poids, 3 attention brute, 4 rollout, 5 attention × gradient,
@@ -286,4 +287,4 @@ def expliquer_sujet(pred, volume, nom, age=None, sexe=None, infos=""):
 
 if __name__ == "__main__":
     from predire import Predicteur
-    expliquer_groupe(Predicteur(sys.argv[1]))
+    expliquer_groupe(Predicteur(*sys.argv[1:3]))

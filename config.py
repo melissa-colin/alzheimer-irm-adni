@@ -39,5 +39,5 @@ def charger_sujets():
     return pd.read_csv(PREPROCESSED / "sujets.csv")
 
 
-def dossier_run(tache, graine):
-    return RUNS / tache / f"graine{graine}"
+def dossier_run(tache, nom="graine42"):
+    return RUNS / tache / nom

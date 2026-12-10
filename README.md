@@ -17,7 +17,10 @@ python predire.py ordinal --irm irm.nii.gz --masque masque.nii.gz --age 74 --sex
 python expliquer.py CN_AD                        # explicabilité sur tout le test
 ```
 
-`train.py CN_AD 1` entraîne avec une autre seed (le rapport donne la moyenne des seeds 42, 1, 2, 3 et 4).
+`train.py CN_AD --graine 1` entraîne avec une autre seed (le rapport donne la moyenne des seeds 42, 1, 2, 3 et 4).
+Pour essayer d'autres réglages : `train.py CN_AD --k 8 --dropout 0.1 --lr 1e-4 --epoques 40 --nom essai`, et
+`--cnn dossier/` pour partir d'un CNN déjà pré-entraîné. Le modèle va dans `runs/CN_AD/essai/` avec ses réglages
+(`reglages.json`) ; `predire.py ... --run essai` et `expliquer.py CN_AD essai` l'utilisent.
 
 ## Fichiers
 
