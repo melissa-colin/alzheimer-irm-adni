@@ -65,22 +65,14 @@ parahippocampique et le planum polare, alors que les différences entre groupes 
 
 \section{Introduction}
 
-\orange{Nous répartissons les sujets en quatre groupes : les sujets sains (CN), les patients avec
-des troubles légers qui n'ont pas évolué vers la maladie au bout de trois ans (sMCI) ou qui ont
-évolué dans les trois ans (pMCI), et les malades (AD). Les groupes sMCI et pMCI sont donc définis
-après coup, par le suivi des patients. Nous les appelons stades par commodité, et nous faisons
-l'hypothèse qu'ils sont ordonnés, du sain au malade.} Sur une IRM, la maladie se voit
-\orange{comme une perte de tissu ; les travaux d'explicabilité sur ADNI désignent surtout
+\modif{Sur une IRM, la maladie d'Alzheimer se voit comme une perte de tissu ; les travaux d'explicabilité sur ADNI désignent surtout
 l'hippocampe et les régions voisines, dans la partie interne du lobe
 temporal~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}. Le liquide du cerveau prend la place du tissu perdu, et les ventricules, les cavités au centre du cerveau,
-s'élargissent.} Prédire à partir d'une seule IRM si un patient va évoluer serait le plus utile,
-et c'est le plus difficile.
-La plupart des travaux traitent ces stades par paires, en tâches binaires : sur 32 études à base
+s'élargissent. Nous répartissons les sujets en quatre groupes : sains (CN), troubles légers restés stables pendant 36 mois (sMCI) ou évolutifs dans les 36 mois (pMCI), et malades (AD) ; sMCI et pMCI sont donc définis après coup, par le suivi des patients. Prédire à partir d'une seule IRM si un patient va évoluer serait le plus utile,
+et c'est le plus difficile.}
+La plupart des travaux traitent ces \modif{groupes} par paires, en tâches binaires : sur 32 études à base
 de CNN passées en revue par Wen \etal~\cite{wen2020convolutional}, 25 séparent AD et CN, 9 MCI et CN, et
-seulement 7 sMCI et pMCI. \orange{Quelques travaux traitent les stades comme des classes
-ordonnées~\cite{doyle2014predicting,li2017deep,wang2024hope}. Nous suivons cette hypothèse de
-modélisation} et traitons les quatre stades comme des classes ordonnées, du sain au malade, plutôt
-que comme des classes indépendantes.
+seulement 7 sMCI et pMCI. \modif{Nous faisons l'hypothèse que ces groupes sont ordonnés, du sain au malade, et les appelons stades ; comme quelques travaux~\cite{doyle2014predicting,li2017deep,wang2024hope}, nous les traitons comme des classes ordonnées plutôt qu'indépendantes.}
 
 Nous voulons aussi savoir sur quelles régions du cerveau le modèle s'appuie. Pour une même
 prédiction, les méthodes d'explicabilité donnent souvent des résultats
