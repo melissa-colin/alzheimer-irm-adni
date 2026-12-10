@@ -4,8 +4,9 @@
 
 1. volumes : crâne retiré, recadrage, z-score -> data/preprocessed/volumes.npy et sujets.csv
 2. zones : atlas probabiliste (voxels >= 5 %), ventricules agrandis au liquide voisin -> data/zones/
-3. scores : |d| de Cohen moyen dans chaque zone, entre classes, corrigé de l'âge, calculé sur l'entraînement
-   de chaque fold, plus un score « littérature » -> data/scores/zones_scores.csv
+3. scores : |d| de Cohen moyen dans chaque zone (score) et d moyen avec son signe (sens de la différence), entre
+   classes, corrigés de l'âge, calculés sur l'entraînement de chaque fold, plus un score « littérature »
+   -> data/scores/zones_scores.csv
 """
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -130,7 +131,7 @@ def scores(vols):
                                 if e.replace("Left ", "").replace("Right ", "").startswith(debut)), 0)
                           for e in catalogue["etiquette_ho"]]
     for tache, (gA, gB) in C.TACHES.items():
-        for pli in C.PLIS + ["tous"]:   # « tous » : entraînement + validation, pour le d moyen
+        for pli in C.PLIS:
             train = hors_test[hors_test["pli"].astype(str) != pli]
             A, B = train[train["groupe"] == gA], train[train["groupe"] == gB]
             d = d_corrige_age(lisses[[position[v] for v in A["index"]]], A["age"].to_numpy(np.float32),
@@ -139,8 +140,7 @@ def scores(vols):
             dans = [(d[boite(debut, w.shape)], w) for debut, w in liste]
             brut = np.array([(np.abs(b) * w).sum() / w.sum() for b, w in dans])
             out[f"score_{tache}_pli{pli}"] = np.round(brut / brut.max(), 4)
-            if pli == "tous":
-                out[f"d_moyen_{tache}"] = np.round([(b * w).sum() / w.sum() for b, w in dans], 4)
+            out[f"d_moyen_{tache}_pli{pli}"] = np.round([(b * w).sum() / w.sum() for b, w in dans], 4)
             print(tache, pli, flush=True)
     C.SCORES.mkdir(parents=True, exist_ok=True)
     out.to_csv(C.SCORES / "zones_scores.csv", index=False)

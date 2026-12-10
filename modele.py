@@ -155,7 +155,7 @@ def entrees_selection(mesures, tache, pli, mesures_train):
     scores = pd.read_csv(C.SCORES / "zones_scores.csv").set_index("nom").loc[zones]
     taches = list(C.TACHES) if tache == "ordinal" else [tache]
     score = np.mean([scores[f"score_{t}_pli{pli}"] for t in taches], 0)
-    d_moyen = np.mean([scores[f"d_moyen_{t}"] for t in taches], 0)
+    d_moyen = np.mean([scores[f"d_moyen_{t}_pli{pli}"] for t in taches], 0)
     fixes = np.stack([score, scores["litterature"], np.tanh(2 * d_moyen), np.log10(scores["voxels"]) - 4], 1)
     patient = []
     for m in ("intensite", "lcr", "cerveau"):

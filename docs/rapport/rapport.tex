@@ -134,11 +134,7 @@ groupe : 228 CN, 191 AD, 129 sMCI, 171 pMCI et 98 MCI dont l'évolution est inco
 dans les mêmes proportions dans le test et dans les cinq folds de validation croisée. Le test
 compte 164 sujets \orange{(dont 20 MCI d'évolution inconnue, non évalués)} et les folds 653 sujets
 au total. Tout ce qui utilise les étiquettes (cartes de différence,
-scores des zones, normalisations) est recalculé dans chaque fold, uniquement sur ses sujets
-d'entraînement\orange{, sauf le $d$ moyen de chaque zone ($\bar d$, dont le sélecteur reçoit
-$\tanh(2\bar d)$, section~\ref{sec:modele}), calculé une fois sur l'entraînement et la validation réunis, sans le
-test : la validation d'un fold n'est donc pas tout à fait séparée de cette entrée du sélecteur. Dans
-chaque fold, l'arrêt de l'entraînement et l'epoch gardée se décident sur la validation.}
+scores des zones, normalisations) est recalculé dans chaque fold, uniquement sur ses sujets d'entraînement\modif{, y compris le $d$ moyen de chaque zone ($\bar d$, section~\ref{sec:modele})}\orange{. Dans chaque fold, l'arrêt de l'entraînement et l'epoch gardée se décident sur la validation.}
 
 \paragraph{Tâches et métriques.} Nous traitons CN contre AD (84 sujets de test : 46 CN, 38 AD)
 et la tâche ordinale CN~$<$~sMCI~$<$~pMCI~$<$~AD (144 sujets de test\orange{ ; cet ordre est
@@ -309,8 +305,7 @@ l'entraînement de bout en bout du modèle complet.
 
 \paragraph{Sélecteur.} Un petit MLP partagé reçoit pour chaque couple (sujet, zone) sept
 entrées \orange{$x_i$ (pour la zone $i$, de 1 à 113)} : le score des cartes de différence du fold, le score
-littérature, \orange{le sens de la différence $\tanh(2\bar d)$, où $\bar d$ est le $d$ moyen de la zone
-(annexe~A)}, la taille de la zone \orange{dans l'atlas} et les trois mesures du patient (section~\ref{sec:pretraitement}). \orange{Les
+littérature, \orange{le sens de la différence $\tanh(2\bar d)$, où $\bar d$ est le $d$ moyen de la zone\modif{ sur l'entraînement du fold} (annexe~A)}, la taille de la zone \orange{dans l'atlas} et les trois mesures du patient (section~\ref{sec:pretraitement}). \orange{Les
 quatre premières entrées sont les mêmes pour tous les sujets d'un fold ; seules les trois mesures
 changent d'un patient à l'autre.} Il donne un poids
 \orange{$w_i = \sigma\big(a\,(4\,c_i - 2) + \mathrm{MLP}(x_i)\big)$, où $c_i \in [0,1]$ est le
@@ -904,9 +899,7 @@ diffèrent à cet endroit.}
 \centering
 \includegraphics[width=\textwidth]{figures/cartes_difference.png}
 \caption{Cartes de $d$ de Cohen corrigées de l'âge, calculées sur l'entraînement et la validation
-(sans le test)\orange{ ; elles donnent le $d$ moyen $\bar d$ de chaque zone, dont le sélecteur reçoit $\tanh(2\bar d)$, et servent aux
-comparaisons avec $|d|$ de la section~\ref{sec:zones}, alors que le score des zones utilise les
-cartes de chaque fold, calculées sur son seul entraînement}. Rouge : intensité plus forte chez les CN (ou sMCI)\orange{, ce qui correspond, près du liquide, à plus de liquide chez les malades. Bleu : intensité plus forte chez les AD (ou pMCI), par exemple dans le cervelet et le tronc cérébral ; loin du liquide, ces écarts peuvent venir de la normalisation des intensités par sujet (section~\ref{sec:pretraitement}) plutôt que d'un changement du tissu}.}
+(sans le test)\orange{ ; elles servent \modif{à cette figure et} aux comparaisons avec $|d|$ de la section~\ref{sec:zones}, alors que le score des zones\modif{ et leur $d$ moyen $\bar d$ utilisent} les cartes de chaque fold, calculées sur son seul entraînement}. Rouge : intensité plus forte chez les CN (ou sMCI)\orange{, ce qui correspond, près du liquide, à plus de liquide chez les malades. Bleu : intensité plus forte chez les AD (ou pMCI), par exemple dans le cervelet et le tronc cérébral ; loin du liquide, ces écarts peuvent venir de la normalisation des intensités par sujet (section~\ref{sec:pretraitement}) plutôt que d'un changement du tissu}.}
 \label{fig:cartes}
 \end{figure}
 
@@ -926,8 +919,7 @@ une droite par voxel sur les CN (ou les sMCI) de l'entraînement du fold, retir�
 $d$ calculé avec l'écart-type commun des deux groupes, dans les voxels qui sont dans le cerveau chez
 au moins la moitié des 817 sujets, test compris (sans étiquettes). \emph{Score d'une zone} : moyenne de $|d|$ pondérée par la
 probabilité de la zone, divisée par le maximum des 113 zones. \emph{Sens de la différence} : $\bar d$, moyenne
-de $d$ pondérée de la même façon, sur la carte de l'entraînement et de la validation réunis ; le
-sélecteur reçoit $\tanh(2\bar d)$, entre $-1$ et 1.
+de $d$ pondérée de la même façon, \modif{sur la carte de l'entraînement du fold, comme le score} ; le sélecteur reçoit $\tanh(2\bar d)$, entre $-1$ et 1.
 \emph{Mesures du patient} : intensité moyenne, part de liquide et part de la zone dans le masque du
 cerveau, pondérées par la probabilité de la zone, puis centrées et réduites sur l'entraînement du
 fold.}
