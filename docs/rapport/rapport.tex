@@ -362,7 +362,20 @@ l'inférence.
 
 \paragraph{Zones de consensus.}\label{sec:patient} \modif{Chaque méthode range les zones selon la valeur absolue de leur importance. Ces méthodes se contredisent souvent~\cite{krishna2025disagreement}, nous ne retenons donc une zone que si plusieurs la désignent. Une zone est \emph{de consensus} si au moins 75~\% des méthodes qui votent la placent dans la première moitié des $k$ zones gardées (top~8 en CN/AD, top~12 en quatre stades). Votent les méthodes du transformer, des vecteurs et des voxels (3 à 10). Celles du sélecteur (1 et 2) servent de comparaison. Pour un patient, la permutation, qui n'a de sens que sur un groupe, ne vote pas, et sept méthodes votent. Pour le groupe, chaque méthode donne l'importance moyenne de chaque zone sur le test, et les huit méthodes votent avec la même règle. Les seuils de 75~\% et $k/2$ sont fixés à la main, et la section~\ref{sec:zones} donne aussi le résultat avec d'autres règles. Le nom \og zone de consensus \fg{} dit seulement que les méthodes s'accordent, pas que la zone est vérifiée. La figure~\ref{fig:sujet} en annexe montre l'explication d'un patient.}
 
-% tableau de la section Résultats : source placée ici pour qu'il tombe en haut de la page 5
+
+\paragraph{Comparaisons.}\label{sec:groupe} \modif{Parmi les zones gardées, nous regardons si celles qui comptent le plus pour la décision sont aussi celles que le sélecteur garde le plus souvent ou avec le plus de poids (méthodes 1 et 2), et celles qui diffèrent le plus entre malades et sains dans les cartes de différence. Deux classements sont comparés par la corrélation de Spearman (1 : même ordre, 0 : aucun lien), sur les zones gardées le plus souvent (annexe~B.2).}
+
+\paragraph{Vérifier les explications.}\label{sec:verif} \modif{Un accord entre méthodes ne montre pas que le modèle se sert des zones désignées. Nous faisons quatre vérifications, détaillées en annexe~B.2.}
+
+\paragraph{Contrôle aléatoire.} \modif{Les méthodes au voxel (9 et 10) multiplient par l'écart de l'IRM à la référence. Leur carte peut donc surtout ressembler à l'IRM au lieu de montrer ce que le modèle a appris~\cite{adebayo2020sanity}. Nous recalculons la carte IG avec un modèle aux poids réinitialisés, qui n'a rien appris : plus elle ressemble à la vraie, moins elle nous apprend sur le modèle.}
+
+\paragraph{AUC par zone (grading).} \modif{Nous mesurons aussi ce que chaque zone permet de prédire seule. La tête du pré-entraînement du CNN, qui prédit la classe à partir du vecteur d'une zone, est appliquée aux vecteurs du CNN final et donne l'AUC de chaque zone en validation, comme le grading par patch~\cite{coupe2012scoring,nguyen2021deep}. Ce n'est pas une explication du modèle final, mais une mesure de l'information que porte chaque zone, que nous comparons au consensus.}
+
+\paragraph{Délétion sans réentraînement.} \modif{Pour savoir si le modèle final se sert des zones de consensus, nous les lui retirons une à une, sans le réentraîner, et suivons la baisse de performance au test. Nous la comparons à celle obtenue en retirant des zones au hasard ou dans l'ordre des $|d|$.}
+
+\paragraph{Test fort.} \modif{En nous inspirant de ROAR~\cite{hooker2019benchmark}, nous réentraînons le modèle sans les zones de consensus et comparons la perte à celle de retraits de même taille, au hasard ou parmi les zones des cartes de différence. Ce test dit si un autre modèle peut se passer de ces zones, pas si le modèle expliqué s'en sert. Pour ce test et la délétion, les zones de consensus sont trouvées sur la validation, avec le modèle de seed 42, pour que le test n'intervienne pas dans leur choix.}
+
+% tableau de la section Résultats : source placée ici pour qu'il tombe en haut de la page 6
 \begin{table*}[t]
 \centering\small
 \renewcommand{\arraystretch}{1.08}
@@ -393,18 +406,6 @@ IRM} (en gras : le meilleur \orange{parmi les méthodes à image seule, nos vale
 \modif{Réseaux de Wen \etal, AXIAL, Korolev \etal, MedicalNet et DenseNet : ajustés sur les MCI depuis leur modèle CN/AD}. SVM : modèle CN/AD appliqué aux MCI. \modif{DenseNet : batch size 16, ses probabilités sont mal calibrées (sensibilité 1,00, spécificité 0,33 en CN/AD), d'où une BA basse malgré une bonne AUC.} Nous : moyenne de 5 seeds\orange{. Tête \og avec \fg{} (image, âge et sexe, celle de l'inférence) et tête \og sans \fg{} (image seule, comme toutes les méthodes de référence). Méthodes de référence : une seule seed, réglages repris de leurs articles, moyenne des modèles des cinq folds comme pour nous (annexe~C.1). Avec 84 sujets en CN/AD et 60 MCI, des écarts de quelques centièmes restent dans l'intervalle de confiance : le gras ne signale pas une différence significative.} \orange{\modif{Un bootstrap apparié sur les sujets du test, avec correction de Holm pour les comparaisons multiples, donnerait ces intervalles. Nous ne l'avons pas fait.} \og Notre modèle \fg{} regroupe deux modèles de même architecture : le modèle CN/AD, qui garde 16 zones parmi les 113, pour la colonne CN contre AD, et le modèle à quatre stades, qui en garde 24, pour les colonnes sMCI/pMCI et quatre stades.}}
 \label{tab:sota}
 \end{table*}
-
-\paragraph{Comparaisons.}\label{sec:groupe} \modif{Parmi les zones gardées, nous regardons si celles qui comptent le plus pour la décision sont aussi celles que le sélecteur garde le plus souvent ou avec le plus de poids (méthodes 1 et 2), et celles qui diffèrent le plus entre malades et sains dans les cartes de différence. Deux classements sont comparés par la corrélation de Spearman (1 : même ordre, 0 : aucun lien), sur les zones gardées le plus souvent (annexe~B.2).}
-
-\paragraph{Vérifier les explications.}\label{sec:verif} \modif{Un accord entre méthodes ne montre pas que le modèle se sert des zones désignées. Nous faisons quatre vérifications, détaillées en annexe~B.2.}
-
-\paragraph{Contrôle aléatoire.} \modif{Les méthodes au voxel (9 et 10) multiplient par l'écart de l'IRM à la référence. Leur carte peut donc surtout ressembler à l'IRM au lieu de montrer ce que le modèle a appris~\cite{adebayo2020sanity}. Nous recalculons la carte IG avec un modèle aux poids réinitialisés, qui n'a rien appris : plus elle ressemble à la vraie, moins elle nous apprend sur le modèle.}
-
-\paragraph{AUC par zone (grading).} \modif{Nous mesurons aussi ce que chaque zone permet de prédire seule. La tête du pré-entraînement du CNN, qui prédit la classe à partir du vecteur d'une zone, est appliquée aux vecteurs du CNN final et donne l'AUC de chaque zone en validation, comme le grading par patch~\cite{coupe2012scoring,nguyen2021deep}. Ce n'est pas une explication du modèle final, mais une mesure de l'information que porte chaque zone, que nous comparons au consensus.}
-
-\paragraph{Délétion sans réentraînement.} \modif{Pour savoir si le modèle final se sert des zones de consensus, nous les lui retirons une à une, sans le réentraîner, et suivons la baisse de performance au test. Nous la comparons à celle obtenue en retirant des zones au hasard ou dans l'ordre des $|d|$.}
-
-\paragraph{Test fort.} \modif{En nous inspirant de ROAR~\cite{hooker2019benchmark}, nous réentraînons le modèle sans les zones de consensus et comparons la perte à celle de retraits de même taille, au hasard ou parmi les zones des cartes de différence. Ce test dit si un autre modèle peut se passer de ces zones, pas si le modèle expliqué s'en sert. Pour ce test et la délétion, les zones de consensus sont trouvées sur la validation, avec le modèle de seed 42, pour que le test n'intervienne pas dans leur choix.}
 
 \section{Résultats}\label{sec:resultats}
 
