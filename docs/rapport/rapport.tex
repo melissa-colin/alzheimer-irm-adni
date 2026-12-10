@@ -333,8 +333,6 @@ Pour mesurer l'importance des $k$ zones gardées, nous utilisons dix méthodes p
 
 \begin{table}[h!]
 \centering\footnotesize
-\caption{Les dix méthodes d'explicabilité post hoc, rangées par partie du modèle expliquée. Les méthodes 3 à 10 votent pour les zones de consensus.}
-\label{tab:methodes}
 \begin{tabular}{@{}r>{\raggedright}p{2.7cm}>{\raggedright\arraybackslash}p{4.45cm}@{}}
 \toprule
 & Méthode & Ce qu'elle mesure pour une zone \\
@@ -358,6 +356,8 @@ Pour mesurer l'importance des $k$ zones gardées, nous utilisons dix méthodes p
 10 & gradient $\times$ entrée~\cite{shrikumar2017not} & gradient $\times$ (IRM $-$ référence) \\
 \bottomrule
 \end{tabular}
+\caption{Les dix méthodes d'explicabilité post hoc, rangées par partie du modèle expliquée. Les méthodes 3 à 10 votent pour les zones de consensus.}
+\label{tab:methodes}
 \end{table}
 
 \paragraph{Zones de consensus.}\label{sec:patient} Chaque méthode range les zones selon la valeur absolue de leur importance. Ces méthodes se contredisent souvent~\cite{krishna2025disagreement}, nous ne retenons donc une zone que si plusieurs la désignent. Une zone est \emph{de consensus} si au moins 75~\% des méthodes qui votent la placent dans la première moitié des $k$ zones gardées (top~8 en CN/AD, top~12 en quatre stades). Pour un patient, la permutation, qui n'a de sens que sur un groupe, ne vote pas, et sept méthodes votent. Pour le groupe, chaque méthode donne l'importance moyenne de chaque zone sur le test, et les huit méthodes votent avec la même règle. Les seuils de 75~\% et $k/2$ sont fixés à la main, et la section~\ref{sec:zones} donne aussi le résultat avec d'autres règles.
