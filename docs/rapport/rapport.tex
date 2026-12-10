@@ -195,12 +195,7 @@ sont obtenus par bootstrap sur les sujets du test (2\,000 tirages).
   \draw[arr] (tr.east) -- ++(0.3,0) |- (sans);
   \draw[arr] (tr.east) -- ++(0.3,0) |- (avec);
 \end{tikzpicture}}
-\caption{Architecture du modèle. Le sélecteur garde $k$ zones par patient\orange{, à partir des
-scores des zones et de mesures simples de l'IRM, sans passer par le CNN} ; seules ces zones passent
-dans le CNN 3D partagé, qui en fait des vecteurs ; le transformer les combine et deux têtes donnent la prédiction, sans
-et avec l'âge et le sexe. \orange{Les vecteurs des zones non gardées n'entrent pas dans le
-transformer ; leurs voxels peuvent toutefois apparaître dans le canal \og IRM autour \fg{} d'une
-zone gardée voisine.}}
+\caption{Architecture du modèle. \modif{Le sélecteur garde $k$ zones par patient, que le CNN 3D partagé transforme en vecteurs ; le transformer les combine et deux têtes donnent la prédiction, sans et avec l'âge et le sexe.}}
 \label{fig:archi}
 \end{figure*}
 
