@@ -5,3 +5,5 @@ runs/
 __pycache__/
 .venv/
 .serena/
+docs/soutenance/*
+!docs/soutenance/soutenance.pdf
