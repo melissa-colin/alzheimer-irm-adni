@@ -130,12 +130,12 @@ examen par sujet, fournies déjà alignées les unes sur les autres, sur une mê
 181$\times$217$\times$181 voxels de 1~mm, avec un masque du cerveau. Le fichier clinique fourni donne l'âge, le sexe, les scores cognitifs et le
 groupe : 228 CN, 191 AD, 129 sMCI, 171 pMCI et 98 MCI dont l'évolution est inconnue, qui ne servent ni à l'entraînement ni à l'évaluation.
 
-\modif{\paragraph{Prétraitement.} Le crâne est retiré avec le masque fourni, et l'IRM est recadrée sur une
+\paragraph{Prétraitement.} Le crâne est retiré avec le masque fourni, et l'IRM est recadrée sur une
 boîte qui contient le cerveau de tous les sujets. Les intensités sont centrées et réduites sur le
 cerveau de chaque sujet (sa moyenne et son écart-type), puis écrêtées. Nous n'ajoutons aucune autre
 correction, ni d'intensité ni de taille du crâne. Cette normalisation dépend de ce que contient le
 cerveau : un sujet qui a plus de liquide a une autre moyenne et un autre écart-type, et toutes ses
-intensités réduites se décalent, même loin du liquide. Un voxel du cerveau est compté comme du liquide quand son intensité réduite est inférieure à $-1{,}5$, soit 1,5 écart-type sous la moyenne du cerveau du sujet.}
+intensités réduites se décalent, même loin du liquide. Un voxel du cerveau est compté comme du liquide quand son intensité réduite est inférieure à $-1{,}5$, soit 1,5 écart-type sous la moyenne du cerveau du sujet.
 
 \paragraph{Découpage.} Le jeu de données est découpé de sorte que chaque stade soit représenté
 dans les mêmes proportions dans le test et dans les cinq folds de validation croisée. Le test compte 144 sujets et les folds 575. Tout ce qui utilise les étiquettes (cartes de différence,
