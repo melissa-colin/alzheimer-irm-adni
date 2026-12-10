@@ -54,8 +54,7 @@
 \begin{abstract}\noindent
 Nous classons des IRM 3D de la base ADNI en quatre \orange{groupes ordonnés, que nous appelons stades} (sain CN,
 troubles légers \modif{restés stables pendant 36 mois} sMCI ou évolutifs pMCI, malade AD) et cherchons quelles régions du cerveau
-comptent dans la décision. Le cerveau est découpé en 113 zones anatomiques ; \orange{un sélecteur en garde $k$ (16 ou 24) à
-partir de scores des zones et de mesures simples de l'IRM, un CNN 3D encode chaque zone gardée en
+comptent dans la décision. Le cerveau est découpé en 113 zones anatomiques ; \orange{un sélecteur en garde $k$ (16 ou 24), un CNN 3D encode chaque zone gardée en
 un token} et un transformer les combine. \orange{Nous entraînons deux modèles de ce type, l'un pour CN contre AD, l'autre pour les quatre stades. Ils atteignent au test} une AUC de \modif{0,93} en CN contre AD et un kappa pondéré de 0,68 sur les
 quatre stades \orange{(0,91 et 0,67 à partir de l'image seule, sans l'âge ni le sexe)} ; séparer
 sMCI et pMCI reste difficile (AUC 0,72). \orange{Ces résultats sont au niveau de méthodes de
