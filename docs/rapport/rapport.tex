@@ -329,7 +329,7 @@ l'inférence.
 \section{Explicabilité}
 \label{sec:expl}
 
-\modif{Pour mesurer l'importance des $k$ zones gardées, nous utilisons dix méthodes post hoc, une ou plusieurs par partie du modèle (tableau~\ref{tab:methodes}, fonctionnement détaillé en annexe~B.2). Elles expliquent la tête \og avec \fg{}. Ces méthodes ne mesurent que les zones gardées. Une zone non gardée peut pourtant compter de deux façons : ses mesures influencent le choix du sélecteur, et une partie de ses voxels se trouve dans le cube d'une zone gardée voisine, par le canal \og IRM autour \fg{}. Dans ce second cas, son effet est compté dans l'importance de la voisine. Les importances que nous donnons sont donc celles des zones gardées et de ce qui les entoure.}
+\modif{Pour mesurer l'importance des $k$ zones gardées, nous utilisons dix méthodes post hoc, une ou plusieurs par partie du modèle (tableau~\ref{tab:methodes}, fonctionnement détaillé en annexe~B.2). Elles expliquent la tête \og avec \fg{}.}
 
 \begin{table}[h!]
 \centering\footnotesize
@@ -690,7 +690,7 @@ classement par zones\orange{, qui n'a pas encore été soumis au même contrôle
 l'atlas ne tombe pas exactement au même endroit chez chaque sujet, ce qui \orange{pourrait expliquer le rang élevé du caudé dans les cartes de différence}. Le test est petit (84 sujets en CN/AD, 144 en ordinal) et les intervalles de confiance
 sont larges. Au test, la variance d'un réentraînement est du même ordre que les écarts entre variantes.
 Les explications sont calculées sur le test, d'où le choix de la validation pour le test fort\orange{. Cette validation sert aussi à arrêter l'entraînement, et au test, avec deux seeds et cinq tirages, le test fort ne confirme pas les zones de consensus \modif{en CN/AD et ne les confirme que faiblement en quatre stades. La délétion, qui les confirme, porte sur une seule seed}. Dans ce test, le CNN de départ a vu toutes les zones et le canal \og IRM autour \fg{} n'est pas masqué}. Les
-cartes au voxel dépendent en partie de l'IRM seule\orange{, et le classement par zones n'a pas été contrôlé avec un modèle aléatoire, qui garde d'ailleurs quelques paramètres appris (section~\ref{sec:verif}). Les méthodes qui votent sont en partie redondantes (même référence), l'âge et le sexe ne sont attribués à aucune zone, et les zones de consensus viennent d'un sélecteur qui reçoit un score tiré de la littérature}. Enfin le sélecteur choisit presque les mêmes
+cartes au voxel dépendent en partie de l'IRM seule\orange{, et le classement par zones n'a pas été contrôlé avec un modèle aléatoire, qui garde d'ailleurs quelques paramètres appris (section~\ref{sec:verif}). Les méthodes qui votent sont en partie redondantes (même référence), l'âge et le sexe ne sont attribués à aucune zone, et les zones de consensus viennent d'un sélecteur qui reçoit un score tiré de la littérature}. \modif{Les explications ne mesurent que les zones gardées. Une zone non gardée peut pourtant compter, par ses mesures qui influencent le choix du sélecteur, ou par ses voxels vus dans le canal \og IRM autour \fg{} d'une zone gardée voisine, dont elle gonfle alors l'importance.} Enfin le sélecteur choisit presque les mêmes
 zones pour tous les patients \orange{: quatre de ses sept entrées sont les mêmes pour tous, et il
 part du classement des cartes de $d$. Le nombre $a$ reste proche de sa valeur de départ (1), mais
 cela ne mesure pas à lui seul l'adaptation au patient, qui passe aussi par le MLP.}
