@@ -257,7 +257,7 @@ taille du crâne ne sont pas corrigés} (figure~\ref{fig:cartes} en annexe). Le 
 de pertinence d'une zone est son $|d|$ moyen, ramené entre 0 et 1. Un
 second score, fixé à la main, note les régions citées par les travaux d'explicabilité
 \orange{sur ADNI}~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}\orange{ :
-1 si au moins deux de ces articles la citent, 0,5 si un seul, 0 sinon (valeurs en annexe~B)}.\modif{ Ces cartes peuvent aussi refléter la normalisation des intensités par sujet (section~\ref{sec:donnees}) : un sujet qui a plus de liquide a une autre moyenne et un autre écart-type, et toutes ses intensités réduites se décalent, même loin du liquide. Une partie des différences entre groupes peut venir de ce décalage plutôt que d'un changement du tissu lui-même, ce que nous n'avons pas mesuré.}
+1 si au moins deux de ces articles la citent, 0,5 si un seul, 0 sinon (valeurs en annexe~B)}.\modif{ Ces cartes ne mesurent pas seulement des changements du tissu. Chaque IRM est normalisée avec la moyenne et l'écart-type de son propre cerveau (section~\ref{sec:donnees}). Un malade a plus de liquide, qui est sombre, donc une moyenne plus basse : après normalisation, un même tissu paraît plus clair chez lui. Une partie des différences entre groupes peut donc venir de cette normalisation. Nous ne l'avons pas mesuré.}
 
 
 \paragraph{CNN des zones.} \orange{La boîte qui contient une zone est découpée puis
