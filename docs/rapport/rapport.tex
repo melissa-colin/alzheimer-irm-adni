@@ -134,7 +134,7 @@ groupe : 228 CN, 191 AD, 129 sMCI, 171 pMCI et 98 MCI dont l'évolution est inco
 dans les mêmes proportions dans le test et dans les cinq folds de validation croisée. Le test
 compte 164 sujets \orange{(dont 20 MCI d'évolution inconnue, non évalués)} et les folds 653 sujets
 au total. Tout ce qui utilise les étiquettes (cartes de différence,
-scores des zones, normalisations) est recalculé dans chaque fold, uniquement sur ses sujets d'entraînement\modif{, y compris le $d$ moyen de chaque zone ($\bar d$, section~\ref{sec:modele})}\orange{. Dans chaque fold, l'arrêt de l'entraînement et l'epoch gardée se décident sur la validation.}
+scores des zones, normalisations) est recalculé dans chaque fold, uniquement sur ses sujets d'entraînement\orange{. Dans chaque fold, l'arrêt de l'entraînement et l'epoch gardée se décident sur la validation.}
 
 \paragraph{Tâches et métriques.} Nous traitons CN contre AD (84 sujets de test : 46 CN, 38 AD)
 et la tâche ordinale CN~$<$~sMCI~$<$~pMCI~$<$~AD (144 sujets de test\orange{ ; cet ordre est
