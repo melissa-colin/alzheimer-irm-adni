@@ -93,21 +93,21 @@ parahippocampique et le planum polare, alors que les différences entre groupes 
 \newpage
 \section{Introduction}
 
-\modif{Sur une IRM, la maladie d'Alzheimer se voit comme une perte de tissu ; les travaux d'explicabilité sur ADNI désignent surtout
+Sur une IRM, la maladie d'Alzheimer se voit comme une perte de tissu ; les travaux d'explicabilité sur ADNI désignent surtout
 l'hippocampe et les régions voisines, dans la partie interne du lobe
 temporal~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}. Le liquide du cerveau prend la place du tissu perdu, et les ventricules, les cavités au centre du cerveau,
 s'élargissent. Nous répartissons les sujets en quatre groupes : sains (CN), troubles légers restés stables pendant 36 mois (sMCI) ou évolutifs dans les 36 mois (pMCI), et malades (AD) ; sMCI et pMCI sont donc définis après coup, par le suivi des patients. Prédire à partir d'une seule IRM si un patient va évoluer serait le plus utile,
-et c'est le plus difficile.}
-\rose{Nous faisons l'hypothèse que ces groupes sont ordonnés, du sain au malade, et les appelons stades : nous les classons ensemble, avec une tête ordinale, plutôt qu'en tâches binaires séparées.
+et c'est le plus difficile.
+Nous faisons l'hypothèse que ces groupes sont ordonnés, du sain au malade, et les appelons stades : nous les classons ensemble, avec une tête ordinale, plutôt qu'en tâches binaires séparées.
 
-Nous voulons aussi savoir sur quelles régions du cerveau le modèle s'appuie. Nous travaillons donc par zones anatomiques nommées plutôt que sur le volume entier : le cerveau est découpé en 113 zones de l'atlas Harvard-Oxford~\cite{desikan2006automated}, un sélecteur en garde quelques-unes, un CNN 3D les encode et un transformer les combine (figure~\ref{fig:teaser}). Une explication se lit alors directement en régions du cerveau, avec une réserve : chaque zone est vue avec un peu de son voisinage (section~\ref{sec:modele}). Comme les méthodes d'explicabilité ne sont pas toujours d'accord entre elles (section~\ref{sec:related}), nous en comparons dix, gardons les zones sur lesquelles elles s'accordent, puis vérifions ces zones en les retirant.}
+Nous voulons aussi savoir sur quelles régions du cerveau le modèle s'appuie. Nous travaillons donc par zones anatomiques nommées plutôt que sur le volume entier : le cerveau est découpé en 113 zones de l'atlas Harvard-Oxford~\cite{desikan2006automated}, un sélecteur en garde quelques-unes, un CNN 3D les encode et un transformer les combine (figure~\ref{fig:teaser}). Une explication se lit alors directement en régions du cerveau, avec une réserve : chaque zone est vue avec un peu de son voisinage (section~\ref{sec:modele}). Comme les méthodes d'explicabilité ne sont pas toujours d'accord entre elles (section~\ref{sec:related}), nous en comparons dix, gardons les zones sur lesquelles elles s'accordent, puis vérifions ces zones en les retirant.
 
-\rose{En résumé, nos \textbf{contributions} sont les suivantes :
+En résumé, nos \textbf{contributions} sont les suivantes :
 \begin{itemize}[label=\textbullet, leftmargin=*, itemsep=1pt, topsep=2pt]
 \item Un modèle qui découpe le cerveau en 113 zones d'atlas, en garde une partie avec un sélecteur et les combine avec un transformer, pour CN contre AD et pour quatre stades ordonnés ; il est au niveau des méthodes de référence réentraînées sur le même découpage (tableau~\ref{tab:sota}).
 \item Une comparaison de dix méthodes d'explicabilité sur ce modèle. Elles s'accordent sur l'hippocampe, l'amygdale et le gyrus parahippocampique, alors que l'attention brute s'en écarte en quatre stades.
 \item Une vérification de ces zones : les retirer au modèle final coûte plus que n'importe quel tirage au hasard, mais un modèle réentraîné sans elles s'en passe presque.
-\end{itemize}}
+\end{itemize}
 
 
 \rose{\section{Travaux liés}\label{sec:related}
