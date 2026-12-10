@@ -329,7 +329,7 @@ l'inférence.
 \section{Explicabilité}
 \label{sec:expl}
 
-\modif{Le modèle ne voit que des zones nommées. À sélection fixée, le vecteur d'une zone non gardée n'entre pas dans le transformer. Une telle zone peut quand même compter un peu, par le sélecteur qui décide de la garder, ou par le canal \og IRM autour \fg{} d'une zone voisine. Pour mesurer l'importance des $k$ zones gardées, nous utilisons dix méthodes post hoc, une ou plusieurs par partie du modèle (tableau~\ref{tab:methodes}, fonctionnement détaillé en annexe~B.2). Elles expliquent la tête \og avec \fg{}.}
+\modif{Pour mesurer l'importance des $k$ zones gardées, nous utilisons dix méthodes post hoc, une ou plusieurs par partie du modèle (tableau~\ref{tab:methodes}, fonctionnement détaillé en annexe~B.2). Elles expliquent la tête \og avec \fg{}. Ces méthodes ne mesurent que les zones gardées. Une zone non gardée peut pourtant compter de deux façons : ses mesures influencent le choix du sélecteur, et une partie de ses voxels se trouve dans le cube d'une zone gardée voisine, par le canal \og IRM autour \fg{}. Dans ce second cas, son effet est compté dans l'importance de la voisine. Les importances que nous donnons sont donc celles des zones gardées et de ce qui les entoure.}
 
 \begin{table}[h!]
 \centering\footnotesize
