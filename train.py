@@ -4,6 +4,8 @@
     python train.py CN_AD --graine 1         # une autre seed
     python train.py CN_AD --k 8 --dropout 0.1 --lr 1e-4 --nom essai_k8   # autres réglages -> runs/CN_AD/essai_k8/
     python train.py CN_AD --cnn chemin/vers/dossier   # partir d'un CNN déjà pré-entraîné (cnn_pli0.pt ... cnn_pli4.pt)
+    python train.py CN_AD --variante sans_transformer --nom sans_transformer_graine42   # une ligne de l'ablation
+    python train.py CN_AD --exclure Hippocampe_G,Amygdale_G --nom sans_consensus   # test fort : zones jamais gardées
 
 1. CNN des zones pré-entraîné seul (fait une fois par tâche, seed 42) -> runs/<tâche>/cnn_pli*.pt
    (sauté si les fichiers existent déjà ; les supprimer pour le refaire)
@@ -83,7 +85,21 @@ def pre_entrainer_cnn(tache, pli, sujets, zones, chemin):
                 break
 
 
-def entrainer(tache, pli, sujets, zones, mesures, graine, dossier, dossier_cnn, k, dropout):
+def score_grading(enc, zones, train, tache):
+    """Ablation « grading » : AUC de chaque zone seule (tête par zone du CNN de départ) sur le train du fold,
+    ramenée à 0..1 (0 = hasard). En ordinal, moyenne des AUC CN/AD et sMCI/pMCI."""
+    with torch.no_grad():
+        s = (enc.tete(encoder_tous(enc, zones, train["index"].to_numpy())).squeeze(-1) + enc.biais_zone).cpu().numpy()
+    y = cible(train, tache)
+    if tache == "ordinal":
+        a = np.array([np.mean([roc_auc_score(y[np.isin(y, c)] == c[1], z[np.isin(y, c)]) for c in ([0, 3], [1, 2])])
+                      for z in s.T])
+    else:
+        a = np.array([roc_auc_score(y, z) for z in s.T])
+    return np.clip((a - 0.5) / (a.max() - 0.5), 0, 1)
+
+
+def entrainer(tache, pli, sujets, zones, mesures, graine, dossier, dossier_cnn, k, dropout, variante="", exclure=()):
     torch.manual_seed(graine + int(pli))
     np.random.seed(graine + int(pli))
     train, val, test = sujets_pli(sujets, tache, pli)
@@ -93,11 +109,20 @@ def entrainer(tache, pli, sujets, zones, mesures, graine, dossier, dossier_cnn, 
     y = T(np.zeros(len(sujets), int))
     y[i_tr], y[i_va] = T(cible(train, tache)), T(cible(val, tache))
     w = poids_classes(y[i_tr])
-    modele = Modele(tache, k, dropout).to(C.DEVICE)
+    modele = Modele(tache, k, dropout, variante, exclure).to(C.DEVICE)
     enc = Encodeur(tache == "ordinal").to(C.DEVICE)
-    enc.load_state_dict(torch.load(dossier_cnn / f"cnn_pli{pli}.pt", map_location=C.DEVICE))
-    opt = torch.optim.AdamW([{"params": modele.parameters()}, {"params": enc.parameters(), "lr": LR_CNN}],
-                            lr=LR, weight_decay=WD)
+    if variante != "zero":   # zero : CNN appris depuis zéro avec le reste, sans pré-entraînement
+        enc.load_state_dict(torch.load(dossier_cnn / f"cnn_pli{pli}.pt", map_location=C.DEVICE))
+    if variante == "grading":
+        sel[..., 0] = T(score_grading(enc, zones, train, tache)).float()
+    groupes = [{"params": modele.parameters()}]
+    if variante == "cnn_gele":   # CNN gardé tel qu'après son entraînement seul
+        enc.requires_grad_(False)
+    else:
+        groupes.append({"params": enc.parameters(), "lr": LR_CNN_SEUL if variante == "zero" else LR_CNN})
+    opt = torch.optim.AdamW(groupes, lr=LR, weight_decay=WD)
+    # beaucoup de zones différentes par lot : le CNN passe par paquets de 4 patients pour tenir en mémoire
+    paquet = 4 if variante in ("libre", "zero") or modele.transformer.k > 24 else BATCH
 
     def vecteurs(b, augmenter):
         """Seules les zones gardées passent dans le CNN, les autres restent à 0."""
@@ -110,15 +135,18 @@ def entrainer(tache, pli, sujets, zones, mesures, graine, dossier, dossier_cnn, 
         return f
 
     def perte(b, augmenter=False):
-        f = torch.cat([vecteurs(c, augmenter) for c in b.split(BATCH)])
+        f = torch.cat([vecteurs(c, augmenter) for c in b.split(paquet)])
         sans, avec = modele(f, sel[b], ages[b])
         cumul = (lambda s: s) if tache == "ordinal" else (lambda s: s[:, None])
-        return perte_cumulee(cumul(sans), y[b], w) + perte_cumulee(cumul(avec), y[b], w), avec
+        l = perte_cumulee(cumul(avec), y[b], w)
+        if variante != "une_tete":
+            l = l + perte_cumulee(cumul(sans), y[b], w)
+        return l, avec
 
     meilleur, meilleure_perte, attente = -1, float("inf"), 0
     for ep in range(EPOQUES):
         modele.train()
-        enc.train()
+        enc.train(variante != "cnn_gele")
         for b in np.array_split(np.random.permutation(i_tr), math.ceil(len(i_tr) / BATCH)):
             l = perte(T(b), True)[0]
             opt.zero_grad()
@@ -191,15 +219,20 @@ def main():
     p.add_argument("--epoques", type=int, default=EPOQUES)
     p.add_argument("--cnn", type=Path, help="dossier des cnn_pli*.pt pré-entraînés (défaut : runs/<tâche>/)")
     p.add_argument("--nom", help="dossier de sortie dans runs/<tâche>/ (défaut : graine<seed>)")
+    p.add_argument("--variante", default="", choices=["", "sans_transformer", "une_tete", "libre", "grading",
+                                                       "cnn_gele", "zero"], help="une ligne de l'ablation")
+    p.add_argument("--exclure", default="", help="zones jamais gardées, séparées par des virgules (test fort)")
     args = p.parse_args()
     tache, graine = args.tache, args.graine
+    exclure = [z for z in args.exclure.split(",") if z]
     LR, LR_CNN, EPOQUES = args.lr, args.lr_cnn, args.epoques
     k, dropout = args.k or C.K[tache], C.DROPOUT[tache] if args.dropout is None else args.dropout
     dossier = C.dossier_run(tache, args.nom or f"graine{graine}")
     dossier.mkdir(parents=True, exist_ok=True)
     (dossier / "reglages.json").write_text(json.dumps({"graine": graine, "k": k, "dropout": dropout, "lr": LR,
                                                        "lr_cnn": LR_CNN, "epoques": EPOQUES,
-                                                       "cnn": str(args.cnn or C.RUNS / tache)}, indent=1))
+                                                       "cnn": str(args.cnn or C.RUNS / tache),
+                                                       "variante": args.variante, "exclure": exclure}, indent=1))
     sujets = C.charger_sujets()
     volumes = np.load(C.PREPROCESSED / "volumes.npy")
     mesures = mesures_tous(volumes).set_index(sujets["index"])
@@ -208,10 +241,11 @@ def main():
     dossier_cnn = args.cnn or C.RUNS / tache
     for pli in C.PLIS:
         cnn = dossier_cnn / f"cnn_pli{pli}.pt"
-        if not cnn.exists():
+        if not cnn.exists() and args.variante != "zero":
             dossier_cnn.mkdir(parents=True, exist_ok=True)
             pre_entrainer_cnn(tache, pli, sujets, zones, cnn)
-        sorties.append(entrainer(tache, pli, sujets, zones, mesures, graine, dossier, dossier_cnn, k, dropout))
+        sorties.append(entrainer(tache, pli, sujets, zones, mesures, graine, dossier, dossier_cnn, k, dropout,
+                                 args.variante, exclure))
     y = sorties[0][0]
     probas = {"sans": np.mean([s[1] for s in sorties], 0), "avec": np.mean([s[2] for s in sorties], 0)}
     np.savez(dossier / "predictions_test.npz", y=y, **probas)

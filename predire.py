@@ -30,7 +30,7 @@ class Predicteur:
         self.mesures = mesures_tous(volumes).set_index(self.sujets["index"])
         self.plis = []
         for pli in C.PLIS:
-            modele, enc = Modele(tache, r.get("k"), r.get("dropout")), Encodeur(self.ordinal)
+            modele, enc = Modele(tache, r.get("k"), r.get("dropout"), r.get("variante", ""), r.get("exclure", ())), Encodeur(self.ordinal)
             modele.load_state_dict(torch.load(self.dossier / f"modele_pli{pli}.pt", map_location="cpu"))
             enc.load_state_dict(torch.load(self.dossier / f"cnn_pli{pli}.pt", map_location="cpu"))
             train = sujets_pli(self.sujets, tache, pli)[0]

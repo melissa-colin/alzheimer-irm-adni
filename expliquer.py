@@ -2,6 +2,7 @@
 
     python expliquer.py CN_AD          # tout le test -> runs/CN_AD/graine42/explicabilite/
     python expliquer.py CN_AD essai_k8 # un autre modèle entraîné -> runs/CN_AD/essai_k8/explicabilite/
+    python expliquer.py CN_AD graine42 val   # la validation de chaque fold -> .../explicabilite_val/
     python predire.py CN_AD --sujet 005_S_0814 --expliquer     # un patient -> .../explications/<sujet>.pdf
 
 Méthodes : 1 fréquence de sélection, 2 gradient × poids, 3 attention brute, 4 rollout, 5 attention × gradient,
@@ -174,18 +175,32 @@ def consensus(importances, k, vote=VOTE, seuil=0.75):
     return tab.join(rangs.add_prefix("rang_")).sort_values(["part_methodes", "rang_moyen"], ascending=[False, True])
 
 
-# --- tout le test ---
+# --- tout le test (ou la validation) ---
 
-def expliquer_groupe(pred):
-    dos = pred.dossier / "explicabilite"
+def lots(pred, partie):
+    """Pour chaque fold : son modèle, ses entrées, les cubes et les étiquettes des sujets à expliquer
+    (le test, ou la validation du fold)."""
+    charger = lambda df: np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")[df["index"].to_numpy()]  # noqa: E731
+    if partie == "test":
+        test = sujets_pli(pred.sujets, pred.tache, 0)[2]
+        volumes = charger(test)
+        zones, par_pli = pred.entrees(volumes, test["age"].tolist(), test["sexe"].tolist())
+        for P, e in zip(pred.plis, par_pli):
+            yield P, e, zones, cible(test, pred.tache), volumes
+    else:
+        for k, P in enumerate(pred.plis):
+            val = sujets_pli(pred.sujets, pred.tache, P.pli)[1]
+            volumes = charger(val)
+            zones, par_pli = pred.entrees(volumes, val["age"].tolist(), val["sexe"].tolist())
+            yield P, par_pli[k], zones, cible(val, pred.tache), volumes
+
+
+def expliquer_groupe(pred, partie="test"):
+    dos = pred.dossier / ("explicabilite" if partie == "test" else "explicabilite_val")
     dos.mkdir(exist_ok=True)
-    test = sujets_pli(pred.sujets, pred.tache, 0)[2]
-    volumes = np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")[test["index"].to_numpy()]
-    y = cible(test, pred.tache)
-    zones, par_pli = pred.entrees(volumes, test["age"].tolist(), test["sexe"].tolist())
     imp = {m: [] for m in NOMS}
     carte_ig = 0
-    for P, e in zip(pred.plis, par_pli):
+    for P, e, zones, y, volumes in lots(pred, partie):
         ref_vec, ref_cube = pred.reference(P)
         for m, a in par_zone(P.modele, e.feats, e.sel, ref_vec, e.ages).items():
             imp[m].append(a.abs().mean(0).cpu().numpy())
@@ -199,7 +214,7 @@ def expliquer_groupe(pred):
             for m, a in par_voxel(P.encodeur, P.modele, zones.cubes([i]), e.sel[i:i + 1], ref_cube,
                                   e.ages[i:i + 1]).items():
                 vox[m] = vox[m] + a.flatten(1).sum(1).abs().cpu().numpy() / len(y)
-                if m == "ig_voxels":
+                if m == "ig_voxels" and partie == "test":
                     carte_ig = carte_ig + np.abs(vers_cerveau(a, zones)) / (len(y) * len(pred.plis))
         for m, v in vox.items():
             imp[m].append(v)
@@ -214,6 +229,8 @@ def expliquer_groupe(pred):
     rho = importances[gardees].corr(method="spearman").rename(index=NOMS, columns=NOMS)
     rho.round(3).to_csv(dos / "accord_methodes.csv")
     print(tab.head(15).to_string())
+    if partie != "test":
+        return
 
     lab = etiquettes_zones()
     t = tab.loc[pred.zones]
@@ -287,4 +304,4 @@ def expliquer_sujet(pred, volume, nom, age=None, sexe=None, infos=""):
 
 if __name__ == "__main__":
     from predire import Predicteur
-    expliquer_groupe(Predicteur(*sys.argv[1:3]))
+    expliquer_groupe(Predicteur(*sys.argv[1:3]), *sys.argv[3:4])

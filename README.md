@@ -15,12 +15,16 @@ python train.py ordinal                          # 4 stades CN < sMCI < pMCI < A
 python predire.py CN_AD --sujet 002_S_0295       # prédiction pour un sujet (--expliquer : rapport PDF)
 python predire.py ordinal --irm irm.nii.gz --masque masque.nii.gz --age 74 --sexe 1 --expliquer
 python expliquer.py CN_AD                        # explicabilité sur tout le test
+python expliquer.py CN_AD graine42 val           # la même chose sur la validation de chaque fold
+python verifier.py CN_AD                         # délétion, contrôle aléatoire, zones du test fort
 ```
 
 `train.py CN_AD --graine 1` entraîne avec une autre seed (le rapport donne la moyenne des seeds 42, 1, 2, 3 et 4).
 Pour essayer d'autres réglages : `train.py CN_AD --k 8 --dropout 0.1 --lr 1e-4 --epoques 40 --nom essai`, et
 `--cnn dossier/` pour partir d'un CNN déjà pré-entraîné. Le modèle va dans `runs/CN_AD/essai/` avec ses réglages
 (`reglages.json`) ; `predire.py ... --run essai` et `expliquer.py CN_AD essai` l'utilisent.
+Les lignes de l'ablation : `--variante sans_transformer` (ou `une_tete`, `libre`, `grading`, `cnn_gele`, `zero`)
+et `--k`. Le test fort : `--exclure zone1,zone2,...` (zones écrites par `verifier.py`).
 
 ## Fichiers
 
@@ -30,6 +34,7 @@ Pour essayer d'autres réglages : `train.py CN_AD --k 8 --dropout 0.1 --lr 1e-4 
 - `train.py` : CNN pré-entraîné seul, puis tout le modèle de bout en bout ; évaluation sur le test.
 - `predire.py` : prédiction pour une IRM (moyenne des 5 folds).
 - `expliquer.py` : dix méthodes d'explicabilité, zones de consensus, rapport PDF d'un patient.
+- `verifier.py` : délétion sans réentraînement, AUC par zone, contrôle aléatoire, zones à retirer au test fort.
 - `config.py`, `donnees.py` : chemins, réglages, sujets d'un fold, découpe des zones.
 
 Le découpage entraînement / validation / test est dans `data/split/split_adni.txt`.

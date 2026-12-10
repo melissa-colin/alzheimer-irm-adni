@@ -77,23 +77,28 @@ class Encodeur(nn.Module):
 
 
 class Selecteur(nn.Module):
-    """poids = sigmoïde(a (4 c - 2) + MLP(entrées)) ; au départ le MLP vaut 0 et on garde les zones les mieux notées."""
+    """poids = sigmoïde(a (4 c - 2) + MLP(entrées)) ; au départ le MLP vaut 0 et on garde les zones les mieux notées.
+    libre (ablation) : sans le terme a priori, MLP initialisé au hasard."""
 
-    def __init__(self):
+    def __init__(self, libre=False):
         super().__init__()
+        self.libre = libre
         self.mlp = nn.Sequential(nn.Linear(7, 32), nn.GELU(), nn.Linear(32, 32), nn.GELU(), nn.Linear(32, 1))
-        nn.init.zeros_(self.mlp[-1].weight)
-        nn.init.zeros_(self.mlp[-1].bias)
+        if not libre:
+            nn.init.zeros_(self.mlp[-1].weight)
+            nn.init.zeros_(self.mlp[-1].bias)
         self.a = nn.Parameter(torch.ones(1))
 
     def forward(self, entrees):
-        return torch.sigmoid(self.a * (4 * entrees[..., 0] - 2) + self.mlp(entrees).squeeze(-1))
+        a_priori = 0 if self.libre else self.a * (4 * entrees[..., 0] - 2)
+        return torch.sigmoid(a_priori + self.mlp(entrees).squeeze(-1))
 
 
 class Transformer(nn.Module):
-    """Un token par zone gardée (vecteur × poids + embedding de la zone), un token CLS, 2 couches."""
+    """Un token par zone gardée (vecteur × poids + embedding de la zone), un token CLS, 2 couches.
+    couches = 0 (ablation) : moyenne des tokens des zones gardées."""
 
-    def __init__(self, k, dropout, n_zones=113):
+    def __init__(self, k, dropout, n_zones=113, couches=2):
         super().__init__()
         self.k = k
         self.proj = nn.Sequential(nn.LayerNorm(D), nn.Linear(D, D))
@@ -102,7 +107,7 @@ class Transformer(nn.Module):
         nn.init.trunc_normal_(self.cls, std=0.02)
         nn.init.trunc_normal_(self.emb_zone.weight, std=0.02)
         self.couches = nn.ModuleList([nn.TransformerEncoderLayer(D, 4, 4 * D, dropout, activation="gelu",
-                                                                 batch_first=True, norm_first=True) for _ in range(2)])
+                                                                 batch_first=True, norm_first=True) for _ in range(couches)])
         self.norme = nn.LayerNorm(D)
 
     def tokens(self, feats, poids):
@@ -113,6 +118,8 @@ class Transformer(nn.Module):
 
     def forward(self, feats, poids):
         x, _ = self.tokens(feats, poids)
+        if not self.couches:
+            return self.norme(x[:, 1:].mean(1))
         for couche in self.couches:
             x = couche(x)
         return self.norme(x[:, 0])
@@ -131,17 +138,21 @@ class Tete(nn.Module):
 
 
 class Modele(nn.Module):
-    def __init__(self, tache, k=None, dropout=None):
+    """variante (ablation) : "libre" (sélecteur sans a priori) ou "sans_transformer" ; exclure : zones jamais
+    gardées (test fort)."""
+
+    def __init__(self, tache, k=None, dropout=None, variante="", exclure=()):
         super().__init__()
         ordinal = tache == "ordinal"
         k, dropout = k or C.K[tache], C.DROPOUT[tache] if dropout is None else dropout
-        self.selecteur = Selecteur()
-        self.transformer = Transformer(k, dropout)
+        self.selecteur = Selecteur(variante == "libre")
+        self.transformer = Transformer(k, dropout, couches=0 if variante == "sans_transformer" else 2)
         self.sans = Tete(D, dropout, ordinal)
         self.avec = Tete(D + 2, dropout, ordinal)
+        self.register_buffer("masque", torch.tensor([float(z not in exclure) for z in charger_zones()[0]]), False)
 
     def poids(self, entrees_sel):
-        return self.selecteur(entrees_sel)
+        return self.selecteur(entrees_sel) * self.masque
 
     def forward(self, feats, entrees_sel, age_sexe):
         resume = self.transformer(feats, self.poids(entrees_sel))
