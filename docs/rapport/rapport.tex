@@ -80,32 +80,17 @@ différents~\cite{krishna2025disagreement,colin2024performances}, et certaines n
 pas du modèle~\cite{adebayo2020sanity}. En utiliser plusieurs permet de vérifier la fiabilité des
 explications obtenues~\cite{colin2024performances}.
 
-Nous travaillons donc par zones anatomiques nommées plutôt
-que sur le volume entier, comme les approches par patchs~\cite{coupe2012scoring}
-et par points de repère~\cite{liu2018landmark,zhu2021dual}\orange{, et comme le grading profond de Nguyen \etal~\cite{nguyen2021deep}, qui note des patchs, résume ces notes par structure anatomique et combine les structures dans un classifieur de graphe} : une explication se lit alors
-directement en régions du cerveau\orange{, avec une réserve : chaque zone est vue avec un peu de son voisinage (section~4)}.
+\modif{Nous travaillons donc par zones anatomiques nommées plutôt
+que sur le volume entier, comme les approches par patchs~\cite{coupe2012scoring}, par points de repère~\cite{liu2018landmark,zhu2021dual} ou le grading profond~\cite{nguyen2021deep} : une explication se lit alors
+directement en régions du cerveau, avec une réserve : chaque zone est vue avec un peu de son voisinage (section~4). Chaque brique de notre modèle existe déjà : des seuils ordonnés de type CORAL~\cite{cao2020rank}, la comparaison de plusieurs méthodes d'explicabilité~\cite{krishna2025disagreement,colin2024performances} et leur vérification en retirant ce qu'elles désignent~\cite{hooker2019benchmark}. Ce qui change chez nous est l'assemblage : les zones d'un atlas, vues directement par le CNN, sont choisies par un sélecteur et combinées par un transformer. Cet assemblage ne dépasse pas les méthodes de référence : notre apport est surtout l'étude de ce qu'il permet de lire sur la décision, et de ses limites.}
 
-\orange{\paragraph{Positionnement.} Chaque brique de notre modèle existe déjà : découper le cerveau
-en morceaux (ci-dessus), traiter les stades comme ordonnés avec un score et des seuils de type
-CORAL~\cite{cao2020rank}, comparer plusieurs méthodes
-d'explicabilité~\cite{krishna2025disagreement,colin2024performances} et les vérifier en
-retirant ce qu'elles désignent~\cite{hooker2019benchmark}. Ce qui change chez nous est
-l'assemblage : les morceaux sont les zones nommées d'un atlas, vues directement par le CNN, et non
-des patchs résumés après coup par structure~\cite{nguyen2021deep} ou des points de repère choisis
-avant la classification~\cite{liu2018landmark,zhu2021dual} ; un sélecteur en garde une partie et un
-transformer les combine, si bien que chaque explication se lit en régions du cerveau. Cet assemblage
-ne dépasse pas les méthodes de référence : notre apport est surtout l'étude de ce qu'il permet de
-lire sur la décision, et de ses limites.
-
-\paragraph{Contributions.}
+\orange{\paragraph{Contributions.}
 \begin{itemize}
-\item Une architecture zones~$\to$~sélecteur~$\to$~CNN~$\to$~transformer, déclinée en deux modèles (CN contre AD, et quatre stades ordonnés), au niveau
-des dix méthodes de classification de référence réentraînées sur le même découpage (tableau~\ref{tab:sota}), sans
-les dépasser nettement.
+\item Une architecture zones~$\to$~sélecteur~$\to$~CNN~$\to$~transformer, déclinée en deux modèles (CN contre AD, et quatre stades ordonnés)\modif{, au niveau des méthodes de référence (tableau~\ref{tab:sota})}.
 \item Une comparaison de dix méthodes d'explicabilité sur ces modèles, rangées par partie du
 modèle, avec une règle de vote qui garde les zones sur lesquelles elles s'accordent.
 \item Une confrontation de ces zones aux cartes de différence entre groupes, au grading par zone
-et à leur retrait\modif{, du modèle final sans le réentraîner ou en réentraînant un modèle sans elles}.
+et à leur retrait \modif{du modèle final, avec ou sans réentraînement}.
 \end{itemize}}
 
 
