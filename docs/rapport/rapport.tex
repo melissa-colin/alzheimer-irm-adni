@@ -135,8 +135,7 @@ boîte qui contient le cerveau de tous les sujets. Les intensités sont centrée
 cerveau de chaque sujet (sa moyenne et son écart-type), puis écrêtées. Nous n'ajoutons aucune autre
 correction, ni d'intensité ni de taille du crâne. Cette normalisation dépend de ce que contient le
 cerveau : un sujet qui a plus de liquide a une autre moyenne et un autre écart-type, et toutes ses
-intensités réduites se décalent, même loin du liquide. Un voxel du cerveau est compté comme du liquide quand son intensité réduite est inférieure à $-1{,}5$, soit 1,5 écart-type sous la
-moyenne du cerveau du sujet : c'est un simple seuil, sans segmentation des tissus.}
+intensités réduites se décalent, même loin du liquide. Un voxel du cerveau est compté comme du liquide quand son intensité réduite est inférieure à $-1{,}5$, soit 1,5 écart-type sous la moyenne du cerveau du sujet.}
 
 \paragraph{Découpage.} Le jeu de données est découpé de sorte que chaque stade soit représenté
 dans les mêmes proportions dans le test et dans les cinq folds de validation croisée. Le test compte 144 sujets et les folds 575. Tout ce qui utilise les étiquettes (cartes de différence,
@@ -313,8 +312,7 @@ peuvent alors entrer parmi les $k$}.
 (figure~\ref{fig:token}) : son vecteur \orange{$h_i$ passe par une LayerNorm et} une couche linéaire, est multiplié par le poids
 donné par le sélecteur, puis on lui ajoute un vecteur appris propre à la zone (un embedding de
 zone, qui joue le rôle d'un embedding de position) pour que le transformer sache de quelle zone il
-s'agit. On place en tête de la séquence un token de plus, CLS : c'est un vecteur appris pendant
-l'entraînement, identique pour tous les patients au départ. Dans chaque
+s'agit. On place en tête de la séquence un token de plus, CLS, \modif{un vecteur appris pendant l'entraînement et identique pour tous les patients au départ}. Dans chaque
 couche d'attention, chaque token devient une moyenne pondérée de tous les tokens ; le CLS se remplit
 donc des informations des zones du patient. Après deux couches, seule la sortie du CLS est gardée :
 c'est le résumé du patient.
@@ -1030,8 +1028,7 @@ nombre de sujets et la part du vrai stade ; la couleur suit cette part.}
 \label{fig:confusion}
 \end{figure}
 
-\modif{\textbf{À retenir.} Les CN (\modif{28} sur 46) et les AD (\modif{30} sur 38) sont les mieux reconnus, et les
-erreurs vont surtout vers le stade voisin : c'est ce que récompense le kappa pondéré. Les sMCI sont le
+\modif{\textbf{À retenir.} Les CN (\modif{28} sur 46) et les AD (\modif{30} sur 38) sont les mieux reconnus, et les erreurs vont surtout vers le stade voisin\modif{, ce que récompense le kappa pondéré}. Les sMCI sont le
 stade le plus difficile : seuls \modif{5} sur 26 sont bien classés, les autres partent vers CN (8), pMCI (\modif{7})
 ou AD (6). \orange{Pour le modèle, un sMCI ressemble souvent à un sain ou à un pMCI ; les deux groupes de MCI sont définis par leur évolution après l'examen.} Les
 pMCI se partagent entre pMCI (14) et AD (15), ce qui reste une erreur d'un seul stade.}
