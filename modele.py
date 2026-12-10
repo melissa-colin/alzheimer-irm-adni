@@ -1,0 +1,189 @@
+"""Le modèle : sélecteur de zones, CNN 3D des zones, transformer et deux têtes (sans / avec âge et sexe)."""
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+import config as C
+from donnees import charger_zones
+
+D = 128
+
+
+class Seuils(nn.Module):
+    """Trois seuils ordonnés b1 < b2 < b3 (tête ordinale de type CORAL)."""
+
+    def __init__(self):
+        super().__init__()
+        self.b1 = nn.Parameter(torch.tensor(-1.0))
+        self.ecarts = nn.Parameter(torch.ones(2))
+
+    def forward(self):
+        return torch.cat([self.b1[None], self.b1 + torch.cumsum(F.softplus(self.ecarts), 0)])
+
+
+def bloc(c_in, c_out):
+    return nn.Sequential(nn.Conv3d(c_in, c_out, 3, padding=1, bias=False), nn.BatchNorm3d(c_out),
+                         nn.LeakyReLU(0.1, True),
+                         nn.Conv3d(c_out, c_out, 3, padding=1, bias=False), nn.BatchNorm3d(c_out),
+                         nn.LeakyReLU(0.1, True))
+
+
+class BlocResiduel(nn.Module):
+    def __init__(self, c_in, c_out):
+        super().__init__()
+        self.branche = nn.Sequential(nn.Conv3d(c_in, c_out, 3, padding=1, bias=False), nn.BatchNorm3d(c_out),
+                                     nn.LeakyReLU(0.1, True),
+                                     nn.Conv3d(c_out, c_out, 3, padding=1, bias=False), nn.BatchNorm3d(c_out))
+        nn.init.zeros_(self.branche[-1].weight)
+        self.raccourci = nn.Sequential(nn.Conv3d(c_in, c_out, 1, bias=False), nn.BatchNorm3d(c_out))
+
+    def forward(self, x):
+        return F.leaky_relu(self.branche(x) + self.raccourci(x), 0.1)
+
+
+class Encodeur(nn.Module):
+    """CNN partagé : un cube de zone -> un vecteur de 128. La tête par zone sert au pré-entraînement."""
+
+    def __init__(self, ordinal):
+        super().__init__()
+        noms = charger_zones()[0]
+        self.tete = nn.Linear(D, 1)
+        self.biais_zone = nn.Parameter(torch.zeros(len(noms)))
+        self.seuils = Seuils() if ordinal else None
+        self.register_buffer("droite", torch.tensor([n.endswith("_D") for n in noms]), False)
+        self.cnn = nn.Sequential(bloc(3, 16), nn.MaxPool3d(2), BlocResiduel(16, 32), nn.MaxPool3d(2),
+                                 BlocResiduel(32, 64), nn.MaxPool3d(2), BlocResiduel(64, 128))
+        self.projection = nn.Linear(256, D)
+
+    def vecteurs(self, x, zones=None):
+        droite = self.droite if zones is None else self.droite[zones]
+        x = x.clone()
+        x[:, droite] = x[:, droite].flip(3)   # zones droites en miroir
+        h = self.cnn(x.flatten(0, 1))
+        h = torch.cat([h.mean((2, 3, 4)), h.amax((2, 3, 4))], 1)
+        return self.projection(h).view(*x.shape[:2], -1)
+
+    def forward(self, x):
+        h = self.vecteurs(x)
+        return h, self.tete(h).squeeze(-1) + self.biais_zone
+
+    def proba(self, logits):
+        """Moyenne des prédictions des zones (P(classe > j) en ordinal)."""
+        if self.seuils is None:
+            return torch.sigmoid(logits).mean(1)
+        return torch.sigmoid(logits[..., None] - self.seuils()).mean(1)
+
+
+class Selecteur(nn.Module):
+    """poids = sigmoïde(a (4 c - 2) + MLP(entrées)) ; au départ le MLP vaut 0 et on garde les zones les mieux notées."""
+
+    def __init__(self):
+        super().__init__()
+        self.mlp = nn.Sequential(nn.Linear(7, 32), nn.GELU(), nn.Linear(32, 32), nn.GELU(), nn.Linear(32, 1))
+        nn.init.zeros_(self.mlp[-1].weight)
+        nn.init.zeros_(self.mlp[-1].bias)
+        self.a = nn.Parameter(torch.ones(1))
+
+    def forward(self, entrees):
+        return torch.sigmoid(self.a * (4 * entrees[..., 0] - 2) + self.mlp(entrees).squeeze(-1))
+
+
+class Transformer(nn.Module):
+    """Un token par zone gardée (vecteur × poids + embedding de la zone), un token CLS, 2 couches."""
+
+    def __init__(self, k, dropout, n_zones=113):
+        super().__init__()
+        self.k = k
+        self.proj = nn.Sequential(nn.LayerNorm(D), nn.Linear(D, D))
+        self.emb_zone = nn.Embedding(n_zones, D)
+        self.cls = nn.Parameter(torch.zeros(1, 1, D))
+        nn.init.trunc_normal_(self.cls, std=0.02)
+        nn.init.trunc_normal_(self.emb_zone.weight, std=0.02)
+        self.couches = nn.ModuleList([nn.TransformerEncoderLayer(D, 4, 4 * D, dropout, activation="gelu",
+                                                                 batch_first=True, norm_first=True) for _ in range(2)])
+        self.norme = nn.LayerNorm(D)
+
+    def tokens(self, feats, poids):
+        garder = poids.topk(self.k, dim=1).indices
+        f = torch.gather(feats, 1, garder[..., None].expand(-1, -1, feats.shape[-1]))
+        w = torch.gather(poids, 1, garder)[..., None]
+        return torch.cat([self.cls.expand(len(f), -1, -1), self.proj(f) * w + self.emb_zone(garder)], 1), garder
+
+    def forward(self, feats, poids):
+        x, _ = self.tokens(feats, poids)
+        for couche in self.couches:
+            x = couche(x)
+        return self.norme(x[:, 0])
+
+
+class Tete(nn.Module):
+    def __init__(self, d_entree, dropout, ordinal):
+        super().__init__()
+        self.score = nn.Sequential(nn.Dropout(dropout), nn.Linear(d_entree, 64), nn.GELU(), nn.Dropout(dropout),
+                                   nn.Linear(64, 1))
+        self.seuils = Seuils() if ordinal else None
+
+    def forward(self, x):
+        s = self.score(x)
+        return s.squeeze(-1) if self.seuils is None else s - self.seuils()
+
+
+class Modele(nn.Module):
+    def __init__(self, tache):
+        super().__init__()
+        ordinal = tache == "ordinal"
+        self.selecteur = Selecteur()
+        self.transformer = Transformer(C.K[tache], C.DROPOUT[tache])
+        self.sans = Tete(D, C.DROPOUT[tache], ordinal)
+        self.avec = Tete(D + 2, C.DROPOUT[tache], ordinal)
+
+    def poids(self, entrees_sel):
+        return self.selecteur(entrees_sel)
+
+    def forward(self, feats, entrees_sel, age_sexe):
+        resume = self.transformer(feats, self.poids(entrees_sel))
+        return self.sans(resume), self.avec(torch.cat([resume, age_sexe], 1))
+
+
+def entrees_selection(mesures, tache, pli, mesures_train):
+    """Entrées du sélecteur [N, 113, 7] : score des cartes, score littérature, tanh(2 d moyen), taille,
+    puis les 3 mesures du patient centrées-réduites sur l'entraînement du fold."""
+    zones = charger_zones()[0]
+    scores = pd.read_csv(C.SCORES / "zones_scores.csv").set_index("nom").loc[zones]
+    taches = list(C.TACHES) if tache == "ordinal" else [tache]
+    score = np.mean([scores[f"score_{t}_pli{pli}"] for t in taches], 0)
+    d_moyen = np.mean([scores[f"d_moyen_{t}"] for t in taches], 0)
+    fixes = np.stack([score, scores["litterature"], np.tanh(2 * d_moyen), np.log10(scores["voxels"]) - 4], 1)
+    patient = []
+    for m in ("intensite", "lcr", "cerveau"):
+        col = [f"{m}__{z}" for z in zones]
+        x, xt = mesures[col].to_numpy(np.float32), mesures_train[col].to_numpy(np.float32)
+        patient.append((x - xt.mean(0)) / (xt.std(0) + 1e-6))
+    return np.concatenate([np.broadcast_to(fixes[None], (len(x), *fixes.shape)), np.stack(patient, -1)],
+                          -1).astype(np.float32)
+
+
+def age_sexe(sujets, train):
+    age = (sujets["age"].to_numpy() - train["age"].mean()) / train["age"].std()
+    return np.stack([age, sujets["sexe"].to_numpy() * 2.0 - 1], 1).astype(np.float32)
+
+
+def perte_cumulee(cumul, y, poids_classe):
+    """Cross-entropy sur les sorties « classe > j », pondérée pour équilibrer les classes."""
+    cibles = (y[..., None] > torch.arange(cumul.shape[-1], device=y.device)).float()
+    par_sujet = F.binary_cross_entropy_with_logits(cumul, cibles, reduction="none").sum(-1)
+    w = poids_classe[y]
+    return (par_sujet * w).sum() / w.sum()
+
+
+@torch.no_grad()
+def encoder_tous(encodeur, zones, indices, batch=8):
+    """Vecteurs des 113 zones pour les sujets `indices`."""
+    encodeur.eval()
+    feats = []
+    for i in range(0, len(indices), batch):
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            feats.append(encodeur(zones.cubes(indices[i:i + batch]))[0].float())
+    return torch.cat(feats)

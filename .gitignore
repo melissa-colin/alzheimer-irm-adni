@@ -1,31 +1,6 @@
-# Données ADNI : jamais dans le dépôt (accord d'utilisation ADNI, et trop lourdes).
-# Seuls les fichiers texte de description restent suivis.
+# Données ADNI et poids : jamais dans le dépôt
 data/*
 !data/split/
-
-# Résultats copiés dans data/runs : seuls les .md sont suivis
-!data/runs/
-data/runs/*
-!data/runs/*.md
-!data/runs/*/
-data/runs/*/*
-!data/runs/*/*.md
-
-# Python
+runs/
 __pycache__/
-*.pyc
 .venv/
-.ipynb_checkpoints/
-
-# Sorties lourdes
-*.npy
-*.npz
-*.nii
-*.nii.gz
-*.pt
-
-# Runs : seuls les résultats (.md) sont suivis
-runs/*
-!runs/*/
-runs/*/*
-!runs/*/*.md
