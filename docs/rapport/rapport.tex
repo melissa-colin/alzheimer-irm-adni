@@ -329,11 +329,7 @@ l'inférence.
 \section{Explicabilité}
 \label{sec:expl}
 
-Le modèle est en partie explicable par construction : il ne voit que des zones anatomiques
-nommées, et \orange{à sélection fixée, le vecteur d'une zone non gardée n'entre pas dans le transformer et n'a aucun effet sur la décision. Ce n'est pas une absence totale d'influence : les mesures de chaque zone entrent dans le sélecteur et décident si elle est gardée, et le canal \og IRM autour \fg{} d'une zone gardée contient une partie de ses voisines, gardées ou non.} Pour
-mesurer l'importance des $k$ zones gardées, nous utilisons les dix méthodes post hoc du
-tableau~\ref{tab:methodes}, une ou plusieurs par partie du modèle. Elles expliquent la tête
-\og avec \fg{}, celle de l'inférence.
+\modif{Le modèle ne voit que des zones nommées. À sélection fixée, le vecteur d'une zone non gardée n'entre pas dans le transformer. Une telle zone peut quand même compter un peu, par le sélecteur qui décide de la garder, ou par le canal \og IRM autour \fg{} d'une zone voisine. Pour mesurer l'importance des $k$ zones gardées, nous utilisons dix méthodes post hoc, une ou plusieurs par partie du modèle (tableau~\ref{tab:methodes}, fonctionnement détaillé en annexe~B.2). Elles expliquent la tête \og avec \fg{}.}
 
 \begin{table}[h!]
 \centering\footnotesize
@@ -364,56 +360,7 @@ tableau~\ref{tab:methodes}, une ou plusieurs par partie du modèle. Elles expliq
 \end{tabular}
 \end{table}
 
-\ajout{\paragraph{Fonctionnement des dix méthodes.} \orange{Sept d'entre elles (2 et 5 à 10) expliquent le score $s$ de la tête \og avec \fg{}. La fréquence de sélection, l'attention brute et le rollout (1, 3 et 4) n'utilisent pas ce score.} Les perturbations remplacent une entrée par sa \emph{référence} : le vecteur moyen
-de la zone, ou le cube moyen, sur l'entraînement du fold (une entrée à zéro ressemblerait à du
-liquide, donc à une perte de tissu). \orange{Cette référence moyenne tous les sujets d'entraînement, malades et sains : ce n'est l'IRM d'aucun sujet réel, et une autre référence changerait les valeurs. Les méthodes 6, 8, 9 et 10 partagent cette même référence.} Une valeur positive pousse vers la maladie.
-\begin{enumerate}[leftmargin=*, itemsep=1pt, topsep=2pt]
-\item \emph{Fréquence de sélection} : part des patients pour qui le sélecteur garde la zone parmi
-ses $k$. Elle dit où le modèle regarde, pas ce qui décide.
-\item \emph{Gradient $\times$ poids} : dérivée de $s$ par rapport au poids $w$ de la zone, multipliée
-par ce poids. Elle mesure de combien $s$ bougerait si le sélecteur donnait moins de poids à la zone. \orange{Elle dépend de $s$ : comme le poids multiplie le token, c'est un gradient $\times$ entrée sur la partie du token qui vient de l'image.}
-\item \emph{Attention brute} : dans la dernière couche du transformer, l'attention que le token CLS
-porte au token de chaque zone, moyennée sur les quatre têtes d'attention. \orange{Elle n'utilise pas le score $s$.}
-\item \emph{Rollout} : l'attention d'une seule couche ignore ce qui s'est passé avant. Le rollout
-suit l'information à travers les deux couches : pour chaque couche, la matrice d'attention moyenne
-est mélangée à moitié avec l'identité (la connexion résiduelle laisse passer chaque token), puis
-les matrices des couches sont multipliées. On lit la ligne du CLS. \orange{Le rollout n'utilise pas non plus le score $s$ : il dit par où l'information passe, pas son effet sur la sortie.}
-\item \emph{Attention $\times$ gradient} : \orange{chaque attention est multipliée par son gradient par rapport à $s$, seules les valeurs positives sont gardées (l'attention qui fait monter le score), puis on moyenne sur les têtes et on cumule sur les deux couches, comme pour le rollout mais sans le mélange avec l'identité.}
-\item \emph{Occlusion} : on remplace le vecteur d'une zone par sa référence et on mesure la baisse
-de $s$. Une zone importante fait chuter le score quand on la retire.
-\item \emph{Permutation} : sur tout le test, on mélange le vecteur d'une zone entre les patients
-(20 tirages) et on mesure la baisse d'AUC \orange{(en quatre stades, moyenne des AUC CN/AD et sMCI/pMCI). Le mélange n'a d'effet que chez les sujets qui gardent la zone}. Contrairement à l'occlusion, elle juge la zone sur le
-groupe, à partir des étiquettes.
-\item \emph{Integrated Gradients (IG) sur les vecteurs} : on avance pas à pas (64 pas) de la
-référence jusqu'au vrai vecteur de la zone, on moyenne le gradient de $s$ le long de ce chemin et
-on le multiplie par l'écart à la référence. La somme sur toutes les zones vaut, \orange{à l'erreur d'approximation près}, la
-différence de score entre le patient et la référence\orange{, à âge, sexe et poids du sélecteur fixés : seuls les vecteurs des zones sont remplacés. La part de $s$ qui vient de l'âge et du sexe n'est donc attribuée à aucune zone, et nous ne l'avons pas mesurée}.
-\item \emph{IG au voxel} : le même calcul, mais à travers le CNN, jusqu'à chaque voxel de l'IRM
-(24 pas, depuis le cube moyen). On obtient une carte dans la zone.
-\item \emph{Gradient $\times$ entrée} : gradient de $s$ par rapport à chaque voxel, \orange{pris sur l'IRM du patient,} multiplié par
-l'écart du voxel à la référence. \orange{C'est IG avec un seul pas : le gradient n'est pas moyenné le long du chemin. Le calcul est plus rapide, mais le résultat est plus bruité.}
-\end{enumerate}
-Chaque méthode donne une valeur par zone (pour 9 et 10, la somme sur \orange{tout le cube de la zone, canal \og IRM autour \fg{} compris. Tous les cubes ont $40^3$ points, la somme ne favorise donc pas les grandes zones}). On
-range les zones selon la valeur absolue, qui dit à quel point la zone compte quel que soit le sens
-\orange{(pour un patient : valeurs moyennées sur les cinq modèles des folds, puis valeur absolue. Pour un groupe : chaque modèle de fold explique tous les sujets, et on moyenne la valeur absolue sur les sujets et les modèles, CN et AD ensemble, en comptant zéro quand la zone n'est pas gardée, sauf pour la permutation qui donne directement une baisse moyenne. L'importance de groupe mêle donc l'effet de la zone et la fréquence à laquelle elle est gardée. Pour un patient, la prédiction est la moyenne des cinq modèles, d'où la moyenne avant la valeur absolue. Pour un groupe, la valeur absolue vient avant la moyenne, pour qu'une zone qui pousse vers la maladie chez certains sujets et vers le sain chez d'autres ne s'annule pas)}, et c'est ce rangement qui vote.}
-
-\subsection{Expliquer la prédiction d'un patient}\label{sec:patient}
-
-\orange{La règle de vote suit les parties du modèle : votent les méthodes du transformer, des vecteurs des zones et des voxels (3 à 10 du tableau~\ref{tab:methodes}). Les deux méthodes du sélecteur (1 et 2) ne votent pas et servent de comparaison (section~\ref{sec:groupe}). Cette règle ne coïncide pas avec la question \og quelle zone change la décision \fg{}. La fréquence de sélection (1) dit seulement quelles zones le modèle regarde : une zone peut être gardée sans peser sur la prédiction. Mais l'attention brute et le rollout (3 et 4), qui votent, n'utilisent pas non plus le score $s$, alors que le gradient $\times$ poids (2), qui ne vote pas, en dépend. La section~\ref{sec:zones} donne donc aussi le consensus avec deux autres règles : un seul vote par famille (attention 3 à 5, vecteurs 6 à 8, voxels 9 et 10), et sans les méthodes au voxel, IG au voxel (9), qui échoue au contrôle aléatoire, et le gradient $\times$ entrée (10), qui n'y a pas été soumis (section~\ref{sec:verif}).} Pour un patient, sept méthodes votent : \orange{les méthodes 3 à 10} sauf
-la permutation (7), qui n'a de sens que sur un groupe. Ces méthodes se contredisent souvent~\cite{krishna2025disagreement}. Nous ne retenons
-donc une zone que si plusieurs la désignent. Une zone est \orange{\emph{de consensus}} si au moins 75~\% des
-méthodes la placent dans la première moitié des $k$ zones gardées (top~8 en CN/AD, top~12 en
-quatre stades)\orange{, soit au moins 6 méthodes sur 7 pour un patient et 6 sur 8 pour un groupe. Le rang est pris parmi les 113 zones, les zones non gardées valant zéro. Ces deux seuils, 75~\% et $k/2$, sont fixés à la main. La section~\ref{sec:zones} donne aussi les zones de consensus pour d'autres valeurs de ces seuils. Le nom \og zone de consensus \fg{} dit seulement que les méthodes s'accordent, pas que la zone est vérifiée.} La figure~\ref{fig:sujet} en annexe montre l'explication
-obtenue pour un patient.
-
-
-\subsection{Expliquer les prédictions d'un groupe}
-\label{sec:groupe}
-
-\paragraph{Consensus.} Pour le groupe, nous faisons la même chose que pour un patient, sur tout
-le test : chaque méthode donne l'importance moyenne de chaque zone sur les sujets du test, puis les
-méthodes votent avec la même règle. La permutation (7) peut alors voter aussi : huit méthodes
-votent.
+\paragraph{Zones de consensus.}\label{sec:patient} \modif{Chaque méthode range les zones selon la valeur absolue de leur importance. Ces méthodes se contredisent souvent~\cite{krishna2025disagreement}, nous ne retenons donc une zone que si plusieurs la désignent. Une zone est \emph{de consensus} si au moins 75~\% des méthodes qui votent la placent dans la première moitié des $k$ zones gardées (top~8 en CN/AD, top~12 en quatre stades). Votent les méthodes du transformer, des vecteurs et des voxels (3 à 10). Celles du sélecteur (1 et 2) servent de comparaison. Pour un patient, la permutation, qui n'a de sens que sur un groupe, ne vote pas, et sept méthodes votent. Pour le groupe, chaque méthode donne l'importance moyenne de chaque zone sur le test, et les huit méthodes votent avec la même règle. Les seuils de 75~\% et $k/2$ sont fixés à la main, et la section~\ref{sec:zones} donne aussi le résultat avec d'autres règles. Le nom \og zone de consensus \fg{} dit seulement que les méthodes s'accordent, pas que la zone est vérifiée. La figure~\ref{fig:sujet} en annexe montre l'explication d'un patient.}
 
 % tableau de la section Résultats : source placée ici pour qu'il tombe en bas de la page 4
 \begin{table*}[b]
@@ -447,30 +394,17 @@ IRM} (en gras : le meilleur \orange{parmi les méthodes à image seule, nos vale
 \label{tab:sota}
 \end{table*}
 
-\paragraph{Comparaisons.} Les zones \orange{de consensus} sont forcément parmi les zones gardées. Parmi
-celles-ci, nous regardons si les zones qui comptent le plus pour la décision sont aussi celles que
-le sélecteur garde le plus souvent ou avec le plus de poids (méthodes 1 et 2), et celles qui
-diffèrent le plus entre malades et sains dans les cartes de différence. Pour comparer deux méthodes, chacune range les zones de la plus importante à
-la moins importante, et nous mesurons la ressemblance des deux classements avec la corrélation de
-Spearman (1 : même ordre, 0 : aucun lien). \orange{Elle est calculée sur les zones gardées pour au moins la moitié des couples (sujet, modèle de fold), à partir des importances de groupe définies plus haut. Ces zones sont peu nombreuses (\modif{17 en CN/AD, 23 en quatre stades}) et nous ne donnons pas d'intervalle de confiance. Le Spearman pèse autant le bas du classement que le haut, alors que le vote ne regarde que le haut. Pour $|d|$, la comparaison ne porte que sur des zones gardées, en partie choisies pour leur $|d|$ élevé : les écarts de $|d|$ entre elles sont réduits, ce qui rapproche la corrélation de zéro.}
+\paragraph{Comparaisons.}\label{sec:groupe} \modif{Parmi les zones gardées, nous regardons si celles qui comptent le plus pour la décision sont aussi celles que le sélecteur garde le plus souvent ou avec le plus de poids (méthodes 1 et 2), et celles qui diffèrent le plus entre malades et sains dans les cartes de différence. Deux classements sont comparés par la corrélation de Spearman (1 : même ordre, 0 : aucun lien), sur les zones gardées le plus souvent (annexe~B.2).}
 
-\subsection{\texorpdfstring{\orange{Vérifier les explications}}{Vérifier les explications}}\label{sec:verif}
+\paragraph{Vérifier les explications.}\label{sec:verif} \modif{Un accord entre méthodes ne montre pas que le modèle se sert des zones désignées. Nous faisons quatre vérifications, détaillées en annexe~B.2.}
 
-\orange{Un accord entre méthodes ne montre pas que les zones désignées sont celles dont le modèle se sert. Nous faisons quatre vérifications : un contrôle avec un modèle aléatoire, une comparaison à l'AUC de chaque zone prise seule, une délétion des zones sur le modèle final et un test fort par réentraînement.}
+\paragraph{Contrôle aléatoire.} \modif{Les méthodes au voxel (9 et 10) multiplient par l'écart de l'IRM à la référence. Leur carte peut donc surtout ressembler à l'IRM au lieu de montrer ce que le modèle a appris~\cite{adebayo2020sanity}. Nous recalculons la carte IG avec un modèle aux poids réinitialisés, qui n'a rien appris : plus elle ressemble à la vraie, moins elle nous apprend sur le modèle.}
 
-\paragraph{Contrôle des méthodes au voxel.} Les méthodes 9 et 10 donnent une importance à chaque
-voxel : on obtient une image de la taille de l'IRM qui montre les points qui ont le plus compté.
-Comme leur calcul multiplie par \orange{l'écart de l'IRM à la référence}, cette image peut surtout ressembler à l'IRM elle-même au
-lieu de montrer ce que le modèle a appris~\cite{adebayo2020sanity}. Pour le vérifier, nous la
-recalculons avec un modèle aux poids tirés au hasard, qui n'a rien appris : plus elle ressemble à
-celle du vrai modèle, moins elle nous apprend sur le modèle. \orange{Dans chaque fold, toutes les couches de convolution, linéaires et de normalisation du CNN, du sélecteur, du transformer et des têtes, ainsi que l'embedding des zones, sont réinitialisées d'un coup (pas couche par couche, et sans mélanger les étiquettes). Quelques paramètres isolés gardent leur valeur apprise : le token CLS, le nombre $a$ du sélecteur, les seuils de la tête ordinale et les projections de l'attention qui forment requêtes, clés et valeurs. Le sélecteur aléatoire choisit donc ses propres $k$ zones, et la carte aléatoire vaut zéro dans les zones qu'il ne garde pas. La vraie carte de groupe est la moyenne de $|$IG$|$ sur tous les sujets du test et les cinq modèles. La carte aléatoire est calculée sur les 30 premiers sujets du test dans l'ordre de la liste fournie avec les données, sans tirage au hasard ni équilibre des classes. Nous comparons les deux cartes par la corrélation de Spearman sur les voxels des zones gardées par le vrai modèle (pour au moins la moitié des couples sujet, modèle de fold). Ce contrôle ne porte que sur IG au voxel : ni le gradient $\times$ entrée ni le classement des zones, qui vote, n'y ont été soumis.}
+\paragraph{AUC par zone (grading).} \modif{Nous mesurons aussi ce que chaque zone permet de prédire seule. La tête du pré-entraînement du CNN, qui prédit la classe à partir du vecteur d'une zone, est appliquée aux vecteurs du CNN final et donne l'AUC de chaque zone en validation, comme le grading par patch~\cite{coupe2012scoring,nguyen2021deep}. Ce n'est pas une explication du modèle final, mais une mesure de l'information que porte chaque zone, que nous comparons au consensus.}
 
-\paragraph{\orange{AUC par zone (grading).}} \orange{En plus des dix méthodes, nous mesurons ce que chaque zone permet de prédire seule. Pendant le pré-entraînement, le CNN a une tête qui prédit la classe du sujet à partir du vecteur d'une seule zone (une même couche linéaire pour toutes les zones, avec un biais propre à chacune). Cette tête n'est ni utilisée ni entraînée dans le modèle final. Nous l'appliquons aux vecteurs du CNN final, ajusté de bout en bout, et mesurons sur la validation de chaque fold l'AUC de chaque zone, puis la moyenne sur les cinq folds : plus une zone classe bien les sujets à elle seule, plus elle est importante. Ce n'est donc pas une explication du modèle final, mais une mesure de l'information que portent les vecteurs de chaque zone, proche du grading par patch~\cite{coupe2012scoring,nguyen2021deep}, que nous comparons au consensus. La variante de l'ablation qui remplace le score des cartes de $d$ par ce grading (section~\ref{sec:grading}) le calcule autrement : sur l'entraînement du fold, avec le CNN pré-entraîné.}
+\paragraph{Délétion sans réentraînement.} \modif{Pour savoir si le modèle final se sert des zones de consensus, nous les lui retirons une à une, sans le réentraîner, et suivons la baisse de performance au test. Nous la comparons à celle obtenue en retirant des zones au hasard ou dans l'ordre des $|d|$.}
 
-\paragraph{Test fort.} Une explication peut être cohérente entre méthodes et fausse quand même.
-En nous inspirant de ROAR~\cite{hooker2019benchmark}, nous réentraînons \orange{le modèle sans les zones de consensus : leur poids de sélection est mis à zéro, elles ne sont donc jamais gardées, $k$ reste le même et d'autres zones prennent leur place. Ces zones viennent du consensus calculé sur la validation de chaque fold avec le modèle final de seed 42, pour que le test n'intervienne pas dans leur choix. Le réentraînement reprend exactement les réglages du modèle final (même dropout, epoch choisie sur la tête \og avec \fg{}), de bout en bout : le CNN repart du CNN pré-entraîné seul sur les 113 zones, puis est ajusté avec le reste. Nous le faisons pour deux seeds (42 et 1), et la référence est le modèle final des mêmes seeds. Nous comparons la perte de performance à deux autres retraits de même taille : cinq tirages au hasard parmi les zones gardées au moins une fois en validation, sans les zones de consensus, et autant de zones parmi les plus différentes dans les cartes de différence, avec ou sans les zones de consensus. La perte est mesurée sur la validation et sur le test. En validation, la comparaison avantage les zones de consensus : elles y ont été désignées, et la même validation sert à arrêter l'entraînement. Le test, qui n'a servi ni à les désigner ni à arrêter l'entraînement, est la mesure qui compte. Ce test dit si l'information des zones de consensus peut être remplacée par d'autres zones, pas si le modèle expliqué s'en sert, car le modèle réentraîné est un autre modèle. Il a aussi trois limites\modif{. Le CNN pré-entraîné a vu toutes les zones, y compris celles retirées. Le canal \og IRM autour \fg{} n'est pas masqué, donc le cube d'une zone gardée voisine contient encore une partie des zones retirées. Enfin, deux seeds ne permettent pas d'intervalle de confiance.}}
-
-\orange{\paragraph{Délétion sans réentraînement.} Pour savoir si le modèle final se sert des zones de consensus, nous les retirons une à une de ce modèle, à l'inférence, sans le réentraîner, et suivons la baisse de performance au test. \modif{Nous le faisons sur le modèle final de seed 42, avec les zones de consensus trouvées sur la validation, comme pour le test fort. Une zone est retirée de deux façons : soit son poids de sélection est mis à zéro, et le sélecteur garde une autre zone à sa place. Soit elle reste gardée, mais son vecteur est remplacé par le vecteur moyen de l'entraînement du fold.} Nous comparons \modif{la baisse} à celle obtenue en retirant les zones dans \modif{vingt} ordres tirés au hasard \modif{parmi les zones gardées en validation}, et dans l'ordre des $|d|$ décroissants.}
+\paragraph{Test fort.} \modif{En nous inspirant de ROAR~\cite{hooker2019benchmark}, nous réentraînons le modèle sans les zones de consensus et comparons la perte à celle de retraits de même taille, au hasard ou parmi les zones des cartes de différence. Ce test dit si un autre modèle peut se passer de ces zones, pas si le modèle expliqué s'en sert. Pour ce test et la délétion, les zones de consensus sont trouvées sur la validation, avec le modèle de seed 42, pour que le test n'intervienne pas dans leur choix.}
 
 \section{Résultats}\label{sec:resultats}
 
@@ -851,6 +785,8 @@ fold.}
 \clearpage
 \subsection*{B. Détails de la méthode}
 
+\subsubsection*{B.1. Architecture et entraînement}
+
 \modif{Cette annexe donne ce qu'il faut pour refaire le modèle de la section~\ref{sec:modele} : l'architecture de chaque
 partie (tableau~\ref{tab:archi}) et les réglages de l'entraînement (tableau~\ref{tab:hyper}).}
 
@@ -896,7 +832,55 @@ perte & cross-entropy par seuil, poids des classes rares & idem, \orange{somme �
 \end{tabular}
 \caption{\modif{Réglages de l'entraînement, en deux étapes (section~\ref{sec:modele}). Cinq folds, cinq seeds.}}
 \label{tab:hyper}
-\end{table}}
+\end{table}
+
+\subsubsection*{B.2. Explicabilité}
+
+\ajout{\paragraph{Fonctionnement des dix méthodes.} \orange{Sept d'entre elles (2 et 5 à 10) expliquent le score $s$ de la tête \og avec \fg{}. La fréquence de sélection, l'attention brute et le rollout (1, 3 et 4) n'utilisent pas ce score.} Les perturbations remplacent une entrée par sa \emph{référence} : le vecteur moyen
+de la zone, ou le cube moyen, sur l'entraînement du fold (une entrée à zéro ressemblerait à du
+liquide, donc à une perte de tissu). \orange{Cette référence moyenne tous les sujets d'entraînement, malades et sains : ce n'est l'IRM d'aucun sujet réel, et une autre référence changerait les valeurs. Les méthodes 6, 8, 9 et 10 partagent cette même référence.} Une valeur positive pousse vers la maladie.
+\begin{enumerate}[leftmargin=*, itemsep=1pt, topsep=2pt]
+\item \emph{Fréquence de sélection} : part des patients pour qui le sélecteur garde la zone parmi
+ses $k$. Elle dit où le modèle regarde, pas ce qui décide.
+\item \emph{Gradient $\times$ poids} : dérivée de $s$ par rapport au poids $w$ de la zone, multipliée
+par ce poids. Elle mesure de combien $s$ bougerait si le sélecteur donnait moins de poids à la zone. \orange{Elle dépend de $s$ : comme le poids multiplie le token, c'est un gradient $\times$ entrée sur la partie du token qui vient de l'image.}
+\item \emph{Attention brute} : dans la dernière couche du transformer, l'attention que le token CLS
+porte au token de chaque zone, moyennée sur les quatre têtes d'attention. \orange{Elle n'utilise pas le score $s$.}
+\item \emph{Rollout} : l'attention d'une seule couche ignore ce qui s'est passé avant. Le rollout
+suit l'information à travers les deux couches : pour chaque couche, la matrice d'attention moyenne
+est mélangée à moitié avec l'identité (la connexion résiduelle laisse passer chaque token), puis
+les matrices des couches sont multipliées. On lit la ligne du CLS. \orange{Le rollout n'utilise pas non plus le score $s$ : il dit par où l'information passe, pas son effet sur la sortie.}
+\item \emph{Attention $\times$ gradient} : \orange{chaque attention est multipliée par son gradient par rapport à $s$, seules les valeurs positives sont gardées (l'attention qui fait monter le score), puis on moyenne sur les têtes et on cumule sur les deux couches, comme pour le rollout mais sans le mélange avec l'identité.}
+\item \emph{Occlusion} : on remplace le vecteur d'une zone par sa référence et on mesure la baisse
+de $s$. Une zone importante fait chuter le score quand on la retire.
+\item \emph{Permutation} : sur tout le test, on mélange le vecteur d'une zone entre les patients
+(20 tirages) et on mesure la baisse d'AUC \orange{(en quatre stades, moyenne des AUC CN/AD et sMCI/pMCI). Le mélange n'a d'effet que chez les sujets qui gardent la zone}. Contrairement à l'occlusion, elle juge la zone sur le
+groupe, à partir des étiquettes.
+\item \emph{Integrated Gradients (IG) sur les vecteurs} : on avance pas à pas (64 pas) de la
+référence jusqu'au vrai vecteur de la zone, on moyenne le gradient de $s$ le long de ce chemin et
+on le multiplie par l'écart à la référence. La somme sur toutes les zones vaut, \orange{à l'erreur d'approximation près}, la
+différence de score entre le patient et la référence\orange{, à âge, sexe et poids du sélecteur fixés : seuls les vecteurs des zones sont remplacés. La part de $s$ qui vient de l'âge et du sexe n'est donc attribuée à aucune zone, et nous ne l'avons pas mesurée}.
+\item \emph{IG au voxel} : le même calcul, mais à travers le CNN, jusqu'à chaque voxel de l'IRM
+(24 pas, depuis le cube moyen). On obtient une carte dans la zone.
+\item \emph{Gradient $\times$ entrée} : gradient de $s$ par rapport à chaque voxel, \orange{pris sur l'IRM du patient,} multiplié par
+l'écart du voxel à la référence. \orange{C'est IG avec un seul pas : le gradient n'est pas moyenné le long du chemin. Le calcul est plus rapide, mais le résultat est plus bruité.}
+\end{enumerate}
+Chaque méthode donne une valeur par zone (pour 9 et 10, la somme sur \orange{tout le cube de la zone, canal \og IRM autour \fg{} compris. Tous les cubes ont $40^3$ points, la somme ne favorise donc pas les grandes zones}). On
+range les zones selon la valeur absolue, qui dit à quel point la zone compte quel que soit le sens
+\orange{(pour un patient : valeurs moyennées sur les cinq modèles des folds, puis valeur absolue. Pour un groupe : chaque modèle de fold explique tous les sujets, et on moyenne la valeur absolue sur les sujets et les modèles, CN et AD ensemble, en comptant zéro quand la zone n'est pas gardée, sauf pour la permutation qui donne directement une baisse moyenne. L'importance de groupe mêle donc l'effet de la zone et la fréquence à laquelle elle est gardée. Pour un patient, la prédiction est la moyenne des cinq modèles, d'où la moyenne avant la valeur absolue. Pour un groupe, la valeur absolue vient avant la moyenne, pour qu'une zone qui pousse vers la maladie chez certains sujets et vers le sain chez d'autres ne s'annule pas)}, et c'est ce rangement qui vote.}
+
+\paragraph{Règle de vote.} \orange{La règle de vote suit les parties du modèle : votent les méthodes du transformer, des vecteurs des zones et des voxels (3 à 10 du tableau~\ref{tab:methodes}). Les deux méthodes du sélecteur (1 et 2) ne votent pas et servent de comparaison (section~\ref{sec:groupe}). Cette règle ne coïncide pas avec la question \og quelle zone change la décision \fg{}. La fréquence de sélection (1) dit seulement quelles zones le modèle regarde : une zone peut être gardée sans peser sur la prédiction. Mais l'attention brute et le rollout (3 et 4), qui votent, n'utilisent pas non plus le score $s$, alors que le gradient $\times$ poids (2), qui ne vote pas, en dépend. La section~\ref{sec:zones} donne donc aussi le consensus avec deux autres règles : un seul vote par famille (attention 3 à 5, vecteurs 6 à 8, voxels 9 et 10), et sans les méthodes au voxel, IG au voxel (9), qui échoue au contrôle aléatoire, et le gradient $\times$ entrée (10), qui n'y a pas été soumis (section~\ref{sec:verif}).} \orange{Le seuil de 75~\% correspond à au moins 6 méthodes sur 7 pour un patient et 6 sur 8 pour un groupe. Le rang est pris parmi les 113 zones, les zones non gardées valant zéro.}
+
+\paragraph{Comparaisons.} \orange{Elle est calculée sur les zones gardées pour au moins la moitié des couples (sujet, modèle de fold), à partir des importances de groupe définies plus haut. Ces zones sont peu nombreuses (\modif{17 en CN/AD, 23 en quatre stades}) et nous ne donnons pas d'intervalle de confiance. Le Spearman pèse autant le bas du classement que le haut, alors que le vote ne regarde que le haut. Pour $|d|$, la comparaison ne porte que sur des zones gardées, en partie choisies pour leur $|d|$ élevé : les écarts de $|d|$ entre elles sont réduits, ce qui rapproche la corrélation de zéro.}
+
+\paragraph{Contrôle aléatoire.} \orange{Dans chaque fold, toutes les couches de convolution, linéaires et de normalisation du CNN, du sélecteur, du transformer et des têtes, ainsi que l'embedding des zones, sont réinitialisées d'un coup (pas couche par couche, et sans mélanger les étiquettes). Quelques paramètres isolés gardent leur valeur apprise : le token CLS, le nombre $a$ du sélecteur, les seuils de la tête ordinale et les projections de l'attention qui forment requêtes, clés et valeurs. Le sélecteur aléatoire choisit donc ses propres $k$ zones, et la carte aléatoire vaut zéro dans les zones qu'il ne garde pas. La vraie carte de groupe est la moyenne de $|$IG$|$ sur tous les sujets du test et les cinq modèles. La carte aléatoire est calculée sur les 30 premiers sujets du test dans l'ordre de la liste fournie avec les données, sans tirage au hasard ni équilibre des classes. Nous comparons les deux cartes par la corrélation de Spearman sur les voxels des zones gardées par le vrai modèle (pour au moins la moitié des couples sujet, modèle de fold). Ce contrôle ne porte que sur IG au voxel : ni le gradient $\times$ entrée ni le classement des zones, qui vote, n'y ont été soumis.}
+
+\paragraph{AUC par zone.} \orange{En plus des dix méthodes, nous mesurons ce que chaque zone permet de prédire seule. Pendant le pré-entraînement, le CNN a une tête qui prédit la classe du sujet à partir du vecteur d'une seule zone (une même couche linéaire pour toutes les zones, avec un biais propre à chacune). Cette tête n'est ni utilisée ni entraînée dans le modèle final. Nous l'appliquons aux vecteurs du CNN final, ajusté de bout en bout, et mesurons sur la validation de chaque fold l'AUC de chaque zone, puis la moyenne sur les cinq folds : plus une zone classe bien les sujets à elle seule, plus elle est importante. Ce n'est donc pas une explication du modèle final, mais une mesure de l'information que portent les vecteurs de chaque zone, proche du grading par patch~\cite{coupe2012scoring,nguyen2021deep}, que nous comparons au consensus. La variante de l'ablation qui remplace le score des cartes de $d$ par ce grading (section~\ref{sec:grading}) le calcule autrement : sur l'entraînement du fold, avec le CNN pré-entraîné.}
+
+\paragraph{Test fort.} Nous réentraînons \orange{le modèle sans les zones de consensus : leur poids de sélection est mis à zéro, elles ne sont donc jamais gardées, $k$ reste le même et d'autres zones prennent leur place. Ces zones viennent du consensus calculé sur la validation de chaque fold avec le modèle final de seed 42, pour que le test n'intervienne pas dans leur choix. Le réentraînement reprend exactement les réglages du modèle final (même dropout, epoch choisie sur la tête \og avec \fg{}), de bout en bout : le CNN repart du CNN pré-entraîné seul sur les 113 zones, puis est ajusté avec le reste. Nous le faisons pour deux seeds (42 et 1), et la référence est le modèle final des mêmes seeds. Nous comparons la perte de performance à deux autres retraits de même taille : cinq tirages au hasard parmi les zones gardées au moins une fois en validation, sans les zones de consensus, et autant de zones parmi les plus différentes dans les cartes de différence, avec ou sans les zones de consensus. La perte est mesurée sur la validation et sur le test. En validation, la comparaison avantage les zones de consensus : elles y ont été désignées, et la même validation sert à arrêter l'entraînement. Le test, qui n'a servi ni à les désigner ni à arrêter l'entraînement, est la mesure qui compte. Ce test dit si l'information des zones de consensus peut être remplacée par d'autres zones, pas si le modèle expliqué s'en sert, car le modèle réentraîné est un autre modèle. Il a aussi trois limites\modif{. Le CNN pré-entraîné a vu toutes les zones, y compris celles retirées. Le canal \og IRM autour \fg{} n'est pas masqué, donc le cube d'une zone gardée voisine contient encore une partie des zones retirées. Enfin, deux seeds ne permettent pas d'intervalle de confiance.}}
+
+\orange{\paragraph{Délétion.} \modif{Nous le faisons sur le modèle final de seed 42, avec les zones de consensus trouvées sur la validation, comme pour le test fort. Une zone est retirée de deux façons : soit son poids de sélection est mis à zéro, et le sélecteur garde une autre zone à sa place. Soit elle reste gardée, mais son vecteur est remplacé par le vecteur moyen de l'entraînement du fold.} Nous comparons \modif{la baisse} à celle obtenue en retirant les zones dans \modif{vingt} ordres tirés au hasard \modif{parmi les zones gardées en validation}, et dans l'ordre des $|d|$ décroissants.}
+}
 
 \clearpage
 \subsection*{C. Résultats détaillés}
