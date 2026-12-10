@@ -208,20 +208,8 @@ l'IRM, et garde les $k$ plus importantes ; (2) un CNN 3D partagé transforme cha
 un vecteur ;} (3) un transformer combine les zones gardées ; (4) deux têtes
 donnent la prédiction, l'une à partir de l'image seule, l'autre en ajoutant l'âge et le sexe.
 
-\paragraph{Zones.} Nous utilisons l'atlas probabiliste Harvard-Oxford, fourni avec le logiciel
-d'imagerie cérébrale FSL~\cite{desikan2006automated,jenkinson2012fsl}. Pour chaque
-zone, l'atlas donne en chaque voxel la probabilité que ce voxel appartienne à la zone. Nous
-gardons les voxels où cette probabilité dépasse 5~\%, et elle sert de poids : un voxel au bord de
-la zone compte moins qu'un voxel au centre. Le seuil est bas, car c'est le poids qui compte et
-l'alignement des sujets n'est pas parfait. Si une zone est en plusieurs morceaux, seul le plus
-gros est gardé, et chaque zone est coupée en une partie gauche et une partie droite. Deux zones trop étendues sont écartées :
-toute la matière blanche et tout le cortex (la couche externe du cerveau). L'atlas a été construit sur des adultes jeunes, alors que nos
-sujets ont 75 ans en moyenne et des ventricules plus grands. Nous agrandissons donc les deux
-zones des ventricules : nous y ajoutons les voxels voisins qui contiennent du liquide chez au
-moins 30~\% des sujets\orange{, calculé sur les IRM des 817 sujets, test compris, sans utiliser
-leurs étiquettes}. Ces zones couvrent alors environ deux tiers du liquide qui les entoure,
-contre moins de la moitié avec la version stricte de l'atlas. Nous obtenons au total 113 zones\orange{, \modif{96 à la surface du cerveau (48 de chaque côté) et 17 en profondeur}, dont le tronc cérébral, gardé en une seule zone}
-(figure~\ref{fig:zones} en annexe).
+\paragraph{Zones.} \modif{Nous utilisons l'atlas probabiliste Harvard-Oxford, fourni avec le logiciel
+d'imagerie cérébrale FSL~\cite{desikan2006automated,jenkinson2012fsl}, qui donne en chaque voxel la probabilité qu'il appartienne à chaque zone. Nous gardons les voxels au-dessus de 5~\% et cette probabilité sert de poids (un voxel au bord compte moins qu'au centre) ; le seuil est bas car l'alignement des sujets n'est pas parfait. Chaque zone est coupée en une partie gauche et une partie droite, et seul son plus gros morceau est gardé ; la matière blanche et le cortex entier (la couche externe du cerveau), trop étendus, sont écartés. L'atlas vient d'adultes jeunes, alors que nos sujets ont 75 ans en moyenne et des ventricules plus grands. Nous agrandissons donc les ventricules avec les voxels voisins qui contiennent du liquide chez au moins 30~\% des 817 sujets, test compris, sans leurs étiquettes ; ils couvrent alors environ deux tiers du liquide qui les entoure, contre moins de la moitié avec l'atlas seul. Nous obtenons 113 zones, 96 à la surface du cerveau (48 de chaque côté) et 17 en profondeur, dont le tronc cérébral (figure~\ref{fig:zones} en annexe).}
 
 % Schéma du CNN des zones, mis de côté pour l'instant
 % \begin{figure}[h]
