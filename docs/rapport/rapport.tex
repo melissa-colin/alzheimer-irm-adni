@@ -706,43 +706,9 @@ les probabilités. \orange{Seules les lignes \og vote \fg{} se comparent directe
 \label{fig:accord_barres_cnad}
 \end{figure}
 
-\modif{\textbf{Robustesse du consensus.} Les zones de consensus ne changent pas avec un seul vote par famille de méthodes ou sans les méthodes au voxel. Un seuil de 100~\% en garde cinq en quatre stades, un seuil de 50~\% en ajoute trois dans chaque tâche. En moyenne, chaque méthode de 4 à 10 a un accord de 0,76 à 0,91 avec les autres en CN/AD et de 0,75 à 0,88 en quatre stades, la permutation, bruitée, étant la plus en retrait (figure~\ref{fig:accord}a).}
-
-\begin{figure*}[t]
-\centering
-\begin{minipage}[b]{0.53\textwidth}\centering
-\includegraphics[width=\linewidth,height=9cm,keepaspectratio]{figures/cn_ad_accord_methodes.png}\\[1mm](a)
-\end{minipage}\hfill
-\begin{minipage}[b]{0.44\textwidth}\centering
-\includegraphics[width=\linewidth,height=9cm,keepaspectratio]{figures/stades_consensus_coupes.png}\\[1mm](b)
-\end{minipage}
-\caption{(a) Accord entre méthodes pour le modèle CN/AD : corrélation de Spearman entre leurs
-classements des zones (1 : même ordre, 0 : aucun lien), sur les zones \orange{gardées pour au moins la moitié des couples (sujet du test, modèle de fold)}. Numéros du
-tableau~\ref{tab:methodes}. (b) Consensus du modèle à quatre stades : part des méthodes \orange{qui placent la zone dans leur top~12 ($k/2$)}, zones \orange{de consensus} \modif{et $|$IG$|$ au voxel, comme à la figure~\ref{fig:consensus}}.}
-\label{fig:accord}
-\end{figure*}
-
-\modif{\textbf{Cartes au voxel.} 32~\% (CN/AD) et 21~\% (quatre stades) du top 5~\% des IG sont aussi dans celui du gradient~$\times$~entrée et de $|d|$, surtout dans les hippocampes. Mais la carte IG d'un modèle aux poids réinitialisés corrèle déjà à 0,74 (CN/AD) et 0,70 (quatre stades) avec la vraie. Ces cartes dépendent donc surtout de l'IRM.}
-
-\modif{\textbf{AUC par zone.} Les zones qui prédisent le mieux seules en validation sont, en CN/AD, les deux amygdales (AUC 0,804 et 0,801), le gyrus parahippocampique antérieur gauche (0,765) et l'hippocampe gauche (0,757). En quatre stades viennent en tête le fusiforme temporal postérieur gauche (0,803), les deux amygdales (0,802 et 0,793) et les gyrus parahippocampiques postérieurs (0,79). Ce classement s'accorde avec le rang moyen du consensus (Spearman 0,64 en CN/AD, 0,66 en quatre stades), et moins avec les cartes de $d$ (0,59 et 0,48 sur les 113 zones). Il n'en est pas indépendant, puisqu'il lit les vecteurs du même CNN. L'amygdale droite, qui prédit bien seule en CN/AD, n'est pourtant pas dans le consensus.}
-
-\modif{\textbf{Un patient.} La figure~\ref{fig:sujet} reprend des pages du rapport que produit notre code pour un nouveau patient (section~\ref{sec:patient}), ici un sujet AD du test (P(AD) = 92~\%) expliqué par le modèle CN/AD final. C'est un cas net, choisi pour illustrer, pas un cas représentatif. Quatre zones sont de consensus, toutes poussant vers la maladie : le planum polare gauche, le gyrus parahippocampique antérieur gauche, l'hippocampe gauche et le planum polare droit. Les trois premières sont aussi de consensus sur tout le test, et le planum polare droit y est discuté. Il reste à le vérifier sur un CN, un MCI et un patient mal classé.}
-
-\begin{figure*}[t]
-\centering
-\begin{minipage}[b]{0.6\textwidth}\centering
-\includegraphics[width=\linewidth,page=2,trim=20 25 20 0,clip]{figures/005_S_0814.pdf}\\[1mm](a)
-\end{minipage}\hfill
-\begin{minipage}[b]{0.37\textwidth}\centering
-\includegraphics[width=\linewidth,page=3,trim=60 70 60 70,clip]{figures/005_S_0814.pdf}\\[1mm](b)
-\end{minipage}
-\caption{\modif{(a) Rang de chaque zone gardée par au moins un des cinq modèles des folds (13 zones) dans chacune des sept méthodes qui votent, valeurs moyennées sur les cinq modèles (1 = la plus importante). + : signe des IG sur les vecteurs, la zone pousse vers la maladie. Pourcentage : part des méthodes qui la mettent dans leur top 8. (b) Sur l'IRM du sujet (côté gauche du cerveau à gauche des coupes de face et du dessus) : IG et gradient~$\times$~entrée au voxel (rouge : vers la maladie, cartes non validées par le contrôle aléatoire) et zones de consensus.}}
-\label{fig:sujet}
-\end{figure*}
-
-\begin{table*}[t]
-\centering\small
-\setlength{\tabcolsep}{6pt}
+\begin{table}[!h]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -765,6 +731,44 @@ cartes de différence & $-0{,}009$ & $\mathbf{-0{,}043}$ & $-0{,}033$ \\
 \end{tabular}
 \caption{\modif{Test fort (annexe~B) : modèle réentraîné sans les zones de consensus trouvées sur la validation, sans autant de zones tirées au hasard, ou sans autant de zones parmi les plus différentes dans les cartes. Ligne \og référence \fg{} : modèle final des seeds 42 et 1. Autres lignes : écart à cette valeur, moyenne des deux seeds, sans intervalle de confiance. $\downarrow$ : plus la baisse est forte, plus les zones retirées comptaient. En gras, la plus forte baisse. En AUC MCI (modèle CN/AD appliqué aux 60 MCI du test, pMCI positif), toutes les variantes montent, sans explication établie. Les cinq tirages au hasard vont de $+0{,}000$ à $-0{,}019$ en AUC test CN/AD et de $+0{,}003$ à $-0{,}036$ en kappa test.}}
 \label{tab:testfort}
-\end{table*}
+\end{table}
+
+\modif{\textbf{Robustesse du consensus.} Les zones de consensus ne changent pas avec un seul vote par famille de méthodes ou sans les méthodes au voxel. Un seuil de 100~\% en garde cinq en quatre stades, un seuil de 50~\% en ajoute trois dans chaque tâche. En moyenne, chaque méthode de 4 à 10 a un accord de 0,76 à 0,91 avec les autres en CN/AD et de 0,75 à 0,88 en quatre stades, la permutation, bruitée, étant la plus en retrait (figure~\ref{fig:accord}a).}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[b]{0.53\textwidth}\centering
+\includegraphics[width=\linewidth,height=9cm,keepaspectratio]{figures/cn_ad_accord_methodes.png}\\[1mm](a)
+\end{minipage}\hfill
+\begin{minipage}[b]{0.44\textwidth}\centering
+\includegraphics[width=\linewidth,height=9cm,keepaspectratio]{figures/stades_consensus_coupes.png}\\[1mm](b)
+\end{minipage}
+\caption{(a) Accord entre méthodes pour le modèle CN/AD : corrélation de Spearman entre leurs
+classements des zones (1 : même ordre, 0 : aucun lien), sur les zones \orange{gardées pour au moins la moitié des couples (sujet du test, modèle de fold)}. Numéros du
+tableau~\ref{tab:methodes}. (b) Consensus du modèle à quatre stades : part des méthodes \orange{qui placent la zone dans leur top~12 ($k/2$)}, zones \orange{de consensus} \modif{et $|$IG$|$ au voxel, comme à la figure~\ref{fig:consensus}}.}
+\label{fig:accord}
+\end{figure*}
+
+\begin{figure*}[b]
+\centering
+\begin{minipage}[b]{0.6\textwidth}\centering
+\includegraphics[width=\linewidth,page=2,trim=20 25 20 0,clip]{figures/005_S_0814.pdf}\\[1mm](a)
+\end{minipage}\hfill
+\begin{minipage}[b]{0.37\textwidth}\centering
+\includegraphics[width=\linewidth,page=3,trim=60 70 60 70,clip]{figures/005_S_0814.pdf}\\[1mm](b)
+\end{minipage}
+\caption{\modif{(a) Rang de chaque zone gardée par au moins un des cinq modèles des folds (13 zones) dans chacune des sept méthodes qui votent, valeurs moyennées sur les cinq modèles (1 = la plus importante). + : signe des IG sur les vecteurs, la zone pousse vers la maladie. Pourcentage : part des méthodes qui la mettent dans leur top 8. (b) Sur l'IRM du sujet (côté gauche du cerveau à gauche des coupes de face et du dessus) : IG et gradient~$\times$~entrée au voxel (rouge : vers la maladie, cartes non validées par le contrôle aléatoire) et zones de consensus.}}
+\label{fig:sujet}
+\end{figure*}
+
+\modif{\textbf{Cartes au voxel.} 32~\% (CN/AD) et 21~\% (quatre stades) du top 5~\% des IG sont aussi dans celui du gradient~$\times$~entrée et de $|d|$, surtout dans les hippocampes. Mais la carte IG d'un modèle aux poids réinitialisés corrèle déjà à 0,74 (CN/AD) et 0,70 (quatre stades) avec la vraie. Ces cartes dépendent donc surtout de l'IRM.}
+
+\modif{\textbf{AUC par zone.} Les zones qui prédisent le mieux seules en validation sont, en CN/AD, les deux amygdales (AUC 0,804 et 0,801), le gyrus parahippocampique antérieur gauche (0,765) et l'hippocampe gauche (0,757). En quatre stades viennent en tête le fusiforme temporal postérieur gauche (0,803), les deux amygdales (0,802 et 0,793) et les gyrus parahippocampiques postérieurs (0,79). Ce classement s'accorde avec le rang moyen du consensus (Spearman 0,64 en CN/AD, 0,66 en quatre stades), et moins avec les cartes de $d$ (0,59 et 0,48 sur les 113 zones). Il n'en est pas indépendant, puisqu'il lit les vecteurs du même CNN. L'amygdale droite, qui prédit bien seule en CN/AD, n'est pourtant pas dans le consensus.}
+
+\modif{\textbf{Un patient.} La figure~\ref{fig:sujet} reprend des pages du rapport que produit notre code pour un nouveau patient (section~\ref{sec:patient}), ici un sujet AD du test (P(AD) = 92~\%) expliqué par le modèle CN/AD final. C'est un cas net, choisi pour illustrer, pas un cas représentatif. Quatre zones sont de consensus, toutes poussant vers la maladie : le planum polare gauche, le gyrus parahippocampique antérieur gauche, l'hippocampe gauche et le planum polare droit. Les trois premières sont aussi de consensus sur tout le test, et le planum polare droit y est discuté. Il reste à le vérifier sur un CN, un MCI et un patient mal classé.}
+
+
+
+
 
 \end{document}
