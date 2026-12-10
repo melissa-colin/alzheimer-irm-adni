@@ -363,18 +363,8 @@ Pour mesurer l'importance des $k$ zones gardées, nous utilisons dix méthodes p
 \paragraph{Zones de consensus.}\label{sec:patient} Chaque méthode range les zones selon la valeur absolue de leur importance. Ces méthodes se contredisent souvent~\cite{krishna2025disagreement}, nous ne retenons donc une zone que si plusieurs la désignent. Une zone est \emph{de consensus} si au moins 75~\% des méthodes qui votent la placent dans la première moitié des $k$ zones gardées (top~8 en CN/AD, top~12 en quatre stades). Pour un patient, la permutation, qui n'a de sens que sur un groupe, ne vote pas, et sept méthodes votent. Pour le groupe, chaque méthode donne l'importance moyenne de chaque zone sur le test, et les huit méthodes votent avec la même règle. Les seuils de 75~\% et $k/2$ sont fixés à la main, et la section~\ref{sec:zones} donne aussi le résultat avec d'autres règles.
 
 
-\paragraph{Comparaisons.}\label{sec:groupe} Parmi les zones gardées, nous regardons si celles qui comptent le plus pour la décision sont aussi celles que le sélecteur garde le plus souvent ou avec le plus de poids (méthodes 1 et 2), et celles qui diffèrent le plus entre malades et sains dans les cartes de différence. Deux classements sont comparés par la corrélation de Spearman (1 : même ordre, 0 : aucun lien), calculée sur les zones gardées le plus souvent (détail en annexe~B.2).
-
-\paragraph{Contrôle aléatoire.}\label{sec:verif} Les méthodes au voxel (9 et 10) multiplient par l'écart de l'IRM à la référence. Leur carte peut donc surtout ressembler à l'IRM au lieu de montrer ce que le modèle a appris~\cite{adebayo2020sanity}. Nous recalculons la carte IG avec un modèle aux poids réinitialisés, qui n'a rien appris : plus elle ressemble à la vraie, moins elle nous apprend sur le modèle.
-
-\paragraph{AUC par zone (grading).} Nous mesurons aussi ce que chaque zone permet de prédire seule. La tête du pré-entraînement du CNN, qui prédit la classe à partir du vecteur d'une zone, est appliquée aux vecteurs du CNN final et donne l'AUC de chaque zone en validation, comme le grading par patch~\cite{coupe2012scoring,nguyen2021deep}. Ce n'est pas une explication du modèle final, mais une mesure de l'information que porte chaque zone, que nous comparons au consensus.
-
-\paragraph{Délétion sans réentraînement.} Pour savoir si le modèle final se sert des zones de consensus, nous les lui retirons une à une, sans le réentraîner, et suivons la baisse de performance au test. Nous la comparons à celle obtenue en retirant des zones au hasard ou dans l'ordre des $|d|$.
-
-\paragraph{Test fort.} En nous inspirant de ROAR~\cite{hooker2019benchmark}, nous réentraînons le modèle sans les zones de consensus et comparons la perte à celle de retraits de même taille, au hasard ou parmi les zones des cartes de différence. Ce test dit si un autre modèle peut se passer de ces zones, pas si le modèle expliqué s'en sert. Pour ce test et la délétion, les zones de consensus sont trouvées sur la validation, avec le modèle de seed 42, pour que le test n'intervienne pas dans leur choix.
-
-% tableau de la section Résultats : source placée ici pour qu'il tombe en haut de la page 6
-\begin{table*}[t]
+% tableau de la section Résultats : source placée ici pour qu'il tombe en bas de la page 5
+\begin{table*}[b]
 \centering\small
 \renewcommand{\arraystretch}{1.08}
 \setlength{\tabcolsep}{6pt}
@@ -402,6 +392,17 @@ Méthode & Entrée & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA\,$\uparrow$ & AUC\,$\
 \caption{Résultats au test. \modif{Toutes les méthodes sont réentraînées sur notre découpage et nos IRM. Nous : moyenne de 5 seeds, modèle CN/AD pour CN contre AD, modèle à quatre stades pour les autres colonnes. Méthodes de référence : une seule seed, réglages de leurs articles (annexe~C.1). En gras : le meilleur parmi les méthodes à image seule, sans que l'écart soit significatif. La tête \og avec \fg{} voit aussi l'âge et le sexe. $\uparrow$ : plus haut est mieux, -- : tâche non traitée.}}
 \label{tab:sota}
 \end{table*}
+
+\paragraph{Comparaisons.}\label{sec:groupe} Parmi les zones gardées, nous regardons si celles qui comptent le plus pour la décision sont aussi celles que le sélecteur garde le plus souvent ou avec le plus de poids (méthodes 1 et 2), et celles qui diffèrent le plus entre malades et sains dans les cartes de différence. Deux classements sont comparés par la corrélation de Spearman (1 : même ordre, 0 : aucun lien), calculée sur les zones gardées le plus souvent (détail en annexe~B.2).
+
+\paragraph{Contrôle aléatoire.}\label{sec:verif} Les méthodes au voxel (9 et 10) multiplient par l'écart de l'IRM à la référence. Leur carte peut donc surtout ressembler à l'IRM au lieu de montrer ce que le modèle a appris~\cite{adebayo2020sanity}. Nous recalculons la carte IG avec un modèle aux poids réinitialisés, qui n'a rien appris : plus elle ressemble à la vraie, moins elle nous apprend sur le modèle.
+
+\paragraph{AUC par zone (grading).} Nous mesurons aussi ce que chaque zone permet de prédire seule. La tête du pré-entraînement du CNN, qui prédit la classe à partir du vecteur d'une zone, est appliquée aux vecteurs du CNN final et donne l'AUC de chaque zone en validation, comme le grading par patch~\cite{coupe2012scoring,nguyen2021deep}. Ce n'est pas une explication du modèle final, mais une mesure de l'information que porte chaque zone, que nous comparons au consensus.
+
+\paragraph{Délétion sans réentraînement.} Pour savoir si le modèle final se sert des zones de consensus, nous les lui retirons une à une, sans le réentraîner, et suivons la baisse de performance au test. Nous la comparons à celle obtenue en retirant des zones au hasard ou dans l'ordre des $|d|$.
+
+\paragraph{Test fort.} En nous inspirant de ROAR~\cite{hooker2019benchmark}, nous réentraînons le modèle sans les zones de consensus et comparons la perte à celle de retraits de même taille, au hasard ou parmi les zones des cartes de différence. Ce test dit si un autre modèle peut se passer de ces zones, pas si le modèle expliqué s'en sert. Pour ce test et la délétion, les zones de consensus sont trouvées sur la validation, avec le modèle de seed 42, pour que le test n'intervienne pas dans leur choix.
+
 
 \section{Résultats}\label{sec:resultats}
 
