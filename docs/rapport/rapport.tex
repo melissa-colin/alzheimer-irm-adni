@@ -49,8 +49,34 @@
 \usepackage{flafter}
 \usepackage{stfloats}   % figures pleine largeur possibles en bas de page   % une figure ou un tableau ne passe jamais avant sa section
 \begin{document}
+\twocolumn[{%
+\renewcommand\twocolumn[1][]{#1}%
 \maketitle
+\begin{center}
+\modif{\begin{tikzpicture}[x=1cm, y=1cm,
+  pan/.style={inner sep=0pt},
+  leg/.style={font=\footnotesize, align=center, text width=3.1cm, anchor=north},
+  fl/.style={-{Stealth[length=2mm]}, thick, gray!70!black}]
+  \node[pan] (a) at (0,0) {\includegraphics[height=2.75cm]{figures/teaser_irm.png}};
+  \node[pan] (b) at (3.7,0) {\includegraphics[height=2.75cm]{figures/teaser_zones.png}};
+  \node[pan] (c) at (7.4,0) {\includegraphics[height=2.75cm]{figures/teaser_gardees.png}};
+  \node[draw=violet!70!black, fill=violet!6, rounded corners=3pt, align=center, font=\small, minimum width=2.4cm, minimum height=2.1cm] (d) at (10.75,0)
+    {CNN 3D\\+ transformer\\[1.5mm]{\large\bfseries AD}\\P(AD) = 92~\%};
+  \node[pan] (e) at (14.1,0) {\includegraphics[height=2.75cm]{figures/teaser_consensus.png}};
+  \foreach \u/\v in {a/b, b/c, c/d, d/e} \draw[fl] (\u.east) ++(0.08,0) -- ([xshift=-0.08cm]\v.west);
+  \node[leg] at (0,-1.5) {IRM du patient};
+  \node[leg] at (3.7,-1.5) {113 zones d'un atlas};
+  \node[leg] at (7.4,-1.5) {16 zones gardées\\par le sélecteur};
+  \node[leg] at (10.75,-1.5) {prédiction};
+  \node[leg] at (14.1,-1.5) {zones qui ont compté\\(explicabilité)};
+\end{tikzpicture}}
+\captionof{figure}{\modif{Notre approche sur un patient AD du test (coupe de face passant par les hippocampes, côté gauche du cerveau à gauche). Le cerveau est découpé en 113 zones ; un sélecteur en garde 16, qu'un CNN 3D et un transformer combinent pour prédire le stade. Les méthodes d'explicabilité désignent ensuite les zones qui ont compté, ici l'hippocampe gauche, le gyrus parahippocampique antérieur gauche et les deux planum polare (seuls certains sont visibles sur cette coupe).}}
+\label{fig:teaser}
+\end{center}
+\vspace{2mm}
+}]
 
+\raggedbottom
 \begin{abstract}\noindent
 Nous classons des IRM 3D de la base ADNI en quatre groupes ordonnés, que nous appelons stades (sain CN,
 troubles légers restés stables pendant 36 mois sMCI ou évolutifs pMCI, malade AD) et cherchons quelles régions du cerveau
@@ -63,6 +89,7 @@ hippocampes fait aussi bien en CN contre AD. Les méthodes d'explicabilité dés
 parahippocampique et le planum polare, alors que les différences entre groupes sont les plus fortes autour du noyau caudé et des ventricules. Le modèle se sert bien de ces zones : les lui retirer coûte plus que de retirer autant de zones au hasard. Un modèle réentraîné sans elles perd moins.
 \end{abstract}
 
+\newpage
 \section{Introduction}
 
 \modif{Sur une IRM, la maladie d'Alzheimer se voit comme une perte de tissu ; les travaux d'explicabilité sur ADNI désignent surtout
