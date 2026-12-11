@@ -437,7 +437,7 @@ Nous changeons une partie du modèle à la fois et réentraînons tout le reste 
 \midrule
 \rowcolor{gray!12}modèle final ($k=24$) & 0,874 & \textbf{0,948} & \textbf{0,696} & 0,709 & \textbf{0,496} & \underline{0,668} \\
 \midrule
-CNN seul : ni sélecteur ni transformer & \jaune{???} & \jaune{???} & \jaune{???} & \jaune{???} & \jaune{???} & \jaune{???} \\
+CNN seul : ni sélecteur ni transformer & 0,771 & 0,828 & 0,548 & 0,629 & 0,278 & 0,330 \\
 sans transformer : moyenne des zones gardées & \textbf{0,893} & \underline{0,945} & 0,605 & 0,705 & 0,436 & 0,664 \\
 une seule tête (sans la tête « sans ») & \underline{0,883} & 0,943 & 0,649 & \textbf{0,716} & 0,486 & \textbf{0,672} \\
 tête softmax à quatre classes & 0,870 & 0,939 & 0,654 & 0,702 & 0,452 & 0,641 \\
@@ -456,14 +456,14 @@ tout depuis zéro, sans pré-entraîner le CNN & 0,827 & 0,914 & 0,624 & 0,632 &
 modèle entraîné seulement sur CN et AD & \jaune{0,858} & \jaune{0,929} & \jaune{???} & \jaune{???} & -- & -- \\
 \bottomrule
 \end{tabularx}
-\caption{Ablation au test, tête \og avec \fg{} : chaque ligne change une partie du modèle final (première ligne), tout le reste entraîné comme lui. Moyenne des seeds 42 et 1 (cinq seeds au tableau~\ref{tab:sota}). Colonnes CN/AD : score $s$, et stade prédit pMCI ou AD compté comme AD. En gras le meilleur, souligné le deuxième, sans test statistique. Sans a priori, $k=48$ et depuis zéro : CNN passé par paquets de 4 patients, ce qui change aussi sa BatchNorm.}
+\caption{Ablation au test, tête \og avec \fg{} : chaque ligne change une partie du modèle final (première ligne), tout le reste entraîné comme lui. Moyenne des seeds 42 et 1 (cinq seeds au tableau~\ref{tab:sota}), sauf le CNN seul, qui est le CNN pré-entraîné commun aux seeds. Colonnes CN/AD : score $s$, et stade prédit pMCI ou AD compté comme AD. En gras le meilleur, souligné le deuxième, sans test statistique. Sans a priori, $k=48$ et depuis zéro : CNN passé par paquets de 4 patients, ce qui change aussi sa BatchNorm.}
 \label{tab:ablation}
 \end{table*}
 
 Avec deux seeds, nous ne faisons pas de test statistique. L'écart-type du modèle final entre ses cinq seeds donne l'ordre de la variation : 0,011 en BA CN/AD, 0,040 en BA sMCI/pMCI, 0,013 en BA4 et 0,012 en kappa. Un écart plus petit n'est pas établi (annexe~C.1).
 
 
-Deux parties comptent nettement. Sans pré-entraîner le CNN, le kappa perd 0,26 et la BA4 0,18. Sans a priori, le sélecteur fait perdre 0,10 de BA4 et 0,07 de kappa, et le CNN seul \jaune{???}. Pour ces variantes, d'autres choses changent aussi (légende du tableau~\ref{tab:ablation}). Le grading, la tête softmax, le CNN gelé et le retrait du score littérature coûtent de 0,03 à 0,06 de BA4. Sans transformer, la BA4 perd 0,06 et la BA sMCI/pMCI 0,09, alors que les résultats CN/AD ne baissent pas. Une seule tête et les mêmes $k$ zones pour tous perdent jusqu'à 0,05 de BA sMCI/pMCI et 0,02 de BA4, à peine plus que la variation entre seeds, et les autres valeurs de $k$ coûtent jusqu'à 0,03 de BA4. Le modèle entraîné seulement sur CN et AD fait un peu moins bien en CN/AD (AUC \jaune{0,929} contre 0,948) : voir les MCI aide aussi à séparer CN et AD. Enfin, des seuils fixés après coup sur la validation ne font pas mieux que les seuils appris (annexe~C.1).
+Deux parties comptent nettement. Sans pré-entraîner le CNN, le kappa perd 0,26 et la BA4 0,18. Sans a priori, le sélecteur fait perdre 0,10 de BA4 et 0,07 de kappa, et le CNN seul, sans sélecteur ni transformer, perd 0,22 de BA4 et 0,34 de kappa. Pour ces variantes, d'autres choses changent aussi (légende du tableau~\ref{tab:ablation}). Le grading, la tête softmax, le CNN gelé et le retrait du score littérature coûtent de 0,03 à 0,06 de BA4. Sans transformer, la BA4 perd 0,06 et la BA sMCI/pMCI 0,09, alors que les résultats CN/AD ne baissent pas. Une seule tête et les mêmes $k$ zones pour tous perdent jusqu'à 0,05 de BA sMCI/pMCI et 0,02 de BA4, à peine plus que la variation entre seeds, et les autres valeurs de $k$ coûtent jusqu'à 0,03 de BA4. Le modèle entraîné seulement sur CN et AD fait un peu moins bien en CN/AD (AUC \jaune{0,929} contre 0,948) : voir les MCI aide aussi à séparer CN et AD. Enfin, des seuils fixés après coup sur la validation ne font pas mieux que les seuils appris (annexe~C.1).
 
 \subsection{Zones qui portent la décision}\label{sec:zones}
 
