@@ -52,11 +52,6 @@ Pour refaire les résultats :
 Le même fichier donne le groupe de chaque sujet (CN, sMCI, pMCI, AD) et son découpage (entraînement, validation,
 fold, test), utilisé tel quel par tout le code.
 
-## Rendu
-
-`bash rendu.sh` crée `rendu_alzheimer_irm.tgz` avec le code, ce README, `requirements.txt`, le découpage des sujets,
-le rapport et la présentation en PDF.
-
 ## Fichiers
 
 - `pretraitement.py` : crâne retiré, recadrage et z-score des IRM ; 113 zones de l'atlas Harvard-Oxford ;
