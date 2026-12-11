@@ -710,17 +710,13 @@ cartes, hors zones de consensus & $+0{,}000$ & $-0{,}008$ & $-0{,}017$ \\
 \label{fig:accord}
 \end{figure}
 
-\begin{figure*}[b]
+\begin{figure}[t]
 \centering
-\begin{minipage}[b]{0.6\textwidth}\centering
-\includegraphics[width=\linewidth,page=2,trim=20 25 20 0,clip]{figures/005_S_0814.pdf}\\[1mm](a)
-\end{minipage}\hfill
-\begin{minipage}[b]{0.37\textwidth}\centering
-\includegraphics[width=\linewidth,page=3,trim=60 70 60 70,clip]{figures/005_S_0814.pdf}\\[1mm](b)
-\end{minipage}
-\caption{(a) Rang de chaque zone gardée par au moins un des cinq modèles des folds et placée dans le top 8 d'au moins une méthode (13 zones) dans chacune des sept méthodes qui votent, valeurs moyennées sur les cinq modèles (1 = la plus importante). + : signe des IG sur les vecteurs, la zone pousse vers la maladie. Pourcentage : part des méthodes qui la mettent dans leur top 8. (b) Sur l'IRM du sujet (côté gauche du cerveau à gauche des coupes de face et du dessus) : IG et gradient~$\times$~entrée au voxel (rouge : vers la maladie, cartes non validées par le contrôle aléatoire) et zones de consensus. \jaune{Modèle CN/AD dédié, à refaire.}}
+\includegraphics[width=\columnwidth]{figures/sujet_rangs.pdf}\\[1mm](a)\\[2mm]
+\includegraphics[width=\columnwidth,page=3,trim=60 70 60 70,clip]{figures/005_S_0814.pdf}\\[1mm](b)
+\caption{Un sujet AD du test. (a) Rang de chaque zone gardée par au moins un des cinq modèles des folds dans les sept méthodes qui votent (numéros du tableau~\ref{tab:methodes}), valeurs moyennées sur les cinq modèles (1 = la plus importante). À droite, sens des IG sur les vecteurs (+ : la zone pousse vers la maladie) et part des méthodes qui placent la zone dans leur top 8, en gras pour les zones de consensus. (b) IG et gradient~$\times$~entrée au voxel (rouge : vers la maladie, cartes non validées par le contrôle aléatoire) et zones de consensus, côté gauche du cerveau à gauche des coupes de face et du dessus. \jaune{Modèle CN/AD dédié, à refaire.}}
 \label{fig:sujet}
-\end{figure*}
+\end{figure}
 
 \textbf{Cartes au voxel.} \jaune{21~\%} du top 5~\% des IG sont aussi dans celui du gradient~$\times$~entrée et de $|d|$, surtout dans les hippocampes. Mais la carte IG d'un modèle aux poids réinitialisés corrèle déjà à \jaune{0,70} avec la vraie. Ces cartes dépendent donc surtout de l'IRM.
 
