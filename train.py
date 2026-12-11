@@ -1,15 +1,16 @@
 """Entraîner le modèle final sur les 5 folds puis l'évaluer sur le test.
 
-    python train.py CN_AD                    # ou ordinal ; réglages du rapport, seed 42 -> runs/CN_AD/graine42/
-    python train.py CN_AD --graine 1         # une autre seed
-    python train.py CN_AD --k 8 --dropout 0.1 --lr 1e-4 --nom essai_k8   # autres réglages -> runs/CN_AD/essai_k8/
-    python train.py CN_AD --cnn chemin/vers/dossier   # partir d'un CNN déjà pré-entraîné (cnn_pli0.pt ... cnn_pli4.pt)
-    python train.py CN_AD --variante sans_transformer --nom sans_transformer_graine42   # une ligne de l'ablation
-    python train.py CN_AD --exclure Hippocampe_G,Amygdale_G --nom sans_consensus   # test fort : zones jamais gardées
+    python train.py                          # réglages du rapport, seed 42 -> runs/graine42/
+    python train.py --graine 1               # une autre seed
+    python train.py --k 8 --dropout 0.1 --lr 1e-4 --nom essai_k8   # autres réglages -> runs/essai_k8/
+    python train.py --cnn chemin/vers/dossier   # partir d'un CNN déjà pré-entraîné (cnn_pli0.pt ... cnn_pli4.pt)
+    python train.py --variante sans_transformer --nom sans_transformer_graine42   # une ligne de l'ablation
+    python train.py --exclure hippocampus_G,amygdala_G --nom sans_consensus   # test fort : zones jamais gardées
 
-1. CNN des zones pré-entraîné seul (fait une fois par tâche, seed 42) -> runs/<tâche>/cnn_pli*.pt
+1. CNN des zones pré-entraîné seul (fait une fois, seed 42) -> runs/cnn_pli*.pt
    (sauté si les fichiers existent déjà ; les supprimer pour le refaire)
-2. sélecteur, transformer et têtes entraînés avec le CNN -> runs/<tâche>/<nom>/
+2. sélecteur, transformer et têtes entraînés avec le CNN -> runs/<nom>/
+L'ablation cn_ad n'entraîne que sur CN et AD (un seul seuil, son propre CNN dans runs/cnn_cn_ad/).
 """
 import argparse
 import json
@@ -34,11 +35,10 @@ def T(a):
     return torch.as_tensor(np.asarray(a), device=C.DEVICE)
 
 
-def score_val(y, p):
-    """AUC en CN/AD, BA4 en ordinal."""
-    if p.ndim == 1:
-        return roc_auc_score(y, p)
-    return balanced_accuracy_score(y, (p > 0.5).sum(1))
+def auc_paires(y, s, classes):
+    """Moyenne des AUC CN/AD et sMCI/pMCI du score s (les paires présentes dans `classes`)."""
+    paires = [[classes.index(a), classes.index(b)] for a, b in C.TACHES.values() if a in classes and b in classes]
+    return np.mean([roc_auc_score(y[np.isin(y, c)] == c[1], s[np.isin(y, c)]) for c in paires])
 
 
 def poids_classes(y):
@@ -46,15 +46,15 @@ def poids_classes(y):
     return len(y) / (len(n) * n)
 
 
-def pre_entrainer_cnn(tache, pli, sujets, zones, chemin):
+def pre_entrainer_cnn(pli, sujets, zones, chemin, classes):
     torch.manual_seed(42 + int(pli))
     np.random.seed(42 + int(pli))
-    train, val, _ = sujets_pli(sujets, tache, pli)
+    train, val, _ = sujets_pli(sujets, pli, classes)
     i_tr, i_va = train["index"].to_numpy(), val["index"].to_numpy()
     y = T(np.zeros(len(sujets), int))
-    y[i_tr] = T(cible(train, tache))
+    y[i_tr] = T(cible(train, classes))
     w = poids_classes(y[i_tr])
-    enc = Encodeur(tache == "ordinal").to(C.DEVICE)
+    enc = Encodeur(len(classes) - 1).to(C.DEVICE)
     opt = torch.optim.AdamW(enc.parameters(), lr=LR_CNN_SEUL, weight_decay=1e-4)
     lots = math.ceil(len(i_tr) / BATCH_CNN)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, LR_CNN_SEUL, total_steps=EPOQUES * lots, pct_start=0.05)
@@ -64,8 +64,7 @@ def pre_entrainer_cnn(tache, pli, sujets, zones, chemin):
         for b in np.array_split(np.random.permutation(i_tr), lots):
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 _, lg = enc(zones.cubes(b, decalage=2))
-            seuils = enc.seuils() if enc.seuils is not None else 0
-            perte = perte_cumulee(lg.float()[..., None] - seuils, y[b][:, None].expand_as(lg), w)
+            perte = perte_cumulee(lg.float()[..., None] - enc.seuils(), y[b][:, None].expand_as(lg), w)
             opt.zero_grad()
             perte.backward()
             torch.nn.utils.clip_grad_norm_(enc.parameters(), 1.0)
@@ -73,10 +72,8 @@ def pre_entrainer_cnn(tache, pli, sujets, zones, chemin):
             sched.step()
         with torch.no_grad():
             p = enc.proba(enc.tete(encoder_tous(enc, zones, i_va)).squeeze(-1) + enc.biais_zone).cpu().numpy()
-        yv = cible(val, tache)
-        a = roc_auc_score(yv, p) if p.ndim == 1 else np.mean([roc_auc_score(yv[np.isin(yv, c)] == c[1], p.sum(1)[np.isin(yv, c)])
-                                                              for c in ([0, 3], [1, 2])])
-        print(f"[CNN {tache} fold {pli}] epoch {ep} AUC val {a:.3f}", flush=True)
+        a = auc_paires(cible(val, classes), p.sum(1), classes)
+        print(f"[CNN fold {pli}] epoch {ep} AUC val {a:.3f}", flush=True)
         if a > meilleur:
             meilleur, attente = a, 0
             torch.save(enc.state_dict(), chemin)
@@ -86,36 +83,33 @@ def pre_entrainer_cnn(tache, pli, sujets, zones, chemin):
                 break
 
 
-def score_grading(enc, zones, train, tache):
+def score_grading(enc, zones, train):
     """Ablation « grading » : AUC de chaque zone seule (tête par zone du CNN de départ) sur le train du fold,
-    ramenée à 0..1 (0 = hasard). En ordinal, moyenne des AUC CN/AD et sMCI/pMCI."""
+    moyenne des AUC CN/AD et sMCI/pMCI, ramenée à 0..1 (0 = hasard)."""
     with torch.no_grad():
         s = (enc.tete(encoder_tous(enc, zones, train["index"].to_numpy())).squeeze(-1) + enc.biais_zone).cpu().numpy()
-    y = cible(train, tache)
-    if tache == "ordinal":
-        a = np.array([np.mean([roc_auc_score(y[np.isin(y, c)] == c[1], z[np.isin(y, c)]) for c in ([0, 3], [1, 2])])
-                      for z in s.T])
-    else:
-        a = np.array([roc_auc_score(y, z) for z in s.T])
+    a = np.array([auc_paires(cible(train), z, C.CLASSES) for z in s.T])
     return np.clip((a - 0.5) / (a.max() - 0.5), 0, 1)
 
 
-def entrainer(tache, pli, sujets, zones, mesures, graine, dossier, dossier_cnn, k, dropout, variante="", exclure=()):
+def entrainer(pli, sujets, zones, mesures, graine, dossier, dossier_cnn, k, dropout, variante="", exclure=()):
     torch.manual_seed(graine + int(pli))
     np.random.seed(graine + int(pli))
-    train, val, test = sujets_pli(sujets, tache, pli)
-    sel = T(entrees_selection(mesures, tache, pli, mesures.loc[train["index"]]))
+    classes = ["CN", "AD"] if variante == "cn_ad" else C.CLASSES
+    train, val, _ = sujets_pli(sujets, pli, classes)
+    test = sujets_pli(sujets, pli)[2]   # toujours évalué sur les quatre stades
+    sel = T(entrees_selection(mesures, pli, mesures.loc[train["index"]]))
     ages = T(age_sexe(sujets, train))
     i_tr, i_va = train["index"].to_numpy(), val["index"].to_numpy()
     y = T(np.zeros(len(sujets), int))
-    y[i_tr], y[i_va] = T(cible(train, tache)), T(cible(val, tache))
+    y[i_tr], y[i_va] = T(cible(train, classes)), T(cible(val, classes))
     w = poids_classes(y[i_tr])
-    modele = Modele(tache, k, dropout, variante, exclure).to(C.DEVICE)
-    enc = Encodeur(tache == "ordinal").to(C.DEVICE)
+    modele = Modele(k, dropout, variante, exclure, len(classes) - 1).to(C.DEVICE)
+    enc = Encodeur(len(classes) - 1).to(C.DEVICE)
     if variante != "zero":   # zero : CNN appris depuis zéro avec le reste, sans pré-entraînement
         enc.load_state_dict(torch.load(dossier_cnn / f"cnn_pli{pli}.pt", map_location=C.DEVICE))
     if variante == "grading":
-        sel[..., 0] = T(score_grading(enc, zones, train, tache)).float()
+        sel[..., 0] = T(score_grading(enc, zones, train)).float()
     groupes = [{"params": modele.parameters()}]
     if variante == "cnn_gele":   # CNN gardé tel qu'après son entraînement seul
         enc.requires_grad_(False)
@@ -141,10 +135,9 @@ def entrainer(tache, pli, sujets, zones, mesures, graine, dossier, dossier_cnn, 
         if variante == "softmax":
             l = F.cross_entropy(avec, y[b], weight=w) + F.cross_entropy(sans, y[b], weight=w)
             return l, cumul_softmax(avec)
-        cumul = (lambda s: s) if tache == "ordinal" else (lambda s: s[:, None])
-        l = perte_cumulee(cumul(avec), y[b], w)
+        l = perte_cumulee(avec, y[b], w)
         if variante != "une_tete":
-            l = l + perte_cumulee(cumul(sans), y[b], w)
+            l = l + perte_cumulee(sans, y[b], w)
         return l, avec
 
     meilleur, meilleure_perte, attente = -1, float("inf"), 0
@@ -162,8 +155,9 @@ def entrainer(tache, pli, sujets, zones, mesures, graine, dossier, dossier_cnn, 
         enc.eval()
         with torch.no_grad():
             l_va, avec = perte(T(i_va))
-        note = score_val(y[i_va].cpu().numpy(), torch.sigmoid(avec).cpu().numpy())   # epoch choisie sur la tête « avec »
-        print(f"[{tache} fold {pli}] epoch {ep} loss val {l_va.item():.3f} score val {note:.3f}", flush=True)
+        # epoch choisie sur la BA de la tête « avec » (BA4 pour le modèle final)
+        note = balanced_accuracy_score(y[i_va].cpu().numpy(), (avec > 0).sum(1).cpu().numpy())
+        print(f"[fold {pli}] epoch {ep} loss val {l_va.item():.3f} score val {note:.3f}", flush=True)
         if note > meilleur:
             meilleur = note
             torch.save(modele.state_dict(), dossier / f"modele_pli{pli}.pt")
@@ -183,30 +177,33 @@ def entrainer(tache, pli, sujets, zones, mesures, graine, dossier, dossier_cnn, 
         sans, avec = modele(encoder_tous(enc, zones, b), sel[b], ages[b])
         if variante == "softmax":
             sans, avec = cumul_softmax(sans), cumul_softmax(avec)
-    return cible(test, tache), torch.sigmoid(sans).cpu().numpy(), torch.sigmoid(avec).cpu().numpy()
+    return cible(test), torch.sigmoid(sans).cpu().numpy(), torch.sigmoid(avec).cpu().numpy()
 
 
-def metriques(tache, y, p):
-    if tache == "CN_AD":
-        pred = p >= 0.5
-        return {"BA": balanced_accuracy_score(y, pred), "AUC": roc_auc_score(y, p),
-                "sensibilité": pred[y == 1].mean(), "spécificité": 1 - pred[y == 0].mean()}
-    pred, mci = (p > 0.5).sum(1), np.isin(y, [1, 2])
-    return {"BA4": balanced_accuracy_score(y, pred), "kappa": cohen_kappa_score(y, pred, weights="quadratic"),
-            "à un stade près": np.mean(np.abs(pred - y) <= 1),
-            "BA sMCI/pMCI": balanced_accuracy_score(y[mci] == 2, pred[mci] >= 2),
-            "AUC sMCI/pMCI": roc_auc_score(y[mci] == 2, p[mci].sum(1))}
+def metriques(y, p):
+    """y : les quatre stades. Score s = somme des P(classe > j) ; un patient est compté malade (AD, ou pMCI chez
+    les MCI) si le stade prédit est pMCI ou AD (ou AD pour l'ablation cn_ad, à un seul seuil)."""
+    s, pred = p.sum(1), (p > 0.5).sum(1)
+    malade, cnad, mci = pred >= (p.shape[1] + 1) // 2, np.isin(y, [0, 3]), np.isin(y, [1, 2])
+    m = {"BA CN/AD": balanced_accuracy_score(y[cnad] == 3, malade[cnad]), "AUC CN/AD": roc_auc_score(y[cnad] == 3, s[cnad]),
+         "BA sMCI/pMCI": balanced_accuracy_score(y[mci] == 2, malade[mci]),
+         "AUC sMCI/pMCI": roc_auc_score(y[mci] == 2, s[mci]),
+         "sensibilité sMCI/pMCI": malade[y == 2].mean(), "spécificité sMCI/pMCI": 1 - malade[y == 1].mean()}
+    if p.shape[1] == 3:
+        m.update({"BA4": balanced_accuracy_score(y, pred), "kappa": cohen_kappa_score(y, pred, weights="quadratic"),
+                  "à un stade près": np.mean(np.abs(pred - y) <= 1)})
+    return m
 
 
-def evaluer(tache, y, probas, dossier):
-    lignes = [f"# Test, {tache} (moyenne des 5 folds, IC à 95 % par bootstrap)", ""]
+def evaluer(y, probas, dossier):
+    lignes = ["# Test (moyenne des 5 folds, IC à 95 % par bootstrap)", ""]
     for tete, p in probas.items():
-        m = metriques(tache, y, p)
-        ic = {k: bootstrap((np.arange(len(y)),), lambda i: metriques(tache, y[i], p[i])[k], vectorized=False,
+        m = metriques(y, p)
+        ic = {k: bootstrap((np.arange(len(y)),), lambda i: metriques(y[i], p[i])[k], vectorized=False,
                            n_resamples=2000, method="percentile", random_state=0).confidence_interval for k in m}
         lignes.append(f"- tête {tete} : " + ", ".join(f"{k} {v:.3f} [{ic[k].low:.3f} ; {ic[k].high:.3f}]"
                                                     for k, v in m.items()))
-    if tache == "ordinal":
+    if probas["avec"].shape[1] == 3:
         lignes += ["", "Matrice de confusion (tête avec ; lignes = vrai, colonnes = prédit, CN sMCI pMCI AD) :",
                    str(confusion_matrix(y, (probas["avec"] > 0.5).sum(1)))]
     (dossier / "resultats.md").write_text("\n".join(lignes) + "\n")
@@ -216,46 +213,46 @@ def evaluer(tache, y, probas, dossier):
 def main():
     global LR, LR_CNN, EPOQUES
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("tache", choices=["CN_AD", "ordinal"])
     p.add_argument("--graine", type=int, default=42)
-    p.add_argument("--k", type=int, help="zones gardées par patient (défaut : 16 en CN/AD, 24 en ordinal)")
-    p.add_argument("--dropout", type=float, help="défaut : 0.05 en CN/AD, 0.3 en ordinal")
+    p.add_argument("--k", type=int, default=C.K, help="zones gardées par patient")
+    p.add_argument("--dropout", type=float, default=C.DROPOUT)
     p.add_argument("--lr", type=float, default=LR)
     p.add_argument("--lr-cnn", type=float, default=LR_CNN)
     p.add_argument("--epoques", type=int, default=EPOQUES)
-    p.add_argument("--cnn", type=Path, help="dossier des cnn_pli*.pt pré-entraînés (défaut : runs/<tâche>/)")
-    p.add_argument("--nom", help="dossier de sortie dans runs/<tâche>/ (défaut : graine<seed>)")
+    p.add_argument("--cnn", type=Path, help="dossier des cnn_pli*.pt pré-entraînés (défaut : runs/)")
+    p.add_argument("--nom", help="dossier de sortie dans runs/ (défaut : graine<seed>)")
     p.add_argument("--variante", default="", choices=["", "sans_transformer", "une_tete", "libre", "grading",
-                                                       "cnn_gele", "zero", "softmax", "fixe", "sans_litterature"], help="une ligne de l'ablation")
+                                                       "cnn_gele", "zero", "softmax", "fixe", "sans_litterature", "cn_ad"],
+                   help="une ligne de l'ablation")
     p.add_argument("--exclure", default="", help="zones jamais gardées, séparées par des virgules (test fort)")
     args = p.parse_args()
-    tache, graine = args.tache, args.graine
+    graine, k, dropout = args.graine, args.k, args.dropout
     exclure = [z for z in args.exclure.split(",") if z]
     LR, LR_CNN, EPOQUES = args.lr, args.lr_cnn, args.epoques
-    k, dropout = args.k or C.K[tache], C.DROPOUT[tache] if args.dropout is None else args.dropout
-    dossier = C.dossier_run(tache, args.nom or f"graine{graine}")
+    dossier = C.dossier_run(args.nom or f"graine{graine}")
     dossier.mkdir(parents=True, exist_ok=True)
     (dossier / "reglages.json").write_text(json.dumps({"graine": graine, "k": k, "dropout": dropout, "lr": LR,
                                                        "lr_cnn": LR_CNN, "epoques": EPOQUES,
-                                                       "cnn": str(args.cnn or C.RUNS / tache),
+                                                       "cnn": str(args.cnn or C.RUNS),
                                                        "variante": args.variante, "exclure": exclure}, indent=1))
     sujets = C.charger_sujets()
     volumes = np.load(C.PREPROCESSED / "volumes.npy")
     mesures = mesures_tous(volumes).set_index(sujets["index"])
     zones = Zones(torch.from_numpy(volumes).to(C.DEVICE))
     sorties = []
-    dossier_cnn = args.cnn or C.RUNS / tache
+    cn_ad = args.variante == "cn_ad"
+    dossier_cnn = args.cnn or (C.RUNS / "cnn_cn_ad" if cn_ad else C.RUNS)
     for pli in C.PLIS:
         cnn = dossier_cnn / f"cnn_pli{pli}.pt"
         if not cnn.exists() and args.variante != "zero":
             dossier_cnn.mkdir(parents=True, exist_ok=True)
-            pre_entrainer_cnn(tache, pli, sujets, zones, cnn)
-        sorties.append(entrainer(tache, pli, sujets, zones, mesures, graine, dossier, dossier_cnn, k, dropout,
+            pre_entrainer_cnn(pli, sujets, zones, cnn, ["CN", "AD"] if cn_ad else C.CLASSES)
+        sorties.append(entrainer(pli, sujets, zones, mesures, graine, dossier, dossier_cnn, k, dropout,
                                  args.variante, exclure))
     y = sorties[0][0]
     probas = {"sans": np.mean([s[1] for s in sorties], 0), "avec": np.mean([s[2] for s in sorties], 0)}
     np.savez(dossier / "predictions_test.npz", y=y, **probas)
-    evaluer(tache, y, probas, dossier)
+    evaluer(y, probas, dossier)
 
 
 if __name__ == "__main__":

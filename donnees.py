@@ -10,16 +10,16 @@ import config as C
 TAILLE = 40   # côté des cubes
 
 
-def sujets_pli(sujets, tache, pli):
+def sujets_pli(sujets, pli, classes=C.CLASSES):
     """Le fold `pli` sert de validation, les 4 autres d'entraînement ; le test est commun."""
-    s = sujets[sujets["groupe"].isin(C.CLASSES[tache])]
+    s = sujets[sujets["groupe"].isin(classes)]
     hors_test = s[s["split"] != "test"]
     est_val = hors_test["pli"].astype(str) == str(pli)
     return hors_test[~est_val], hors_test[est_val], s[s["split"] == "test"]
 
 
-def cible(df, tache):
-    return df["groupe"].map({c: i for i, c in enumerate(C.CLASSES[tache])}).to_numpy()
+def cible(df, classes=C.CLASSES):
+    return df["groupe"].map({c: i for i, c in enumerate(classes)}).to_numpy()
 
 
 def preparer_irm(irm, masque):

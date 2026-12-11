@@ -27,11 +27,11 @@ AFFINE[:3, 3] += DECALAGE
 Z_CLIP = 3.5
 Q_LCR = round((-1.5 + Z_CLIP) / (2 * Z_CLIP) * 254 + 1)
 
-TACHES = {"CN_AD": ("CN", "AD"), "sMCI_pMCI": ("sMCI", "pMCI")}   # cartes de différence
-CLASSES = {"CN_AD": ["CN", "AD"], "sMCI_pMCI": ["sMCI", "pMCI"], "ordinal": ["CN", "sMCI", "pMCI", "AD"]}
+CLASSES = ["CN", "sMCI", "pMCI", "AD"]       # les quatre stades, dans l'ordre
+TACHES = {"CN_AD": ("CN", "AD"), "sMCI_pMCI": ("sMCI", "pMCI")}   # paires des cartes de différence
 PLIS = ["0", "1", "2", "3", "4"]
-K = {"CN_AD": 16, "ordinal": 24}             # zones gardées par patient
-DROPOUT = {"CN_AD": 0.05, "ordinal": 0.3}
+K = 24                                         # zones gardées par patient
+DROPOUT = 0.3
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
@@ -39,5 +39,5 @@ def charger_sujets():
     return pd.read_csv(PREPROCESSED / "sujets.csv")
 
 
-def dossier_run(tache, nom="graine42"):
-    return RUNS / tache / nom
+def dossier_run(nom="graine42"):
+    return RUNS / nom

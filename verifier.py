@@ -1,7 +1,7 @@
 """Vérifier les explications du modèle final, après expliquer.py sur le test et sur la validation :
 
-    python expliquer.py CN_AD graine42 && python expliquer.py CN_AD graine42 val
-    python verifier.py CN_AD [graine42]
+    python expliquer.py && python expliquer.py graine42 val
+    python verifier.py [graine42]
 
 Écrit dans runs/<tâche>/<run>/explicabilite/ :
 - zones_test_fort.txt : zones à retirer pour le test fort (une ligne par tirage, pour train.py --exclure),
@@ -26,10 +26,9 @@ from predire import Predicteur
 
 
 def score_cartes(pred):
-    """Score des cartes de différence de chaque zone, moyenne des folds (et des deux tâches en ordinal)."""
+    """Score des cartes de différence de chaque zone, moyenne des folds et des cartes CN/AD et sMCI/pMCI."""
     scores = pd.read_csv(C.SCORES / "zones_scores.csv").set_index("nom").loc[pred.zones]
-    taches = list(C.TACHES) if pred.ordinal else [pred.tache]
-    return pd.Series(np.mean([scores[f"score_{t}_pli{p}"] for t in taches for p in C.PLIS], 0), index=pred.zones)
+    return pd.Series(np.mean([scores[f"score_{t}_pli{p}"] for t in C.TACHES for p in C.PLIS], 0), index=pred.zones)
 
 
 def zones_test_fort(pred, val, cartes):
@@ -49,8 +48,9 @@ def zones_test_fort(pred, val, cartes):
 def deletion(pred, val, cartes):
     """Retirer n zones au modèle final, au test : (a) poids de sélection mis à 0, d'autres zones prennent la
     place ; (b) vecteur remplacé par le vecteur moyen de l'entraînement. n = nombre de zones de consensus."""
-    test = sujets_pli(pred.sujets, pred.tache, 0)[2]
-    y = cible(test, pred.tache)
+    test = sujets_pli(pred.sujets, 0)[2]
+    y = cible(test)
+    cnad = np.isin(y, [0, 3])
     volumes = np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")[test["index"].to_numpy()]
     _, par_pli = pred.entrees(volumes, test["age"].tolist(), test["sexe"].tolist())
     refs = [pred.reference(P)[0] for P in pred.plis]
@@ -68,10 +68,9 @@ def deletion(pred, val, cartes):
             probas.append(torch.sigmoid(P.modele(feats, e.sel, e.ages)[1]).cpu().numpy())
             P.modele.masque.copy_(masque)
         p = np.mean(probas, 0)
-        if not pred.ordinal:
-            return {"AUC": roc_auc_score(y, p)}
         pr = (p > 0.5).sum(1)
-        return {"kappa": cohen_kappa_score(y, pr, weights="quadratic"), "BA4": balanced_accuracy_score(y, pr)}
+        return {"kappa": cohen_kappa_score(y, pr, weights="quadratic"), "BA4": balanced_accuracy_score(y, pr),
+                "AUC CN/AD": roc_auc_score(y[cnad] == 3, p[cnad].sum(1))}
 
     cons = val["consensus"]
     ordre = cons.sort_values(["part_methodes", "rang_moyen"], ascending=[False, True]).index
@@ -97,12 +96,12 @@ def auc_par_zone(pred):
     chaque fold, moyenne des folds."""
     aucs = []
     for P in pred.plis:
-        val = sujets_pli(pred.sujets, pred.tache, P.pli)[1]
+        val = sujets_pli(pred.sujets, P.pli)[1]
         volumes = np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")[val["index"].to_numpy()]
         zones = Zones(torch.from_numpy(np.asarray(volumes)).to(C.DEVICE))
         h = encoder_tous(P.encodeur, zones, np.arange(len(val)))
         s = (P.encodeur.tete(h).squeeze(-1) + P.encodeur.biais_zone).cpu().numpy()
-        aucs.append([auc(cible(val, pred.tache), z) for z in s.T])
+        aucs.append([auc(cible(val), z) for z in s.T])
     return pd.Series(np.mean(aucs, 0), index=pred.zones)
 
 
@@ -118,7 +117,7 @@ def aleatoire(module, graine=0):
 def cartes_voxels(pred):
     """Cartes |IG| et |gradient × entrée| au voxel du modèle final, et |IG| d'un modèle aux poids réinitialisés,
     moyennes sur le test et les cinq folds."""
-    test = sujets_pli(pred.sujets, pred.tache, 0)[2]
+    test = sujets_pli(pred.sujets, 0)[2]
     volumes = np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")[test["index"].to_numpy()]
     zones, par_pli = pred.entrees(volumes, test["age"].tolist(), test["sexe"].tolist())
     cartes = {"ig": 0, "gx": 0, "ig_aleatoire": 0}
@@ -138,12 +137,12 @@ def cartes_voxels(pred):
 
 
 def carte_d(pred):
-    """|d| de Cohen au voxel entre groupes extrêmes (CN/AD, et aussi sMCI/pMCI en ordinal), hors test."""
-    test = sujets_pli(pred.sujets, pred.tache, 0)[2]
+    """|d| de Cohen au voxel, moyenne des paires CN/AD et sMCI/pMCI, hors test."""
+    test = sujets_pli(pred.sujets, 0)[2]
     hors_test = pred.sujets[~pred.sujets["index"].isin(test["index"])]
     volumes = np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")
     d = []
-    for a, b in ([C.TACHES[t] for t in C.TACHES] if pred.ordinal else [C.TACHES[pred.tache]]):
+    for a, b in C.TACHES.values():
         stats = []
         for g in (a, b):
             idx = hors_test.loc[hors_test["groupe"] == g, "index"].to_numpy()
@@ -159,8 +158,8 @@ def carte_d(pred):
 
 
 def main():
-    tache, run = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "graine42")
-    pred = Predicteur(tache, run)
+    run = sys.argv[1] if len(sys.argv) > 1 else "graine42"
+    pred = Predicteur(run)
     dos, dos_val = pred.dossier / "explicabilite", pred.dossier / "explicabilite_val"
     lire = lambda d: {"importances": pd.read_csv(d / "importances.csv", index_col="zone"),  # noqa: E731
                       "consensus": pd.read_csv(d / "consensus.csv", index_col=0)}
@@ -169,7 +168,7 @@ def main():
 
     tirages = zones_test_fort(pred, val, cartes)
     (dos / "zones_test_fort.txt").write_text("".join(f"{k} {','.join(v)}\n" for k, v in tirages.items()))
-    lignes = [f"# Vérification des explications, {tache}, {run}", ""] + deletion(pred, val, cartes)
+    lignes = [f"# Vérification des explications, {run}", ""] + deletion(pred, val, cartes)
 
     grading = auc_par_zone(pred)
     imp = test["importances"].assign(grading=grading, cartes=cartes)

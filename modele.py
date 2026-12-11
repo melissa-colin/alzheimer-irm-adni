@@ -12,12 +12,12 @@ D = 128
 
 
 class Seuils(nn.Module):
-    """Trois seuils ordonnés b1 < b2 < b3 (tête ordinale de type CORAL)."""
+    """Seuils ordonnés b1 < b2 < b3 (tête ordinale de type CORAL ; un seul pour l'ablation CN/AD)."""
 
-    def __init__(self):
+    def __init__(self, n=3):
         super().__init__()
         self.b1 = nn.Parameter(torch.tensor(-1.0))
-        self.ecarts = nn.Parameter(torch.ones(2))
+        self.ecarts = nn.Parameter(torch.ones(n - 1))
 
     def forward(self):
         return torch.cat([self.b1[None], self.b1 + torch.cumsum(F.softplus(self.ecarts), 0)])
@@ -46,12 +46,12 @@ class BlocResiduel(nn.Module):
 class Encodeur(nn.Module):
     """CNN partagé : un cube de zone -> un vecteur de 128. La tête par zone sert au pré-entraînement."""
 
-    def __init__(self, ordinal):
+    def __init__(self, n_seuils=3):
         super().__init__()
         noms = charger_zones()[0]
         self.tete = nn.Linear(D, 1)
         self.biais_zone = nn.Parameter(torch.zeros(len(noms)))
-        self.seuils = Seuils() if ordinal else None
+        self.seuils = Seuils(n_seuils)
         self.register_buffer("droite", torch.tensor([n.endswith("_D") for n in noms]), False)
         self.cnn = nn.Sequential(bloc(3, 16), nn.MaxPool3d(2), BlocResiduel(16, 32), nn.MaxPool3d(2),
                                  BlocResiduel(32, 64), nn.MaxPool3d(2), BlocResiduel(64, 128))
@@ -70,9 +70,7 @@ class Encodeur(nn.Module):
         return h, self.tete(h).squeeze(-1) + self.biais_zone
 
     def proba(self, logits):
-        """Moyenne des prédictions des zones (P(classe > j) en ordinal)."""
-        if self.seuils is None:
-            return torch.sigmoid(logits).mean(1)
+        """Moyenne des prédictions P(classe > j) des zones."""
         return torch.sigmoid(logits[..., None] - self.seuils()).mean(1)
 
 
@@ -126,20 +124,17 @@ class Transformer(nn.Module):
 
 
 class Tete(nn.Module):
-    """softmax (ablation) : 4 sorties de classe au lieu d'un score et trois seuils."""
+    """Un score s et ses seuils : sorties s - b_j. softmax (ablation) : 4 sorties de classe à la place."""
 
-    def __init__(self, d_entree, dropout, ordinal, softmax=False):
+    def __init__(self, d_entree, dropout, n_seuils=3, softmax=False):
         super().__init__()
         self.score = nn.Sequential(nn.Dropout(dropout), nn.Linear(d_entree, 64), nn.GELU(), nn.Dropout(dropout),
-                                   nn.Linear(64, 4 if softmax else 1))
-        self.seuils = Seuils() if ordinal and not softmax else None
-        self.softmax = softmax
+                                   nn.Linear(64, n_seuils + 1 if softmax else 1))
+        self.seuils = None if softmax else Seuils(n_seuils)
 
     def forward(self, x):
         s = self.score(x)
-        if self.softmax:
-            return s
-        return s.squeeze(-1) if self.seuils is None else s - self.seuils()
+        return s if self.seuils is None else s - self.seuils()
 
 
 def cumul_softmax(logits):
@@ -151,18 +146,15 @@ def cumul_softmax(logits):
 class Modele(nn.Module):
     """variante (ablation) : "libre" (sélecteur sans a priori), "sans_transformer", "softmax" (tête à 4 classes)
     "fixe" (les mêmes k zones pour tous, les mieux notées par les cartes) ou "sans_litterature" (score littérature
-    mis à 0) ; exclure : zones jamais gardées
-    (test fort)."""
+    mis à 0) ; exclure : zones jamais gardées (test fort) ; n_seuils : 1 pour l'ablation entraînée sur CN et AD."""
 
-    def __init__(self, tache, k=None, dropout=None, variante="", exclure=()):
+    def __init__(self, k=C.K, dropout=C.DROPOUT, variante="", exclure=(), n_seuils=3):
         super().__init__()
-        ordinal = tache == "ordinal"
-        k, dropout = k or C.K[tache], C.DROPOUT[tache] if dropout is None else dropout
         self.selecteur = Selecteur(variante == "libre")
         self.transformer = Transformer(k, dropout, couches=0 if variante == "sans_transformer" else 2)
         self.fixe, self.sans_litterature = variante == "fixe", variante == "sans_litterature"
-        self.sans = Tete(D, dropout, ordinal, variante == "softmax")
-        self.avec = Tete(D + 2, dropout, ordinal, variante == "softmax")
+        self.sans = Tete(D, dropout, n_seuils, variante == "softmax")
+        self.avec = Tete(D + 2, dropout, n_seuils, variante == "softmax")
         self.register_buffer("masque", torch.tensor([float(z not in exclure) for z in charger_zones()[0]]), False)
 
     def poids(self, entrees_sel):
@@ -178,14 +170,14 @@ class Modele(nn.Module):
         return self.sans(resume), self.avec(torch.cat([resume, age_sexe], 1))
 
 
-def entrees_selection(mesures, tache, pli, mesures_train):
-    """Entrées du sélecteur [N, 113, 7] : score des cartes, score littérature, tanh(2 d moyen), taille,
-    puis les 3 mesures du patient centrées-réduites sur l'entraînement du fold."""
+def entrees_selection(mesures, pli, mesures_train):
+    """Entrées du sélecteur [N, 113, 7] : score des cartes et d moyen (moyennes des cartes CN/AD et sMCI/pMCI),
+    score littérature, tanh(2 d moyen), taille, puis les 3 mesures du patient centrées-réduites sur l'entraînement
+    du fold."""
     zones = charger_zones()[0]
     scores = pd.read_csv(C.SCORES / "zones_scores.csv").set_index("nom").loc[zones]
-    taches = list(C.TACHES) if tache == "ordinal" else [tache]
-    score = np.mean([scores[f"score_{t}_pli{pli}"] for t in taches], 0)
-    d_moyen = np.mean([scores[f"d_moyen_{t}_pli{pli}"] for t in taches], 0)
+    score = np.mean([scores[f"score_{t}_pli{pli}"] for t in C.TACHES], 0)
+    d_moyen = np.mean([scores[f"d_moyen_{t}_pli{pli}"] for t in C.TACHES], 0)
     fixes = np.stack([score, scores["litterature"], np.tanh(2 * d_moyen), np.log10(scores["voxels"]) - 4], 1)
     patient = []
     for m in ("intensite", "lcr", "cerveau"):

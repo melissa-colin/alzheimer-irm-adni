@@ -1,9 +1,9 @@
 """Prédire avec le modèle entraîné (moyenne des 5 folds), pour un sujet du dataset ou une IRM alignée comme
 celles du dataset, avec son masque du cerveau.
 
-    python predire.py CN_AD --sujet 002_S_0295 [--expliquer]
-    python predire.py ordinal --irm irm.nii.gz --masque masque.nii.gz --age 74 --sexe 1 [--expliquer]
-    python predire.py CN_AD --sujet 002_S_0295 --run essai_k8     # un autre modèle entraîné (runs/CN_AD/essai_k8/)
+    python predire.py --sujet 002_S_0295 [--expliquer]
+    python predire.py --irm irm.nii.gz --masque masque.nii.gz --age 74 --sexe 1 [--expliquer]
+    python predire.py --sujet 002_S_0295 --run essai_k8     # un autre modèle entraîné (runs/essai_k8/)
 """
 import argparse
 import json
@@ -19,9 +19,8 @@ from modele import Encodeur, Modele, age_sexe, encoder_tous, entrees_selection
 
 
 class Predicteur:
-    def __init__(self, tache, run="graine42"):
-        self.tache, self.ordinal, self.classes = tache, tache == "ordinal", C.CLASSES[tache]
-        self.dossier = C.dossier_run(tache, run)
+    def __init__(self, run="graine42"):
+        self.dossier = C.dossier_run(run)
         reglages = self.dossier / "reglages.json"
         r = json.loads(reglages.read_text()) if reglages.exists() else {}
         self.sujets = C.charger_sujets()
@@ -30,10 +29,11 @@ class Predicteur:
         self.mesures = mesures_tous(volumes).set_index(self.sujets["index"])
         self.plis = []
         for pli in C.PLIS:
-            modele, enc = Modele(tache, r.get("k"), r.get("dropout"), r.get("variante", ""), r.get("exclure", ())), Encodeur(self.ordinal)
+            modele = Modele(r.get("k", C.K), r.get("dropout", C.DROPOUT), r.get("variante", ""), r.get("exclure", ()))
+            enc = Encodeur()
             modele.load_state_dict(torch.load(self.dossier / f"modele_pli{pli}.pt", map_location="cpu"))
             enc.load_state_dict(torch.load(self.dossier / f"cnn_pli{pli}.pt", map_location="cpu"))
-            train = sujets_pli(self.sujets, tache, pli)[0]
+            train = sujets_pli(self.sujets, pli)[0]
             self.plis.append(SimpleNamespace(pli=pli, train=train, modele=modele.to(C.DEVICE).eval(),
                                              encodeur=enc.to(C.DEVICE).eval()))
 
@@ -44,7 +44,7 @@ class Predicteur:
         infos = pd.DataFrame({"age": ages or np.nan, "sexe": sexes or 0.5}, index=range(len(volumes)))
         par_pli = []
         for P in self.plis:
-            sel = entrees_selection(mesures, self.tache, P.pli, self.mesures.loc[P.train["index"]])
+            sel = entrees_selection(mesures, P.pli, self.mesures.loc[P.train["index"]])
             par_pli.append(SimpleNamespace(feats=encoder_tous(P.encodeur, zones, np.arange(len(volumes))),
                                            sel=torch.as_tensor(sel, device=C.DEVICE),
                                            ages=torch.as_tensor(np.nan_to_num(age_sexe(infos, P.train)),
@@ -74,27 +74,23 @@ class Predicteur:
         lignes = []
         for tete, nom in [("sans", "image seule"), ("avec", "image, âge et sexe")]:
             q = p[tete][0]
-            if self.ordinal:
-                cumul = np.r_[1, q, 0]
-                probas = ", ".join(f"{c} {v:.0%}" for c, v in zip(self.classes, cumul[:-1] - cumul[1:]))
-                lignes.append(f"{nom} : {self.classes[(q > 0.5).sum()]} ({probas})")
-            else:
-                lignes.append(f"{nom} : {self.classes[int(q >= 0.5)]} (P(AD) = {q:.0%})")
+            cumul = np.r_[1, q, 0]
+            probas = ", ".join(f"{c} {v:.0%}" for c, v in zip(C.CLASSES, cumul[:-1] - cumul[1:]))
+            lignes.append(f"{nom} : {C.CLASSES[(q > 0.5).sum()]} ({probas})")
         return lignes
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("tache", choices=["CN_AD", "ordinal"])
     p.add_argument("--sujet")
     p.add_argument("--irm")
     p.add_argument("--masque")
     p.add_argument("--age", type=float)
     p.add_argument("--sexe", type=float)
     p.add_argument("--expliquer", action="store_true", help="rapport PDF d'explication")
-    p.add_argument("--run", default="graine42", help="dossier du modèle dans runs/<tâche>/")
+    p.add_argument("--run", default="graine42", help="dossier du modèle dans runs/")
     args = p.parse_args()
-    pred = Predicteur(args.tache, args.run)
+    pred = Predicteur(args.run)
     if args.sujet:
         ligne = pred.sujets.set_index("sujet").loc[args.sujet]
         volume = np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")[ligne["index"]].copy()

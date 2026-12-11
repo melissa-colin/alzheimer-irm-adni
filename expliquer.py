@@ -1,9 +1,9 @@
 """Explicabilité : dix méthodes, consensus sur le test, et rapport PDF pour une IRM.
 
-    python expliquer.py CN_AD          # tout le test -> runs/CN_AD/graine42/explicabilite/
-    python expliquer.py CN_AD essai_k8 # un autre modèle entraîné -> runs/CN_AD/essai_k8/explicabilite/
-    python expliquer.py CN_AD graine42 val   # la validation de chaque fold -> .../explicabilite_val/
-    python predire.py CN_AD --sujet 005_S_0814 --expliquer     # un patient -> .../explications/<sujet>.pdf
+    python expliquer.py                # tout le test -> runs/graine42/explicabilite/
+    python expliquer.py essai_k8       # un autre modèle entraîné -> runs/essai_k8/explicabilite/
+    python expliquer.py graine42 val   # la validation de chaque fold -> .../explicabilite_val/
+    python predire.py --sujet 005_S_0814 --expliquer     # un patient -> .../explications/<sujet>.pdf
 
 Méthodes : 1 fréquence de sélection, 2 gradient × poids, 3 attention brute, 4 rollout, 5 attention × gradient,
 6 occlusion, 7 permutation, 8 IG sur les vecteurs, 9 IG au voxel, 10 gradient × entrée.
@@ -110,8 +110,7 @@ def par_voxel(encodeur, modele, cubes, sel, ref_cube, ages):
 
 
 def auc(y, s):
-    if y.max() <= 1:
-        return roc_auc_score(y, s)
+    """Moyenne des AUC CN/AD et sMCI/pMCI du score s."""
     return np.mean([roc_auc_score(y[np.isin(y, c)] == c[1], s[np.isin(y, c)]) for c in ([0, 3], [1, 2])])
 
 
@@ -182,17 +181,17 @@ def lots(pred, partie):
     (le test, ou la validation du fold)."""
     charger = lambda df: np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")[df["index"].to_numpy()]  # noqa: E731
     if partie == "test":
-        test = sujets_pli(pred.sujets, pred.tache, 0)[2]
+        test = sujets_pli(pred.sujets, 0)[2]
         volumes = charger(test)
         zones, par_pli = pred.entrees(volumes, test["age"].tolist(), test["sexe"].tolist())
         for P, e in zip(pred.plis, par_pli):
-            yield P, e, zones, cible(test, pred.tache), volumes
+            yield P, e, zones, cible(test), volumes
     else:
         for k, P in enumerate(pred.plis):
-            val = sujets_pli(pred.sujets, pred.tache, P.pli)[1]
+            val = sujets_pli(pred.sujets, P.pli)[1]
             volumes = charger(val)
             zones, par_pli = pred.entrees(volumes, val["age"].tolist(), val["sexe"].tolist())
-            yield P, par_pli[k], zones, cible(val, pred.tache), volumes
+            yield P, par_pli[k], zones, cible(val), volumes
 
 
 def expliquer_groupe(pred, partie="test"):
@@ -273,7 +272,7 @@ def expliquer_sujet(pred, volume, nom, age=None, sexe=None, infos=""):
     retenues = tab[tab["statut"] == "consensus"]
     with PdfPages(dos / f"{nom}.pdf") as pdf:
         fig = plt.figure(figsize=(8.3, 11.7))
-        texte = [f"Explication pour {nom} ({pred.tache})", infos, "", "Prédiction (moyenne des 5 modèles) :",
+        texte = [f"Explication pour {nom}", infos, "", "Prédiction (moyenne des 5 modèles) :",
                  *[f"  • {l}" for l in pred.decrire(prediction)], "", "Zones de consensus :"]
         texte += [f"  • {z} : {'vers la maladie' if r.sens > 0 else 'vers le sain'}, "
                   f"{r.part_methodes:.0%} des méthodes" for z, r in retenues.iterrows()]
@@ -304,4 +303,4 @@ def expliquer_sujet(pred, volume, nom, age=None, sexe=None, infos=""):
 
 if __name__ == "__main__":
     from predire import Predicteur
-    expliquer_groupe(Predicteur(*sys.argv[1:3]), *sys.argv[3:4])
+    expliquer_groupe(Predicteur(*sys.argv[1:2]), *sys.argv[2:3])
