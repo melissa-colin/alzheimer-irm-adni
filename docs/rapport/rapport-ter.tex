@@ -532,30 +532,31 @@ L'AUC de chaque zone seule s'accorde avec le consensus (annexe~C.2).\label{sec:g
 Les tableaux~\ref{tab:archi} et~\ref{tab:hyper} donnent l'architecture et les réglages de l'entraînement.
 
 \textbf{Formules.} Pour une zone gardée $i$ de vecteur $h_i$, le token vaut $t_i = w_i\,W\,\mathrm{LN}(h_i) + e_i$, où $w_i$ est le poids du sélecteur, $W$ une couche linéaire et $e_i$ l'embedding de la zone. Après deux couches du transformer, le token CLS donne le résumé $r$. Une tête donne le score $s = \mathrm{MLP}(r)$ (ou $\mathrm{MLP}([r, \text{âge}, \text{sexe}])$) et $P(y > j) = \sigma(s - b_j)$, avec $b_1 < b_2 < b_3$ ($b_1$ appris, $b_{j+1} = b_j + \mathrm{softplus}(\delta_j)$). La perte d'une tête est
-\[ L = \frac{\sum_n \omega_{y_n} \sum_j \mathrm{BCE}\big(\sigma(s_n - b_j),\, \mathbb{1}[y_n > j]\big)}{\sum_n \omega_{y_n}}, \qquad \omega_c = \frac{N}{C\,N_c}, \]
-où $N_c$ est l'effectif de la classe $c$ dans l'entraînement du fold et $C$ le nombre de classes. La perte totale est la somme des pertes des deux têtes. Comme $t_i$ dépend de $w_i$, $\partial L / \partial w_i = \big(W\,\mathrm{LN}(h_i)\big)^\top \partial L / \partial t_i$ pour chaque zone gardée, et le gradient remonte jusqu'au MLP du sélecteur.
+\[ L = \frac{\sum_n \omega_{y_n} \sum_j \mathrm{BCE}\big(\sigma(s_n - b_j),\, \mathbf{1}[y_n > j]\big)}{\sum_n \omega_{y_n}}, \]
+avec $\omega_c = N / (C\,N_c)$, où $N_c$ est l'effectif de la classe $c$ dans l'entraînement du fold et $C$ le nombre de classes. La perte totale est la somme des pertes des deux têtes. Comme $t_i$ dépend de $w_i$, $\partial L / \partial w_i = \big(W\,\mathrm{LN}(h_i)\big)^\top \partial L / \partial t_i$ pour chaque zone gardée, et le gradient remonte jusqu'au MLP du sélecteur.
 
-\begin{table*}[t]
-\centering\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}lp{11cm}@{}}
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.6cm}@{}}
 \toprule
 partie & détail \\
 \midrule
-entrée d'une zone & boîte de la zone rééchantillonnée (trilinéaire) en un cube de $40^3$ voxels, 3 canaux : IRM dans la zone, probabilité de la zone, IRM de toute la boîte ; zones droites retournées en miroir \\
-CNN des zones & 2 conv $3^3$ (16 canaux), puis 3 blocs résiduels (32, 64, 128 canaux ; 2 conv $3^3$ + raccourci conv $1^3$), max pooling entre les blocs ; BatchNorm et LeakyReLU ; moyenne et maximum sur le cube (256), linéaire $\to$ 128 \\
-tête du pré-entraînement & une couche linéaire $128 \to 1$ commune à toutes les zones, plus un biais appris propre à chaque zone, et trois seuils communs, comme la tête ordinale ; elle ne sert plus dans le modèle complet \\
-sélecteur & 7 entrées par zone : score des cartes $c_i$, score de la littérature, sens de la différence ($\tanh(2\bar d)$, $\bar d$ le $d$ moyen), taille de la zone ($\log_{10}$ du nombre de voxels dans l'atlas, la même pour tous les sujets), et 3 mesures du patient (intensité, part de liquide, part dans le cerveau) ; MLP $7 \to 32 \to 32 \to 1$ (GELU, dernière couche à zéro au départ) ; $w_i = \sigma\big(a(4\,c_i - 2) + \mathrm{MLP}(x_i)\big)$, $a$ appris, 1 au départ ; on garde les $k$ zones de plus fort poids \\
-score littérature & 1 : hippocampe, amygdale, gyrus parahippocampique, gyrus temporal inférieur, cortex fusiforme temporal et temporo-occipital, thalamus, gyrus de Heschl ; 0,5 : ventricules latéraux, gyrus temporal moyen, pôle temporal, insula, planum temporale ; 0 : les autres zones ; toutes les divisions d'une région ont le même score \\
-tokens & $t_i = w_i\,(W\,\mathrm{LN}(h_i) + b) + p_i$ pour une zone gardée $i$ : $h_i$, vecteur de la zone donné par le CNN, normalisé par une LayerNorm (LN) et projeté en dimension 128 ($W$, $b$), multiplié par son poids $w_i$, plus un vecteur appris $p_i$ propre à la zone ; un token CLS appris en tête \\
-transformer & 2 couches, 4 têtes d'attention, dimension 128, couche cachée 512, dropout 0,3, normalisation avant chaque bloc \\
-têtes & « sans » : CLS ; « avec » : CLS + âge et sexe ; MLP $\to 64 \to 1$ (GELU, dropout) qui donne le score $s$ \\
-seuils & $b_1$ appris, $b_2 = b_1 + \mathrm{softplus}(e_1)$, $b_3 = b_2 + \mathrm{softplus}(e_2)$ ; départ $-1$ ; $0{,}31$ ; $1{,}63$ ($b_1 = -1$, $e_1 = e_2 = 1$) \\
+entrée & cube de $40^3$ voxels (rééchantillonnage trilinéaire), 3 canaux \\
+CNN & 2 conv $3^3$ (16 canaux), 3 blocs résiduels (32, 64, 128), max pooling ; BatchNorm, LeakyReLU ; moyenne et max $\to$ linéaire $\to$ 128 \\
+pré-entraînement & tête linéaire $128 \to 1$ commune, biais par zone, 3 seuils communs \\
+sélecteur & MLP $7 \to 32 \to 32 \to 1$ (GELU, dernière couche à zéro au départ) ; taille de zone en $\log_{10}$ du nombre de voxels \\
+transformer & 2 couches, 4 têtes, dimension 128, couche cachée 512, dropout 0,3, normalisation avant chaque bloc \\
+têtes & MLP $\to 64 \to 1$ (GELU, dropout) \\
+seuils & départ $-1$ ; 0,31 ; 1,63 ($e_1 = e_2 = 1$) \\
 \bottomrule
 \end{tabular}
-\caption{Architecture du modèle, partie par partie.}
+\caption{Architecture : ce qui ne figure pas dans la section~\ref{sec:modele}.}
 \label{tab:archi}
-\end{table*}
+\end{table}
+
+\textbf{Score littérature.} 1 : hippocampe, amygdale, gyrus parahippocampique, gyrus temporal inférieur, cortex fusiforme temporal et temporo-occipital, thalamus, gyrus de Heschl. 0,5 : ventricules latéraux, gyrus temporal moyen, pôle temporal, insula, planum temporale. 0 : les autres zones. Toutes les divisions d'une région ont le même score.
 
 \begin{table*}[t]
 \centering\small
