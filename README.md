@@ -23,8 +23,23 @@ python verifier.py CN_AD                         # délétion, contrôle aléato
 Pour essayer d'autres réglages : `train.py CN_AD --k 8 --dropout 0.1 --lr 1e-4 --epoques 40 --nom essai`, et
 `--cnn dossier/` pour partir d'un CNN déjà pré-entraîné. Le modèle va dans `runs/CN_AD/essai/` avec ses réglages
 (`reglages.json`) ; `predire.py ... --run essai` et `expliquer.py CN_AD essai` l'utilisent.
-Les lignes de l'ablation : `--variante sans_transformer` (ou `une_tete`, `libre`, `grading`, `cnn_gele`, `zero`)
-et `--k`. Le test fort : `--exclure zone1,zone2,...` (zones écrites par `verifier.py`).
+Les lignes de l'ablation : `--variante sans_transformer` (ou `une_tete`, `softmax`, `libre`, `sans_litterature`,
+`grading`, `fixe`, `cnn_gele`, `zero`) et `--k`. Le test fort : `--exclure zone1,zone2,...` (zones écrites par `verifier.py`).
+
+## Poids du modèle final
+
+Les poids du modèle du rapport (quatre stades, k = 24, seeds 42, 1, 2, 3 et 4, cinq folds chacune) sont à
+télécharger ici, 244 Mo : https://drive.google.com/open?id=1EfQUh77JjcFZW-Seucnfinln5JTgjibI
+
+```bash
+tar xzf poids_modele_final.tar.gz                # à la racine du dépôt
+python predire.py ordinal --sujet 005_S_0814 --expliquer
+```
+
+L'archive contient, pour chaque seed, `runs/ordinal/graine*/` (CNN et modèle de chaque fold, réglages, prédictions
+et résultats du test), le CNN pré-entraîné `runs/ordinal/cnn_pli*.pt` et les scores des zones `data/scores/`.
+Les IRM ADNI n'y sont pas : leur accord d'utilisation interdit de les redistribuer, même prétraitées. Il faut les
+demander à ADNI (https://adni.loni.usc.edu) ou reprendre l'archive du cours, puis lancer `pretraitement.py`.
 
 ## Fichiers
 
