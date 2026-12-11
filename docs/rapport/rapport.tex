@@ -673,9 +673,7 @@ max. du kappa de validation, vote & 0,473 $\pm$ 0,019 & 0,653 $\pm$ 0,018 \\
 proportions des stades, vote & 0,486 $\pm$ 0,015 & 0,674 $\pm$ 0,003 \\
 \bottomrule
 \end{tabular}
-\caption{Façons de choisir les trois seuils sur les mêmes scores, test, cinq seeds. $\uparrow$ : plus haut est mieux, en gras le meilleur (sans différence significative). \og Vote
-des folds \fg{} : chaque fold donne une classe et les cinq votent, alors que le modèle final moyenne
-les probabilités. Seules les lignes \og vote \fg{} se comparent directement entre elles. Écart-type entre seeds calculé avec $n-1$, d'où 0,004 pour le kappa du modèle final, contre 0,003 (calculé avec $n$) dans le texte et le tableau~\ref{tab:ablation}.}
+\caption{Choix des trois seuils sur les mêmes scores, test, cinq seeds (écart-type avec $n-1$). En gras le meilleur, sans écart significatif. \og Vote \fg{} : les cinq folds votent pour une classe au lieu de moyenner les probabilités. Seules les lignes \og vote \fg{} se comparent entre elles.}
 \label{tab:seuils}
 \end{table}
 
@@ -697,7 +695,7 @@ cartes de différence & $-0{,}009$ & $\mathbf{-0{,}043}$ & $-0{,}033$ \\
 cartes, hors zones de consensus & $+0{,}000$ & $-0{,}008$ & $-0{,}017$ \\
 \bottomrule
 \end{tabular}
-\caption{Test fort (annexe~B) : modèle réentraîné sans les zones de consensus trouvées sur la validation, sans autant de zones tirées au hasard, ou sans autant de zones parmi les plus différentes dans les cartes. Ligne \og référence \fg{} : modèle final des seeds 42 et 1. Autres lignes : écart à cette valeur, moyenne des deux seeds, sans intervalle de confiance. $\downarrow$ : plus la baisse est forte, plus les zones retirées comptaient. En gras, la plus forte baisse. Les cinq tirages au hasard vont de $+0{,}003$ à $-0{,}036$ en kappa test. \jaune{Chiffres à mettre à jour.}}
+\caption{Test fort (annexe~B) : modèle réentraîné sans les zones de consensus de la validation, sans autant de zones au hasard (5 tirages, de $+0{,}003$ à $-0{,}036$ en kappa test), ou parmi les plus différentes dans les cartes. Écart au modèle final, moyenne des seeds 42 et 1. En gras, la plus forte baisse. \jaune{Chiffres à mettre à jour.}}
 \label{tab:testfort}
 \end{table}
 
