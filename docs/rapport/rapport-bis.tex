@@ -100,7 +100,7 @@ parahippocampique et le planum polare\rouge{, en partie à cause de l'a priori d
 En résumé, nos \textbf{contributions} sont les suivantes :
 \begin{itemize}[label=\textbullet, leftmargin=*, itemsep=1pt, topsep=2pt]
 \item \modif{Un modèle par zones d'atlas, avec sélecteur et transformer, pour CN contre AD et quatre stades ordonnés, au niveau des méthodes de référence (tableau~\ref{tab:sota}).}
-\item Une comparaison de dix méthodes d'explicabilité\modif{, qui s'accordent sur l'hippocampe, l'amygdale et le gyrus parahippocampique}\rouge{, en partie parce que l'a priori du sélecteur les favorise,}\modif{ sauf l'attention brute en quatre stades.}
+\item Une comparaison de dix méthodes d'explicabilité\modif{, qui s'accordent sur l'hippocampe, l'amygdale et le gyrus parahippocampique}\rouge{, en partie parce que l'a priori du sélecteur les favorise,} \modif{sauf l'attention brute en quatre stades.}
 \item Une vérification de ces zones \modif{en les retirant}\rouge{, sans réentraîner (le modèle final s'en sert) puis en réentraînant (sans conclusion nette).}
 \end{itemize}
 
@@ -189,7 +189,7 @@ sont obtenus par bootstrap sur les sujets du test (2\,000 tirages).
   \draw[arr] (tr.east) -- ++(0.3,0) |- (sans);
   \draw[arr] (tr.east) -- ++(0.3,0) |- (avec);
 \end{tikzpicture}}
-\caption{Architecture du modèle. Le sélecteur garde $k$ zones par patient\rouge{ (en pratique presque les mêmes pour tous)}, que le CNN 3D partagé transforme en vecteurs. Le transformer les combine et deux têtes donnent la prédiction, sans et avec l'âge et le sexe.}
+\caption{Architecture du modèle. Le sélecteur garde $k$ zones par patient \rouge{(en pratique presque les mêmes pour tous)}, que le CNN 3D partagé transforme en vecteurs. Le transformer les combine et deux têtes donnent la prédiction, sans et avec l'âge et le sexe.}
 \label{fig:archi}
 \end{figure*}
 
@@ -410,7 +410,7 @@ prédite est le nombre de seuils dépassés.}
 \label{fig:seuils}
 \end{figure}
 
-\paragraph{Quatre stades.} Le modèle à quatre stades obtient au test une BA4 de 0,494 $\pm$ 0,006 et un kappa de 0,679 $\pm$ 0,003, au niveau du classement ordinal de Li \etal~\cite{li2017deep} réentraîné sur notre découpage (BA4 0,47, kappa 0,69), y compris avec l'image seule (0,481 et 0,666). Ses prédictions sont exactes ou à un stade près dans 88~\% des cas\rouge{ (moyenne des cinq seeds, 86~\% pour la seed 42)}\modif{ (74~\% en prédisant toujours sMCI)}. Le stade attendu, somme des trois probabilités de dépasser un seuil, croît avec le stade (CN 0,85, sMCI 1,36, pMCI 1,93, AD 2,25 sur 3), mais les distributions se recouvrent (figure~\ref{fig:seuils}) : le modèle ne trouve pas dans l'IRM de frontière nette entre un sMCI et un pMCI. Il sépare CN et AD avec une AUC de 0,947 $\pm$ 0,002, au moins aussi bien que le modèle CN/AD, qui range \modif{pourtant} déjà les quatre classes dans l'ordre (annexe~C.1). Les quatre stades semblent donc suivre une même échelle. La plupart des erreurs restent entre stades voisins, et les sMCI sont le stade le plus mal reconnu, 5 sur 26 pour la seed 42 (figure~\ref{fig:confusion} en annexe).
+\paragraph{Quatre stades.} Le modèle à quatre stades obtient au test une BA4 de 0,494 $\pm$ 0,006 et un kappa de 0,679 $\pm$ 0,003, au niveau du classement ordinal de Li \etal~\cite{li2017deep} réentraîné sur notre découpage (BA4 0,47, kappa 0,69), y compris avec l'image seule (0,481 et 0,666). Ses prédictions sont exactes ou à un stade près dans 88~\% des cas \rouge{(moyenne des cinq seeds, 86~\% pour la seed 42)} \modif{(74~\% en prédisant toujours sMCI)}. Le stade attendu, somme des trois probabilités de dépasser un seuil, croît avec le stade (CN 0,85, sMCI 1,36, pMCI 1,93, AD 2,25 sur 3), mais les distributions se recouvrent (figure~\ref{fig:seuils}) : le modèle ne trouve pas dans l'IRM de frontière nette entre un sMCI et un pMCI. Il sépare CN et AD avec une AUC de 0,947 $\pm$ 0,002, au moins aussi bien que le modèle CN/AD, qui range \modif{pourtant} déjà les quatre classes dans l'ordre (annexe~C.1). Les quatre stades semblent donc suivre une même échelle. La plupart des erreurs restent entre stades voisins, et les sMCI sont le stade le plus mal reconnu, 5 sur 26 pour la seed 42 (figure~\ref{fig:confusion} en annexe).
 
 
 
@@ -480,7 +480,7 @@ les deux hippocampes, l'amygdale gauche et le planum polare gauche (face supéri
 
 \modif{Les méthodes de décision s'accordent fortement entre elles (\rouge{figures~\ref{fig:accord_barres}, \ref{fig:accord_barres_cnad} et~\ref{fig:accord} en annexe}) : occlusion, IG sur les vecteurs, IG et gradient~$\times$~entrée au voxel ont des corrélations de Spearman de 0,96 à 1,00 en CN/AD et de 0,90 à 0,98 en quatre stades. Cet accord est en partie attendu, car ces quatre méthodes partent de la même référence. \ajout{Les méthodes qui votent sont donc en partie redondantes.} Les zones de consensus changent peu avec la règle de vote (annexe~C.2)\rouge{, et pas du tout au test sans les méthodes au voxel, qui ratent le contrôle aléatoire}. L'attention brute dépend de la tâche : proche des autres en CN/AD (0,78), elle est nettement la moins d'accord en quatre stades (0,52), comme Jain et Wallace~\cite{jain2019attention} l'avaient observé dans un autre cadre.
 
-Les cartes de $d$ mettent en tête le noyau caudé, les ventricules et le putamen, que le sélecteur garde pour tous les sujets, mais les méthodes de décision les classent bas (Spearman entre $|d|$ et les méthodes qui votent de $-0{,}01$ à 0,29 en CN/AD et de $-0{,}47$ à 0,31 en quatre stades). Le caudé touche les ventricules, et sa différence pourrait venir en partie du liquide voisin\ajout{ ou de l'alignement imparfait (section~\ref{sec:donnees})}. \ajout{Le sélecteur choisit d'ailleurs presque les mêmes zones pour tous les patients : quatre de ses sept entrées sont les mêmes pour tous, et il part du classement des cartes de $d$.} \rouge{L'indice de Jaccard moyen entre les zones gardées de deux patients vaut 0,97 en CN/AD et 0,95 en quatre stades.} Les cartes au voxel dépendent surtout de l'IRM et ne servent qu'à illustrer (annexe~C.2).}
+Les cartes de $d$ mettent en tête le noyau caudé, les ventricules et le putamen, que le sélecteur garde pour tous les sujets, mais les méthodes de décision les classent bas (Spearman entre $|d|$ et les méthodes qui votent de $-0{,}01$ à 0,29 en CN/AD et de $-0{,}47$ à 0,31 en quatre stades). Le caudé touche les ventricules, et sa différence pourrait venir en partie du liquide voisin \ajout{ou de l'alignement imparfait (section~\ref{sec:donnees})}. \ajout{Le sélecteur choisit d'ailleurs presque les mêmes zones pour tous les patients : quatre de ses sept entrées sont les mêmes pour tous, et il part du classement des cartes de $d$.} \rouge{L'indice de Jaccard moyen entre les zones gardées de deux patients vaut 0,97 en CN/AD et 0,95 en quatre stades.} Les cartes au voxel dépendent surtout de l'IRM et ne servent qu'à illustrer (annexe~C.2).}
 
 
 
@@ -570,7 +570,7 @@ weight decay & $10^{-4}$ & $10^{-2}$ \\
 batch size & 4 \orange{patients ($4\times113$ cubes)} & 32 \\
 epochs (arrêt après) & 60 (15 sans progrès \orange{de l'AUC de validation}) & 60 (15 sans progrès \orange{de la loss de validation}) \\
 augmentation & translation de $\pm 2$ voxels & translation de $\pm 2$ voxels \\
-critère de validation\rouge{ (choix de l'epoch)} & \orange{AUC de la moyenne des zones (CN/AD) ; moyenne des AUC CN/AD et sMCI/pMCI (quatre stades)} & AUC (CN/AD), BA4 (quatre stades), tête \og avec \fg{} \\
+critère de validation \rouge{(choix de l'epoch)} & \orange{AUC de la moyenne des zones (CN/AD) ; moyenne des AUC CN/AD et sMCI/pMCI (quatre stades)} & AUC (CN/AD), BA4 (quatre stades), tête \og avec \fg{} \\
 $k$ & -- & 16 (CN/AD), 24 (quatre stades) \\
 perte & cross-entropy par seuil, poids des classes rares & idem, \orange{somme à poids égaux des pertes des deux têtes} \\
 \bottomrule
