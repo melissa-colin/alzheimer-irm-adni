@@ -15,7 +15,7 @@ python predire.py --sujet 002_S_0295     # prédiction pour un sujet (--explique
 python predire.py --irm irm.nii.gz --masque masque.nii.gz --age 74 --sexe 1 --expliquer
 python expliquer.py                      # explicabilité sur tout le test
 python expliquer.py graine42 val         # la même chose sur la validation de chaque fold
-python verifier.py                       # délétion, contrôle aléatoire, zones du test fort
+python expliquer.py graine42 verifier    # délétion, contrôle aléatoire, zones du test fort
 ```
 
 Un seul modèle, à quatre stades. Il est aussi évalué en CN contre AD et en sMCI contre pMCI : `train.py` écrit
@@ -26,7 +26,7 @@ Pour essayer d'autres réglages : `train.py --k 8 --dropout 0.1 --lr 1e-4 --epoq
 (`reglages.json`), et `predire.py --run essai` ou `expliquer.py essai` l'utilisent.
 Les lignes de l'ablation : `--variante sans_transformer` (ou `une_tete`, `softmax`, `libre`, `sans_litterature`,
 `grading`, `fixe`, `cnn_gele`, `zero`, `cn_ad`) et `--k`. Le test fort : `--exclure zone1,zone2,...` (zones écrites
-par `verifier.py`).
+par `expliquer.py graine42 verifier`).
 
 ## Poids du modèle final
 
@@ -61,8 +61,8 @@ fold, test), utilisé tel quel par tout le code.
 - `modele.py` : sélecteur des k zones, CNN 3D des zones, transformer, deux têtes ordinales (sans / avec âge et sexe).
 - `train.py` : CNN pré-entraîné seul, puis tout le modèle de bout en bout ; évaluation sur le test.
 - `predire.py` : prédiction pour une IRM (moyenne des 5 folds).
-- `expliquer.py` : dix méthodes d'explicabilité, zones de consensus, rapport PDF d'un patient.
-- `verifier.py` : délétion sans réentraînement, AUC par zone, contrôle aléatoire, zones à retirer au test fort.
+- `expliquer.py` : dix méthodes d'explicabilité, zones de consensus, rapport PDF d'un patient ; puis délétion sans
+  réentraînement, AUC par zone, contrôle aléatoire, zones à retirer au test fort.
 - `config.py`, `donnees.py` : chemins, réglages, sujets d'un fold, découpe des zones.
 
 Le découpage entraînement / validation / test est dans `data/split/split_adni.txt`.

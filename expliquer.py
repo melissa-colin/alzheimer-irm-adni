@@ -3,6 +3,7 @@
     python expliquer.py                # tout le test -> runs/graine42/explicabilite/
     python expliquer.py essai_k8       # un autre modèle entraîné -> runs/essai_k8/explicabilite/
     python expliquer.py graine42 val   # la validation de chaque fold -> .../explicabilite_val/
+    python expliquer.py graine42 verifier   # ensuite : délétion, AUC par zone, contrôle aléatoire, zones du test fort
     python predire.py --sujet 005_S_0814 --expliquer     # un patient -> .../explications/<sujet>.pdf
 
 Méthodes : 1 fréquence de sélection, 2 gradient × poids, 3 attention brute, 4 rollout, 5 attention × gradient,
@@ -10,6 +11,7 @@ Méthodes : 1 fréquence de sélection, 2 gradient × poids, 3 attention brute, 
 Les méthodes 3 à 10 votent : une zone est « de consensus » si au moins 75 % la mettent dans la première moitié
 des k zones gardées. La référence des perturbations est la moyenne de l'entraînement du fold.
 """
+import copy
 import math
 import sys
 from ast import literal_eval
@@ -23,10 +25,12 @@ import torch.nn.functional as F
 from captum.attr import FeatureAblation, InputXGradient, IntegratedGradients, Saliency
 from matplotlib.backends.backend_pdf import PdfPages
 from nilearn import plotting
-from sklearn.metrics import roc_auc_score
+from scipy.stats import spearmanr
+from sklearn.metrics import balanced_accuracy_score, cohen_kappa_score, roc_auc_score
 
 import config as C
-from donnees import TAILLE, boite, cible, sujets_pli
+from donnees import TAILLE, Zones, boite, cible, sujets_pli
+from modele import encoder_tous
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -301,6 +305,188 @@ def expliquer_sujet(pred, volume, nom, age=None, sexe=None, infos=""):
     print("rapport :", dos / f"{nom}.pdf")
 
 
+
+# --- vérification des explications (délétion, AUC par zone, contrôle aléatoire, test fort) ---
+
+def score_cartes(pred):
+    """Score des cartes de différence de chaque zone, moyenne des folds et des cartes CN/AD et sMCI/pMCI."""
+    scores = pd.read_csv(C.SCORES / "zones_scores.csv").set_index("nom").loc[pred.zones]
+    return pd.Series(np.mean([scores[f"score_{t}_pli{p}"] for t in C.TACHES for p in C.PLIS], 0), index=pred.zones)
+
+
+def zones_test_fort(pred, val, cartes):
+    cons = val["consensus"].query("statut == 'consensus'").index
+    gardees = val["importances"].index[val["importances"]["frequence"] >= 0.5]
+    autres = [z for z in gardees if z not in cons]
+    par_d = cartes.sort_values(ascending=False).index
+    rng = np.random.default_rng(0)
+    tirages = {"consensus": list(cons)}
+    tirages.update({f"hasard{i}": list(rng.choice(autres, len(cons), replace=False)) for i in range(5)})
+    tirages["cartes"] = list(par_d[:len(cons)])
+    tirages["cartes_hors_consensus"] = [z for z in par_d if z not in cons][:len(cons)]
+    return tirages
+
+
+@torch.no_grad()
+def deletion(pred, val, cartes):
+    """Retirer n zones au modèle final, au test : (a) poids de sélection mis à 0, d'autres zones prennent la
+    place ; (b) vecteur remplacé par le vecteur moyen de l'entraînement. n = nombre de zones de consensus."""
+    test = sujets_pli(pred.sujets, 0)[2]
+    y = cible(test)
+    cnad = np.isin(y, [0, 3])
+    volumes = np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")[test["index"].to_numpy()]
+    _, par_pli = pred.entrees(volumes, test["age"].tolist(), test["sexe"].tolist())
+    refs = [pred.reference(P)[0] for P in pred.plis]
+    Z = {z: i for i, z in enumerate(pred.zones)}
+
+    def mesure(retirees, mode):
+        probas = []
+        for P, e, ref in zip(pred.plis, par_pli, refs):
+            idx, masque, feats = [Z[z] for z in retirees], P.modele.masque.clone(), e.feats
+            if mode == "a":
+                P.modele.masque[idx] = 0
+            else:
+                feats = feats.clone()
+                feats[:, idx] = ref[idx]
+            probas.append(torch.sigmoid(P.modele(feats, e.sel, e.ages)[1]).cpu().numpy())
+            P.modele.masque.copy_(masque)
+        p = np.mean(probas, 0)
+        pr = (p > 0.5).sum(1)
+        return {"kappa": cohen_kappa_score(y, pr, weights="quadratic"), "BA4": balanced_accuracy_score(y, pr),
+                "AUC CN/AD": roc_auc_score(y[cnad] == 3, p[cnad].sum(1))}
+
+    cons = val["consensus"]
+    ordre = cons.sort_values(["part_methodes", "rang_moyen"], ascending=[False, True]).index
+    n = int((cons["statut"] == "consensus").sum())
+    utilisees = val["importances"].index[val["importances"]["frequence"] > 0]
+    rng = np.random.default_rng(0)
+    hasard = [list(rng.permutation(utilisees))[:n] for _ in range(20)]
+    lignes = [f"## Délétion sans réentraînement (test, {n} zones de consensus de la validation)", "",
+              "référence : " + ", ".join(f"{k} {v:.3f}" for k, v in mesure([], "a").items())]
+    for mode, nom in [("a", "poids mis à 0"), ("b", "vecteur moyen")]:
+        c, d = mesure(list(ordre[:n]), mode), mesure(list(cartes.sort_values(ascending=False).index[:n]), mode)
+        h = [mesure(o, mode) for o in hasard]
+        for k in c:
+            hv = np.array([x[k] for x in h])
+            lignes.append(f"- {nom}, {k} : consensus {c[k]:.3f}, hasard {hv.mean():.3f} "
+                          f"[{hv.min():.3f} ; {hv.max():.3f}], cartes {d[k]:.3f}")
+    return lignes
+
+
+@torch.no_grad()
+def auc_par_zone(pred):
+    """AUC de chaque zone seule (tête par zone du CNN appliquée aux vecteurs du CNN final), validation de
+    chaque fold, moyenne des folds."""
+    aucs = []
+    for P in pred.plis:
+        val = sujets_pli(pred.sujets, P.pli)[1]
+        volumes = np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")[val["index"].to_numpy()]
+        zones = Zones(torch.from_numpy(np.asarray(volumes)).to(C.DEVICE))
+        h = encoder_tous(P.encodeur, zones, np.arange(len(val)))
+        s = (P.encodeur.tete(h).squeeze(-1) + P.encodeur.biais_zone).cpu().numpy()
+        aucs.append([auc(cible(val), z) for z in s.T])
+    return pd.Series(np.mean(aucs, 0), index=pred.zones)
+
+
+def aleatoire(module, graine=0):
+    torch.manual_seed(graine)
+    m = copy.deepcopy(module)
+    for sous in m.modules():
+        if hasattr(sous, "reset_parameters"):
+            sous.reset_parameters()
+    return m.eval()
+
+
+def cartes_voxels(pred):
+    """Cartes |IG| et |gradient × entrée| au voxel du modèle final, et |IG| d'un modèle aux poids réinitialisés,
+    moyennes sur le test et les cinq folds."""
+    test = sujets_pli(pred.sujets, 0)[2]
+    volumes = np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")[test["index"].to_numpy()]
+    zones, par_pli = pred.entrees(volumes, test["age"].tolist(), test["sexe"].tolist())
+    cartes = {"ig": 0, "gx": 0, "ig_aleatoire": 0}
+    n = len(test) * len(pred.plis)
+    for P, e in zip(pred.plis, par_pli):
+        ref_cube = pred.reference(P)[1]
+        enc_a, mod_a = aleatoire(P.encodeur), aleatoire(P.modele)
+        for i in range(len(test)):
+            cubes = zones.cubes([i])
+            vrai = par_voxel(P.encodeur, P.modele, cubes, e.sel[i:i + 1], ref_cube, e.ages[i:i + 1])
+            faux = par_voxel(enc_a, mod_a, cubes, e.sel[i:i + 1], ref_cube, e.ages[i:i + 1])
+            cartes["ig"] = cartes["ig"] + np.abs(vers_cerveau(vrai["ig_voxels"], zones)) / n
+            cartes["gx"] = cartes["gx"] + np.abs(vers_cerveau(vrai["gradient_entree"], zones)) / n
+            cartes["ig_aleatoire"] = cartes["ig_aleatoire"] + np.abs(vers_cerveau(faux["ig_voxels"], zones)) / n
+        print(f"fold {P.pli} : cartes au voxel faites", flush=True)
+    return cartes
+
+
+def carte_d(pred):
+    """|d| de Cohen au voxel, moyenne des paires CN/AD et sMCI/pMCI, hors test."""
+    test = sujets_pli(pred.sujets, 0)[2]
+    hors_test = pred.sujets[~pred.sujets["index"].isin(test["index"])]
+    volumes = np.load(C.PREPROCESSED / "volumes.npy", mmap_mode="r")
+    d = []
+    for a, b in C.TACHES.values():
+        stats = []
+        for g in (a, b):
+            idx = hors_test.loc[hors_test["groupe"] == g, "index"].to_numpy()
+            s1 = s2 = 0
+            for i in range(0, len(idx), 16):
+                x = np.asarray(volumes[idx[i:i + 16]], np.float64)
+                s1, s2 = s1 + x.sum(0), s2 + (x ** 2).sum(0)
+            m = s1 / len(idx)
+            stats.append((m, s2 / len(idx) - m ** 2, len(idx)))
+        (m1, v1, n1), (m2, v2, n2) = stats
+        d.append(np.abs(m2 - m1) / np.sqrt((n1 * v1 + n2 * v2) / (n1 + n2 - 2) + 1e-6))
+    return np.mean(d, 0)
+
+
+def verifier(pred):
+    """Après l'explicabilité du test et de la validation : délétion, AUC par zone, accord avec les cartes,
+    contrôle aléatoire, zones du test fort -> verification.md et zones_test_fort.txt."""
+    run = pred.dossier.name
+    dos, dos_val = pred.dossier / "explicabilite", pred.dossier / "explicabilite_val"
+    lire = lambda d: {"importances": pd.read_csv(d / "importances.csv", index_col="zone"),  # noqa: E731
+                      "consensus": pd.read_csv(d / "consensus.csv", index_col=0)}
+    test, val = lire(dos), lire(dos_val)
+    cartes = score_cartes(pred)
+
+    tirages = zones_test_fort(pred, val, cartes)
+    (dos / "zones_test_fort.txt").write_text("".join(f"{k} {','.join(v)}\n" for k, v in tirages.items()))
+    lignes = [f"# Vérification des explications, {run}", ""] + deletion(pred, val, cartes)
+
+    grading = auc_par_zone(pred)
+    imp = test["importances"].assign(grading=grading, cartes=cartes)
+    gardees = imp["frequence"] >= 0.5
+    rho = imp[gardees].corr(method="spearman")
+    rang = test["consensus"].loc[pred.zones, "rang_moyen"]
+    lignes += ["", "## AUC par zone (validation)", "",
+               "- en tête : " + ", ".join(f"{z} {v:.3f}" for z, v in grading.sort_values(ascending=False)[:6].items()),
+               f"- Spearman avec le rang moyen du consensus (113 zones) : {spearmanr(grading, -rang)[0]:.2f}",
+               f"- Spearman avec le score des cartes (113 zones) : {spearmanr(grading, cartes)[0]:.2f}",
+               "", "## Accord avec les méthodes qui votent (zones gardées, Spearman)", ""]
+    for m in list(NOMS) + ["grading", "cartes"]:
+        r = rho.loc[m, [v for v in VOTE if v != m]]
+        lignes.append(f"- {NOMS.get(m, m)} : moyenne {r.mean():.2f} [{r.min():.2f} ; {r.max():.2f}]")
+
+    voxels = cartes_voxels(pred)
+    d = carte_d(pred)
+    vus = voxels["ig"] > 0
+    r_alea = spearmanr(voxels["ig"][vus], voxels["ig_aleatoire"][vus])[0]
+    haut = {k: v >= np.percentile(v[vus], 95) for k, v in [("ig", voxels["ig"]), ("gx", voxels["gx"]), ("d", d)]}
+    commun = haut["ig"] & haut["gx"] & haut["d"] & vus
+    lignes += ["", "## Voxels", "",
+               f"- top 5 % des |IG| aussi dans le top 5 % de |gradient × entrée| et de |d| : "
+               f"{commun.sum() / (haut['ig'] & vus).sum():.0%}",
+               f"- contrôle aléatoire : Spearman |IG| vrai / |IG| aux poids réinitialisés = {r_alea:.2f}"]
+    (dos / "verification.md").write_text("\n".join(lignes) + "\n")
+    print("\n".join(lignes))
+
+
 if __name__ == "__main__":
     from predire import Predicteur
-    expliquer_groupe(Predicteur(*sys.argv[1:2]), *sys.argv[2:3])
+    run = sys.argv[1] if len(sys.argv) > 1 else "graine42"
+    partie = sys.argv[2] if len(sys.argv) > 2 else "test"
+    if partie == "verifier":
+        verifier(Predicteur(run))
+    else:
+        expliquer_groupe(Predicteur(run), partie)
