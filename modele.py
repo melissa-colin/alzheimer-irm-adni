@@ -150,7 +150,8 @@ def cumul_softmax(logits):
 
 class Modele(nn.Module):
     """variante (ablation) : "libre" (sélecteur sans a priori), "sans_transformer", "softmax" (tête à 4 classes)
-    ou "fixe" (les mêmes k zones pour tous, les mieux notées par les cartes) ; exclure : zones jamais gardées
+    "fixe" (les mêmes k zones pour tous, les mieux notées par les cartes) ou "sans_litterature" (score littérature
+    mis à 0) ; exclure : zones jamais gardées
     (test fort)."""
 
     def __init__(self, tache, k=None, dropout=None, variante="", exclure=()):
@@ -159,7 +160,7 @@ class Modele(nn.Module):
         k, dropout = k or C.K[tache], C.DROPOUT[tache] if dropout is None else dropout
         self.selecteur = Selecteur(variante == "libre")
         self.transformer = Transformer(k, dropout, couches=0 if variante == "sans_transformer" else 2)
-        self.fixe = variante == "fixe"
+        self.fixe, self.sans_litterature = variante == "fixe", variante == "sans_litterature"
         self.sans = Tete(D, dropout, ordinal, variante == "softmax")
         self.avec = Tete(D + 2, dropout, ordinal, variante == "softmax")
         self.register_buffer("masque", torch.tensor([float(z not in exclure) for z in charger_zones()[0]]), False)
@@ -167,6 +168,9 @@ class Modele(nn.Module):
     def poids(self, entrees_sel):
         if self.fixe:   # poids proches de 1, classés par le score des cartes
             return (1 + 1e-3 * entrees_sel[..., 0]) * self.masque
+        if self.sans_litterature:
+            entrees_sel = torch.cat([entrees_sel[..., :1], torch.zeros_like(entrees_sel[..., 1:2]),
+                                     entrees_sel[..., 2:]], -1)
         return self.selecteur(entrees_sel) * self.masque
 
     def forward(self, feats, entrees_sel, age_sexe):

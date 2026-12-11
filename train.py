@@ -226,7 +226,7 @@ def main():
     p.add_argument("--cnn", type=Path, help="dossier des cnn_pli*.pt pré-entraînés (défaut : runs/<tâche>/)")
     p.add_argument("--nom", help="dossier de sortie dans runs/<tâche>/ (défaut : graine<seed>)")
     p.add_argument("--variante", default="", choices=["", "sans_transformer", "une_tete", "libre", "grading",
-                                                       "cnn_gele", "zero", "softmax", "fixe"], help="une ligne de l'ablation")
+                                                       "cnn_gele", "zero", "softmax", "fixe", "sans_litterature"], help="une ligne de l'ablation")
     p.add_argument("--exclure", default="", help="zones jamais gardées, séparées par des virgules (test fort)")
     args = p.parse_args()
     tache, graine = args.tache, args.graine
