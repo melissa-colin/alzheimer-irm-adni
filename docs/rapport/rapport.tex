@@ -64,16 +64,16 @@
   \node[pan] (b) at (3.7,0) {\includegraphics[height=2.75cm]{figures/teaser_zones.png}};
   \node[pan] (c) at (7.4,0) {\includegraphics[height=2.75cm]{figures/teaser_gardees.png}};
   \node[draw=gray!70!black, fill=gray!6, rounded corners=3pt, align=center, font=\small, minimum width=2.4cm, minimum height=2.1cm] (d) at (10.75,0)
-    {CNN 3D\\+ transformer\\[1.5mm]{\large\bfseries AD}\\P(AD) = 92~\%};
+    {CNN 3D\\+ transformer\\[1.5mm]stade prédit\\{\large\bfseries AD}};
   \node[pan] (e) at (14.1,0) {\includegraphics[height=2.75cm]{figures/teaser_consensus.png}};
   \foreach \u/\v in {a/b, b/c, c/d, d/e} \draw[fl] (\u.east) ++(0.08,0) -- ([xshift=-0.08cm]\v.west);
   \node[leg] at (0,-1.5) {IRM du patient};
   \node[leg] at (3.7,-1.5) {113 zones d'un atlas};
-  \node[leg] at (7.4,-1.5) {16 zones gardées\\par le sélecteur};
+  \node[leg] at (7.4,-1.5) {24 zones gardées\\par le sélecteur};
   \node[leg] at (10.75,-1.5) {prédiction};
   \node[leg] at (14.1,-1.5) {zones qui ont compté\\(explicabilité)};
 \end{tikzpicture}
-\captionof{figure}{Notre approche sur un patient AD du test, coupe de face. Un sélecteur garde 16 des 113 zones, qu'un CNN 3D et un transformer combinent pour prédire le stade. Les méthodes d'explicabilité désignent ensuite les zones qui ont compté (en rouge).}
+\captionof{figure}{Notre approche sur un patient AD du test, coupe de face. Un sélecteur garde 24 des 113 zones, qu'un CNN 3D et un transformer combinent pour prédire le stade. Les méthodes d'explicabilité désignent ensuite les zones qui ont compté (en rouge). \jaune{Images du modèle CN/AD, à refaire.}}
 \label{fig:teaser}
 \end{center}
 \vspace{2mm}
@@ -84,9 +84,9 @@
 Nous classons des IRM 3D de la base ADNI en quatre groupes ordonnés, que nous appelons stades (sain CN,
 troubles légers restés stables pendant 36 mois sMCI ou évolutifs pMCI, malade AD) et cherchons quelles régions du cerveau
 comptent dans la décision. Le cerveau est découpé en 113 zones anatomiques. Un sélecteur en garde 24, un CNN 3D encode chaque zone gardée en
-un token et un transformer les combine. Il atteint au test une AUC de 0,95 en CN contre AD et un kappa pondéré de 0,68 sur les
+un token et un transformer les combine. Il atteint au test une AUC de 0,94 en CN contre AD et un kappa pondéré de 0,66 sur les
 quatre stades. Séparer
-sMCI et pMCI reste difficile (AUC 0,72). Ces résultats sont au niveau de méthodes de référence réentraînées sur le même découpage, sans les dépasser. Les méthodes d'explicabilité désignent surtout l'hippocampe, l'amygdale, le gyrus
+sMCI et pMCI reste difficile (AUC 0,71). Ces résultats sont au niveau de méthodes de référence réentraînées sur le même découpage, sans les dépasser. Les méthodes d'explicabilité désignent surtout l'hippocampe, l'amygdale, le gyrus
 parahippocampique et le planum polare, en partie à cause de l'a priori du sélecteur, alors que les différences entre groupes sont les plus fortes autour du noyau caudé et des ventricules. Retirer ces zones au modèle final coûte plus que d'en retirer autant au hasard, mais un sélecteur sans a priori ne les retrouve pas.
 \end{abstract}
 
@@ -169,7 +169,7 @@ sont obtenus par bootstrap sur les sujets du test (2\,000 tirages).
   \draw[arr] (sel) -- node[lbl, right] {poids $w$} (topk);
   \draw[arr] (3.75,0.95) -- (topk);
   \foreach \k in {0,...,1} \pic at (7.4+\k*0.14,0.55+\k*0.16) {cube={0.5}{0.5}{0.2}{c5}};
-  \node[lbl, anchor=north] at (7.85,0.3) {$k$ zones\\(16 ou 24)};
+  \node[lbl, anchor=north] at (7.85,0.3) {$k = 24$\\zones};
   \draw[arr] (topk) -- (7.3,0.95);
   % CNN
   \node[box=c2] (cnn) at (10.0,0.95) {CNN 3D\\partagé};
@@ -254,7 +254,7 @@ sur ADNI~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual} :
 
 \paragraph{CNN des zones.} La boîte de chaque zone est rééchantillonnée en un cube de 40$^3$ voxels. Le CNN ne voit donc pas la taille de la zone, qui est donnée au sélecteur. Le cube a trois canaux : l'IRM de la zone seule (le reste de la boîte à zéro), la probabilité de la zone et l'IRM de toute la boîte, donc aussi autour de la zone. Les zones droites sont retournées en miroir pour ressembler aux zones gauches. Un même CNN 3D résiduel traite toutes les zones et donne un vecteur de 128 par zone (tableau~\ref{tab:archi}).
 
-\paragraph{Sélecteur.} Un petit MLP partagé reçoit pour chaque couple (sujet, zone) sept entrées $x_i$ (zone $i$, de 1 à 113). Quatre sont les mêmes pour tous les sujets d'un fold : le score des cartes de différence, le score littérature, le sens de la différence $\tanh(2\bar d)$, où $\bar d$ est le $d$ moyen de la zone sur l'entraînement du fold (annexe~A), et la taille de la zone. Trois sont mesurées sur l'IRM du patient : l'intensité moyenne de la zone, sa part de liquide et la part de la zone qui tombe dans le cerveau. Le poids de la zone est $w_i = \sigma\big(a\,(4\,c_i - 2) + \mathrm{MLP}(x_i)\big)$, où $c_i \in [0,1]$ est le score des cartes de la zone (en quatre stades, la moyenne des scores CN/AD et sMCI/pMCI) et $a$ un nombre appris, qui vaut 1 au départ. La sortie du MLP part de zéro, donc le modèle garde d'abord les zones les mieux notées par les cartes, puis apprend à corriger ce choix. Le score littérature n'agit qu'à travers le MLP. Les $k$ zones de plus fort poids sont gardées ($k = 24$). Ce choix n'est pas dérivable, donc le token de chaque zone gardée est multiplié par son poids pour que le gradient remonte jusqu'au sélecteur. Un même MLP calcule le poids de toutes les zones. En apprenant sur les zones gardées, il change aussi le poids des autres, qui peuvent alors entrer parmi les $k$.
+\paragraph{Sélecteur.} Un petit MLP partagé reçoit pour chaque couple (sujet, zone) sept entrées $x_i$ (zone $i$, de 1 à 113). Quatre sont les mêmes pour tous les sujets d'un fold : le score des cartes de différence, le score littérature, le sens de la différence $\tanh(2\bar d)$, où $\bar d$ est le $d$ moyen de la zone sur l'entraînement du fold (annexe~A), et la taille de la zone. Trois sont mesurées sur l'IRM du patient : l'intensité moyenne de la zone, sa part de liquide et la part de la zone qui tombe dans le cerveau. Le poids de la zone est $w_i = \sigma\big(a\,(4\,c_i - 2) + \mathrm{MLP}(x_i)\big)$, où $c_i \in [0,1]$ est le score des cartes de la zone (la moyenne des scores CN/AD et sMCI/pMCI) et $a$ un nombre appris, qui vaut 1 au départ. La sortie du MLP part de zéro, donc le modèle garde d'abord les zones les mieux notées par les cartes, puis apprend à corriger ce choix. Le score littérature n'agit qu'à travers le MLP. Les $k$ zones de plus fort poids sont gardées ($k = 24$). Ce choix n'est pas dérivable, donc le token de chaque zone gardée est multiplié par son poids pour que le gradient remonte jusqu'au sélecteur. Un même MLP calcule le poids de toutes les zones. En apprenant sur les zones gardées, il change aussi le poids des autres, qui peuvent alors entrer parmi les $k$.
 
 \paragraph{Attention.} Chaque zone gardée devient un token
 (figure~\ref{fig:token}) : son vecteur $h_i$ passe par une LayerNorm et une couche linéaire, est multiplié par le poids
@@ -300,7 +300,7 @@ c'est le résumé du patient.
 \label{fig:token}
 \end{figure}
 
-\paragraph{Têtes.}\label{sec:tetes} Deux têtes lisent le résumé du patient : la tête \og sans \fg{} ne voit que l'image, la tête \og avec \fg{} reçoit en plus l'âge et le sexe. Chacune est un petit MLP qui donne un score de gravité $s$, découpé par des seuils appris, comme dans CORAL~\cite{cao2020rank}. En CN/AD, un seul seuil suffit, porté par le biais de la dernière couche, et P(AD)~$= \sigma(s)$. En quatre stades, trois seuils $b_1 < b_2 < b_3$ donnent la probabilité $\sigma(s - b_j)$ de dépasser chacun, et la classe prédite est le nombre de seuils dépassés. Chaque seuil est appris comme un problème binaire (cross-entropy), chaque sujet pesant à l'inverse de l'effectif de sa classe dans l'entraînement du fold. Les seuils ne sont ni fixés à la main ni calculés après l'entraînement : ce sont des paramètres du réseau, appris par descente de gradient en même temps que les poids, et gardés dans l'ordre par des écarts positifs (annexe~B). Les deux têtes sont entraînées ensemble, la perte étant la somme de leurs pertes, et évaluées séparément. La tête \og sans \fg{} oblige le reste du modèle à tirer l'information de l'image, alors qu'une tête seule avec l'âge pourrait surtout s'appuyer sur lui.
+\paragraph{Têtes.}\label{sec:tetes} Deux têtes lisent le résumé du patient : la tête \og sans \fg{} ne voit que l'image, la tête \og avec \fg{} reçoit en plus l'âge et le sexe. Chacune est un petit MLP qui donne un score de gravité $s$, découpé par des seuils appris, comme dans CORAL~\cite{cao2020rank}. Trois seuils $b_1 < b_2 < b_3$ donnent la probabilité $\sigma(s - b_j)$ de dépasser chacun, et la classe prédite est le nombre de seuils dépassés. Chaque seuil est appris comme un problème binaire (cross-entropy), chaque sujet pesant à l'inverse de l'effectif de sa classe dans l'entraînement du fold. Les seuils ne sont ni fixés à la main ni calculés après l'entraînement : ce sont des paramètres du réseau, appris par descente de gradient en même temps que les poids, et gardés dans l'ordre par des écarts positifs (annexe~B). Les deux têtes sont entraînées ensemble, la perte étant la somme de leurs pertes, et évaluées séparément. La tête \og sans \fg{} oblige le reste du modèle à tirer l'information de l'image, alors qu'une tête seule avec l'âge pourrait surtout s'appuyer sur lui.
 
 \paragraph{Entraînement.} Le CNN est d'abord entraîné seul dans chaque fold, chaque zone devant prédire la classe du sujet à partir de son vecteur, comme dans le \og grading \fg{} par patch~\cite{coupe2012scoring,nguyen2021deep}. Tout le modèle est ensuite entraîné de bout en bout, CNN compris, avec AdamW. Seules les $k$ zones gardées passent dans le CNN, ce qui tient dans la mémoire du GPU. Dans chaque étape, l'entraînement s'arrête quand la validation ne progresse plus, et nous gardons l'epoch de meilleure validation (pour le modèle complet, BA4, mesurée sur la tête \og avec \fg{}). Les réglages sont dans le tableau~\ref{tab:hyper}.
 
@@ -350,7 +350,7 @@ Pour mesurer l'importance des $k$ zones gardées, nous utilisons dix méthodes p
 
 \paragraph{Contrôle aléatoire.}\label{sec:verif} Les méthodes au voxel (9 et 10) multiplient par l'écart de l'IRM à la référence. Leur carte peut donc surtout ressembler à l'IRM au lieu de montrer ce que le modèle a appris~\cite{adebayo2020sanity}. Nous recalculons la carte IG avec un modèle aux poids réinitialisés, qui n'a rien appris : plus elle ressemble à la vraie, moins elle nous apprend sur le modèle. Nous faisons de même pour le classement par zones de l'occlusion, de l'IG sur les vecteurs et du gradient $\times$ poids.
 
-\paragraph{AUC par zone (grading).} Nous mesurons aussi ce que chaque zone permet de prédire seule. La tête du pré-entraînement du CNN, qui prédit la classe à partir du vecteur d'une zone, est appliquée aux vecteurs du CNN final et donne l'AUC de chaque zone en validation, comme le grading par patch~\cite{coupe2012scoring,nguyen2021deep}. Cette tête ne sert pas dans le modèle final, et ce n'est donc pas une explication du modèle final, mais une mesure de l'information que porte chaque zone, que nous comparons au consensus.
+\paragraph{AUC par zone (grading).}\label{sec:grading_m} Nous mesurons aussi ce que chaque zone permet de prédire seule. La tête du pré-entraînement du CNN, qui prédit la classe à partir du vecteur d'une zone, est appliquée aux vecteurs du CNN final et donne l'AUC de chaque zone en validation, comme le grading par patch~\cite{coupe2012scoring,nguyen2021deep}. Cette tête ne sert pas dans le modèle final, et ce n'est donc pas une explication du modèle final, mais une mesure de l'information que porte chaque zone, que nous comparons au consensus.
 
 \paragraph{Délétion sans réentraînement.} Pour savoir si le modèle final se sert des zones de consensus, nous les lui retirons une à une, sans le réentraîner, et suivons la baisse de performance au test. Nous la comparons à celle obtenue en retirant des zones au hasard \modif{(vingt tirages parmi les zones gardées en validation)} ou dans l'ordre des $|d|$. Une zone est retirée de deux façons : son poids de sélection est mis à zéro, et une autre zone prend sa place, ou son vecteur est remplacé par le vecteur moyen de l'entraînement.
 
@@ -370,7 +370,7 @@ Méthode & Entrée & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA\,$\uparrow$ & AUC\,$\
 \midrule
 \quad SVM~\cite{wen2020convolutional} & cerveau entier & 0,81 & 0,87 & 0,55 & 0,57 & -- & -- \\
 \quad CNN 3D~\cite{wen2020convolutional} & cerveau entier & 0,85 & 0,90 & 0,61 & 0,62 & -- & -- \\
-\quad CNN 3D~\cite{wen2020convolutional} & hippocampes & \underline{0,87} & 0,93 & \underline{0,66} & \textbf{0,74} & -- & -- \\
+\quad CNN 3D~\cite{wen2020convolutional} & hippocampes & \textbf{0,87} & 0,93 & \underline{0,66} & \textbf{0,74} & -- & -- \\
 \quad Deep ordinal ranking~\cite{li2017deep} & hippocampes & -- & -- & 0,64 & 0,70 & 0,47 & \textbf{0,69} \\
 \quad HOPE~\cite{wang2024hope} & cerveau entier & 0,76 & 0,85 & 0,59 & 0,63 & 0,39 & 0,58 \\
 \quad AXIAL~\cite{lozupone2026axial} & coupes axiales & 0,84 & \textbf{0,95} & 0,65 & 0,68 & -- & -- \\
@@ -380,9 +380,9 @@ Méthode & Entrée & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA\,$\uparrow$ & AUC\,$\
 \quad DenseNet-121 3D~\cite{huang2017densely} & cerveau entier & 0,66 & 0,91 & 0,65 & 0,65 & -- & -- \\
 \quad régression logistique & âge, sexe & 0,47 & 0,51 & 0,49 & 0,49 & 0,28 & 0,02 \\
 \quad régression logistique & mesures des 113 zones, âge, sexe & 0,81 & 0,88 & 0,61 & 0,65 & 0,38 & 0,50 \\
-\rowcolor{gray!12}\quad \textbf{Notre modèle}, tête \og sans \fg{} & 24 zones parmi 113 & \textbf{0,88} & \underline{0,94} & \underline{0,66} & \underline{0,72} & \underline{0,48} & 0,67 \\
+\rowcolor{gray!12}\quad \textbf{Notre modèle}, tête \og sans \fg{} & 24 zones parmi 113 & \underline{0,86} & 0,93 & 0,65 & \underline{0,71} & \underline{0,48} & \underline{0,66} \\
 \midrule
-\rowcolor{gray!12}\quad \textbf{Notre modèle}, tête \og avec \fg{} & 24 zones parmi 113, âge, sexe & \textbf{0,88} & \textbf{0,95} & \textbf{0,68} & \underline{0,72} & \textbf{0,49} & \underline{0,68} \\
+\rowcolor{gray!12}\quad \textbf{Notre modèle}, tête \og avec \fg{} & 24 zones parmi 113, âge, sexe & \textbf{0,87} & \underline{0,94} & \textbf{0,67} & \underline{0,71} & \textbf{0,49} & \underline{0,66} \\
 \bottomrule
 \end{tabular}
 \caption{Résultats au test, toutes les méthodes étant réentraînées sur notre découpage. Nous : modèle à quatre stades, évalué aussi sur les sujets CN et AD (section~\ref{sec:donnees}), moyenne de 5 seeds. Méthodes de référence : une seed, réglages de leurs articles (annexe~C.1). Régressions logistiques : moyenne des 5 folds. Gras : le meilleur, souligné : le deuxième, sans écart significatif. IC à 95~\% par bootstrap : environ $\pm$0,07 en BA et $\pm$0,05 en AUC CN/AD, $\pm$0,12 en sMCI/pMCI, $\pm$0,08 en BA4 et $\pm$0,10 en kappa. $\uparrow$ : plus haut est mieux, -- : tâche non traitée.}
@@ -397,30 +397,30 @@ Méthode & Entrée & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA\,$\uparrow$ & AUC\,$\
 Le tableau~\ref{tab:sota} compare nos résultats à des méthodes de référence réentraînées sur les mêmes sujets et le même découpage. Les chiffres publiés viennent d'autres sujets d'ADNI et d'autres découpages, souvent avec des fuites de données entre entraînement et test~\cite{wen2020convolutional}, et nous ne nous y comparons pas.
 
 
-\paragraph{CN contre AD.} Sur cinq seeds, le modèle obtient en CN contre AD une AUC de 0,947 $\pm$ 0,002 et une BA de 0,879 $\pm$ 0,009 avec la tête \og avec \fg{}. Avec l'image seule, comme les méthodes de référence, la tête \og sans \fg{} obtient 0,936 et 0,877. C'est mieux que HOPE (BA 0,76, AUC 0,85) et au niveau du CNN de Wen \etal sur les deux hippocampes (BA 0,87, AUC 0,93). AXIAL a la même AUC (0,95) mais une BA plus faible (0,84), avec plus de fausses alertes (spécificité 0,76). En CN/AD, l'hippocampe suffit presque, et c'est aussi une des zones de consensus de notre modèle (section~\ref{sec:zones}).
+\paragraph{CN contre AD.} Sur cinq seeds, le modèle obtient en CN contre AD une AUC de 0,943 $\pm$ 0,006 et une BA de 0,870 $\pm$ 0,011 avec la tête \og avec \fg{}. Avec l'image seule, comme les méthodes de référence, la tête \og sans \fg{} obtient 0,933 et 0,861. C'est mieux que HOPE (BA 0,76, AUC 0,85) et au niveau du CNN de Wen \etal sur les deux hippocampes (BA 0,87, AUC 0,93). AXIAL a une AUC un peu plus haute (0,95) mais une BA plus faible (0,84), avec plus de fausses alertes (spécificité 0,76). En CN/AD, l'hippocampe suffit presque, et c'est aussi une des zones de consensus de notre modèle (section~\ref{sec:zones}).
 
 \begin{figure}[b]
 \centering
 \resizebox{\columnwidth}{!}{\input{figures/seuils.tex}}
 \caption{Score de gravité $s$ de chaque patient du test pour le modèle à quatre stades
 (seed 42, moyenne des cinq folds), rangé par stade réel, et les trois seuils appris. La classe
-prédite est le nombre de seuils dépassés.}
+prédite est le nombre de seuils dépassés. \jaune{Ancien modèle, à refaire.}}
 \label{fig:seuils}
 \end{figure}
 
-\paragraph{Quatre stades.} Le modèle à quatre stades obtient au test une BA4 de 0,494 $\pm$ 0,006 et un kappa de 0,679 $\pm$ 0,003, au niveau du classement ordinal de Li \etal~\cite{li2017deep} réentraîné sur notre découpage (BA4 0,47, kappa 0,69), y compris avec l'image seule (0,481 et 0,666). Ses prédictions sont exactes ou à un stade près dans 88~\% des cas (moyenne des cinq seeds, 86~\% pour la seed 42) (74~\% en prédisant toujours sMCI). Le stade attendu, somme des trois probabilités de dépasser un seuil, croît avec le stade (CN 0,85, sMCI 1,36, pMCI 1,93, AD 2,25 sur 3), mais les distributions se recouvrent (figure~\ref{fig:seuils}) : le modèle ne trouve pas dans l'IRM de frontière nette entre un sMCI et un pMCI. Les quatre stades semblent donc suivre une même échelle. La plupart des erreurs restent entre stades voisins, et les sMCI sont le stade le plus mal reconnu, 5 sur 26 pour la seed 42 (figure~\ref{fig:confusion} en annexe).
+\paragraph{Quatre stades.} Le modèle à quatre stades obtient au test une BA4 de 0,487 $\pm$ 0,013 et un kappa de 0,662 $\pm$ 0,012, au niveau du classement ordinal de Li \etal~\cite{li2017deep} réentraîné sur notre découpage (BA4 0,47, kappa 0,69), y compris avec l'image seule (0,480 et 0,659). Ses prédictions sont exactes ou à un stade près dans 87~\% des cas (moyenne des cinq seeds, 88~\% pour la seed 42) (74~\% en prédisant toujours sMCI). Le stade attendu, somme des trois probabilités de dépasser un seuil, croît avec le stade (CN 0,88, sMCI 1,39, pMCI 1,92, AD 2,24 sur 3), mais les distributions se recouvrent (figure~\ref{fig:seuils}) : le modèle ne trouve pas dans l'IRM de frontière nette entre un sMCI et un pMCI. Les quatre stades semblent donc suivre une même échelle. La plupart des erreurs restent entre stades voisins, et les sMCI sont le stade le plus mal reconnu, 6 sur 26 pour la seed 42 (figure~\ref{fig:confusion} en annexe).
 
 
 
-\paragraph{sMCI contre pMCI.}\label{sec:mci} Prédire si un patient MCI va évoluer est la question la plus utile en pratique, et la plus difficile. Sur les 60 MCI du test (26 sMCI, 34 pMCI), le modèle à quatre stades prédit pMCI s'il classe le patient en pMCI ou en AD (tableau~\ref{tab:mci} en annexe). Il obtient une BA de 0,68 et une AUC de 0,72 (0,66 et 0,72 avec l'image seule). Le CNN de Wen \etal sur les hippocampes a une BA proche (0,66) et une meilleure AUC (0,74). AXIAL et HOPE restent en dessous, avec des écarts que le test, petit, ne permet pas d'établir. Le modèle à quatre stades reconnaît bien les pMCI (sensibilité 0,81) mais classe trop de sMCI comme malades (spécificité 0,55).
+\paragraph{sMCI contre pMCI.}\label{sec:mci} Prédire si un patient MCI va évoluer est la question la plus utile en pratique, et la plus difficile. Sur les 60 MCI du test (26 sMCI, 34 pMCI), le modèle à quatre stades prédit pMCI s'il classe le patient en pMCI ou en AD (tableau~\ref{tab:mci} en annexe). Il obtient une BA de 0,67 et une AUC de 0,71 (0,65 et 0,71 avec l'image seule). Le CNN de Wen \etal sur les hippocampes a une BA proche (0,66) et une meilleure AUC (0,74). AXIAL et HOPE restent en dessous, avec des écarts que le test, petit, ne permet pas d'établir. Le modèle à quatre stades reconnaît bien les pMCI (sensibilité 0,80) mais classe trop de sMCI comme malades (spécificité 0,53).
 
-\paragraph{Comparaison aux méthodes de référence.} Aucune méthode ne domine partout. AXIAL a la meilleure AUC CN/AD, le CNN sur les hippocampes la meilleure AUC sMCI/pMCI, Li \etal le meilleur kappa, et notre modèle la meilleure BA sMCI/pMCI et la meilleure BA4. Un bootstrap apparié sur les sujets du test, avec correction de Holm, ne trouve aucun écart significatif avec le SVM~\cite{wen2020convolutional} (seule référence dont nous avions gardé les prédictions). Contre la régression logistique sur les mesures des zones, que nous avons entraînée nous-mêmes, seul le kappa est significativement meilleur (+0,18). Une régression sur l'âge et le sexe seuls reste au niveau du hasard. Les écarts restent petits face à la taille du test (84 sujets en CN/AD, 144 en quatre stades, intervalle de confiance d'environ $\pm 0{,}08$ sur la BA, et 60 MCI). Les méthodes de référence n'ont qu'une seed et gardent les réglages de leurs articles, et certaines sont sans doute moins bien réglées qu'à l'origine, comme le DenseNet ou HOPE (annexe~C.1).
+\paragraph{Comparaison aux méthodes de référence.} Aucune méthode ne domine partout. AXIAL a la meilleure AUC CN/AD, le CNN sur les hippocampes la meilleure AUC sMCI/pMCI, Li \etal le meilleur kappa, et notre modèle la meilleure BA sMCI/pMCI et la meilleure BA4. Un bootstrap apparié sur les sujets du test, avec correction de Holm, ne trouve \jaune{aucun} écart significatif avec le SVM~\cite{wen2020convolutional} (seule référence dont nous avions gardé les prédictions). Contre la régression logistique sur les mesures des zones, que nous avons entraînée nous-mêmes, seul le kappa est significativement meilleur (\jaune{+0,16}). Une régression sur l'âge et le sexe seuls reste au niveau du hasard. Les écarts restent petits face à la taille du test (84 sujets en CN/AD, 144 en quatre stades, intervalle de confiance d'environ $\pm 0{,}08$ sur la BA, et 60 MCI). Les méthodes de référence n'ont qu'une seed et gardent les réglages de leurs articles, et certaines sont sans doute moins bien réglées qu'à l'origine, comme le DenseNet ou HOPE (annexe~C.1).
 
 \subsection{Étude d'ablation}
 \label{sec:ablation}
 
 
-Nous changeons une partie du modèle à la fois et réentraînons tout le reste comme le modèle final, avec cinq seeds (tableau~\ref{tab:ablation}). Le \emph{CNN seul} moyenne les prédictions de ses têtes par zone, sans sélecteur ni transformer. \emph{Sans transformer}, les zones gardées sont simplement moyennées. \emph{Une seule tête} garde seulement la tête \og avec \fg{}. Le \emph{sélecteur sans a priori} part de poids tirés au hasard, sans les scores des cartes. Avec le \emph{grading}, le score de chaque zone vient de sa seule AUC (section~\ref{sec:verif}). Sur la seed 42, avec les scores des zones recalculés par fold, une tête softmax à quatre classes donne une BA4 de 0,480 et un kappa de 0,654, et les mêmes $k$ zones pour tous les patients (les mieux notées par les cartes, sans MLP) 0,482 et 0,657, contre 0,509 et 0,678 pour le modèle complet. En CN/AD, ces $k$ zones fixes font aussi bien que le sélecteur (AUC 0,935 contre 0,924). Un modèle entraîné seulement sur CN et AD fait un peu moins bien en CN/AD (AUC 0,929, BA 0,869) et nettement moins bien sur les MCI, qu'il n'a jamais vus (AUC sMCI/pMCI 0,66). Nous faisons aussi varier $k$. Sur la validation, les quatre valeurs de $k$ se valent en CN/AD (AUC 0,917 à 0,922, écart-type 0,001 à 0,007), et $k = 16$ fait un peu mieux que $k = 24$ en quatre stades (BA4 0,498 contre 0,488, écart-type 0,007 et 0,008). Garder les 113 zones demanderait un calcul bien plus long.
+Nous changeons une partie du modèle à la fois et réentraînons tout le reste comme le modèle final, avec deux seeds (42 et 1), puis comparons au modèle final des mêmes seeds (tableau~\ref{tab:ablation}). Le \emph{CNN seul} moyenne les prédictions de ses têtes par zone, sans sélecteur ni transformer. \emph{Sans transformer}, les zones gardées sont simplement moyennées. \emph{Une seule tête} garde seulement la tête \og avec \fg{}, et la \emph{tête softmax} prédit les quatre classes sans tenir compte de leur ordre. Le \emph{sélecteur sans a priori} part de poids tirés au hasard, sans les scores des cartes, et le sélecteur \emph{sans le score littérature} perd cette entrée. Avec le \emph{grading}, le score de chaque zone vient de sa seule AUC (section~\ref{sec:grading_m}). Avec les \emph{mêmes $k$ zones pour tous}, le modèle garde les zones les mieux notées par les cartes, sans MLP. Le dernier modèle n'est entraîné que sur CN et AD et ne voit jamais de MCI. Nous faisons aussi varier $k$. Sur la validation, $k = 16$ fait à peine mieux que $k = 24$ (BA4 0,500 contre 0,497, seeds 42 et 1), et nous gardons $k = 24$, la valeur de toutes les autres variantes. Garder les 113 zones demanderait un calcul bien plus long.
 
 
 % tableau de l'ablation : source placée ici pour qu'il tombe après le début de la 6.2
@@ -434,37 +434,41 @@ Nous changeons une partie du modèle à la fois et réentraînons tout le reste 
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
  & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA\,$\uparrow$ & AUC\,$\uparrow$ & BA4\,$\uparrow$ & kappa\,$\uparrow$ \\
 \midrule
-\rowcolor{gray!12}modèle final ($k=16$ en CN/AD, $24$ en 4 stades)  & 0,869{\scriptsize\,$\pm$0,007} & \textbf{0,929}{\scriptsize\,$\pm$0,005} & \underline{0,679}{\scriptsize\,$\pm$0,013} & \textbf{0,716}{\scriptsize\,$\pm$0,004} & \underline{0,494}{\scriptsize\,$\pm$0,006} & \textbf{0,679}{\scriptsize\,$\pm$0,003} \\
+\rowcolor{gray!12}modèle final ($k=24$) & 0,874 & \textbf{0,948} & \textbf{0,696} & 0,709 & \textbf{0,496} & \underline{0,668} \\
 \midrule
-CNN seul : ni sélecteur ni transformer & 0,757 & 0,831 & 0,548 & 0,629 & 0,278 & 0,330 \\
-sans transformer : moyenne des zones gardées & \textbf{0,879} & 0,924 & 0,609 & \underline{0,705} & 0,443 & 0,664 \\
-une seule tête (sans la tête « sans ») & \underline{0,874} & 0,921 & \textbf{0,695} & 0,702 & \textbf{0,498} & \underline{0,674} \\
-sélecteur sans a priori de départ & 0,824 & 0,896 & 0,590 & 0,654 & 0,403 & 0,580 \\
-scores des zones tirés du grading & 0,864 & 0,924 & 0,618 & 0,685 & 0,454 & 0,659 \\
+CNN seul : ni sélecteur ni transformer & \jaune{???} & \jaune{???} & \jaune{???} & \jaune{???} & \jaune{???} & \jaune{???} \\
+sans transformer : moyenne des zones gardées & \jaune{0,893} & \jaune{0,948} & \jaune{0,622} & \jaune{0,709} & \jaune{0,452} & \jaune{0,670} \\
+une seule tête (sans la tête « sans ») & \textbf{0,883} & \underline{0,943} & 0,649 & \textbf{0,716} & 0,486 & \textbf{0,672} \\
+tête softmax à quatre classes & 0,870 & 0,939 & 0,654 & 0,702 & 0,452 & 0,641 \\
 \midrule
-$k=8$ & 0,871 & 0,920 & 0,644 & 0,704 & 0,478 & 0,653 \\
-$k=16$ & 0,869 & \textbf{0,929} & 0,636 & 0,702 & 0,482 & 0,669 \\
-$k=24$ & 0,869 & 0,921 & \underline{0,679} & \textbf{0,716} & \underline{0,494} & \textbf{0,679} \\
-$k=48$ & 0,872 & \underline{0,927} & 0,632 & 0,696 & 0,474 & 0,652 \\
+sélecteur sans a priori de départ & 0,844 & 0,907 & 0,584 & 0,671 & 0,392 & 0,599 \\
+sélecteur sans le score littérature & 0,870 & \underline{0,943} & 0,622 & 0,707 & 0,468 & 0,657 \\
+scores des zones tirés du grading & 0,880 & 0,942 & 0,619 & 0,678 & 0,437 & 0,639 \\
+mêmes $k$ zones pour tous, sans MLP & 0,874 & 0,937 & 0,657 & \underline{0,711} & 0,480 & 0,662 \\
 \midrule
-CNN gelé après son entraînement seul & 0,858 & 0,915 & 0,652 & 0,693 & 0,455 & 0,646 \\
-tout depuis zéro, sans pré-entraîner le CNN & 0,850 & 0,916 & 0,595 & 0,648 & 0,316 & 0,420 \\
+$k=8$ & 0,874 & 0,931 & \underline{0,683} & 0,710 & \underline{0,490} & 0,661 \\
+$k=16$ & \textbf{0,883} & 0,939 & 0,649 & 0,706 & 0,471 & 0,664 \\
+$k=48$ & \underline{0,881} & 0,932 & 0,634 & 0,686 & 0,467 & 0,647 \\
+\midrule
+CNN gelé après son entraînement seul & 0,874 & 0,940 & 0,678 & 0,691 & 0,461 & 0,643 \\
+tout depuis zéro, sans pré-entraîner le CNN & 0,827 & 0,914 & 0,624 & 0,632 & 0,315 & 0,406 \\
+modèle entraîné seulement sur CN et AD & 0,858 & 0,929 & \jaune{???} & \jaune{???} & -- & -- \\
 \bottomrule
 \end{tabular}
-\caption{Ablation au test : chaque ligne change une partie du modèle final (première ligne), tout le reste entraîné comme lui. Moyenne de cinq seeds, sauf le CNN seul (un seul modèle). En gras : le meilleur de chaque colonne, souligné : le deuxième, sans que les écarts soient significatifs. Sélecteur sans a priori, $k=48$ et entraînement depuis zéro : CNN passé par paquets de 4 patients, ce qui change aussi sa BatchNorm. Colonnes CN/AD : modèles entraînés seulement sur CN et AD ($k=16$).}
+\caption{Ablation au test, tête \og avec \fg{} : chaque ligne change une partie du modèle final (première ligne), tout le reste entraîné comme lui. Moyenne des seeds 42 et 1 (cinq seeds au tableau~\ref{tab:sota}). Colonnes CN/AD : score $s$, et stade prédit pMCI ou AD compté comme AD. En gras le meilleur, souligné le deuxième, sans test statistique. Sans a priori, $k=48$ et depuis zéro : CNN passé par paquets de 4 patients, ce qui change aussi sa BatchNorm.}
 \label{tab:ablation}
 \end{table*}
 
-Aucune variante ne fait significativement mieux que le modèle final (test de Welch sur les seeds, $p < 0{,}05$, sans correction pour les comparaisons multiples). Quand une variante gagne sur une colonne, l'écart reste dans la variation entre seeds (annexe~C.1).
+Avec deux seeds, nous ne faisons pas de test statistique. L'écart-type du modèle final entre ses cinq seeds donne l'ordre de la variation : 0,011 en BA CN/AD, 0,040 en BA sMCI/pMCI, 0,013 en BA4 et 0,012 en kappa. Un écart plus petit n'est pas établi (annexe~C.1).
 
 
-Deux parties comptent nettement. Sans pré-entraîner le CNN, le kappa perd 0,26 et la BA4 0,18. Sans sélecteur (CNN seul), la BA4 perd 0,22, et sans son a priori le kappa perd 0,10. Pour ces trois variantes, d'autres choses changent aussi (légende du tableau~\ref{tab:ablation}). Sans transformer, la BA sMCI/pMCI perd 0,07 et la BA4 0,05, alors que les résultats CN/AD ne bougent presque pas, sans que ces écarts soient établis (annexe~C.1). Les autres changements coûtent moins. Les scores du grading font perdre 0,06 de BA sMCI/pMCI, geler le CNN 0,04 de BA4, et les autres valeurs de $k$ quelques centièmes au plus. La tête \og sans \fg{} fait gagner un peu en AUC sMCI/pMCI. Enfin, des seuils fixés après coup sur la validation ne font pas mieux que les seuils appris (annexe~C.1).
+Deux parties comptent nettement. Sans pré-entraîner le CNN, le kappa perd 0,26 et la BA4 0,18. Sans a priori, le sélecteur fait perdre 0,10 de BA4 et 0,07 de kappa, et le CNN seul \jaune{???}. Pour ces variantes, d'autres choses changent aussi (légende du tableau~\ref{tab:ablation}). Le grading, la tête softmax, le CNN gelé et le retrait du score littérature coûtent de 0,03 à 0,06 de BA4. Sans transformer, la BA4 perd \jaune{0,04} et la BA sMCI/pMCI \jaune{0,07}, alors que les résultats CN/AD ne bougent pas. Une seule tête et les mêmes $k$ zones pour tous restent dans la variation entre seeds, et les autres valeurs de $k$ coûtent jusqu'à 0,03 de BA4. Le modèle entraîné seulement sur CN et AD fait un peu moins bien en CN/AD (AUC 0,929 contre 0,948) : voir les MCI aide aussi à séparer CN et AD. Enfin, des seuils fixés après coup sur la validation ne font pas mieux que les seuils appris (annexe~C.1).
 
 \subsection{Zones qui portent la décision}\label{sec:zones}
 
 
 
-Le modèle a \jaune{dix} zones de consensus (figure~\ref{fig:consensus}) : les deux hippocampes, les deux amygdales, les deux gyrus parahippocampiques antérieurs (juste à côté de l'hippocampe), le planum polare des deux côtés (face supérieure du lobe temporal), le planum temporale droit et le fusiforme temporo-occipital gauche (face inférieure du lobe temporal). Les hippocampes, les amygdales et les gyrus parahippocampiques font partie des régions citées par les études d'explicabilité sur ADNI~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}, mais ces études fixent aussi le score littérature donné au sélecteur, qui a pu les favoriser. Ce score pèse beaucoup. Avec le sélecteur sans a priori de l'ablation, le consensus ne contient plus ni l'hippocampe ni le gyrus parahippocampique, seules les amygdales restent, et le modèle est moins bon (kappa \jaune{0,58}). Le consensus du modèle final dépend donc fortement de l'a priori du sélecteur. Le planum polare, lui, a un score littérature nul. Son importance pourrait venir en partie du liquide de la grande fente voisine, qui sépare le lobe temporal du lobe frontal, visible dans le canal \og IRM autour \fg{}, une hypothèse que nous n'avons pas testée.
+Le modèle a \jaune{dix} zones de consensus (figure~\ref{fig:consensus}) : les deux hippocampes, les deux amygdales, les deux gyrus parahippocampiques antérieurs (juste à côté de l'hippocampe), le planum polare des deux côtés (face supérieure du lobe temporal), le planum temporale droit et le fusiforme temporo-occipital gauche (face inférieure du lobe temporal). Les hippocampes, les amygdales et les gyrus parahippocampiques font partie des régions citées par les études d'explicabilité sur ADNI~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}, mais ces études fixent aussi le score littérature donné au sélecteur, qui a pu les favoriser. Ce score pèse beaucoup. Avec le sélecteur sans a priori de l'ablation, le consensus ne contient plus ni l'hippocampe ni le gyrus parahippocampique, seules les amygdales restent, et le modèle est moins bon (kappa 0,60 contre 0,67, seeds 42 et 1). Le consensus du modèle final dépend donc fortement de l'a priori du sélecteur. Le planum polare, lui, a un score littérature nul. Son importance pourrait venir en partie du liquide de la grande fente voisine, qui sépare le lobe temporal du lobe frontal, visible dans le canal \og IRM autour \fg{}, une hypothèse que nous n'avons pas testée.
 
 
 \begin{figure}[t]
@@ -501,7 +505,7 @@ L'AUC de chaque zone seule s'accorde avec le consensus (annexe~C.2).\label{sec:g
 
 \section{Conclusion}\label{sec:discussion}
 
-Nous avons construit une architecture qui découpe le cerveau en 113 zones anatomiques, en garde $k$ par patient et les combine par un transformer. Sur cinq seeds, elle sépare CN et AD (AUC 0,947) et classe les quatre stades (kappa 0,68) au niveau des méthodes de référence réentraînées sur le même découpage, mais le pronostic des MCI reste le point faible (BA 0,68). Les méthodes d'explicabilité désignent surtout l'hippocampe, l'amygdale, le gyrus parahippocampique et le planum polare, en partie parce que l'a priori du sélecteur favorise les trois premières, et le modèle final se sert de ces zones (délétion), sans que le test avec réentraînement permette de conclure. Notre apport tient surtout aux quatre stades ordonnés et à une décision expliquée par zones nommées. Ce n'est pas un outil clinique, car il n'a été validé ni sur d'autres données ni pour la fiabilité de ses probabilités. Les prochaines étapes sont un sélecteur dont l'a priori ne vient pas de la littérature, les scores cognitifs et les examens de suivi pour le pronostic, et un nombre de zones propre à chaque patient.
+Nous avons construit une architecture qui découpe le cerveau en 113 zones anatomiques, en garde $k$ par patient et les combine par un transformer. Sur cinq seeds, elle sépare CN et AD (AUC 0,943) et classe les quatre stades (kappa 0,66) au niveau des méthodes de référence réentraînées sur le même découpage, mais le pronostic des MCI reste le point faible (BA 0,67). Les méthodes d'explicabilité désignent surtout l'hippocampe, l'amygdale, le gyrus parahippocampique et le planum polare, en partie parce que l'a priori du sélecteur favorise les trois premières, et le modèle final se sert de ces zones (délétion), sans que le test avec réentraînement permette de conclure. Notre apport tient surtout aux quatre stades ordonnés et à une décision expliquée par zones nommées. Ce n'est pas un outil clinique, car il n'a été validé ni sur d'autres données ni pour la fiabilité de ses probabilités. Les prochaines étapes sont de voir quelles zones de consensus restent sans le score littérature, les scores cognitifs et les examens de suivi pour le pronostic, et un nombre de zones propre à chaque patient.
 
 {
     \small
@@ -621,8 +625,8 @@ Pour 9 et 10, la valeur d'une zone est la somme sur son cube, canal \og IRM auto
 \toprule
 4 stades & AUC\,$\uparrow$ & BA\,$\uparrow$ & sens.\,$\uparrow$ & spéc.\,$\uparrow$ \\
 \midrule
-seed 42 & 0,713 {\scriptsize[0,57 ; 0,84]} & 0,676 {\scriptsize[0,56 ; 0,79]} & 0,85 & 0,50 \\
-5 seeds & 0,716 $\pm$ 0,004 & 0,679 $\pm$ 0,013 & 0,81 & 0,55 \\
+seed 42 & 0,701 {\scriptsize[0,56 ; 0,84]} & 0,710 {\scriptsize[0,60 ; 0,82]} & 0,88 & 0,54 \\
+5 seeds & 0,705 $\pm$ 0,008 & 0,665 $\pm$ 0,040 & 0,80 & 0,53 \\
 \bottomrule
 \end{tabular}
 \caption{sMCI contre pMCI sur les 60 MCI du test, avec le modèle à quatre stades (pMCI si le stade prédit est pMCI ou AD). Seed 42 avec IC à 95~\%, puis moyenne $\pm$ écart-type sur cinq seeds. $\uparrow$ : plus haut est mieux.}
@@ -639,7 +643,7 @@ seed 42 & 0,713 {\scriptsize[0,57 ; 0,84]} & 0,676 {\scriptsize[0,56 ; 0,79]} & 
     \node[font=\small] at (\j,0.75) {\lab};
   \node[font=\small\bfseries] at (1.5,1.35) {stade prédit};
   \node[font=\small\bfseries, rotate=90] at (-2.0,-1.5) {vrai stade};
-  \foreach \row/\n [count=\i from 0] in {{28,10,7,1}/46,{8,5,7,6}/26,{3,2,14,15}/34,{1,2,5,30}/38} {
+  \foreach \row/\n [count=\i from 0] in {{26,12,7,1}/46,{8,6,7,5}/26,{2,2,18,12}/34,{1,2,8,27}/38} {
     \foreach \v [count=\j from 0] in \row {
       \pgfmathsetmacro{\pc}{100*\v/\n}
       \pgfmathsetmacro{\op}{min(\pc*1.3,100)}
@@ -656,9 +660,9 @@ nombre de sujets et la part du vrai stade. La couleur suit cette part.}
 \label{fig:confusion}
 \end{figure}
 
-\paragraph{Écarts de l'ablation.} Quand une variante plus simple dépasse le modèle final sur une colonne du tableau~\ref{tab:ablation}, comme la BA sMCI/pMCI avec une seule tête (\jaune{$+0{,}016$}), l'écart reste dans la variation entre seeds : le modèle final va de \jaune{0,656 à 0,696} en BA sMCI/pMCI. Il en va de même pour les baisses sans transformer. Le test est petit : avec 26 sMCI et 34 pMCI, un patient mal classé de plus change cette BA de 1,5 à 2 points. La BA est aussi prise au seuil fixe de 0,5, alors que l'AUC ne dépend d'aucun seuil. Enfin, la tête \og sans \fg{} apporte ce que ces chiffres ne mesurent pas : elle prédit quand l'âge et le sexe manquent.
+\paragraph{Écarts de l'ablation.} Quand une variante plus simple dépasse le modèle final sur une colonne du tableau~\ref{tab:ablation}, comme la BA CN/AD avec une seule tête ou $k=16$ ($+0{,}009$), l'écart reste dans la variation entre seeds. Le test est petit : avec 26 sMCI et 34 pMCI, un patient mal classé de plus change la BA sMCI/pMCI de 1,5 à 2 points. La BA est aussi prise au seuil fixe de 0,5, alors que l'AUC ne dépend d'aucun seuil. Enfin, la tête \og sans \fg{} apporte ce que ces chiffres ne mesurent pas : elle prédit quand l'âge et le sexe manquent.
 
-\paragraph{Choisir les seuils.} Nous gardons les scores $s$ du modèle final et remplaçons ses seuils par d'autres, choisis fold par fold sur la validation, puis mesurons le test (tableau~\ref{tab:seuils}). Maximiser la BA4 ou le kappa de validation s'ajuste trop à la validation, avec une trentaine de sujets par fold et par stade. Retrouver les proportions des stades donne un résultat proche des seuils appris. À agrégation égale (lignes \og vote \fg{}), les seuils appris ne font pas mieux, et l'avance de la première ligne vient surtout de la moyenne des probabilités. Les seuils appris bougent à peine de leurs valeurs de départ, et c'est le score qui s'adapte (figure~\ref{fig:seuils}). Réentraîner avec les seuils gelés à ces valeurs (cinq seeds) donne une BA4 de 0,497 $\pm$ 0,015 et un kappa de 0,673 $\pm$ 0,006, contre 0,494 $\pm$ 0,006 et 0,679 $\pm$ 0,004 : apprendre les seuils ne change rien de mesurable.
+\paragraph{Choisir les seuils.} Nous gardons les scores $s$ du modèle final et remplaçons ses seuils par d'autres, choisis fold par fold sur la validation, puis mesurons le test (tableau~\ref{tab:seuils}). Maximiser la BA4 ou le kappa de validation s'ajuste trop à la validation, avec une trentaine de sujets par fold et par stade. Retrouver les proportions des stades donne un résultat proche des seuils appris. À agrégation égale (lignes \og vote \fg{}), les seuils appris ne font pas mieux, et l'avance de la première ligne vient surtout de la moyenne des probabilités. Les seuils appris bougent à peine de leurs valeurs de départ, et c'est le score qui s'adapte (figure~\ref{fig:seuils}). Réentraîner avec les seuils gelés à ces valeurs (cinq seeds) donne une BA4 de \jaune{0,497 $\pm$ 0,015} et un kappa de \jaune{0,673 $\pm$ 0,006}, contre 0,487 $\pm$ 0,013 et 0,662 $\pm$ 0,012 avec les seuils appris : apprendre les seuils ne change rien de mesurable.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -674,7 +678,7 @@ max. du kappa de validation, vote & 0,473 $\pm$ 0,019 & 0,653 $\pm$ 0,018 \\
 proportions des stades, vote & 0,486 $\pm$ 0,015 & 0,674 $\pm$ 0,003 \\
 \bottomrule
 \end{tabular}
-\caption{Choix des trois seuils sur les mêmes scores, test, cinq seeds (écart-type avec $n-1$). En gras le meilleur, sans écart significatif. \og Vote \fg{} : les cinq folds votent pour une classe au lieu de moyenner les probabilités. Seules les lignes \og vote \fg{} se comparent entre elles.}
+\caption{Choix des trois seuils sur les mêmes scores, test, cinq seeds (écart-type avec $n-1$). En gras le meilleur, sans écart significatif. \og Vote \fg{} : les cinq folds votent pour une classe au lieu de moyenner les probabilités. Seules les lignes \og vote \fg{} se comparent entre elles. \jaune{Ancien modèle, à refaire.}}
 \label{tab:seuils}
 \end{table}
 
@@ -700,7 +704,7 @@ cartes, hors zones de consensus & $+0{,}000$ & $-0{,}008$ & $-0{,}017$ \\
 \label{tab:testfort}
 \end{table}
 
-\textbf{Robustesse du consensus.} Les zones de consensus ne changent pas avec un seul vote par famille de méthodes ou sans les méthodes au voxel. Un seuil de 100~\% en garde cinq en quatre stades, un seuil de 50~\% en ajoute trois. En moyenne, chaque méthode de 4 à 10 a un accord de \jaune{0,75} à \jaune{0,88} avec les autres, la permutation, bruitée, étant la plus en retrait (figure~\ref{fig:accord}).
+\textbf{Robustesse du consensus.} Les zones de consensus ne changent pas avec un seul vote par famille de méthodes ou sans les méthodes au voxel. Un seuil de 100~\% en garde \jaune{cinq}, un seuil de 50~\% en ajoute \jaune{trois}. En moyenne, chaque méthode de 4 à 10 a un accord de \jaune{0,75} à \jaune{0,88} avec les autres, la permutation, bruitée, étant la plus en retrait (figure~\ref{fig:accord}).
 
 \begin{figure}[t]
 \centering
@@ -713,13 +717,13 @@ cartes, hors zones de consensus & $+0{,}000$ & $-0{,}008$ & $-0{,}017$ \\
 \centering
 \includegraphics[width=\columnwidth]{figures/sujet_rangs.pdf}\\[1mm](a)\\[2mm]
 \includegraphics[width=\columnwidth,page=3,trim=60 70 60 70,clip]{figures/005_S_0814.pdf}\\[1mm](b)
-\caption{Un sujet AD du test. (a) Rang des zones gardées dans les méthodes qui votent (1 = la plus importante). À droite, sens de l'effet (+ : vers la maladie) et part des méthodes qui placent la zone dans leur top 8, en gras le consensus. (b) Cartes au voxel (rouge : vers la maladie) et zones de consensus. \jaune{Modèle CN/AD dédié, à refaire.}}
+\caption{Un sujet AD du test. (a) Rang des zones gardées dans les méthodes qui votent (1 = la plus importante). À droite, sens de l'effet (+ : vers la maladie) et part des méthodes qui placent la zone dans leur top \jaune{8}, en gras le consensus. (b) Cartes au voxel (rouge : vers la maladie) et zones de consensus. \jaune{Modèle CN/AD dédié, à refaire.}}
 \label{fig:sujet}
 \end{figure}
 
 \textbf{Cartes au voxel.} \jaune{21~\%} du top 5~\% des IG sont aussi dans celui du gradient~$\times$~entrée et de $|d|$, surtout dans les hippocampes. Mais la carte IG d'un modèle aux poids réinitialisés corrèle déjà à \jaune{0,70} avec la vraie. Ces cartes dépendent donc surtout de l'IRM.
 
-\textbf{AUC par zone.} La tête du pré-entraînement (linéaire, commune aux zones, avec un biais par zone), appliquée aux vecteurs du CNN final, donne l'AUC de chaque zone en validation, moyennée sur les cinq folds. Les zones qui prédisent le mieux seules sont le fusiforme temporal postérieur gauche (0,803), les deux amygdales (0,802 et 0,793) et les gyrus parahippocampiques postérieurs (0,79). Ce classement s'accorde avec le rang moyen du consensus (Spearman \jaune{0,66}), et moins avec les cartes de $d$ (\jaune{0,48} sur les 113 zones). Mais il lit les vecteurs du même CNN.
+\textbf{AUC par zone.} La tête du pré-entraînement (linéaire, commune aux zones, avec un biais par zone), appliquée aux vecteurs du CNN final, donne l'AUC de chaque zone en validation, moyennée sur les cinq folds. Les zones qui prédisent le mieux seules sont le fusiforme temporal postérieur gauche (\jaune{0,803}), les deux amygdales (\jaune{0,802} et \jaune{0,793}) et les gyrus parahippocampiques postérieurs (\jaune{0,79}). Ce classement s'accorde avec le rang moyen du consensus (Spearman \jaune{0,66}), et moins avec les cartes de $d$ (\jaune{0,48} sur les 113 zones). Mais il lit les vecteurs du même CNN.
 
 \textbf{Un patient.} La figure~\ref{fig:sujet} reprend des pages du rapport que produit notre code pour un nouveau patient (section~\ref{sec:patient}), ici un sujet AD du test, cas net choisi pour illustrer. Ses quatre zones de consensus poussent vers la maladie : planum polare des deux côtés, gyrus parahippocampique antérieur et hippocampe gauches. Il reste à voir un CN, un MCI et un patient mal classé.
 
