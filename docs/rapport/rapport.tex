@@ -559,7 +559,7 @@ pré-entraînement & tête linéaire $128 \to 1$ commune, biais par zone, 3 seui
 sélecteur & MLP $7 \to 32 \to 32 \to 1$ (GELU, dernière couche à zéro au départ) ; taille de zone en $\log_{10}$ du nombre de voxels \\
 transformer & 2 couches, 4 têtes, dimension 128, couche cachée 512, dropout 0,3, normalisation avant chaque bloc \\
 têtes & MLP $\to 64 \to 1$ (GELU, dropout) \\
-seuils & départ $-1$ ; 0,31 ; 1,63 ($e_1 = e_2 = 1$) \\
+seuils & $b_1, b_2, b_3$ au départ : $-1$ ; 0,31 ; 1,63 ($b_1 = -1$, $\delta_1 = \delta_2 = 1$) \\
 \bottomrule
 \end{tabular}
 \caption{Architecture : ce qui ne figure pas dans la section~\ref{sec:modele}.}
