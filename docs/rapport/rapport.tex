@@ -137,7 +137,7 @@ scores des zones, normalisations) est recalculé dans chaque fold, uniquement su
 
 \paragraph{Tâches et métriques.} Nous traitons CN contre AD (84 sujets de test : 46 CN, 38 AD)
 et la tâche ordinale CN~$<$~sMCI~$<$~pMCI~$<$~AD (144 sujets de test, cet ordre est
-notre hypothèse de modélisation). Pour CN contre AD, nous évaluons le modèle à quatre stades sur les seuls sujets CN et AD : le score de gravité $s$ (section~\ref{sec:tetes}) donne l'AUC, et un stade prédit au moins égal à pMCI compte comme AD. Sur la validation, ce modèle sépare mieux CN et AD qu'un modèle entraîné seulement sur ces deux classes (AUC 0,925 contre 0,919, BA 0,846 contre 0,816).
+notre hypothèse de modélisation). Pour CN contre AD, nous évaluons le modèle à quatre stades sur les seuls sujets CN et AD : le score de gravité $s$ (section~\ref{sec:tetes}) donne l'AUC, et un stade prédit au moins égal à pMCI compte comme AD. Sur la validation, ce modèle sépare mieux CN et AD qu'un modèle entraîné seulement sur ces deux classes (AUC 0,926 contre 0,916, BA 0,841 contre 0,795, cinq seeds).
 Les métriques sont l'accuracy équilibrée
 (BA), l'AUC, et pour l'ordinal la BA à quatre classes (BA4, hasard 0,25) et le kappa de Cohen à
 pondération quadratique. La BA4 compte toutes les erreurs pareil. Le kappa pondéré tient compte de la distance entre stades (une erreur de deux stades coûte quatre fois une erreur d'un stade) et vaut 1 si tout est juste, 0 au niveau du hasard. Un kappa élevé avec une BA4 moyenne signifie que les erreurs restent entre stades voisins. Le kappa pondéré récompense donc les erreurs d'un seul stade, fréquentes entre sMCI et pMCI. Les intervalles de confiance à 95~\%
