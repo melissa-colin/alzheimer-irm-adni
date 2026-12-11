@@ -38,8 +38,19 @@ python predire.py ordinal --sujet 005_S_0814 --expliquer
 
 L'archive contient, pour chaque seed, `runs/ordinal/graine*/` (CNN et modèle de chaque fold, réglages, prédictions
 et résultats du test), le CNN pré-entraîné `runs/ordinal/cnn_pli*.pt` et les scores des zones `data/scores/`.
-Les IRM ADNI n'y sont pas : leur accord d'utilisation interdit de les redistribuer, même prétraitées. Il faut les
-demander à ADNI (https://adni.loni.usc.edu) ou reprendre l'archive du cours, puis lancer `pretraitement.py`.
+## Données
+
+Les IRM ADNI ne sont pas fournies : leur accord d'utilisation interdit de les redistribuer, même prétraitées.
+Pour refaire les résultats :
+
+1. Demander l'accès aux données sur le site d'ADNI (https://adni.loni.usc.edu, rubrique « Data & Samples »,
+   formulaire de demande et acceptation de l'accord d'utilisation).
+2. Télécharger les IRM T1 des 817 sujets listés dans `data/split/split_adni.txt` (colonne `sujet`), ou reprendre
+   l'archive du cours, qui les contient déjà.
+3. Les placer dans `data/raw/adni/` sous les noms de la colonne `fichier`, puis lancer `python pretraitement.py`.
+
+Le même fichier donne le groupe de chaque sujet (CN, sMCI, pMCI, AD) et son découpage (entraînement, validation,
+fold, test), utilisé tel quel par tout le code.
 
 ## Fichiers
 
