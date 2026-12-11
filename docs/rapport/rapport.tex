@@ -403,7 +403,7 @@ Le tableau~\ref{tab:sota} compare nos résultats à des méthodes de référence
 \resizebox{\columnwidth}{!}{\input{figures/seuils.tex}}
 \caption{Score de gravité $s$ de chaque patient du test pour le modèle à quatre stades
 (seed 42, moyenne des cinq folds), rangé par stade réel, et les trois seuils appris. La classe
-prédite est le nombre de seuils dépassés. \jaune{Ancien modèle, à refaire.}}
+prédite est le nombre de seuils dépassés.}
 \label{fig:seuils}
 \end{figure}
 
@@ -670,14 +670,14 @@ nombre de sujets et la part du vrai stade. La couleur suit cette part.}
 \toprule
 seuils & BA4\,$\uparrow$ & kappa\,$\uparrow$ \\
 \midrule
-appris (modèle final) & \textbf{0,494} $\pm$ 0,006 & \textbf{0,679} $\pm$ 0,004 \\
-appris, vote des folds & 0,482 $\pm$ 0,010 & 0,662 $\pm$ 0,008 \\
-max. de la BA4 de validation, vote & 0,481 $\pm$ 0,024 & 0,644 $\pm$ 0,014 \\
-max. du kappa de validation, vote & 0,473 $\pm$ 0,019 & 0,653 $\pm$ 0,018 \\
-proportions des stades, vote & 0,486 $\pm$ 0,015 & 0,674 $\pm$ 0,003 \\
+appris (modèle final) & \textbf{0,487} $\pm$ 0,014 & \textbf{0,662} $\pm$ 0,013 \\
+appris, vote des folds & 0,483 $\pm$ 0,023 & 0,641 $\pm$ 0,025 \\
+max. de la BA4 de validation, vote & 0,470 $\pm$ 0,035 & 0,633 $\pm$ 0,015 \\
+max. du kappa de validation, vote & 0,481 $\pm$ 0,019 & 0,646 $\pm$ 0,009 \\
+proportions des stades, vote & 0,479 $\pm$ 0,023 & \textbf{0,662} $\pm$ 0,009 \\
 \bottomrule
 \end{tabular}
-\caption{Choix des trois seuils sur les mêmes scores, test, cinq seeds (écart-type avec $n-1$). En gras le meilleur, sans écart significatif. \og Vote \fg{} : les cinq folds votent pour une classe au lieu de moyenner les probabilités. Seules les lignes \og vote \fg{} se comparent entre elles. \jaune{Ancien modèle, à refaire.}}
+\caption{Choix des trois seuils sur les mêmes scores, test, cinq seeds (écart-type avec $n-1$). En gras le meilleur, sans écart significatif. \og Vote \fg{} : les cinq folds votent pour une classe au lieu de moyenner les probabilités. Seules les lignes \og vote \fg{} se comparent entre elles.}
 \label{tab:seuils}
 \end{table}
 
