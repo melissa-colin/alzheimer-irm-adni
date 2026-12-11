@@ -551,7 +551,7 @@ avec $\omega_c = N / (C\,N_c)$, où $N_c$ est l'effectif de la classe $c$ dans l
 \toprule
 partie & détail \\
 \midrule
-entrée & cube de $40^3$ voxels (rééchantillonnage trilinéaire), 3 canaux \\
+entrée & cube de $40^3$ voxels (rééchantillonnage trilinéaire), 3 canaux : IRM dans la zone, probabilité de la zone, IRM de toute la boîte ; zones droites en miroir \\
 CNN & 2 conv $3^3$ (16 canaux), 3 blocs résiduels (32, 64, 128), max pooling ; BatchNorm, LeakyReLU ; moyenne et max $\to$ linéaire $\to$ 128 \\
 pré-entraînement & tête linéaire $128 \to 1$ commune, biais par zone, 3 seuils communs \\
 sélecteur & MLP $7 \to 32 \to 32 \to 1$ (GELU, dernière couche à zéro au départ) ; taille de zone en $\log_{10}$ du nombre de voxels \\
