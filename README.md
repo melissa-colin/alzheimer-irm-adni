@@ -24,9 +24,7 @@ toutes les métriques du rapport dans `runs/graine42/resultats.md`.
 Pour essayer d'autres réglages : `train.py --k 8 --dropout 0.1 --lr 1e-4 --epoques 40 --nom essai`, et
 `--cnn dossier/` pour partir d'un CNN déjà pré-entraîné. Le modèle va dans `runs/essai/` avec ses réglages
 (`reglages.json`), et `predire.py --run essai` ou `expliquer.py essai` l'utilisent.
-Les lignes de l'ablation : `--variante sans_transformer` (ou `une_tete`, `softmax`, `libre`, `sans_litterature`,
-`grading`, `fixe`, `cnn_gele`, `zero`, `cn_ad`) et `--k`. Le test fort : `--exclure zone1,zone2,...` (zones écrites
-par `expliquer.py graine42 verifier`).
+Le test fort : `--exclure zone1,zone2,...` (zones écrites par `expliquer.py graine42 verifier`).
 
 ## Poids du modèle final
 

@@ -29,7 +29,7 @@ class Predicteur:
         self.mesures = mesures_tous(volumes).set_index(self.sujets["index"])
         self.plis = []
         for pli in C.PLIS:
-            modele = Modele(r.get("k", C.K), r.get("dropout", C.DROPOUT), r.get("variante", ""), r.get("exclure", ()))
+            modele = Modele(r.get("k", C.K), r.get("dropout", C.DROPOUT), r.get("exclure", ()))
             enc = Encodeur()
             modele.load_state_dict(torch.load(self.dossier / f"modele_pli{pli}.pt", map_location="cpu"))
             enc.load_state_dict(torch.load(self.dossier / f"cnn_pli{pli}.pt", map_location="cpu"))

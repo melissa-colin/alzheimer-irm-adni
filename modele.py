@@ -12,12 +12,12 @@ D = 128
 
 
 class Seuils(nn.Module):
-    """Seuils ordonnés b1 < b2 < b3 (tête ordinale de type CORAL ; un seul pour l'ablation CN/AD)."""
+    """Trois seuils ordonnés b1 < b2 < b3 (tête ordinale de type CORAL)."""
 
-    def __init__(self, n=3):
+    def __init__(self):
         super().__init__()
         self.b1 = nn.Parameter(torch.tensor(-1.0))
-        self.ecarts = nn.Parameter(torch.ones(n - 1))
+        self.ecarts = nn.Parameter(torch.ones(2))
 
     def forward(self):
         return torch.cat([self.b1[None], self.b1 + torch.cumsum(F.softplus(self.ecarts), 0)])
@@ -46,12 +46,12 @@ class BlocResiduel(nn.Module):
 class Encodeur(nn.Module):
     """CNN partagé : un cube de zone -> un vecteur de 128. La tête par zone sert au pré-entraînement."""
 
-    def __init__(self, n_seuils=3):
+    def __init__(self):
         super().__init__()
         noms = charger_zones()[0]
         self.tete = nn.Linear(D, 1)
         self.biais_zone = nn.Parameter(torch.zeros(len(noms)))
-        self.seuils = Seuils(n_seuils)
+        self.seuils = Seuils()
         self.register_buffer("droite", torch.tensor([n.endswith("_D") for n in noms]), False)
         self.cnn = nn.Sequential(bloc(3, 16), nn.MaxPool3d(2), BlocResiduel(16, 32), nn.MaxPool3d(2),
                                  BlocResiduel(32, 64), nn.MaxPool3d(2), BlocResiduel(64, 128))
@@ -75,28 +75,23 @@ class Encodeur(nn.Module):
 
 
 class Selecteur(nn.Module):
-    """poids = sigmoïde(a (4 c - 2) + MLP(entrées)) ; au départ le MLP vaut 0 et on garde les zones les mieux notées.
-    libre (ablation) : sans le terme a priori, MLP initialisé au hasard."""
+    """poids = sigmoïde(a (4 c - 2) + MLP(entrées)) ; au départ le MLP vaut 0 et on garde les zones les mieux notées."""
 
-    def __init__(self, libre=False):
+    def __init__(self):
         super().__init__()
-        self.libre = libre
         self.mlp = nn.Sequential(nn.Linear(7, 32), nn.GELU(), nn.Linear(32, 32), nn.GELU(), nn.Linear(32, 1))
-        if not libre:
-            nn.init.zeros_(self.mlp[-1].weight)
-            nn.init.zeros_(self.mlp[-1].bias)
+        nn.init.zeros_(self.mlp[-1].weight)
+        nn.init.zeros_(self.mlp[-1].bias)
         self.a = nn.Parameter(torch.ones(1))
 
     def forward(self, entrees):
-        a_priori = 0 if self.libre else self.a * (4 * entrees[..., 0] - 2)
-        return torch.sigmoid(a_priori + self.mlp(entrees).squeeze(-1))
+        return torch.sigmoid(self.a * (4 * entrees[..., 0] - 2) + self.mlp(entrees).squeeze(-1))
 
 
 class Transformer(nn.Module):
-    """Un token par zone gardée (vecteur × poids + embedding de la zone), un token CLS, 2 couches.
-    couches = 0 (ablation) : moyenne des tokens des zones gardées."""
+    """Un token par zone gardée (vecteur × poids + embedding de la zone), un token CLS, 2 couches."""
 
-    def __init__(self, k, dropout, n_zones=113, couches=2):
+    def __init__(self, k, dropout, n_zones=113):
         super().__init__()
         self.k = k
         self.proj = nn.Sequential(nn.LayerNorm(D), nn.Linear(D, D))
@@ -105,7 +100,7 @@ class Transformer(nn.Module):
         nn.init.trunc_normal_(self.cls, std=0.02)
         nn.init.trunc_normal_(self.emb_zone.weight, std=0.02)
         self.couches = nn.ModuleList([nn.TransformerEncoderLayer(D, 4, 4 * D, dropout, activation="gelu",
-                                                                 batch_first=True, norm_first=True) for _ in range(couches)])
+                                                                 batch_first=True, norm_first=True) for _ in range(2)])
         self.norme = nn.LayerNorm(D)
 
     def tokens(self, feats, poids):
@@ -116,53 +111,36 @@ class Transformer(nn.Module):
 
     def forward(self, feats, poids):
         x, _ = self.tokens(feats, poids)
-        if not self.couches:
-            return self.norme(x[:, 1:].mean(1))
         for couche in self.couches:
             x = couche(x)
         return self.norme(x[:, 0])
 
 
 class Tete(nn.Module):
-    """Un score s et ses seuils : sorties s - b_j. softmax (ablation) : 4 sorties de classe à la place."""
+    """Un score s et trois seuils : sorties s - b_j, logits de P(classe > j)."""
 
-    def __init__(self, d_entree, dropout, n_seuils=3, softmax=False):
+    def __init__(self, d_entree, dropout):
         super().__init__()
         self.score = nn.Sequential(nn.Dropout(dropout), nn.Linear(d_entree, 64), nn.GELU(), nn.Dropout(dropout),
-                                   nn.Linear(64, n_seuils + 1 if softmax else 1))
-        self.seuils = None if softmax else Seuils(n_seuils)
+                                   nn.Linear(64, 1))
+        self.seuils = Seuils()
 
     def forward(self, x):
-        s = self.score(x)
-        return s if self.seuils is None else s - self.seuils()
-
-
-def cumul_softmax(logits):
-    """Logits des probabilités « classe > j » tirées d'une sortie softmax à 4 classes."""
-    p = 1 - torch.softmax(logits.float(), -1).cumsum(-1)[..., :3]
-    return torch.logit(p.clamp(1e-6, 1 - 1e-6))
+        return self.score(x) - self.seuils()
 
 
 class Modele(nn.Module):
-    """variante (ablation) : "libre" (sélecteur sans a priori), "sans_transformer", "softmax" (tête à 4 classes)
-    "fixe" (les mêmes k zones pour tous, les mieux notées par les cartes) ou "sans_litterature" (score littérature
-    mis à 0) ; exclure : zones jamais gardées (test fort) ; n_seuils : 1 pour l'ablation entraînée sur CN et AD."""
+    """Sélecteur, transformer et deux têtes. exclure : zones jamais gardées (test fort)."""
 
-    def __init__(self, k=C.K, dropout=C.DROPOUT, variante="", exclure=(), n_seuils=3):
+    def __init__(self, k=C.K, dropout=C.DROPOUT, exclure=()):
         super().__init__()
-        self.selecteur = Selecteur(variante == "libre")
-        self.transformer = Transformer(k, dropout, couches=0 if variante == "sans_transformer" else 2)
-        self.fixe, self.sans_litterature = variante == "fixe", variante == "sans_litterature"
-        self.sans = Tete(D, dropout, n_seuils, variante == "softmax")
-        self.avec = Tete(D + 2, dropout, n_seuils, variante == "softmax")
+        self.selecteur = Selecteur()
+        self.transformer = Transformer(k, dropout)
+        self.sans = Tete(D, dropout)
+        self.avec = Tete(D + 2, dropout)
         self.register_buffer("masque", torch.tensor([float(z not in exclure) for z in charger_zones()[0]]), False)
 
     def poids(self, entrees_sel):
-        if self.fixe:   # poids proches de 1, classés par le score des cartes
-            return (1 + 1e-3 * entrees_sel[..., 0]) * self.masque
-        if self.sans_litterature:
-            entrees_sel = torch.cat([entrees_sel[..., :1], torch.zeros_like(entrees_sel[..., 1:2]),
-                                     entrees_sel[..., 2:]], -1)
         return self.selecteur(entrees_sel) * self.masque
 
     def forward(self, feats, entrees_sel, age_sexe):
