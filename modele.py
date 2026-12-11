@@ -126,20 +126,32 @@ class Transformer(nn.Module):
 
 
 class Tete(nn.Module):
-    def __init__(self, d_entree, dropout, ordinal):
+    """softmax (ablation) : 4 sorties de classe au lieu d'un score et trois seuils."""
+
+    def __init__(self, d_entree, dropout, ordinal, softmax=False):
         super().__init__()
         self.score = nn.Sequential(nn.Dropout(dropout), nn.Linear(d_entree, 64), nn.GELU(), nn.Dropout(dropout),
-                                   nn.Linear(64, 1))
-        self.seuils = Seuils() if ordinal else None
+                                   nn.Linear(64, 4 if softmax else 1))
+        self.seuils = Seuils() if ordinal and not softmax else None
+        self.softmax = softmax
 
     def forward(self, x):
         s = self.score(x)
+        if self.softmax:
+            return s
         return s.squeeze(-1) if self.seuils is None else s - self.seuils()
 
 
+def cumul_softmax(logits):
+    """Logits des probabilités « classe > j » tirées d'une sortie softmax à 4 classes."""
+    p = 1 - torch.softmax(logits.float(), -1).cumsum(-1)[..., :3]
+    return torch.logit(p.clamp(1e-6, 1 - 1e-6))
+
+
 class Modele(nn.Module):
-    """variante (ablation) : "libre" (sélecteur sans a priori) ou "sans_transformer" ; exclure : zones jamais
-    gardées (test fort)."""
+    """variante (ablation) : "libre" (sélecteur sans a priori), "sans_transformer", "softmax" (tête à 4 classes)
+    ou "fixe" (les mêmes k zones pour tous, les mieux notées par les cartes) ; exclure : zones jamais gardées
+    (test fort)."""
 
     def __init__(self, tache, k=None, dropout=None, variante="", exclure=()):
         super().__init__()
@@ -147,11 +159,14 @@ class Modele(nn.Module):
         k, dropout = k or C.K[tache], C.DROPOUT[tache] if dropout is None else dropout
         self.selecteur = Selecteur(variante == "libre")
         self.transformer = Transformer(k, dropout, couches=0 if variante == "sans_transformer" else 2)
-        self.sans = Tete(D, dropout, ordinal)
-        self.avec = Tete(D + 2, dropout, ordinal)
+        self.fixe = variante == "fixe"
+        self.sans = Tete(D, dropout, ordinal, variante == "softmax")
+        self.avec = Tete(D + 2, dropout, ordinal, variante == "softmax")
         self.register_buffer("masque", torch.tensor([float(z not in exclure) for z in charger_zones()[0]]), False)
 
     def poids(self, entrees_sel):
+        if self.fixe:   # poids proches de 1, classés par le score des cartes
+            return (1 + 1e-3 * entrees_sel[..., 0]) * self.masque
         return self.selecteur(entrees_sel) * self.masque
 
     def forward(self, feats, entrees_sel, age_sexe):

@@ -18,12 +18,13 @@ from pathlib import Path
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 from scipy.stats import bootstrap
 from sklearn.metrics import balanced_accuracy_score, cohen_kappa_score, confusion_matrix, roc_auc_score
 
 import config as C
 from donnees import Zones, cible, mesures_tous, sujets_pli
-from modele import Encodeur, Modele, age_sexe, encoder_tous, entrees_selection, perte_cumulee
+from modele import Encodeur, Modele, age_sexe, cumul_softmax, encoder_tous, entrees_selection, perte_cumulee
 
 LR, WD, BATCH, EPOQUES, PATIENCE = 3e-4, 1e-2, 32, 60, 15
 LR_CNN_SEUL, LR_CNN, BATCH_CNN = 3e-4, 3e-5, 4
@@ -137,6 +138,9 @@ def entrainer(tache, pli, sujets, zones, mesures, graine, dossier, dossier_cnn, 
     def perte(b, augmenter=False):
         f = torch.cat([vecteurs(c, augmenter) for c in b.split(paquet)])
         sans, avec = modele(f, sel[b], ages[b])
+        if variante == "softmax":
+            l = F.cross_entropy(avec, y[b], weight=w) + F.cross_entropy(sans, y[b], weight=w)
+            return l, cumul_softmax(avec)
         cumul = (lambda s: s) if tache == "ordinal" else (lambda s: s[:, None])
         l = perte_cumulee(cumul(avec), y[b], w)
         if variante != "une_tete":
@@ -177,6 +181,8 @@ def entrainer(tache, pli, sujets, zones, mesures, graine, dossier, dossier_cnn, 
     with torch.no_grad():
         b = test["index"].to_numpy()
         sans, avec = modele(encoder_tous(enc, zones, b), sel[b], ages[b])
+        if variante == "softmax":
+            sans, avec = cumul_softmax(sans), cumul_softmax(avec)
     return cible(test, tache), torch.sigmoid(sans).cpu().numpy(), torch.sigmoid(avec).cpu().numpy()
 
 
@@ -220,7 +226,7 @@ def main():
     p.add_argument("--cnn", type=Path, help="dossier des cnn_pli*.pt pré-entraînés (défaut : runs/<tâche>/)")
     p.add_argument("--nom", help="dossier de sortie dans runs/<tâche>/ (défaut : graine<seed>)")
     p.add_argument("--variante", default="", choices=["", "sans_transformer", "une_tete", "libre", "grading",
-                                                       "cnn_gele", "zero"], help="une ligne de l'ablation")
+                                                       "cnn_gele", "zero", "softmax", "fixe"], help="une ligne de l'ablation")
     p.add_argument("--exclure", default="", help="zones jamais gardées, séparées par des virgules (test fort)")
     args = p.parse_args()
     tache, graine = args.tache, args.graine
