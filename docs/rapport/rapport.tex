@@ -51,6 +51,7 @@
 \usepackage{float}
 \usepackage{flafter}
 \usepackage{stfloats}   % figures pleine largeur possibles en bas de page   % une figure ou un tableau ne passe jamais avant sa section
+\usepackage{tabularx}
 \begin{document}
 \twocolumn[{%
 \renewcommand\twocolumn[1][]{#1}%
@@ -428,7 +429,7 @@ Nous changeons une partie du modèle à la fois et réentraînons tout le reste 
 \centering\small
 \renewcommand{\arraystretch}{1.0}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}l cc cc cc@{}}
+\begin{tabularx}{\textwidth}{@{}l *{6}{>{\centering\arraybackslash}X}@{}}
 \toprule
  & \multicolumn{2}{c}{CN contre AD} & \multicolumn{2}{c}{sMCI contre pMCI} & \multicolumn{2}{c}{4 stades} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
@@ -454,7 +455,7 @@ CNN gelé après son entraînement seul & 0,874 & 0,940 & 0,678 & 0,691 & 0,461 
 tout depuis zéro, sans pré-entraîner le CNN & 0,827 & 0,914 & 0,624 & 0,632 & 0,315 & 0,406 \\
 modèle entraîné seulement sur CN et AD & 0,858 & 0,929 & \jaune{???} & \jaune{???} & -- & -- \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \caption{Ablation au test, tête \og avec \fg{} : chaque ligne change une partie du modèle final (première ligne), tout le reste entraîné comme lui. Moyenne des seeds 42 et 1 (cinq seeds au tableau~\ref{tab:sota}). Colonnes CN/AD : score $s$, et stade prédit pMCI ou AD compté comme AD. En gras le meilleur, souligné le deuxième, sans test statistique. Sans a priori, $k=48$ et depuis zéro : CNN passé par paquets de 4 patients, ce qui change aussi sa BatchNorm.}
 \label{tab:ablation}
 \end{table*}
