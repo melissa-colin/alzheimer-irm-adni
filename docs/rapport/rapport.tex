@@ -305,9 +305,7 @@ c'est le résumé du patient.
 
 \paragraph{Entraînement.} Le CNN est d'abord entraîné seul dans chaque fold, chaque zone devant prédire la classe du sujet à partir de son vecteur, comme dans le \og grading \fg{} par patch~\cite{coupe2012scoring,nguyen2021deep}. Tout le modèle est ensuite entraîné de bout en bout, CNN compris, avec AdamW. Seules les $k$ zones gardées passent dans le CNN, ce qui tient dans la mémoire du GPU. Dans chaque étape, l'entraînement s'arrête quand la validation ne progresse plus, et nous gardons l'epoch de meilleure validation (pour le modèle complet, BA4, mesurée sur la tête \og avec \fg{}). Les réglages sont dans le tableau~\ref{tab:hyper}.
 
-\paragraph{Inférence.} L'entraînement donne un modèle par fold. Pour un nouveau patient, la
-prédiction est la moyenne des sorties des cinq modèles. Seule la tête \og avec \fg{} sert à
-l'inférence.
+\paragraph{Inférence.} La prédiction est la moyenne des cinq modèles des folds, avec la tête \og avec \fg{} si l'âge et le sexe sont connus, la tête \og sans \fg{} sinon.
 
 \section{Explicabilité}
 \label{sec:expl}
