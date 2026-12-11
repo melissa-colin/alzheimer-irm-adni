@@ -69,7 +69,7 @@
   \node[pan] (e) at (14.1,0) {\includegraphics[height=2.75cm]{figures/teaser_consensus.png}};
   \foreach \u/\v in {a/b, b/c, c/d, d/e} \draw[fl] (\u.east) ++(0.08,0) -- ([xshift=-0.08cm]\v.west);
   \node[leg] at (0,-1.5) {IRM du patient};
-  \node[leg] at (3.7,-1.5) {113 zones d'un atlas};
+  \node[leg] at (3.7,-1.5) {113 zones adaptées\\d'un atlas};
   \node[leg] at (7.4,-1.5) {24 zones gardées\\par le sélecteur};
   \node[leg] at (10.75,-1.5) {prédiction};
   \node[leg] at (14.1,-1.5) {zones qui ont compté\\(explicabilité)};
@@ -95,7 +95,7 @@ parahippocampique et le planum polare, en partie à cause de l'a priori du séle
 
 Sur une IRM, la maladie d'Alzheimer se voit comme une perte de tissu. Les travaux d'explicabilité sur ADNI désignent surtout l'hippocampe et les régions voisines~\cite{rieke2018visualizing,bohle2019layer,nguyen2021deep,zhu2021dual}, et les ventricules, les cavités au centre du cerveau, s'élargissent. Nous répartissons les sujets en quatre groupes : sains (CN), troubles légers restés stables pendant 36 mois (sMCI) ou évolutifs dans les 36 mois (pMCI), et malades (AD). Prédire à partir d'une seule IRM si un patient va évoluer serait le plus utile, et c'est le plus difficile. Nous les supposons ordonnés, du sain au malade, les appelons stades et les classons ensemble avec une tête ordinale.
 
-Nous voulons aussi savoir sur quelles régions le modèle s'appuie. Le cerveau est donc découpé en 113 zones de l'atlas Harvard-Oxford~\cite{desikan2006automated}, un sélecteur en garde quelques-unes, un CNN 3D les encode et un transformer les combine (figure~\ref{fig:teaser}). Une explication se lit alors en régions nommées, même si chaque zone est vue avec un peu de son voisinage (section~\ref{sec:modele}). Comme les méthodes d'explicabilité ne s'accordent pas toujours (section~\ref{sec:related}), nous en comparons dix, gardons les zones sur lesquelles elles s'accordent, puis les vérifions en les retirant.
+Nous voulons aussi savoir sur quelles régions le modèle s'appuie. Le cerveau est donc découpé en 113 zones adaptées de l'atlas Harvard-Oxford~\cite{desikan2006automated}, un sélecteur en garde quelques-unes, un CNN 3D les encode et un transformer les combine (figure~\ref{fig:teaser}). Une explication se lit alors en régions nommées, même si chaque zone est vue avec un peu de son voisinage (section~\ref{sec:modele}). Comme les méthodes d'explicabilité ne s'accordent pas toujours (section~\ref{sec:related}), nous en comparons dix, gardons les zones sur lesquelles elles s'accordent, puis les vérifions en les retirant.
 
 En résumé, nos \textbf{contributions} sont les suivantes :
 \begin{itemize}[label=\textbullet, leftmargin=*, itemsep=1pt, topsep=2pt]
@@ -353,7 +353,7 @@ Pour mesurer l'importance des $k$ zones gardées, nous utilisons dix méthodes p
 
 \paragraph{AUC par zone (grading).}\label{sec:grading_m} Nous mesurons aussi ce que chaque zone permet de prédire seule. La tête du pré-entraînement du CNN, qui prédit la classe à partir du vecteur d'une zone, est appliquée aux vecteurs du CNN final et donne l'AUC de chaque zone en validation, comme le grading par patch~\cite{coupe2012scoring,nguyen2021deep}. Cette tête ne sert pas dans le modèle final, et ce n'est donc pas une explication du modèle final, mais une mesure de l'information que porte chaque zone, que nous comparons au consensus.
 
-\paragraph{Délétion sans réentraînement.} Pour savoir si le modèle final se sert des zones de consensus, nous les lui retirons toutes à la fois, sans le réentraîner, et suivons la baisse de performance au test. Nous la comparons à celle obtenue en retirant autant de zones au hasard \modif{(vingt tirages parmi les zones gardées en validation)} ou parmi les mieux notées par les cartes de $d$. Une zone est retirée de deux façons : son poids de sélection est mis à zéro, et une autre zone prend sa place, ou son vecteur est remplacé par le vecteur moyen de l'entraînement.
+\paragraph{Délétion sans réentraînement.} Pour savoir si le modèle final se sert des zones de consensus, nous les lui retirons toutes à la fois, sans le réentraîner, et suivons la baisse de performance au test. Nous la comparons à celle obtenue en retirant autant de zones au hasard (vingt tirages parmi les zones gardées en validation) ou parmi les mieux notées par les cartes de $d$. Une zone est retirée de deux façons : son poids de sélection est mis à zéro, et une autre zone prend sa place, ou son vecteur est remplacé par le vecteur moyen de l'entraînement.
 
 \paragraph{Test fort.} En nous inspirant de ROAR~\cite{hooker2019benchmark}, nous réentraînons le modèle sans les zones de consensus et comparons la perte à celle de retraits de même taille, au hasard ou parmi les zones des cartes de différence. Ce test dit si un autre modèle peut se passer de ces zones, pas si le modèle expliqué s'en sert. Pour ce test et la délétion, les zones de consensus sont trouvées sur la validation, avec le modèle de seed 42, pour que le test n'intervienne pas dans leur choix.
 
@@ -526,7 +526,7 @@ Nous avons construit une architecture qui découpe le cerveau en 113 zones anato
 \begin{figure*}[b]
 \centering
 \includegraphics[width=\textwidth]{figures/controle_zones.png}
-\caption{Les 113 zones Harvard-Oxford (zone la plus probable par voxel) sur le cerveau moyen.}
+\caption{Les 113 zones adaptées de l'atlas Harvard-Oxford (zone la plus probable par voxel) sur le cerveau moyen.}
 \label{fig:zones}
 \end{figure*}
 
